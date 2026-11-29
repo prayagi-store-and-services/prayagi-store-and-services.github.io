@@ -12,20 +12,26 @@
 <script src="link.js" defer></script>
 </head>
 <body>
-<main class="card">
-  <img class="logo" src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="120" height="120">
+<div class="bg-blob b1" aria-hidden="true"></div>
+<div class="bg-blob b2" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="hero-ring"><img class="logo" src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="132" height="132"></div>
   <h1>Prayagi Store &amp; Services</h1>
   <p id="tagline" class="tagline">Jan Seva Kendra (CSC) · Naini, Prayagraj</p>
+  <p class="trust">Registered CSC · 2017 se aapki seva mein</p>
+</header>
 
+<main class="wrap">
   <nav id="links" class="links" aria-label="Shop links"></nav>
 
-  <section id="offers" class="offers">
-    <h2>Aaj ke offers / सेवाएँ</h2>
+  <section id="offers" class="panel offers">
+    <h2><span class="dot"></span>Aaj ke offers / सेवाएँ</h2>
     <ul id="offers-list"></ul>
   </section>
 
-  <section class="doc">
-    <h2>Document ya sawaal bhejein</h2>
+  <section class="panel doc">
+    <h2><span class="dot"></span>Document ya sawaal bhejein</h2>
     <p class="hint">Print, PAN, passport, voter ID, ticket ya koi aur kaam - document (PDF/फोटो) ya message yahan se bhej sakte hain.</p>
     <form id="doc-form">
       <label>Aapka naam *<input name="name" required maxlength="60" autocomplete="name"></label>
@@ -44,7 +50,7 @@
         </select>
       </label>
       <label>Message<textarea name="message" rows="3" maxlength="1000" placeholder="Kya kaam hai?"></textarea></label>
-      <label>Document / photo (PDF, JPG, PNG - chhoti file)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"></label>
+      <label class="file-label">Document / photo (PDF, JPG, PNG - chhoti file)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"></label>
       <button type="submit">Bhejein</button>
       <p id="doc-result" class="result" role="status"></p>
     </form>
