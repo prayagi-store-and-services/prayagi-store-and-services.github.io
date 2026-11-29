@@ -36,5 +36,31 @@
       "d": "रविवार (Sunday)",
       "t": "बंद (Closed)"
     }
-  ]
+  ],
+  "schedule": {
+    "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "slots": [
+      [
+        "09:30",
+        "14:00"
+      ],
+      [
+        "16:30",
+        "20:00"
+      ]
+    ]
+  },
+  "override": {
+    "state": "auto",
+    "date": "",
+    "note": ""
+  },
+  "_override_help": "state: auto | open | closed. date (YYYY-MM-DD, optional): override applies only that day. note: short message shown in banner."
 }

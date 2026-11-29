@@ -1,9 +1,41 @@
 (function(){
 'use strict';
-if(typeof module!=='undefined'&&module.exports&&typeof document==='undefined'){module.exports={appUrl:appUrl};return}
+if(typeof module!=='undefined'&&module.exports&&typeof document==='undefined'){module.exports={appUrl:appUrl,shopStatus:shopStatus};return}
 var $=function(id){return document.getElementById(id)};
 
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// Live shop status in Asia/Kolkata. A manual override in link-config.json beats the schedule.
+function shopStatus(cfg,now){
+  var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now||new Date());
+  var g={};parts.forEach(function(p){g[p.type]=p.value});
+  var dn={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[g.weekday];
+  var mn=(parseInt(g.hour,10)%24)*60+parseInt(g.minute,10);
+  var today=g.year+'-'+g.month+'-'+g.day;
+  var ov=cfg.override||{},note=ov.note||'';
+  if((ov.state==='open'||ov.state==='closed')&&(!ov.date||ov.date===today)){
+    return ov.state==='open'?{open:true,text:'Open now',sub:note||'Dukaan abhi khuli hai',manual:true}:{open:false,text:'Closed now',sub:note||'Dukaan abhi band hai',manual:true};
+  }
+  var sc=cfg.schedule||{days:[1,2,3,4,5,6],slots:[['09:30','14:00'],['16:30','20:00']]};
+  function m(t){var a=t.split(':');return parseInt(a[0],10)*60+parseInt(a[1],10)}
+  function lbl(t){var h=parseInt(t.split(':')[0],10),mi=t.split(':')[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+mi+' '+ap}
+  if(sc.days.indexOf(dn)>-1){
+    for(var i=0;i<sc.slots.length;i++){
+      if(mn>=m(sc.slots[i][0])&&mn<m(sc.slots[i][1]))return{open:true,text:'Open now',sub:'Aaj '+lbl(sc.slots[i][1])+' tak khula',manual:false};
+    }
+  }
+  var names=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
+  for(var d=0;d<8;d++){
+    var day=(dn+d)%7;if(sc.days.indexOf(day)<0)continue;
+    for(var j=0;j<sc.slots.length;j++){
+      if(d>0||m(sc.slots[j][0])>mn){
+        var when=d===0?'Aaj':d===1?'Kal':names[day];
+        return{open:false,text:'Closed now',sub:'Phir khulegi: '+when+' '+lbl(sc.slots[j][0]),manual:false};
+      }
+    }
+  }
+  return{open:false,text:'Closed now',sub:'',manual:false};
+}
 
 // App deep links: on phones, open the dedicated app first; fall back to the web URL.
 // Android uses intent:// with browser_fallback_url; iOS uses the app scheme with a timer fallback.
@@ -68,11 +100,13 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
   });
   var hrs=cfg.hours||[];
   if(hrs.length){
-    var now=new Date(),dy=now.getDay(),mn=now.getHours()*60+now.getMinutes();
-    var isOpen=dy!==0&&((mn>=570&&mn<840)||(mn>=990&&mn<1200));
+    var st=shopStatus(cfg,new Date());
     var hs=$('hours-status');
-    hs.textContent=isOpen?'Abhi khula hai':'Abhi band hai';
-    hs.className='hstatus '+(isOpen?'open':'closed');
+    hs.textContent=st.text;
+    hs.className='hstatus '+(st.open?'open':'closed');
+    var bn=$('status-banner');
+    bn.className='status-banner '+(st.open?'open':'closed');
+    bn.innerHTML='<span class="pulse"></span><strong>'+esc(st.text)+'</strong>'+(st.sub?'<span>'+esc(st.sub)+'</span>':'');
     $('hours-list').innerHTML=hrs.map(function(h){
       return '<li class="hrow"><strong>'+esc(h.d)+'</strong><span>'+esc(h.t)+'</span></li>';
     }).join('');
