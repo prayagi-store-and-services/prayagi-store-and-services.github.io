@@ -130,11 +130,6 @@ var f=$('doc-form'),out=$('doc-result'),sending=false;
 f.addEventListener('submit',function(e){
   e.preventDefault();
   if(sending||!f.reportValidity())return;
-  var file=f.attachment.files[0];
-  if(file){
-    if(!/\.(pdf|jpe?g|png)$/i.test(file.name)){out.textContent='Sirf PDF ya photo (JPG/PNG) bhejein.';return}
-    if(file.size>8*1024*1024){out.textContent='File bahut badi hai. Chhoti file bhejein ya WhatsApp use karein.';return}
-  }
   var data=new FormData(f);
   data.set('_subject','[Prayagi Link] '+(f.work.value||'inquiry')+' - '+(f.name.value||''));
   data.set('_template','table');
