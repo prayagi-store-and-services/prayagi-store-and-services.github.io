@@ -1,0 +1,16 @@
+{
+  "shop": "Prayagi Store & Services",
+  "tagline": "Jan Seva Kendra (CSC) · Naini, Prayagraj",
+  "whatsapp": "919235939809",
+  "email": "prayagijanseva@gmail.com",
+  "landline": "tel:+915322972822",
+  "instagram": "https://www.instagram.com/prayagijanseva/",
+  "facebook": "https://www.facebook.com/prayagijanseva",
+  "website": "https://prayagi-store-and-services.github.io/",
+  "maps": "https://www.google.com/maps/search/Prayagi+Store+and+Services+Naini+Prayagraj",
+  "offers": [
+    {"title": "Print Service", "text": "Black & White ₹10 प्रति पेज · Front+Back ₹12 प्रति शीट. Document/PDF/फोटो WhatsApp या नीचे के form से भेजें."},
+    {"title": "PAN Card सहायता", "text": "₹150 · नया PAN या correction के लिए सहायता."},
+    {"title": "Passport सहायता", "text": "₹3000 · application, appointment और document checklist."}
+  ]
+}
