@@ -14,7 +14,6 @@ body{margin:0;background:#eef2f7;color:var(--ink);font-family:Arial,'Noto Sans D
 .logo{width:132px;height:132px;border-radius:50%;display:block}
 .hero h1{font-family:'Rozha One',Arial,'Noto Sans Devanagari',serif;font-weight:400;font-size:1.85rem;color:#fff;margin:4px 0 6px;letter-spacing:.2px}
 .tagline{display:inline-block;margin:0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#eaf1fb;padding:6px 16px;border-radius:999px;font-size:.88rem}
-.trust{margin:12px 0 0;color:#ffd98a;font-size:.85rem;letter-spacing:.4px}
 
 .wrap{max-width:600px;margin:-36px auto 0;padding:0 16px 44px;position:relative}
 .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
