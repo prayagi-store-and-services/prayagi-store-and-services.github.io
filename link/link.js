@@ -1,8 +1,40 @@
 (function(){
 'use strict';
+if(typeof module!=='undefined'&&module.exports&&typeof document==='undefined'){module.exports={appUrl:appUrl};return}
 var $=function(id){return document.getElementById(id)};
 
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+// App deep links: on phones, open the dedicated app first; fall back to the web URL.
+// Android uses intent:// with browser_fallback_url; iOS uses the app scheme with a timer fallback.
+function appUrl(name,web,ua){
+  ua=ua||'';var enc=encodeURIComponent(web);
+  var android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua);
+  if(name==='Instagram'){
+    var u=(web.match(/instagram\.com\/([^\/?#]+)/)||[])[1]||'prayagijanseva';
+    if(android)return 'intent://user?username='+u+'#Intent;scheme=instagram;package=com.instagram.android;S.browser_fallback_url='+enc+';end';
+    if(ios)return 'instagram://user?username='+u;
+  }
+  if(name==='Facebook'){
+    if(android)return 'intent://facewebmodal/f?href='+enc+'#Intent;scheme=fb;package=com.facebook.katana;S.browser_fallback_url='+enc+';end';
+    if(ios)return 'fb://facewebmodal/f?href='+enc;
+  }
+  if(name==='Location'&&android){
+    return web.replace(/^https?:\/\//,'intent://')+'#Intent;scheme=https;package=com.google.android.apps.maps;S.browser_fallback_url='+enc+';end';
+  }
+  return null;
+}
+
+function wireAppTap(a,target){
+  a.addEventListener('click',function(e){
+    e.preventDefault();
+    var t=setTimeout(function(){window.location.href=a.href},1600);
+    document.addEventListener('visibilitychange',function v(){
+      if(document.hidden){clearTimeout(t);document.removeEventListener('visibilitychange',v)}
+    });
+    window.location.href=target;
+  });
+}
 
 var IC={
 WhatsApp:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.4-.5c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>',
@@ -20,7 +52,7 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
   var wa='https://wa.me/'+cfg.whatsapp+'?text='+encodeURIComponent('Namaste, mujhe jaankari chahiye.');
   var links=[
     ['WhatsApp',wa,'WhatsApp par baat karein',1],
-    ['Call',cfg.landline,'Landline 0532-2972822',0],
+    ['Call',cfg.call||cfg.landline,(cfg.call_label||'Call karein'),0],
     ['Email','mailto:'+cfg.email,cfg.email,0],
     ['Instagram',cfg.instagram,'@prayagijanseva',0],
     ['Facebook',cfg.facebook,'@prayagijanseva',0],
@@ -28,8 +60,25 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
     ['Location',cfg.maps,'Naini, Prayagraj',0]
   ];
   $('links').innerHTML=links.map(function(l){
-    return '<a class="link-btn'+(l[3]?' wa':'')+'" href="'+l[1]+'" target="_blank" rel="noopener"><span class="ic">'+(IC[l[0]]||'')+'</span><span class="tx"><strong>'+l[0]+'</strong><span>'+l[2]+'</span></span></a>';
+    return '<a class="link-btn'+(l[3]?' wa':'')+'" data-name="'+l[0]+'" href="'+l[1]+'" target="_blank" rel="noopener"><span class="ic">'+(IC[l[0]]||'')+'</span><span class="tx"><strong>'+l[0]+'</strong><span>'+l[2]+'</span></span></a>';
   }).join('');
+  Array.prototype.forEach.call($('links').querySelectorAll('a'),function(a){
+    var t=appUrl(a.getAttribute('data-name'),a.href,navigator.userAgent);
+    if(t)wireAppTap(a,t);
+  });
+  var hrs=cfg.hours||[];
+  if(hrs.length){
+    var now=new Date(),dy=now.getDay(),mn=now.getHours()*60+now.getMinutes();
+    var isOpen=dy!==0&&((mn>=570&&mn<840)||(mn>=990&&mn<1200));
+    var hs=$('hours-status');
+    hs.textContent=isOpen?'Abhi khula hai':'Abhi band hai';
+    hs.className='hstatus '+(isOpen?'open':'closed');
+    $('hours-list').innerHTML=hrs.map(function(h){
+      return '<li class="hrow"><strong>'+esc(h.d)+'</strong><span>'+esc(h.t)+'</span></li>';
+    }).join('');
+  } else {
+    $('hours').style.display='none';
+  }
   var off=cfg.offers||[];
   if(off.length){
     $('offers-list').innerHTML=off.map(function(o){
