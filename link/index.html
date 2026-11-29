@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayagi Store &amp; Services - Links</title>
+<meta name="description" content="Prayagi Store & Services (Jan Seva Kendra, Naini, Prayagraj) ke saare links ek jagah: WhatsApp, call, email, document bhejein, offers.">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://formsubmit.co https://*.google-analytics.com https://clarity.ms https://*.clarity.ms; frame-src 'none'">
+<link rel="stylesheet" href="link.css">
+<script src="../analytics.js?v=20261103-privacyfix" defer></script>
+<script src="link.js" defer></script>
+</head>
+<body>
+<div class="bg-blob b1" aria-hidden="true"></div>
+<div class="bg-blob b2" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="hero-ring"><img class="logo" src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="132" height="132"></div>
+  <h1>Prayagi Store &amp; Services</h1>
+  <p id="tagline" class="tagline">Jan Seva Kendra (CSC) · Naini, Prayagraj</p>
+</header>
+
+<main class="wrap">
+  <nav id="links" class="links" aria-label="Shop links"></nav>
+
+  <section id="offers" class="panel offers">
+    <h2><span class="dot"></span>Aaj ke offers / सेवाएँ</h2>
+    <ul id="offers-list"></ul>
+  </section>
+
+  <section class="panel doc">
+    <h2><span class="dot"></span>Document ya sawaal bhejein</h2>
+    <p class="hint">Print, PAN, passport, voter ID, ticket ya koi aur kaam - document (PDF/फोटो) ya message yahan se bhej sakte hain.</p>
+    <form id="doc-form">
+      <label>Aapka naam *<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Mobile ya email (jawab ke liye)<input name="contact" maxlength="60" autocomplete="tel"></label>
+      <label>Kaam
+        <select name="work">
+          <option value="">Chunein</option>
+          <option>Print</option>
+          <option>PAN Card</option>
+          <option>Passport</option>
+          <option>Voter ID</option>
+          <option>IRCTC Train Ticket</option>
+          <option>Insurance</option>
+          <option>Online Form</option>
+          <option>Any Other</option>
+        </select>
+      </label>
+      <label>Message<textarea name="message" rows="3" maxlength="1000" placeholder="Kya kaam hai?"></textarea></label>
+      <label class="file-label">Document / photo (PDF, JPG, PNG - chhoti file)<input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png"></label>
+      <button type="submit">Bhejein</button>
+      <p id="doc-result" class="result" role="status"></p>
+    </form>
+  </section>
+
+  <footer>
+    <p>Landline: <a href="tel:+915322972822">0532-2972822</a> · Mon-Sat 9:30 AM-2:00 PM, 4:30 PM-8:00 PM · Sunday Closed</p>
+    <p>Shop No 2, Vinod Mehra Market, Sangam Road, Near Arail Prathmik Vidyalaya, Naini, Prayagraj 211008</p>
+    <details class="admin">
+      <summary>Shop admin</summary>
+      <p>Links ya offers badalne ke liye: Instinct ko WhatsApp par bata dein (turant badal jayega), ya <a href="https://github.com/prayagi-store-and-services/prayagi-store-and-services.github.io/edit/main/link/link-config.json">GitHub par link-config.json</a> khud edit karein.</p>
+    </details>
+  </footer>
+</main>
+</body>
+</html>
