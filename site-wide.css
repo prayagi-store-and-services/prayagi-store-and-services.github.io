@@ -1,0 +1,29 @@
+/* Wide responsive layer for the revamp. Loaded after the inline styles in index.html. */
+.cms-sec{margin:0 0 8px}
+.cms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.cms-card{border:1px solid #cfdcec;border-top:4px solid #12365c;border-radius:10px;padding:16px;background:#f7faff}
+.cms-card:nth-child(4n+2){border-top-color:#d9772b}.cms-card:nth-child(4n+3){border-top-color:#187a4c}
+.cms-card h3{font-size:18px;margin:0 0 6px;color:#12365c}.cms-card p{margin:0;color:#3b4f63;font-size:15px}
+.cms-hours{display:grid;gap:8px;margin:0}.cms-hours>div{display:flex;justify-content:space-between;gap:16px;border:1px solid #cfdcec;border-radius:10px;padding:10px 14px;background:#fff}
+.cms-hours dt{font-weight:700;color:#12365c}.cms-hours dd{margin:0;text-align:right}
+.cms-notice{border-left:4px solid #d9772b;background:#fff8f0;padding:12px 14px;margin:0 0 10px;border-radius:0 8px 8px 0}
+.cms-notice h3{font-size:18px;margin:0 0 4px}.cms-notice p{margin:0}.cms-date{font-size:13px;color:#526477}
+.cms-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cms-gallery img{width:100%;height:auto;border-radius:10px;display:block;object-fit:cover}.cms-gallery figcaption{font-size:13px;color:#526477}
+.cms-social{display:flex;flex-wrap:wrap;gap:10px}
+.cms-social-link{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#12365c;color:#fff;text-decoration:none;font-weight:600}
+.cms-social-link:hover{background:#0b2a4a}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9772b;outline-offset:2px}
+#netra-consent{padding:8px 12px!important;gap:6px 10px!important;font-size:12px!important;line-height:1.35!important}
+#netra-consent span{max-width:none!important}
+#netra-consent button{min-height:40px!important;padding:6px 14px!important;font-size:13px!important}
+@media(min-width:900px){
+  main.file-card{width:min(1180px,100%)!important;padding:20px 48px 32px!important}
+  .file-header{flex-direction:row;align-items:baseline;gap:18px;flex-wrap:wrap}
+  .section-nav{position:sticky;top:0;background:#fff;z-index:20;justify-content:flex-start}
+  .hero{grid-template-columns:1.1fr 1fr;padding:40px 0 16px}
+  .hero-copy h2{font-size:40px}
+  #cms-root{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  #cms-root #cms-services,#cms-root #cms-gallery{grid-column:1/-1}
+}
+#cms-hours{order:1}#cms-social{order:2}#cms-services{order:3}#cms-gallery{order:4}

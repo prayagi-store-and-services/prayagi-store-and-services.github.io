@@ -28,6 +28,7 @@ var P = PropertiesService.getScriptProperties();
 
 function doGet(e) {
   var a = e && e.parameter && e.parameter.action;
+  if (a === 'content') { try { return out_(contentPublic_()); } catch (x) { return out_({ ok: false, error: 'Unavailable' }); } }
   if (a === 'availability') { try { return out_(availability_()); } catch (x) { return out_({ ok: false, error: 'Unavailable' }); } }
   return out_({ ok: true, service: 'prayagi-staff' });
 }
@@ -86,6 +87,10 @@ function doPost(e) {
       case 'unlock': return out_(admin_(s) || unlock_(b, s));
       case 'listClosures': return out_(listClosures_());
       case 'addClosure': return out_(admin_(s) || addClosure_(b));
+      case 'contentList': return out_(admin_(s) || contentList_());
+      case 'contentSave': return out_(admin_(s) || contentSave_(b, s));
+      case 'contentSetStatus': return out_(admin_(s) || contentSetStatus_(b, s));
+      case 'contentDelete': return out_(admin_(s) || contentDelete_(b, s));
     }
     return out_({ ok: false, error: 'Unknown action.' });
   } catch (err) {
@@ -206,7 +211,7 @@ function sheet_(name) {
   var sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
-    var heads = { Customers: ['mobile', 'name', 'status', 'created', 'lockuntil'], Audit: ['time', 'actor', 'action', 'target'], Unlocks: ['id', 'target', 'requestedBy', 'time', 'status'], Staff: ['email', 'name', 'status', 'added', 'mobile', 'pwsalt', 'pwhash', 'invitehash', 'inviteexp', 'fails', 'lockuntil'], Appointments: ['id', 'name', 'mobile', 'service', 'date', 'time', 'emergency', 'status', 'note', 'by', 'created'], Closures: ['date', 'reason'] };
+    var heads = { Customers: ['mobile', 'name', 'status', 'created', 'lockuntil'], Audit: ['time', 'actor', 'action', 'target'], Unlocks: ['id', 'target', 'requestedBy', 'time', 'status'], Staff: ['email', 'name', 'status', 'added', 'mobile', 'pwsalt', 'pwhash', 'invitehash', 'inviteexp', 'fails', 'lockuntil'], Appointments: ['id', 'name', 'mobile', 'service', 'date', 'time', 'emergency', 'status', 'note', 'by', 'created'], Closures: ['date', 'reason'], Content: ['id', 'kind', 'data', 'status', 'updated', 'by'] };
     sh.appendRow(heads[name]);
     if (name === 'Appointments') sh.getRange('E:F').setNumberFormat('@');   // keep date and time as plain text
     if (name === 'Closures') sh.getRange('A:A').setNumberFormat('@');

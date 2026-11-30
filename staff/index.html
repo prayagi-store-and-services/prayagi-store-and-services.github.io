@@ -102,6 +102,16 @@
       <button type="submit">Add closed day</button>
     </form>
     <div id="closelist"></div>
+    <h2>Website content / वेबसाइट सामग्री</h2>
+    <p>Add or edit items as drafts, check the preview, then Publish. Only published items appear on the public site (within about 5 minutes).</p>
+    <form id="cform">
+      <label>Type <select id="ck"><option value="service">Service / सेवा</option><option value="notice">Notice / सूचना</option><option value="hours">Opening hours / समय</option><option value="social">Social link</option><option value="gallery">Gallery photo</option><option value="hero">Homepage heading (hero)</option><option value="info">Address / contact</option></select></label>
+      <div id="cfields"></div>
+      <button type="submit" id="csave">Save as draft</button> <button type="button" id="ccancel" class="sec">Clear</button>
+    </form>
+    <p id="cmsg" role="status"></p>
+    <div id="cpreview" aria-live="polite"></div>
+    <div id="clist"></div>
   </section>
 </section>
 </main>

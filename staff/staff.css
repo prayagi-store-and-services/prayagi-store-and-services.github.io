@@ -12,3 +12,7 @@ button.sec{background:#555}
 .card{background:#fff;border:1px solid #cdd;border-radius:10px;padding:10px;margin:8px 0}
 .card b{display:block}
 @media (prefers-color-scheme:dark){body{background:#101814;color:#e7f2ea}input{background:#1b2a21;color:#e7f2ea;border-color:#456}.card{background:#17231c;border-color:#345}.hint{color:#9bb}.warn{color:#222}}
+
+select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #9bb;border-radius:8px;margin-top:4px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#dde;font-size:.8rem}.pill.pub{background:#cfe9d8}
+#cpreview{border:2px dashed #1b7f4b;border-radius:8px;padding:10px;margin:8px 0}

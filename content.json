@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "source": "fallback",
+  "hero": null,
+  "info": null,
+  "services": [
+    {"id":"s1","order":1,"title":"PAN कार्ड","text":"नया PAN और सुधार के आवेदन में सहायता।"},
+    {"id":"s2","order":2,"title":"रेल टिकट","text":"CSC के माध्यम से रेल टिकट बुकिंग।"},
+    {"id":"s3","order":3,"title":"बीमा","text":"बीमा से जुड़ी जानकारी और आवेदन में सहायता।"},
+    {"id":"s4","order":4,"title":"आयुष्मान सहायता","text":"आयुष्मान से जुड़े काम में मार्गदर्शन।"},
+    {"id":"s5","order":5,"title":"पासपोर्ट आवेदन सहायता","text":"पासपोर्ट आवेदन भरने और दस्तावेज़ समझने में मदद।"},
+    {"id":"s6","order":6,"title":"प्रमाण पत्र","text":"जाति, आय और निवास प्रमाण पत्र के आवेदन में सहायता।"},
+    {"id":"s7","order":7,"title":"PUC और RTO","text":"वाहन प्रदूषण (PUC), ड्राइविंग लाइसेंस और RTO संबंधी सहायता।"},
+    {"id":"s8","order":8,"title":"Print out और Consulting","text":"प्रिंट आउट और ज़रूरी कामों पर सलाह।"}
+  ],
+  "notices": [],
+  "hours": [
+    {"id":"h1","order":1,"label":"सोमवार से शनिवार","text":"सुबह 9:30 - दोपहर 2:00 और शाम 4:30 - रात 8:00"},
+    {"id":"h2","order":2,"label":"रविवार","text":"बंद"}
+  ],
+  "social": [
+    {"id":"f1","platform":"facebook","label":"Facebook","url":"https://www.facebook.com/share/1C2ZaFy9uY/"},
+    {"id":"f2","platform":"instagram","label":"Instagram","url":"https://www.instagram.com/prayagijanseva/"},
+    {"id":"f3","platform":"youtube","label":"YouTube","url":"https://www.youtube.com/@Prayagijanseva"}
+  ],
+  "gallery": []
+}

@@ -23,7 +23,7 @@
   }
   function showLogin() { token = ''; sessionStorage.removeItem('pt'); $('app').hidden = true; $('login').hidden = false; }
 
-  function refresh() {
+  var refresh = function () {
     call({ action: 'listAppointments' }).then(function (r) {
       if (r.relogin) return showLogin();
       var box = $('list'); box.textContent = '';
@@ -72,6 +72,61 @@
         (r.closures || []).forEach(function (x) { box.appendChild(el('p', x.date + (x.reason ? ' - ' + x.reason : ''))); });
       });
     }
+  }
+
+
+  // ---- Website content editor (admin only; every write is checked again on the server) ----
+  var FIELDS = {
+    service: [['title', 'Service name', 80], ['text', 'Short description', 300, 1], ['order', 'Order (number)', 3]],
+    notice: [['title', 'Title', 100], ['text', 'Details', 600, 1], ['date', 'Date (YYYY-MM-DD, optional)', 10], ['until', 'Show until (YYYY-MM-DD, optional)', 10]],
+    hours: [['label', 'Days / label', 60], ['text', 'Times', 200], ['order', 'Order (number)', 3]],
+    social: [['platform', 'Platform (facebook, instagram, youtube, x, telegram, threads)', 20], ['url', 'Link (https://...)', 500], ['label', 'Button text', 40]],
+    gallery: [['image', 'Image path (assets/gallery/name.jpg) or https:// link', 300], ['alt', 'Describe the photo (required)', 160], ['caption', 'Caption (optional)', 160]],
+    hero: [['headline', 'Headline', 120], ['text', 'Sub text', 300, 1], ['ctaText', 'Button text', 40], ['ctaLink', 'Button link (#services or https://)', 200], ['image', 'Image path assets/... (optional)', 200], ['imageAlt', 'Image description (required with image)', 160]],
+    info: [['address', 'Address', 200], ['landline', 'Landline', 20], ['email', 'Email', 80], ['mapUrl', 'Map link (https://)', 300]]
+  };
+  var editId = '';
+  function buildFields(data) {
+    var box = $('cfields'); box.textContent = '';
+    (FIELDS[$('ck').value] || []).forEach(function (f) {
+      var l = el('label', f[1] + ' '), i = el(f[3] ? 'textarea' : 'input'); i.id = 'cf_' + f[0]; i.maxLength = f[2]; if (f[3]) i.rows = 3;
+      i.value = (data && data[f[0]] != null) ? data[f[0]] : ''; l.appendChild(i); box.appendChild(l);
+    });
+  }
+  function readData() { var d = {}; (FIELDS[$('ck').value] || []).forEach(function (f) { d[f[0]] = $('cf_' + f[0]).value; }); return d; }
+  function preview(kind, d) {
+    var b = $('cpreview'); b.textContent = '';
+    b.appendChild(el('b', 'Preview (' + kind + ')'));
+    Object.keys(d).forEach(function (k) { if (d[k] !== '' && d[k] != null) b.appendChild(el('p', k + ': ' + d[k])); });
+  }
+  function loadContent() {
+    call({ action: 'contentList' }).then(function (r) {
+      var box = $('clist'); box.textContent = '';
+      if (!r.ok) { box.appendChild(el('p', r.error)); return; }
+      if (!r.items.length) box.appendChild(el('p', 'No content items yet. The public site shows its built-in default content.'));
+      r.items.forEach(function (it) {
+        var c = el('div', '', 'card'), pub = it.status === 'published';
+        c.appendChild(el('b', it.kind + ': ' + (it.data.title || it.data.label || it.data.headline || it.data.platform || it.data.alt || it.id) + ' '));
+        c.appendChild(el('span', pub ? 'Published' : 'Draft', 'pill' + (pub ? ' pub' : '')));
+        var ed = el('button', 'Edit', 'sec'); ed.onclick = function () { editId = it.id; $('ck').value = it.kind; buildFields(it.data); preview(it.kind, it.data); $('cmsg').textContent = 'Editing. Save as draft keeps the current published state.'; };
+        var pb = el('button', pub ? 'Unpublish' : 'Publish', 'sec'); pb.onclick = function () { call({ action: 'contentSetStatus', id: it.id, status: pub ? 'draft' : 'published' }).then(function (x) { $('cmsg').textContent = x.ok ? (pub ? 'Unpublished.' : 'Published.') : x.error; loadContent(); }); };
+        var dl = el('button', 'Delete', 'sec'); dl.onclick = function () { if (confirm('Delete this item permanently?')) call({ action: 'contentDelete', id: it.id }).then(function (x) { $('cmsg').textContent = x.ok ? 'Deleted.' : x.error; loadContent(); }); };
+        c.appendChild(ed); c.appendChild(pb); c.appendChild(dl); box.appendChild(c);
+      });
+    });
+  }
+  if ($('cform')) {
+    buildFields(); $('ck').onchange = function () { editId = ''; buildFields(); $('cpreview').textContent = ''; };
+    $('ccancel').onclick = function () { editId = ''; buildFields(); $('cpreview').textContent = ''; $('cmsg').textContent = ''; };
+    $('cform').onsubmit = function (e) {
+      e.preventDefault(); var kind = $('ck').value, d = readData();
+      call({ action: 'contentSave', id: editId, kind: kind, data: d }).then(function (r) {
+        if (r.relogin) return showLogin();
+        $('cmsg').textContent = r.ok ? 'Saved as ' + r.status + '. Use Publish in the list to put it on the site.' : r.error;
+        if (r.ok) { preview(kind, d); editId = ''; buildFields(); loadContent(); }
+      });
+    };
+    var _ref = refresh; refresh = function () { _ref(); if (!$('admin').hidden) loadContent(); };
   }
 
   if (!BACKEND) $('unavail').hidden = false;
