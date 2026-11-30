@@ -11,3 +11,4 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/analytics-consent.test.cjs analytics.js
+      - run: node tests/clarity-enabled.test.cjs analytics.js

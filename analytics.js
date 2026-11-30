@@ -1,18 +1,18 @@
 /* Netra analytics consent gate (GA4 + Microsoft Clarity).
    Loads NOTHING until the visitor taps Accept. The choice is remembered on this
    device (localStorage "netra_analytics_consent" = "yes" | "no"); choosing
-   "No thanks" loads nothing, ever. Clarity runs with strict masking; form fields
-   carry data-clarity-mask. Clarity is fail-closed (disabled) pending exclusion validation. */
+   "No thanks" loads nothing, ever. Clarity runs only after Accept, only when a
+   shop project id is set below, and every form field (including fields added later)
+   carries data-clarity-mask. An empty id keeps Clarity fully off (fail closed). */
 (function () {
   "use strict";
 
   /* ---- configuration (same values on every Netra site) ---- */
   var GA4_MEASUREMENT_ID = "G-G0LT31839L";
-  var CLARITY_PROJECT_ID = "z7sg7c01gf";
-
-  // Fail closed on every page, including forms inserted later.
-  // Re-enable only after a reviewed page-level recording-exclusion design.
-  var CLARITY_ENABLED = false;
+  // Shop-only Clarity project id. Leave "" until the shop project exists; empty = off.
+  // (The old shared Netra project id is intentionally not used on this site.)
+  var CLARITY_PROJECT_ID = "";
+  var CLARITY_ENABLED = /^[a-z0-9]{8,12}$/.test(CLARITY_PROJECT_ID);
   var PRIVACY_URL = "https://prayagi-store-and-services.github.io/netra-eco/legal/data-safety.html";
 
   var KEY = "netra_analytics_consent";
@@ -32,9 +32,10 @@
     window.gtag("js", new Date());
     window.gtag("config", GA4_MEASUREMENT_ID, { anonymize_ip: true });
 
-    // No Clarity request, queue or recording while the exclusion gate is unverified.
+    // No Clarity request, queue or recording without a shop project id.
     if (!CLARITY_ENABLED) return;
-    /* Microsoft Clarity (strict masking is set in the project dashboard) */
+    /* Microsoft Clarity: masking is applied in the page and also set in the project dashboard */
+    watchForms();
     window.clarity = window.clarity || function () {
       (window.clarity.q = window.clarity.q || []).push(arguments);
     };
@@ -49,6 +50,12 @@
     for (var i = 0; i < fields.length; i++) {
       fields[i].setAttribute("data-clarity-mask", "true");
     }
+  }
+
+  // Mask forms inserted after load too (booking, inquiry, etc.).
+  function watchForms() {
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    new MutationObserver(maskForms).observe(document.body, { childList: true, subtree: true });
   }
 
   function banner() {
@@ -66,12 +73,11 @@
     var text = document.createElement("span");
     text.style.cssText = "max-width:62ch;display:inline-block";
     text.textContent =
-      "With your OK, this site uses Google Analytics 4 to understand visits. " +
-      "Microsoft Clarity recording is currently disabled. " +
-      "They load only after you accept. ";
+      "आपकी अनुमति से यह साइट Google Analytics और Microsoft Clarity (क्लिक और स्क्रॉल का रिकॉर्ड) चलाती है। " +
+      "फ़ॉर्म में भरी जानकारी छिपी रहती है। अनुमति देने पर ही ये चलते हैं। ";
     var link = document.createElement("a");
     link.href = PRIVACY_URL;
-    link.textContent = "How Netra uses data";
+    link.textContent = "डेटा कैसे उपयोग होता है";
     link.style.cssText = "color:#7fd6a8";
     text.appendChild(link);
     function btn(label, primary) {
@@ -87,6 +93,7 @@
       return b;
     }
     var yes = btn("Accept", true);
+    yes.setAttribute("aria-label", "अनुमति दें (Accept)");
     var no = btn("No thanks", false);
     yes.addEventListener("click", function () {
       try { localStorage.setItem(KEY, "yes"); } catch (e) {}
