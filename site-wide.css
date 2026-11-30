@@ -46,3 +46,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,s
   #cms-hours{order:1}#cms-services{order:2}#cms-updates{order:3}#cms-social{order:3}#cms-gallery{order:4}
 }
 @media(min-width:900px){.section-nav{overflow:visible;flex-wrap:wrap;row-gap:4px}}
+
+/* Simplified hierarchy: compact header + nav, one cover visual, slim CTA strip */
+main.file-card{display:flex;flex-direction:column}
+.file-header{order:-4;flex-direction:row!important;align-items:center;gap:12px!important;padding:8px 0;flex-wrap:nowrap!important}
+.section-nav{order:-3}.cover-banner{order:-2}.brand-logo{display:none!important}
+.hdr-logo{width:44px;height:44px;border-radius:50%;flex:none}.hdr-text{min-width:0}
+.hdr-text .file-title{font-size:20px!important;margin:0!important;line-height:1.2}.hdr-text .file-fact{margin:0!important;font-size:13px}
+.section-nav{flex-wrap:wrap!important;overflow:visible!important;gap:6px 8px!important;padding:6px 0}
+.section-nav a{min-height:40px!important;padding:0 12px;font-size:13px!important}
+.hero-art{display:none!important}.hero{grid-template-columns:1fr!important;padding:18px 22px!important;margin-top:8px!important;border-radius:14px}
+.hero-copy h2{font-size:26px!important;margin:6px 0!important}.hero-copy p{margin-bottom:12px!important}
+.cover-banner img{max-height:420px;object-fit:cover}
+@media(min-width:900px){.section-nav{position:sticky;top:0;background:#fff;z-index:20}.cover-banner img{max-height:340px}}
