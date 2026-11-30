@@ -32,7 +32,7 @@
     }
     if (d.services && d.services.length) {
       var sv = section('cms-services', 'हमारी मुख्य सेवाएँ'), g = el('div', '', 'cms-grid');
-      d.services.forEach(function (s) { var c = el('article', '', 'cms-card'); c.appendChild(el('h3', s.title)); c.appendChild(el('p', s.text)); g.appendChild(c); });
+      d.services.forEach(function (s) { var c = el('article', '', 'cms-card'); var ic = el('span', (s.title || '').charAt(0), 'cms-icon'); ic.setAttribute('aria-hidden', 'true'); c.appendChild(ic); c.appendChild(el('h3', s.title)); c.appendChild(el('p', s.text)); g.appendChild(c); });
       sv.appendChild(g); root.appendChild(sv);
     }
     var nbox = document.getElementById('cms-notices');
@@ -55,13 +55,18 @@
       });
       gs.appendChild(gg); root.appendChild(gs);
     }
+    var up = section('cms-updates', 'ताज़ा अपडेट / सूचना'), ul = el('div', '', 'cms-updates');
+    if (d.notices && d.notices.length) d.notices.slice(0, 3).forEach(function (n) { var r = el('div', '', 'cms-upd'); r.appendChild(el('b', n.title)); if (n.date) r.appendChild(el('span', ' · ' + n.date)); ul.appendChild(r); });
+    else ul.appendChild(el('p', 'अभी कोई नई सूचना नहीं।'));
+    up.appendChild(ul); var more = el('a', 'सभी अपडेट देखें →', 'file-link'); more.setAttribute('href', '#updates'); up.appendChild(more); root.appendChild(up);
     if (d.social && d.social.length) {
-      var so = section('cms-social', 'हमसे जुड़ें'), row = el('div', '', 'cms-social');
+      var so = section('cms-social', 'सोशल मीडिया'), row = el('div', '', 'cms-social');
       d.social.forEach(function (s) {
         var u = safeUrl(s.url); if (!u) return;
-        var a = el('a', s.label || s.platform, 'cms-social-link'); a.setAttribute('href', u); a.setAttribute('rel', 'noopener noreferrer'); a.setAttribute('target', '_blank'); row.appendChild(a);
+        var a = el('a', '', 'cms-social-card'); a.setAttribute('href', u); a.setAttribute('rel', 'noopener noreferrer'); a.setAttribute('target', '_blank');
+        a.appendChild(el('b', s.label || s.platform)); a.appendChild(el('span', 'प्रोफ़ाइल खोलें →')); row.appendChild(a);
       });
-      so.appendChild(row); root.appendChild(so);
+      so.appendChild(row); so.appendChild(el('p', 'यह आधिकारिक प्रोफ़ाइल का लिंक है। ताज़ा पोस्ट वहीं देखें।', 'file-caption')); root.appendChild(so);
     }
     root.setAttribute('data-source', live ? 'live' : 'fallback');
   }

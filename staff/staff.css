@@ -16,3 +16,4 @@ button.sec{background:#555}
 select,textarea{display:block;width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #9bb;border-radius:8px;margin-top:4px}
 .pill{display:inline-block;padding:2px 8px;border-radius:99px;background:#dde;font-size:.8rem}.pill.pub{background:#cfe9d8}
 #cpreview{border:2px dashed #1b7f4b;border-radius:8px;padding:10px;margin:8px 0}
+#cpreview:empty{display:none}
