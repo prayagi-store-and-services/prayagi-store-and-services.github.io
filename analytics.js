@@ -11,7 +11,7 @@
   var GA4_MEASUREMENT_ID = "G-G0LT31839L";
   // Shop-only Clarity project id. Leave "" until the shop project exists; empty = off.
   // (The old shared Netra project id is intentionally not used on this site.)
-  var CLARITY_PROJECT_ID = "";
+  var CLARITY_PROJECT_ID = "zlppr8f4nv";
   var CLARITY_ENABLED = /^[a-z0-9]{8,12}$/.test(CLARITY_PROJECT_ID);
   var PRIVACY_URL = "https://prayagi-store-and-services.github.io/netra-eco/legal/data-safety.html";
 
