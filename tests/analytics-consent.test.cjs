@@ -12,12 +12,12 @@ function scenario(saved, action){
  if(action) findText(nodes[0],action).click();
  return {requests,nodes,window};
 }
-for(const [saved,action,count] of [[null,null,0],['no',null,0],[null,'No thanks',0],[null,'Accept',1],['yes',null,1]]){
+for(const [saved,action,count] of [[null,null,0],['no',null,0],[null,'No thanks',0],[null,'Accept',2],['yes',null,2]]){
  const r=scenario(saved,action);
  assert.equal(r.requests.length,count);
- assert(!r.requests.some(u=>/clarity/.test(u)));
- assert.equal(r.window.clarity,undefined);
+ assert.equal(r.requests.filter(u=>/clarity/.test(u)).length,count?1:0);
+ if(!count)assert.equal(r.window.clarity,undefined);
  if(count)assert(r.requests[0].startsWith('https://www.googletagmanager.com/gtag/js?id=G-'));
  if(r.nodes.length)assert.equal(r.nodes[0].children[0].children[0].href,'https://prayagi-store-and-services.github.io/netra-eco/legal/data-safety.html');
 }
-console.log('PASS fresh/accept/decline/returning consent, absolute privacy URL, no Clarity on any page (including future forms)');
+console.log('PASS fresh/accept/decline/returning consent, absolute privacy URL, Clarity only after consent');

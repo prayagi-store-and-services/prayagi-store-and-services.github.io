@@ -16,5 +16,8 @@ jobs:
       - run: node tests/availability.test.js
       - run: node tests/csp-booking.test.js
       - run: node tests/link-page.test.js
-      - run: node -e "const fs=require('fs');new Function(fs.readFileSync('apps-script/Code.gs','utf8')+fs.readFileSync('apps-script/Availability.gs','utf8'))"
+      - run: node tests/content.test.js
+      - run: node -e "const fs=require('fs');new Function(fs.readFileSync('apps-script/Code.gs','utf8')+fs.readFileSync('apps-script/Availability.gs','utf8')+fs.readFileSync('apps-script/Content.gs','utf8'))"
       - run: node --check calendar.js
+      - run: node --check site-content.js
+      - run: node --check staff/staff.js
