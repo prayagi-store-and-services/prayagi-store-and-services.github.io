@@ -14,13 +14,13 @@ assert(html.includes('src="link.js"'), 'page script included');
 assert(/connect-src[^;]*https:\/\/formsubmit\.co/.test(html), 'CSP allows the form endpoint');
 assert(/frame-src 'none'/.test(html), 'no frames');
 
-for (const k of ['whatsapp', 'email', 'landline', 'call', 'call_label', 'instagram', 'facebook', 'website', 'maps', 'offers', 'hours']) {
+for (const k of ['whatsapp', 'email', 'call', 'call_label', 'instagram', 'facebook', 'website', 'maps', 'offers', 'hours']) {
   assert(k in cfg, 'config key missing: ' + k);
 }
 assert(/^91\d{10}$/.test(cfg.whatsapp), 'whatsapp in config is international format, digits only');
-assert(cfg.landline === 'tel:+915322972822', 'landline unchanged');
+assert(!('landline' in cfg), 'landline key removed (owner instruction 2 Dec 18:16)');
 // Owner instruction 29 Nov 13:29: Call button on /link/ uses his mobile; timings shown on the page.
-// The landline-only rule keeps applying to the HOMEPAGE only (homepage-contact.test.js owns that).
+// Owner instruction 2 Dec 18:16: landline removed everywhere, mobile 9235939809 replaces it (homepage included).
 assert(cfg.call === 'tel:+919235939809', 'call button uses owner mobile per his 13:29 instruction');
 assert(Array.isArray(cfg.hours) && cfg.hours.length === 2, 'shop hours present');
 assert(/Closed|बंद/.test(cfg.hours[1].t), 'Sunday closed shown');
@@ -48,7 +48,7 @@ assert(appUrl('Location', mapW, AND).includes('package=com.google.android.apps.m
 assert(appUrl('Location', mapW, IOS) === null, 'ios location stays web (maps web offers app open)');
 assert(appUrl('Instagram', igW, WIN) === null, 'desktop stays web');
 assert(appUrl('WhatsApp', 'https://wa.me/x', AND) === null, 'wa.me already opens the WhatsApp app');
-assert(appUrl('Call', cfg.landline, AND) === null, 'tel: opens the dialer natively');
+assert(appUrl('Call', cfg.call, AND) === null, 'tel: opens the dialer natively');
 assert(appUrl('Email', 'mailto:' + cfg.email, IOS) === null, 'mailto: opens the mail app natively');
 assert(js.includes('visibilitychange'), 'fallback timer cancelled when the app opens');
 console.log('app deep links ok');
