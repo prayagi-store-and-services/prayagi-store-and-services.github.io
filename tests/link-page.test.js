@@ -14,7 +14,7 @@ assert(html.includes('src="link.js"'), 'page script included');
 assert(/connect-src[^;]*https:\/\/formsubmit\.co/.test(html), 'CSP allows the form endpoint');
 assert(/frame-src 'none'/.test(html), 'no frames');
 
-for (const k of ['whatsapp', 'email', 'call', 'call_label', 'instagram', 'facebook', 'website', 'maps', 'offers', 'hours']) {
+for (const k of ['whatsapp', 'email', 'call', 'call_label', 'instagram', 'facebook', 'x', 'youtube', 'review', 'website', 'maps', 'offers', 'hours']) {
   assert(k in cfg, 'config key missing: ' + k);
 }
 assert(/^91\d{10}$/.test(cfg.whatsapp), 'whatsapp in config is international format, digits only');
@@ -38,9 +38,17 @@ console.log('link-page ok');
 const { appUrl, shopStatus } = require(process.cwd() + '/link/link.js');
 const AND = 'Mozilla/5.0 (Linux; Android 13)', IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)', WIN = 'Mozilla/5.0 (Windows NT 10.0)';
 const igW = cfg.instagram, fbW = cfg.facebook, mapW = cfg.maps;
-assert(appUrl('Instagram', igW, AND).startsWith('intent://user?username=prayagijanseva#Intent;scheme=instagram;package=com.instagram.android;'), 'android instagram intent');
+// Owner 11 Dec 2026 12:54-12:59 (WhatsApp): new business handles, same on every page.
+assert(cfg.instagram === 'https://www.instagram.com/prayagidigital/', 'link page Instagram uses @prayagidigital');
+assert(cfg.facebook === 'https://www.facebook.com/prayagidigital/', 'link page Facebook uses @prayagidigital');
+assert(cfg.x === 'https://x.com/prayagidigital', 'link page X uses @prayagidigital');
+assert(cfg.youtube === 'https://www.youtube.com/@prayagidigital', 'link page YouTube uses @prayagidigital');
+assert(cfg.review === 'https://g.page/r/Cb-auT1nZLC5EBM/review', 'link page carries the Google review link');
+assert(/\['X \(Twitter\)',cfg\.x/.test(js) && /\['YouTube',cfg\.youtube/.test(js) && /\['Google review',cfg\.review/.test(js), 'X, YouTube and Google review buttons rendered');
+assert(!/instagram\.com\/prayagijanseva|facebook\.com\/prayagijanseva/.test(JSON.stringify(cfg)), 'no stale @prayagijanseva social handle left in link config');
+assert(appUrl('Instagram', igW, AND).startsWith('intent://user?username=prayagidigital#Intent;scheme=instagram;package=com.instagram.android;'), 'android instagram intent');
 assert(appUrl('Instagram', igW, AND).includes('browser_fallback_url=' + encodeURIComponent(igW)), 'android instagram web fallback');
-assert(appUrl('Instagram', igW, IOS) === 'instagram://user?username=prayagijanseva', 'ios instagram scheme');
+assert(appUrl('Instagram', igW, IOS) === 'instagram://user?username=prayagidigital', 'ios instagram scheme');
 assert(appUrl('Facebook', fbW, AND).startsWith('intent://facewebmodal/f?href='), 'android facebook facewebmodal');
 assert(appUrl('Facebook', fbW, AND).includes('package=com.facebook.katana'), 'android facebook package');
 assert(appUrl('Facebook', fbW, IOS) === 'fb://facewebmodal/f?href=' + encodeURIComponent(fbW), 'ios facebook facewebmodal');

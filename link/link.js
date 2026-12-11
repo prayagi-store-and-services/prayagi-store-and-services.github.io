@@ -43,7 +43,7 @@ function appUrl(name,web,ua){
   ua=ua||'';var enc=encodeURIComponent(web);
   var android=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua);
   if(name==='Instagram'){
-    var u=(web.match(/instagram\.com\/([^\/?#]+)/)||[])[1]||'prayagijanseva';
+    var u=(web.match(/instagram\.com\/([^\/?#]+)/)||[])[1]||'prayagidigital';
     if(android)return 'intent://user?username='+u+'#Intent;scheme=instagram;package=com.instagram.android;S.browser_fallback_url='+enc+';end';
     if(ios)return 'instagram://user?username='+u;
   }
@@ -75,7 +75,10 @@ Email:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2
 Instagram:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.7 0 3 0 4.1.1 1.1.1 1.9.2 2.6.5.7.3 1.3.6 1.9 1.2.5.6.9 1.2 1.2 1.9.3.7.4 1.5.5 2.6.1 1.1.1 1.4.1 4.1s0 3-.1 4.1c-.1 1.1-.2 1.9-.5 2.6a5.2 5.2 0 0 1-3.1 3.1c-.7.3-1.5.4-2.6.5-1.1.1-1.4.1-4.1.1s-3 0-4.1-.1c-1.1-.1-1.9-.2-2.6-.5a5.2 5.2 0 0 1-3.1-3.1c-.3-.7-.4-1.5-.5-2.6C2 15 2 14.7 2 12s0-3 .1-4.1c.1-1.1.2-1.9.5-2.6.3-.7.6-1.3 1.2-1.9.6-.5 1.2-.9 1.9-1.2.7-.3 1.5-.4 2.6-.5C9 2 9.3 2 12 2zm0 1.8c-2.7 0-3 0-4 .1-1 .1-1.5.2-1.9.3-.5.2-.8.4-1.2.8-.4.4-.6.7-.8 1.2-.1.4-.2.9-.3 1.9-.1 1-.1 1.3-.1 4s0 3 .1 4c.1 1 .2 1.5.3 1.9.2.5.4.8.8 1.2.4.4.7.6 1.2.8.4.1.9.2 1.9.3 1 .1 1.3.1 4 .1s3 0 4-.1c1-.1 1.5-.2 1.9-.3.5-.2.8-.4 1.2-.8.4-.4.6-.7.8-1.2.1-.4.2-.9.3-1.9.1-1 .1-1.3.1-4s0-3-.1-4c-.1-1-.2-1.5-.3-1.9-.2-.5-.4-.8-.8-1.2a2.9 2.9 0 0 0-1.2-.8c-.4-.1-.9-.2-1.9-.3-1-.1-1.3-.1-4-.1zm0 3.1a5.1 5.1 0 1 1 0 10.2 5.1 5.1 0 0 1 0-10.2zm0 8.4a3.3 3.3 0 1 0 0-6.6 3.3 3.3 0 0 0 0 6.6zm6.5-8.6a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0z"/></svg>',
 Facebook:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-8h2.7l.4-3.2h-3.1V7.7c0-.9.3-1.6 1.7-1.6h1.5V3.2c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.7H7.8V13h2.7v8h3z"/></svg>',
 Website:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm7.9 9h-3a15.6 15.6 0 0 0-1.3-5.4A8 8 0 0 1 19.9 11zM12 4.1c.8 1.1 1.7 3.1 1.9 6.9h-3.8c.2-3.8 1.1-5.8 1.9-6.9zM8.4 5.6A15.6 15.6 0 0 0 7.1 11h-3a8 8 0 0 1 4.3-5.4zM4.1 13h3c.2 2.4.7 4.2 1.3 5.4A8 8 0 0 1 4.1 13zM12 19.9c-.8-1.1-1.7-3.1-1.9-6.9h3.8c-.2 3.8-1.1 5.8-1.9 6.9zm3.6-1.5c.6-1.2 1.1-3 1.3-5.4h3a8 8 0 0 1-4.3 5.4z"/></svg>',
-Location:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>'
+Location:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
+'X (Twitter)':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.1L4.7 21H1.5l7.5-8.6L1.1 3h6.6l4.5 5.6L17.5 3zm-1.1 16.1h1.8L7.7 4.8H5.8l10.6 14.3z"/></svg>',
+YouTube:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.4 4.1 12 4.1 12 4.1s-4.4 0-6.8.2c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2.2 8.8 2.2 10.5v1.6c0 1.6.2 3.3.2 3.3s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.2 6.6.2 6.6.2s4.4 0 6.8-.2c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.3v-1.6c0-1.7-.2-3.3-.2-3.3zM10 14.6V8.9l5.3 2.9-5.3 2.8z"/></svg>',
+'Google review':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>'
 };
 
 fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(cfg){
@@ -86,13 +89,16 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
     ['WhatsApp',wa,'WhatsApp par baat karein',1],
     ['Call',cfg.call||cfg.landline,(cfg.call_label||'Call karein'),0],
     ['Email','mailto:'+cfg.email,cfg.email,0],
-    ['Instagram',cfg.instagram,'@prayagijanseva',0],
-    ['Facebook',cfg.facebook,'@prayagijanseva',0],
+    ['Instagram',cfg.instagram,'@prayagidigital',0],
+    ['Facebook',cfg.facebook,'@prayagidigital',0],
+    ['X (Twitter)',cfg.x,'@prayagidigital',0],
+    ['YouTube',cfg.youtube,'@prayagidigital',0],
+    ['Google review',cfg.review,'Samiksha likhein',0,'full'],
     ['Website',cfg.website,'Poori jaankari',0],
     ['Location',cfg.maps,'Naini, Prayagraj',0]
-  ];
+  ].filter(function(l){return !!l[1]});
   $('links').innerHTML=links.map(function(l){
-    return '<a class="link-btn'+(l[3]?' wa':'')+'" data-name="'+l[0]+'" href="'+l[1]+'" target="_blank" rel="noopener"><span class="ic">'+(IC[l[0]]||'')+'</span><span class="tx"><strong>'+l[0]+'</strong><span>'+l[2]+'</span></span></a>';
+    return '<a class="link-btn'+(l[3]?' wa':'')+(l[4]?' '+l[4]:'')+'" data-name="'+l[0]+'" href="'+l[1]+'" target="_blank" rel="noopener"><span class="ic">'+(IC[l[0]]||'')+'</span><span class="tx"><strong>'+l[0]+'</strong><span>'+l[2]+'</span></span></a>';
   }).join('');
   Array.prototype.forEach.call($('links').querySelectorAll('a'),function(a){
     var t=appUrl(a.getAttribute('data-name'),a.href,navigator.userAgent);
