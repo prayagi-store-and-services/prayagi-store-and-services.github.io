@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src https://maps.google.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src https://maps.google.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CM कमल योजना 2026 | मुख्यमंत्री कर्मशील आत्मनिर्भर महिला लाभ योजना | ₹20,000 सहायता</title>
@@ -140,6 +140,28 @@ ol.steps li:not(:last-child):after{content:"";position:absolute;left:18px;top:42
   .cta{width:100%}
   h1{font-size:26px}
 }
+.live-state{display:inline-flex;align-items:center;gap:8px;background:#eaf6ee;color:#14532d;border:1px solid #b9dfc6;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:700;margin:0 0 14px;line-height:1.4}
+.live-state:before{content:"";flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#187a4c;box-shadow:0 0 0 3px rgba(24,122,76,.18)}
+.tgrid{display:grid;gap:12px}
+.tbox{border:1px solid var(--line);border-radius:14px;padding:14px;background:#f5f8fc}
+.tlbl{display:block;font-size:15px;color:var(--ink2);font-weight:700;margin-bottom:8px}
+.tval{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 8px;align-items:flex-end}
+.tval .u{display:inline-flex;flex-direction:column;align-items:center;min-width:46px}
+.tval .u b{font-family:'Rozha One',Arial,sans-serif;font-size:26px;line-height:1.15;color:#102f52;font-variant-numeric:tabular-nums}
+.tval .u i{font-style:normal;font-size:12px;color:var(--ink2);font-weight:600}
+.tval .u.big b{font-size:34px;color:var(--green)}
+.tval .u.small b{font-family:Arial,"Noto Sans Devanagari",sans-serif;font-size:15px;font-weight:700;color:var(--ink2)}
+.tval .noverify{font-size:19px;font-weight:700;color:#8a4b00;line-height:1.4}
+.tmeta{font-size:13px;color:var(--ink2);display:block}
+.tverify{font-size:14px;color:var(--ink2);margin:12px 0 0}
+.tverify a{font-weight:700}
+.closed-box{background:#fdeeee;border:1px solid #f0c9c9;border-radius:14px;padding:16px}
+.closed-box h3{color:#8a2b2b;margin-bottom:8px}
+.closed-box p{margin:0 0 8px;font-size:16px}
+.closed-box p:last-child{margin:0}
+html:not(.cmk-closed) .when-closed{display:none!important}
+html.cmk-closed .when-open{display:none!important}
+@media (min-width:600px){.tgrid{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -159,11 +181,45 @@ ol.steps li:not(:last-child):after{content:"";position:absolute;left:18px;top:42
     <span class="badge">उत्तर प्रदेश सरकार की योजना</span>
     <h1>मुख्यमंत्री कर्मशील आत्मनिर्भर महिला लाभ योजना (CM KAMAL)</h1>
     <p class="sub">पात्र महिलाओं को <b>₹20,000</b> की आर्थिक सहायता, दो किस्तों में ₹10,000 + ₹10,000। साथ में अपना काम शुरू करने के लिए <b>₹5 लाख से ₹10 लाख तक</b> बैंक लोन, ब्याजमुक्त और बिना गारंटी।</p>
-    <a class="cta" href="https://cmkamal.up.gov.in/">आधिकारिक पोर्टल खोलें &#8599;</a>
+    <a class="cta when-open" href="https://cmkamal.up.gov.in/">आधिकारिक पोर्टल खोलें &#8599;</a>
     <p class="cta-note">पंजीकरण 15 दिसंबर 2026 से शुरू &middot; अंतिम तिथि 22 दिसंबर 2026</p>
   </div>
 
+  <section class="card live" id="samay" aria-labelledby="samay-h">
+    <h2 id="samay-h"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span> आवेदन का समय</h2>
+    <p class="live-state when-open" id="cmk-state" role="status">आवेदन चालू है — 15 दिसंबर 2026, 11:30 पूर्वाह्न से शुरू</p>
+    <div class="tgrid when-open">
+      <div class="tbox">
+        <span class="tlbl">आवेदन बंद होने में</span>
+        <p class="tval" id="cmk-left"><span class="noverify">पोर्टल पर पुष्टि करें</span></p>
+        <span class="tmeta" id="cmk-left-meta">सरकारी घोषणा में अंतिम तिथि 22 दिसंबर 2026 बताई गई है; पोर्टल पर ताज़ा पुष्टि कर लें।</span>
+      </div>
+      <div class="tbox">
+        <span class="tlbl" id="cmk-camp-lbl">21 दिसंबर का शिविर</span>
+        <p class="tval" id="cmk-camp"><span class="noverify">पोर्टल पर पुष्टि करें</span></p>
+        <span class="tmeta" id="cmk-camp-meta">सरकारी घोषणा के अनुसार शिविर 21–22 दिसंबर 2026; समय केंद्र पर पूछें।</span>
+      </div>
+    </div>
+    <p class="tverify when-open" id="cmk-verify">ताज़ा जानकारी और तारीखों की पुष्टि आधिकारिक पोर्टल <a href="https://cmkamal.up.gov.in/" rel="noopener">cmkamal.up.gov.in</a> पर कर लें।</p>
+    <noscript><p class="tverify">लाइव काउंटडाउन के लिए फ़ोन में जावास्क्रिप्ट चालू होना चाहिए। पंजीकरण 15 दिसंबर 2026, 11:30 पूर्वाह्न से चालू है। अंतिम तिथि और शिविर की पुष्टि आधिकारिक पोर्टल पर करें।</p></noscript>
+    <div class="closed-box when-closed">
+      <h3>आवेदन समाप्त</h3>
+      <p>CM कमल योजना के लिए ऑनलाइन आवेदन की अवधि पूरी हो चुकी है। अब नया आवेदन नहीं लिया जा रहा।</p>
+      <p>दुकान का टोकन नीचे से बनाया जा सकता है। किसी सवाल के लिए फोन करें: <a href="tel:+919235939809">92359 39809</a>।</p>
+    </div>
+  </section>
+
+  <section class="card token" id="token" aria-labelledby="token-h">
+    <h2 id="token-h"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M12 8v8"/></svg></span> दुकान का टोकन</h2>
+    <p>दुकान पर आने से पहले यहीं से अपना टोकन बना लें। टोकन बनते ही आपको एक टोकन नंबर मिलेगा — दुकान पर वही नंबर बताएँ, बेवजह इंतज़ार नहीं करना पड़ेगा।</p>
+    <a class="cta green" href="https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxahVSJs0s4v6oVLP2T38z4sQnvH8WYz2VTFB2uq73oVxj298/exec?src=website" target="_blank" rel="noopener">अपना टोकन बनाएँ &#8599;</a>
+    <p class="cta-note">टोकन बनाने के लिए नाम और मोबाइल नंबर चाहिए। दिक्कत हो तो फोन करें: <a href="tel:+919235939809">92359 39809</a></p>
+  </section>
+
+
   <nav class="chips" aria-label="पेज के भाग">
+    <a href="#token">टोकन</a>
+    <a href="#samay">समय</a>
     <a href="#labh">लाभ</a>
     <a href="#patrata">कौन पात्र है</a>
     <a href="#dastavez">क्या चाहिए</a>
@@ -325,7 +381,7 @@ ol.steps li:not(:last-child):after{content:"";position:absolute;left:18px;top:42
       <a class="cta" href="https://www.google.com/maps/search/?api=1&amp;query=25.416621%2C81.878152" rel="noopener">Google Maps पर दुकान देखें</a>
     </div>
     <p class="note" style="margin-top:16px"><b>सेवा शुल्क ₹100:</b> यह केंद्र का शुल्क है, सरकारी नहीं। सरकारी पोर्टल पर खुद आवेदन करना निःशुल्क है।</p>
-    <p class="note" style="background:#eaf6ee;border-left-color:#187a4c"><b>आवेदन सिर्फ केंद्र पर।</b> WhatsApp या फोन पर आवेदन नहीं लिया जाता, इसलिए कृपया फॉर्म के लिए केंद्र पर ही आएँ।</p>
+    <p class="note when-open" style="background:#eaf6ee;border-left-color:#187a4c"><b>आवेदन सिर्फ केंद्र पर।</b> WhatsApp या फोन पर आवेदन नहीं लिया जाता, इसलिए कृपया फॉर्म के लिए केंद्र पर ही आएँ।</p>
   </section>
 
   <div class="foot">
@@ -340,6 +396,6 @@ ol.steps li:not(:last-child):after{content:"";position:absolute;left:18px;top:42
   </div>
 
 </div>
+<script src="timers.js" defer></script>
 </body>
 </html>
-
