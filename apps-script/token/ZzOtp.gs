@@ -6,7 +6,8 @@
  * per-day numbering and the staff/self/website types that Tokens.gs adds.
  *
  * Script properties (Project Settings > Script properties):
- *   FAST2SMS_KEY           Fast2SMS API key (secret; never in code)
+ *   RELAY_URL              fixed-IP relay endpoint (empty = OTP and WhatsApp off)
+ *   RELAY_SECRET           shared secret for the X-Relay-Secret header
  *   FAST2SMS_OTP_ID        Smart OTP template id        (default 940e39ea8a)
  *   FAST2SMS_PHONE_ID      WABA phone number id         (default 1183026334890932)
  *   FAST2SMS_TPL_ISSUED    Message ID of the token-issued template   (empty = skip send)
@@ -86,17 +87,36 @@ function otpMobileOk_(mobile) {
   return mobile.length === 10 && mobile.charAt(0) >= '6';
 }
 
-function f2sSendOtp_(mobile) {
-  var key = otpProp_('FAST2SMS_KEY', '');
-  if (!key) return { ok: false, error: 'OTP service not configured (key missing).' };
-  var otpId = otpProp_('FAST2SMS_OTP_ID', '940e39ea8a');
+/* ---- relay client ----------------------------------------------------------
+   Fast2SMS is never called from this project. Its "API Security" whitelist only
+   lets fixed IPs in, so every call goes to one relay endpoint on a fixed IP that
+   holds the Fast2SMS key. Switching the relay on is a property change only:
+     RELAY_URL     full https URL of the relay endpoint
+     RELAY_SECRET  shared secret, sent as the X-Relay-Secret header
+   Empty RELAY_URL means OTP and WhatsApp are off and the page says so.
+
+   Relay contract: POST <RELAY_URL>, content-type application/json,
+   header X-Relay-Secret: <RELAY_SECRET>, body:
+     {"action":"otp_send",  "mobile":"98765xxxxx","otp_id":"940e39ea8a","otp_expiry":10,"otp_length":6}
+     {"action":"otp_verify","mobile":"98765xxxxx","otp":"123456"}
+     {"action":"whatsapp",  "message_id":"...","phone_number_id":"...","numbers":"98765xxxxx","variables_values":"a|b"}
+   The relay adds the Fast2SMS authorization header, calls Fast2SMS, and returns
+   Fast2SMS's own JSON: {"return":true,...} on success, {"return":false,"message":"..."} otherwise.
+--------------------------------------------------------------------------- */
+function relayConfigured_() {
+  return !!otpProp_('RELAY_URL', '');
+}
+
+function relayCall_(body) {
+  var url = otpProp_('RELAY_URL', '');
+  if (!url) return { ok: false, error: 'OTP service not configured (relay url missing).' };
   var res;
   try {
-    res = UrlFetchApp.fetch('https://www.fast2sms.com/dev/otp/send', {
+    res = UrlFetchApp.fetch(url, {
       method: 'post',
       contentType: 'application/json',
-      headers: { authorization: key },
-      payload: JSON.stringify({ mobile: mobile, otp_id: otpId, otp_expiry: 10, otp_length: 6 }),
+      headers: { 'X-Relay-Secret': otpProp_('RELAY_SECRET', '') },
+      payload: JSON.stringify(body),
       muteHttpExceptions: true
     });
   } catch (err) {
@@ -106,58 +126,40 @@ function f2sSendOtp_(mobile) {
   var text = res.getContentText() || '';
   var json = null;
   try { json = JSON.parse(text); } catch (e) { json = null; }
-  if (code === 200 && json && json.return === true) return { ok: true, request_id: json.request_id || '' };
+  if (code === 200 && json && json.return === true) {
+    return { ok: true, request_id: json.request_id || '', message_id: json.message_id || '' };
+  }
   var msg = (json && (json.message || json.error)) ? String(json.message || json.error) : text.slice(0, 160);
   return { ok: false, error: msg || ('HTTP ' + code), code: code };
+}
+
+function f2sSendOtp_(mobile) {
+  if (!relayConfigured_()) return { ok: false, error: 'OTP service not configured (relay url missing).' };
+  return relayCall_({
+    action: 'otp_send',
+    mobile: mobile,
+    otp_id: otpProp_('FAST2SMS_OTP_ID', '940e39ea8a'),
+    otp_expiry: 10,
+    otp_length: 6
+  });
 }
 
 function f2sVerifyOtp_(mobile, otp) {
-  var key = otpProp_('FAST2SMS_KEY', '');
-  if (!key) return { ok: false, error: 'OTP service not configured (key missing).' };
-  var res;
-  try {
-    res = UrlFetchApp.fetch('https://www.fast2sms.com/dev/otp/verify', {
-      method: 'post',
-      contentType: 'application/json',
-      headers: { authorization: key },
-      payload: JSON.stringify({ mobile: mobile, otp: otp }),
-      muteHttpExceptions: true
-    });
-  } catch (err) {
-    return { ok: false, error: 'network', detail: String(err).slice(0, 160) };
-  }
-  var code = res.getResponseCode();
-  var text = res.getContentText() || '';
-  var json = null;
-  try { json = JSON.parse(text); } catch (e) { json = null; }
-  if (code === 200 && json && json.return === true) return { ok: true };
-  var msg = (json && (json.message || json.error)) ? String(json.message || json.error) : text.slice(0, 160);
-  return { ok: false, error: msg || ('HTTP ' + code), code: code };
+  if (!relayConfigured_()) return { ok: false, error: 'OTP service not configured (relay url missing).' };
+  return relayCall_({ action: 'otp_verify', mobile: mobile, otp: otp });
 }
 
 function f2sWhatsApp_(tplProp, mobile, vars) {
-  var key = otpProp_('FAST2SMS_KEY', '');
   var mid = otpProp_(tplProp, '');
-  if (!key) return { ok: false, skipped: true, error: 'no key' };
+  if (!relayConfigured_()) return { ok: false, skipped: true, error: 'no relay' };
   if (!mid) return { ok: false, skipped: true, error: 'template not set' };
-  var phone = otpProp_('FAST2SMS_PHONE_ID', '1183026334890932');
-  var url = 'https://www.fast2sms.com/dev/whatsapp?message_id=' + encodeURIComponent(mid)
-    + '&phone_number_id=' + encodeURIComponent(phone)
-    + '&numbers=' + encodeURIComponent(mobile)
-    + (vars ? '&variables_values=' + encodeURIComponent(vars) : '');
-  var res;
-  try {
-    res = UrlFetchApp.fetch(url, { method: 'get', headers: { authorization: key }, muteHttpExceptions: true });
-  } catch (err) {
-    return { ok: false, error: 'network', detail: String(err).slice(0, 160) };
-  }
-  var code = res.getResponseCode();
-  var text = res.getContentText() || '';
-  var json = null;
-  try { json = JSON.parse(text); } catch (e) { json = null; }
-  if (code === 200 && json && json.return === true) return { ok: true, message_id: json.message_id || '' };
-  var msg = (json && (json.message || json.error)) ? String(json.message || json.error) : text.slice(0, 160);
-  return { ok: false, error: msg || ('HTTP ' + code), code: code };
+  return relayCall_({
+    action: 'whatsapp',
+    message_id: mid,
+    phone_number_id: otpProp_('FAST2SMS_PHONE_ID', '1183026334890932'),
+    numbers: mobile,
+    variables_values: vars || ''
+  });
 }
 
 function otpSend(name, mobile, src) {
