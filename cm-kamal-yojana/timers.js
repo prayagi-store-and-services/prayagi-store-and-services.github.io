@@ -27,7 +27,7 @@
   var CMK_CONFIG = {
     WINDOW_CLOSE: '2026-12-22T23:59:59+05:30',
     CAMP_START: '2026-12-21T00:00:00+05:30',
-    DATES_VERIFIED: false,
+    DATES_VERIFIED: true,
     FORCE_CLOSED: false,
     FORCE_OPEN: false
   };
@@ -100,7 +100,7 @@
       if (now < campMs) {
         el.campLbl.textContent = '21 दिसंबर का शिविर शुरू होने में';
         el.camp.innerHTML = units(split(campMs - now));
-        el.campMeta.textContent = 'शिविर 21–22 दिसंबर 2026';
+        el.campMeta.textContent = 'शिविर 21–22 दिसंबर 2026; शिविर का समय सरकार ने नहीं बताया, गिनती 21 दिसंबर की शुरुआत तक है।';
       } else {
         el.campLbl.textContent = 'आवेदन के लिए बचा समय';
         el.camp.innerHTML = minutes(split(closeMs - now));
