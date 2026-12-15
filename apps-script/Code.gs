@@ -86,6 +86,10 @@ function doPost(e) {
       case 'unlock': return out_(admin_(s) || unlock_(b, s));
       case 'listClosures': return out_(listClosures_());
       case 'addClosure': return out_(admin_(s) || addClosure_(b));
+      // Tokens (today's counter queue) - see Tokens.gs. The token web app owns the sheet.
+      case 'listTokens': return out_(listTokens_(b, s));
+      case 'issueToken': return out_(issueToken_(b, s));
+      case 'cancelToken': return out_(cancelToken_(b, s));
     }
     return out_({ ok: false, error: 'Unknown action.' });
   } catch (err) {

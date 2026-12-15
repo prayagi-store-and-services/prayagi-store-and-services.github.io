@@ -15,13 +15,16 @@
       .catch(function () { return { ok: false, error: 'Network problem. Try again.' }; });
   }
 
-  function showApp(role, email) {
+  var role = 'staff';
+  function showApp(r, email) {
+    role = r;
     $('login').hidden = true; $('app').hidden = false;
-    $('who').textContent = email + ' (' + role + ')';
-    $('admin').hidden = role !== 'admin';
+    $('who').textContent = email + ' (' + r + ')';
+    $('admin').hidden = r !== 'admin';
     refresh();
+    tokStart();
   }
-  function showLogin() { token = ''; sessionStorage.removeItem('pt'); $('app').hidden = true; $('login').hidden = false; }
+  function showLogin() { token = ''; sessionStorage.removeItem('pt'); tokStop(); $('app').hidden = true; $('login').hidden = false; }
 
   function refresh() {
     call({ action: 'listAppointments' }).then(function (r) {
@@ -119,6 +122,8 @@
     call({ action: 'createCustomer', mobile: $('cu_mobile').value, name: $('cu_name').value }).then(function (r) { $('cu_msg').textContent = r.ok ? 'Customer saved.' : r.error; if (r.ok) $('custform').reset(); });
   };
   $('logout').onclick = function () { call({ action: 'logout' }).then(showLogin); };
+  $('tokform').onsubmit = tokIssue;
+  $('tok_search').oninput = tokRender;
   $('bookform').onsubmit = function (e) {
     e.preventDefault();
     call({ action: 'addAppointment', name: $('b_name').value, mobile: $('b_mobile').value, service: $('b_service').value, date: $('b_date').value, time: $('b_time').value, emergency: $('b_emerg').checked, note: $('b_note').value }).then(function (r) {
@@ -128,6 +133,72 @@
   };
   $('staffform').onsubmit = function (e) { e.preventDefault(); call({ action: 'addStaff', email: $('s_email').value, name: $('s_name').value, mobile: $('s_mobile').value }).then(function (r) { if (r.ok) { $('staffform').reset(); refresh(); } else alert(r.error); }); };
   $('closeform').onsubmit = function (e) { e.preventDefault(); call({ action: 'addClosure', date: $('c_date').value, reason: $('c_reason').value }).then(function (r) { if (r.ok) { $('closeform').reset(); refresh(); } else alert(r.error); }); };
+
+
+  // ---- Tokens: today's counter queue. The token web app owns the Sheet; this panel only asks the backend. ----
+  var tokRows = [], tokTimer = null, tokMeta = {};
+  function tokStart() { tokStop(); tokLoad(); tokTimer = setInterval(tokLoad, 20000); }
+  function tokStop() { if (tokTimer) { clearInterval(tokTimer); tokTimer = null; } }
+  function tokLoad() {
+    call({ action: 'listTokens' }).then(function (r) {
+      if (r.relogin) return showLogin();
+      var box = $('toklist');
+      if (!r.ok) { box.textContent = r.error || 'Tokens load nahi hue.'; return; }
+      tokRows = r.entries || [];
+      tokMeta = { next: r.next, updated: r.updated_ist, cap: r.cap };
+      tokRender();
+    });
+  }
+  function tokLine(e) {
+    var t = String(e.time_ist || '');
+    var i = t.indexOf(', ');
+    if (i > 0) t = t.slice(i + 2);
+    return (e.mobile || '') + ' · ' + t + (e.by ? ' · काउंटर' : '');
+  }
+  function tokRender() {
+    var q = ($('tok_search').value || '').trim().toLowerCase();
+    $('tok_next').textContent = tokMeta.next ? tokMeta.next : '-';
+    $('tok_count').textContent = tokRows.length;
+    $('tok_updated').textContent = tokMeta.updated ? ('Updated ' + tokMeta.updated + ' IST' + (tokMeta.cap ? ' · aaj ki limit ' + tokMeta.cap : '')) : '';
+    var box = $('toklist'); box.textContent = '';
+    var shown = tokRows.filter(function (e) {
+      return !q || String(e.name || '').toLowerCase().indexOf(q) >= 0 || String(e.mobile || '').indexOf(q) >= 0;
+    });
+    if (!shown.length) { box.appendChild(el('p', tokRows.length ? 'Koi match nahi.' : 'Aaj abhi koi token nahi.')); return; }
+    shown.forEach(function (e) {
+      var row = el('div', '', 'tokrow');
+      row.appendChild(el('div', String(e.token), 'n'));
+      var m = el('div', '', 'm');
+      m.appendChild(el('div', e.name || '', 'nm'));
+      row.appendChild(m);
+      row.appendChild(el('div', tokLine(e), 'mo'));
+      if (role === 'admin') {
+        var x = el('button', 'Cancel', 'cx');
+        x.onclick = function () {
+          if (!confirm('Token ' + e.token + ' (' + e.name + ') cancel karna hai?')) return;
+          call({ action: 'cancelToken', token: e.token }).then(function (r) { if (r.relogin) return showLogin(); if (!r.ok) alert(r.error); tokLoad(); });
+        };
+        row.appendChild(x);
+      }
+      box.appendChild(row);
+    });
+  }
+  function tokIssue(e) {
+    e.preventDefault();
+    var name = ($('t_name').value || '').trim(), mobile = ($('t_mobile').value || '').replace(/\D/g, '');
+    $('tokmsg').textContent = '';
+    if (!name) { $('tokmsg').textContent = 'Naam likho.'; return; }
+    if (!/^\d{10}$/.test(mobile)) { $('tokmsg').textContent = '10 ank ka mobile number likho.'; return; }
+    call({ action: 'issueToken', name: name, mobile: mobile, note: ($('t_note').value || '').trim() }).then(function (r) {
+      if (r.relogin) return showLogin();
+      if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; return; }
+      $('tokdone').hidden = false;
+      $('tok_done_num').textContent = r.token;
+      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '');
+      $('tokform').reset();
+      tokLoad();
+    });
+  }
 
   if (token) call({ action: 'me' }).then(function (r) { if (r.ok) showApp(r.role, r.email); else showLogin(); });
 })();
