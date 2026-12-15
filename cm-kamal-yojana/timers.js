@@ -4,6 +4,9 @@
  *
  * तारीखें (भारतीय समय, IST):
  *   WINDOW_CLOSE   आवेदन की अंतिम तिथि का अंत (जिस पल से आवेदन बंद माना जाए)
+ *                  पहला टाइमर हर दिन का है: वह आज की रात 12 बजे (IST) पर खत्म होता है
+ *                  और तारीख बदलते ही अगले दिन का नया टाइमर शुरू हो जाता है।
+ *                  आखिरी दिन यह WINDOW_CLOSE पर ही रुकता है।
  *   CAMP_START     21 दिसंबर का शिविर शुरू होने का पल
  *
  * सत्यापन गेट (डिफ़ॉल्ट: false):
@@ -49,6 +52,13 @@
 
   function pad2(n) { return n < 10 ? '0' + n : String(n); }
 
+  // अगली भारतीय आधी रात (IST) का पल। हर दिन टाइमर इसी पर खत्म होकर नया शुरू होता है।
+  var IST_OFFSET = 330 * 60 * 1000;
+  var DAY_MS = 86400000;
+  function nextIstMidnight(now) {
+    return Math.floor((now + IST_OFFSET) / DAY_MS + 1) * DAY_MS - IST_OFFSET;
+  }
+
   function split(ms) {
     var s = Math.max(0, Math.floor(ms / 1000));
     var d = Math.floor(s / 86400); s -= d * 86400;
@@ -60,6 +70,12 @@
   function units(p) {
     return '<span class="u"><b>' + p.d + '</b><i>दिन</i></span>' +
       '<span class="u"><b>' + pad2(p.h) + '</b><i>घंटे</i></span>' +
+      '<span class="u"><b>' + pad2(p.m) + '</b><i>मिनट</i></span>' +
+      '<span class="u"><b>' + pad2(p.s) + '</b><i>सेकंड</i></span>';
+  }
+
+  function unitsShort(p) {
+    return '<span class="u"><b>' + pad2(p.h + p.d * 24) + '</b><i>घंटे</i></span>' +
       '<span class="u"><b>' + pad2(p.m) + '</b><i>मिनट</i></span>' +
       '<span class="u"><b>' + pad2(p.s) + '</b><i>सेकंड</i></span>';
   }
@@ -94,8 +110,10 @@
     }
 
     if (verified) {
-      el.left.innerHTML = units(split(closeMs - now));
-      el.leftMeta.textContent = 'अंतिम तिथि 22 दिसंबर 2026 के अंत तक';
+      var dayEnd = Math.min(nextIstMidnight(now), closeMs);
+      var leftP = split(dayEnd - now);
+      el.left.innerHTML = leftP.d > 0 ? units(leftP) : unitsShort(leftP);
+      el.leftMeta.textContent = 'आज रात 12:00 बजे तक · अंतिम तिथि 22 दिसंबर 2026';
 
       if (now < campMs) {
         el.campLbl.textContent = '21 दिसंबर का शिविर शुरू होने में';
