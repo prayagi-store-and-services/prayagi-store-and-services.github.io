@@ -179,6 +179,13 @@
       m.appendChild(el('div', e.name || '', 'nm'));
       row.appendChild(m);
       row.appendChild(el('div', tokLine(e), 'mo'));
+      if (e.completed) {
+        row.appendChild(el('div', '\u2713 ' + String(e.completed).split(', ').pop(), 'done'));
+      } else {
+        var cb = el('button', 'Complete', 'dn');
+        cb.onclick = function () { tokComplete(e); };
+        row.appendChild(cb);
+      }
       if (role === 'admin') {
         var x = el('button', 'Cancel', 'cx');
         x.onclick = function () {
@@ -188,6 +195,15 @@
         row.appendChild(x);
       }
       box.appendChild(row);
+    });
+  }
+  function tokComplete(e) {
+    if (!confirm('Token ' + e.token + ' (' + e.name + ') complete mark karna hai? Customer ko WhatsApp par suchna jayegi.')) return;
+    call({ action: 'completeToken', token: e.token }).then(function (r) {
+      if (r.relogin) return showLogin();
+      if (!r.ok) { alert(r.error || 'Complete nahi hua.'); return; }
+      if (r.wa_sent === false) alert('Token ' + r.token + ' complete mark ho gaya, par WhatsApp message nahi gaya' + (r.wa_error ? ' (' + r.wa_error + ')' : '') + '.');
+      tokLoad();
     });
   }
   function tokIssue(e) {
