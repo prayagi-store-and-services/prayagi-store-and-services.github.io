@@ -44,7 +44,26 @@
 </section>
 
 <section id="app" hidden>
-  <p><span id="who"></span> <button id="logout">Log out</button></p>
+  <p class="topline"><span id="who"></span> <button id="logout">Log out</button></p>
+
+  <section id="tok">
+    <h2>आज का टोकन / Tokens <span class="tag">नया</span></h2>
+    <div class="tok-banner"><span>अगला टोकन / Next token</span><b id="tok_next">-</b></div>
+    <form id="tokform">
+      <label>नाम / Name <input id="t_name" maxlength="60" autocomplete="off" required></label>
+      <label>मोबाइल / Mobile <input id="t_mobile" inputmode="numeric" maxlength="10" autocomplete="off" required></label>
+      <label>काम / Note (optional) <input id="t_note" maxlength="60" autocomplete="off"></label>
+      <button type="submit">टोकन दो / Issue token</button>
+    </form>
+    <p id="tokmsg" role="status"></p>
+    <div id="tokdone" class="tok-done" hidden>टोकन <b id="tok_done_num"></b><span id="tok_done_txt"></span></div>
+    <p class="hint">नंबर अपने आप मिलता है। आज जो मोबाइल पहले आ चुका है उसे वही पुराना टोकन दिखेगा, नया नहीं बनेगा। कौन सा स्टाफ टोकन दे रहा है, वह शीट में दर्ज होता है।</p>
+    <h2>आज के टोकन — <span id="tok_count">0</span></h2>
+    <label>खोजो / Search <input id="tok_search" placeholder="नाम या मोबाइल" autocomplete="off"></label>
+    <div id="toklist"></div>
+    <p class="hint" id="tok_updated"></p>
+    <p><a class="file-button" id="tok_page" href="https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxahVSJs0s4v6oVLP2T38z4sQnvH8WYz2VTFB2uq73oVxj298/exec" target="_blank" rel="noopener">आज का टोकन पेज (ग्राहक वाला)</a></p>
+  </section>
 
   <h2>New booking / नई बुकिंग</h2>
   <form id="bookform">
