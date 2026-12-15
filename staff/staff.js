@@ -149,11 +149,18 @@
       tokRender();
     });
   }
+  function tokType(t) {
+    if (t === 'staff') return 'काउंटर';
+    if (t === 'website') return 'वेबसाइट';
+    if (t === 'self') return 'खुद (QR)';
+    return '';
+  }
   function tokLine(e) {
     var t = String(e.time_ist || '');
     var i = t.indexOf(', ');
     if (i > 0) t = t.slice(i + 2);
-    return (e.mobile || '') + ' · ' + t + (e.by ? ' · काउंटर' : '');
+    var ty = tokType(e.type);
+    return (e.mobile || '') + ' · ' + t + (ty ? ' · ' + ty : '');
   }
   function tokRender() {
     var q = ($('tok_search').value || '').trim().toLowerCase();

@@ -17,20 +17,28 @@ the official website, and at the counter staff can issue a token themselves with
 The token web app is the only writer of that sheet. The panel never touches the sheet directly,
 so numbering and the same-mobile check live in one place.
 
-## Flow after this change
+## Flow (deployed 15 Dec 2026)
 
 ```
 customer phone  --QR-->  token web app  --append row-->  Google Sheet
-staff panel     --POST--> staff Apps Script  --key-->  token web app  --append row--> Google Sheet
-staff panel     <--POST-- staff Apps Script  <--key--  token web app  <--read---- Google Sheet
+customer phone  --website link (?src=website)--> same page, token typed "website"
+staff panel     --POST--> staff Apps Script  --append row--> Google Sheet
+staff panel     <--POST-- staff Apps Script  <--read---- Google Sheet
 ```
+
+Both scripts write the same sheet; each computes "today's max + 1" under LockService, so numbering
+agrees. A collision is only possible if a customer and the counter submit in the same instant.
 
 * Every logged-in staff can issue a token at the counter (default; confirm with the owner).
 * Cancel is admin-only.
-* The token API key lives in the staff Apps Script property `TOKEN_API_KEY`; it is never in the
-  website source. `tests/token-integration.test.js` fails if a key ever appears in a browser file.
+* The staff backend reads and writes the token sheet directly with SpreadsheetApp (same Google
+  account owns it), so it needs no API key and no new OAuth scope. `tests/token-integration.test.js`
+  fails if a token key ever appears in a browser file.
 * Numbering is per day: token = today's max + 1, so the queue starts at 1 every morning. The same
-  mobile gets the same token only within the same day. Today's rows keep their numbers.
+  mobile gets the same token only within the same day.
+* Every token carries its type in column F: `staff` (counter), `self` (customer on the QR page),
+  `website` (customer came from a site link with `?src=website`). Column G holds the staff email.
+* The customer page never expires: no campaign window, no kill switch.
 * A daily cap (`TOKEN_DAY_CAP`, 250) closes the counter if the public page is spammed.
 
 ## Files
