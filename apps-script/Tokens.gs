@@ -133,8 +133,11 @@ function tokIssue_(b, s) {
   var note = String(b.note || '').trim().slice(0, 60);
   if (name.length < 2) return { ok: false, error: 'Naam likho.' };
   if (mobile.length !== 10) return { ok: false, error: '10 ank ka mobile number likho.' };
+  // The panel asks for a service before it will issue. An older panel (or any caller
+  // that sends no serviceId at all) still gets a token: the service columns stay blank
+  // so the counter never stops working. A wrong id is still refused.
   var svc = tokService_(b.serviceId);
-  if (!svc) return { ok: false, error: 'Sewa chuno (service choose karo).' };
+  if (!svc && String(b.serviceId || '')) return { ok: false, error: 'Sewa chuno (service choose karo).' };
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, error: 'Busy. Dobara try karo.' }; }
   try {
@@ -151,8 +154,8 @@ function tokIssue_(b, s) {
     var ist = Utilities.formatDate(now, 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a');
     var head = st.sh.getRange(1, 6, 1, 5).getValues()[0].join('').trim();
     if (!head) st.sh.getRange(1, 6, 1, 5).setValues([['Type', 'Staff', 'Service', 'Amount', 'Payment']]);
-    st.sh.appendRow([tok, name, mobile, ist, now, 'staff', String(s.email || '') + (note ? ' | ' + note : ''), svc.name, svc.amount, 'Pending']);
-    return { ok: true, token: tok, name: name, mobile: mobile, time_ist: ist, type: 'staff', service: svc.name, amount: svc.amount, payment: 'Pending' };
+    st.sh.appendRow([tok, name, mobile, ist, now, 'staff', String(s.email || '') + (note ? ' | ' + note : ''), svc ? svc.name : '', svc ? svc.amount : '', svc ? 'Pending' : '']);
+    return { ok: true, token: tok, name: name, mobile: mobile, time_ist: ist, type: 'staff', service: svc ? svc.name : '', amount: svc ? svc.amount : '', payment: svc ? 'Pending' : '' };
   } finally {
     try { lock.releaseLock(); } catch (e2) {}
   }
