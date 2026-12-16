@@ -65,6 +65,35 @@ function tokService_(id) {
   return null;
 }
 
+var TOKEN_STATUSES = ['waiting', 'progress', 'done', 'cancelled'];
+var TOKEN_STATUS_LABEL = { waiting: 'Waiting', progress: 'In progress', done: 'Done', cancelled: 'Cancelled' };
+
+function tokStatus_(v) {
+  var k = String(v || '').trim().toLowerCase();
+  if (k === 'in progress') k = 'progress';
+  if (k === 'in-progress') k = 'progress';
+  return TOKEN_STATUSES.indexOf(k) >= 0 ? k : 'waiting';   // a blank cell means nobody has touched it yet
+}
+
+// The public board never receives a full name: first word becomes an initial,
+// the rest stays. "Amit Kumar Verma" -> "A. Kumar Verma", "Gudiya" -> "Gudiya".
+function tokMaskName_(name) {
+  var parts = String(name || '').trim().split(/\s+/).filter(function (x) { return x; });
+  if (parts.length < 2) return parts[0] || '';
+  return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
+}
+
+// The day's highest number ever issued. Deleting a row must never hand the same
+// number out twice, so the next number is max(sheet max + 1, last issued + 1).
+function tokFloorKey_() { return 'last:' + tokDayStr_(new Date()); }
+function tokFloor_() {
+  var v = Number(PropertiesService.getScriptProperties().getProperty(tokFloorKey_()) || 0);
+  return isNaN(v) ? 0 : v;
+}
+function tokSetFloor_(n) {
+  if (Number(n) > tokFloor_()) PropertiesService.getScriptProperties().setProperty(tokFloorKey_(), String(n));
+}
+
 function tokSheet_() {
   var id = PropertiesService.getScriptProperties().getProperty('TOKEN_SHEET_ID') || TOKEN_SHEET_ID;
   var ss = SpreadsheetApp.openById(id);
@@ -88,7 +117,7 @@ function tokDayOfRow_(row) {
 function tokState_() {
   var sh = tokSheet_();
   var last = sh.getLastRow();
-  var width = Math.max(sh.getLastColumn(), 10);
+  var width = Math.max(sh.getLastColumn(), 11);
   var rows = last > 1 ? sh.getRange(2, 1, last - 1, width).getValues() : [];
   var today = tokDayStr_(new Date());
   var max = 0;
@@ -107,7 +136,8 @@ function tokState_() {
       by: String(rows[i][6] || ''),
       service: String(rows[i][7] || ''),
       amount: String(rows[i][8] || ''),
-      payment: String(rows[i][9] || '')
+      payment: String(rows[i][9] || ''),
+      status: tokStatus_(rows[i][10])
     });
   }
   entries.sort(function (a, b) { return b.token - a.token; });
@@ -119,7 +149,7 @@ function tokList_(s) {
   return {
     ok: true,
     count: st.count,
-    next: st.max + 1,
+    next: Math.max(st.max + 1, tokFloor_() + 1),
     cap: TOKEN_DAY_CAP,
     updated_ist: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a'),
     services: TOKEN_SERVICES,
@@ -150,35 +180,15 @@ function tokIssue_(b, s) {
     }
     if (st.count >= TOKEN_DAY_CAP) return { ok: false, error: 'Aaj ka counter band hai (' + TOKEN_DAY_CAP + ' tokens).' };
     var now = new Date();
-    var tok = st.max + 1;
+    var tok = Math.max(st.max + 1, tokFloor_() + 1);
     var ist = Utilities.formatDate(now, 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a');
     var head = st.sh.getRange(1, 6, 1, 5).getValues()[0].join('').trim();
     if (!head) st.sh.getRange(1, 6, 1, 5).setValues([['Type', 'Staff', 'Service', 'Amount', 'Payment']]);
-    st.sh.appendRow([tok, name, mobile, ist, now, 'staff', String(s.email || '') + (note ? ' | ' + note : ''), svc ? svc.name : '', svc ? svc.amount : '', svc ? 'Pending' : '']);
-    return { ok: true, token: tok, name: name, mobile: mobile, time_ist: ist, type: 'staff', service: svc ? svc.name : '', amount: svc ? svc.amount : '', payment: svc ? 'Pending' : '' };
-  } finally {
-    try { lock.releaseLock(); } catch (e2) {}
-  }
-}
-
-function tokCancel_(b, s) {
-  if (String(s.role || '') !== 'admin') return { ok: false, error: 'Admin only.' };
-  var tok = parseInt(b.token, 10);
-  if (!tok) return { ok: false, error: 'Token number chahiye.' };
-  var lock = LockService.getScriptLock();
-  try { lock.waitLock(20000); } catch (err) { return { ok: false, error: 'Busy. Dobara try karo.' }; }
-  try {
-    var sh = tokSheet_();
-    var last = sh.getLastRow();
-    var rows = last > 1 ? sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 7)).getValues() : [];
-    var today = tokDayStr_(new Date());
-    for (var i = 0; i < rows.length; i++) {
-      if (Number(rows[i][0]) !== tok) continue;
-      if (tokDayOfRow_(rows[i]) !== today) continue;
-      sh.deleteRow(i + 2);
-      return { ok: true, token: tok };
-    }
-    return { ok: false, error: 'Aaj ka token ' + tok + ' nahi mila.' };
+    var head11 = st.sh.getRange(1, 11, 1, 1).getValue();
+    if (!String(head11 || '').trim()) st.sh.getRange(1, 11, 1, 1).setValue('Status');
+    st.sh.appendRow([tok, name, mobile, ist, now, 'staff', String(s.email || '') + (note ? ' | ' + note : ''), svc ? svc.name : '', svc ? svc.amount : '', svc ? 'Pending' : '', 'Waiting']);
+    tokSetFloor_(tok);
+    return { ok: true, token: tok, name: name, mobile: mobile, time_ist: ist, type: 'staff', service: svc ? svc.name : '', amount: svc ? svc.amount : '', payment: svc ? 'Pending' : '', status: 'waiting' };
   } finally {
     try { lock.releaseLock(); } catch (e2) {}
   }
@@ -196,7 +206,7 @@ function tokSetPayment_(b, s) {
   try {
     var sh = tokSheet_();
     var last = sh.getLastRow();
-    var rows = last > 1 ? sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 10)).getValues() : [];
+    var rows = last > 1 ? sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 11)).getValues() : [];
     var today = tokDayStr_(new Date());
     for (var i = 0; i < rows.length; i++) {
       if (Number(rows[i][0]) !== tok) continue;
@@ -211,6 +221,78 @@ function tokSetPayment_(b, s) {
   }
 }
 
+// Delete a token (staff or admin). The row goes from the register, but the day's
+// highest number stays where it was, so the next token never reuses a number that
+// someone already has in hand.
+function tokDelete_(b, s) {
+  var role = String((s && s.role) || '');
+  if (role !== 'admin' && role !== 'staff') return { ok: false, error: 'Login chahiye.' };
+  var tok = parseInt(b.token, 10);
+  if (!tok) return { ok: false, error: 'Token number chahiye.' };
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, error: 'Busy. Dobara try karo.' }; }
+  try {
+    var sh = tokSheet_();
+    var last = sh.getLastRow();
+    var rows = last > 1 ? sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 11)).getValues() : [];
+    var today = tokDayStr_(new Date());
+    for (var i = 0; i < rows.length; i++) {
+      if (Number(rows[i][0]) !== tok) continue;
+      if (tokDayOfRow_(rows[i]) !== today) continue;
+      sh.deleteRow(i + 2);
+      return { ok: true, token: tok, deleted: true, next: Math.max(tokFloor_() + 1, tok) };
+    }
+    return { ok: false, error: 'Aaj ka token ' + tok + ' nahi mila.' };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+// Waiting / In progress / Done / Cancelled. Staff and admin both mark it.
+function tokSetStatus_(b, s) {
+  var role = String((s && s.role) || '');
+  if (role !== 'admin' && role !== 'staff') return { ok: false, error: 'Login chahiye.' };
+  var tok = parseInt(b.token, 10);
+  if (!tok) return { ok: false, error: 'Token number chahiye.' };
+  var want = tokStatus_(b.status);
+  if (TOKEN_STATUSES.indexOf(String(b.status || '').toLowerCase()) < 0 && want === 'waiting' && String(b.status || '').toLowerCase() !== 'waiting') {
+    return { ok: false, error: 'Status Waiting / In progress / Done / Cancelled me se ho.' };
+  }
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { ok: false, error: 'Busy. Dobara try karo.' }; }
+  try {
+    var sh = tokSheet_();
+    var last = sh.getLastRow();
+    var rows = last > 1 ? sh.getRange(2, 1, last - 1, Math.max(sh.getLastColumn(), 11)).getValues() : [];
+    var today = tokDayStr_(new Date());
+    for (var i = 0; i < rows.length; i++) {
+      if (Number(rows[i][0]) !== tok) continue;
+      if (tokDayOfRow_(rows[i]) !== today) continue;
+      sh.getRange(1, 11).setValue('Status');
+      sh.getRange(i + 2, 11).setValue(TOKEN_STATUS_LABEL[want]);
+      return { ok: true, token: tok, status: want };
+    }
+    return { ok: false, error: 'Aaj ka token ' + tok + ' nahi mila.' };
+  } finally {
+    try { lock.releaseLock(); } catch (e2) {}
+  }
+}
+
+// Public board: today's queue for the website. No login, and the name leaves the
+// server already shortened - the full name and the mobile never go out.
+function tokBoard_() {
+  var st = tokState_();
+  var tokens = st.entries.map(function (e) {
+    return { n: e.token, name: tokMaskName_(e.name), service: e.service, status: e.status };
+  }).sort(function (a, b) { return a.n - b.n; });
+  return {
+    ok: true,
+    day: tokDayStr_(new Date()),
+    updated: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'hh:mm a'),
+    tokens: tokens
+  };
+}
+
 // Wrap the existing doPost: token actions are handled here, everything else goes to
 // the original handler untouched.
 var staffPrevDoPost_ = (typeof doPost === 'function') ? doPost : null;
@@ -218,13 +300,16 @@ doPost = function (e) {
   var body = {};
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { body = {}; }
   var a = String(body.action || '');
-  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'setPayment') {
+  if (a === 'board') return out_(tokBoard_());   // public: masked names only
+  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus') {
     var s = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
     if (!s || s.rateLimited) return out_({ ok: false, relogin: true });
     if (a === 'listTokens') return out_(tokList_(s));
     if (a === 'issueToken') return out_(tokIssue_(body, s));
     if (a === 'setPayment') return out_(tokSetPayment_(body, s));
-    return out_(tokCancel_(body, s));
+    if (a === 'setStatus') return out_(tokSetStatus_(body, s));
+    if (a === 'deleteToken' || a === 'cancelToken') return out_(tokDelete_(body, s));
+    return out_({ ok: false, error: 'unknown action' });
   }
   if (staffPrevDoPost_) return staffPrevDoPost_(e);
   return out_({ ok: false, error: 'unknown action' });
