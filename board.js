@@ -1,0 +1,59 @@
+/* Public token board: today's queue under the token section. No login, no mobile
+ * number. Names are shortened in the browser and the server never sends a mobile.
+ * Add ?demo=1 to the page to see the layout with sample rows.
+ */
+(function () {
+  'use strict';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyAJG3ci-kniagsih7BXHpAPTk5h0-zKujN3Bu2VDyz5yh5fYNRor8GuVGedH1HdPmw/exec';
+  var DEMO = /(\?|&)demo=1/.test(location.search);
+  var box = document.getElementById('board-rows');
+  if (!box) return;
+
+  // "Amit Kumar Verma" -> "A. Kumar Verma"; "Gudiya" stays "Gudiya";
+  // two words "Amit Kumar" -> "A. Kumar".
+  function maskName(name) {
+    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length < 2) return parts[0] ? parts[0].charAt(0) + '.' : '';
+    return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
+  }
+
+  var LABEL = { waiting: 'इंतज़ार / Waiting', progress: 'चल रहा / In progress', done: 'हो गया / Done', cancelled: 'रद्द / Cancelled', noshow: 'नहीं आया / No-show', paused: 'रुका / Paused' };
+
+  function render(tokens, note) {
+    box.textContent = '';
+    if (!tokens.length) {
+      var p = document.createElement('p');
+      p.className = 'file-caption';
+      p.textContent = 'अभी आज का कोई टोकन नहीं है।';
+      box.appendChild(p);
+    }
+    tokens.forEach(function (t) {
+      var row = document.createElement('div');
+      row.className = 'board-row ' + (t.status || 'waiting');
+      var n = document.createElement('span'); n.className = 'bn'; n.textContent = t.n;
+      var nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = maskName(t.name);
+      var sv = document.createElement('span'); sv.className = 'bsvc'; sv.textContent = t.service || '—';
+      var st = document.createElement('span'); st.className = 'bst'; st.textContent = LABEL[t.status] || t.status || '';
+      row.appendChild(n); row.appendChild(nm); row.appendChild(sv); row.appendChild(st);
+      box.appendChild(row);
+    });
+    var noteEl = document.getElementById('board-note');
+    if (noteEl) noteEl.textContent = note || '';
+  }
+
+  if (DEMO) {
+    render([
+      { n: 1, name: 'Gudiya', service: 'Voter ID सेवा', status: 'done' },
+      { n: 2, name: 'Mukesh kanaujiya', service: 'अन्य / Other', status: 'noshow' },
+      { n: 3, name: 'Amit Kumar Verma', service: 'PAN — नया', status: 'progress' },
+      { n: 4, name: 'Sneha Nishad', service: 'PAN — नया', status: 'paused' },
+      { n: 5, name: 'Rina Devi', service: 'Xerox — one side', status: 'waiting' }
+    ], 'डेमो पंक्तियाँ / demo rows');
+    return;
+  }
+
+  fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'board' }), redirect: 'follow', credentials: 'omit' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { render(d.tokens || [], d.updated ? ('अंतिम जाँच ' + d.updated) : ''); })
+    .catch(function () { render([], 'कतार अभी नहीं दिख रही। दुकान पर पूछें।'); });
+})();
