@@ -65,4 +65,29 @@ assert(/tokenIssueToday_/.test(tokenAppGs) && /LockService/.test(tokenAppGs), 't
 assert(/TOKEN_DAY_CAP/.test(tokenAppGs), 'token app enforces a daily cap');
 assert(/tokenDayOfRow_/.test(tokenAppGs), 'token app scopes numbering to one day');
 
+// --- service selection (owner request 16 Dec 2026): one list, three surfaces ---
+const svcIds = [...tokensGs.matchAll(/\{ id: '([a-z]+)', name: /g)].map((m) => m[1]);
+assert.equal(svcIds.length, 18, 'Tokens.gs carries the 18-service list');
+assert(new Set(svcIds).size === svcIds.length, 'service ids are unique');
+assert(tokensGs.includes('function tokService_('), 'Tokens.gs validates a service id server-side');
+assert(/if \(!svc\) return \{ ok: false/.test(tokensGs), 'issueToken refuses a token with no valid service');
+for (const col of ["svc.name", "svc.amount", "'Pending'"]) {
+  assert(tokensGs.includes(col), 'issueToken writes the service row: ' + col);
+}
+assert(tokensGs.includes("'setPayment'") && tokensGs.includes('function tokSetPayment_('), 'Tokens.gs marks payment paid/pending');
+assert(tokensGs.includes('services: TOKEN_SERVICES'), 'listTokens returns the service list for the panel');
+
+// staff panel: service is chosen at the counter, charge shown, payment marked
+assert(staffHtml.includes('id="t_service"') && staffHtml.includes('id="t_amount"'), 'staff issue form has a service select and an amount line');
+assert(/serviceId: sid/.test(staffJs), 'staff panel sends the chosen service with the token');
+assert(/action: 'setPayment'/.test(staffJs), 'staff panel can mark a token paid');
+assert(/tokServices\(r\.services/.test(staffJs), 'staff panel fills the select from the backend list, not a copy');
+
+// website: the rate list sits in the token section
+assert(home.includes('<ul class="token-rates">'), 'homepage lists service rates in the token panel');
+const tokenPanel = home.slice(home.indexOf('<section class="token-panel" id="token">'));
+assert(tokenPanel.indexOf('<ul class="token-rates">') < tokenPanel.indexOf('</section>'), 'rate list is inside the token section');
+assert((tokenPanel.match(/<li><span>/g) || []).length === 18, 'all 18 services are listed with a rate');
+assert(home.includes('दुकान पर पूछें'), 'services without a printed rate say so instead of inventing one');
+
 console.log('token integration tests passed');
