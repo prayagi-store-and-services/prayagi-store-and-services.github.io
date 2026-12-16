@@ -196,6 +196,7 @@ function tokIssue_(b, s) {
     if (!String(head11 || '').trim()) st.sh.getRange(1, 11, 1, 1).setValue('Status');
     st.sh.appendRow([tok, name, mobile, ist, now, 'staff', String(s.email || '') + (note ? ' | ' + note : ''), svc ? svc.name : '', svc ? svc.amount : '', svc ? 'Pending' : '', 'Waiting']);
     tokSetFloor_(tok);
+    tokLogEvent_(tok, 'issued', 'staff');
     return { ok: true, token: tok, name: name, mobile: mobile, time_ist: ist, type: 'staff', service: svc ? svc.name : '', amount: svc ? svc.amount : '', payment: svc ? 'Pending' : '', status: 'waiting' };
   } finally {
     try { lock.releaseLock(); } catch (e2) {}
@@ -248,6 +249,7 @@ function tokDelete_(b, s) {
       if (Number(rows[i][0]) !== tok) continue;
       if (tokDayOfRow_(rows[i]) !== today) continue;
       sh.deleteRow(i + 2);
+      tokLogEvent_(tok, 'deleted', '');
       return { ok: true, token: tok, deleted: true, next: Math.max(tokFloor_() + 1, tok) };
     }
     return { ok: false, error: 'Aaj ka token ' + tok + ' nahi mila.' };
@@ -278,6 +280,7 @@ function tokSetStatus_(b, s) {
       if (tokDayOfRow_(rows[i]) !== today) continue;
       sh.getRange(1, 11).setValue('Status');
       sh.getRange(i + 2, 11).setValue(TOKEN_STATUS_LABEL[want]);
+      tokLogEvent_(tok, want, '');
       return { ok: true, token: tok, status: want };
     }
     return { ok: false, error: 'Aaj ka token ' + tok + ' nahi mila.' };
@@ -304,6 +307,43 @@ function tokMaxToday_() {
   return m;
 }
 
+
+// Events feed for the announcement page. The token page writes customer cancels
+// into an Events tab of the same sheet; the panel writes its own actions here so
+// the announcement can tell a customer cancel (which speaks the first name) from
+// a counter cancel (which does not).
+function tokEventsSheet_() {
+  var ss = tokSheet_().getParent();
+  var ev = ss.getSheetByName('Events');
+  if (!ev) {
+    ev = ss.insertSheet('Events');
+    ev.appendRow(['ts', 'token', 'kind', 'name']);
+    ev.getRange(1, 1, 1, 4).setFontWeight('bold');
+  }
+  return ev;
+}
+
+function tokLogEvent_(token, kind, name) {
+  try { tokEventsSheet_().appendRow([new Date(), Number(token) || 0, String(kind || ''), String(name || '')]); } catch (e) {}
+}
+
+function tokEvents_(b, s) {
+  var since = Number((b && b.since) || 0);
+  var ev = tokEventsSheet_();
+  var last = ev.getLastRow();
+  var out = [];
+  if (last > 1) {
+    var rows = ev.getRange(2, 1, last - 1, 4).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var ts = rows[i][0] instanceof Date ? rows[i][0].getTime() : 0;
+      if (!ts || ts <= since) continue;
+      out.push({ ts: ts, token: Number(rows[i][1]) || 0, kind: String(rows[i][2] || ''), name: String(rows[i][3] || '') });
+    }
+  }
+  out.sort(function (a, c) { return a.ts - c.ts; });
+  return { ok: true, events: out.slice(-50), now: Date.now() };
+}
+
 // Public board: today's queue for the website. No login, and the name leaves the
 // server already shortened - the full name and the mobile never go out.
 function tokBoard_() {
@@ -327,7 +367,7 @@ doPost = function (e) {
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { body = {}; }
   var a = String(body.action || '');
   if (a === 'board') return out_(tokBoard_());   // public: masked names only
-  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus' || a === 'setFloor') {
+  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus' || a === 'setFloor' || a === 'events') {
     var s = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
     if (!s || s.rateLimited) return out_({ ok: false, relogin: true });
     if (a === 'listTokens') return out_(tokList_(s));
@@ -335,6 +375,7 @@ doPost = function (e) {
     if (a === 'setPayment') return out_(tokSetPayment_(body, s));
     if (a === 'setStatus') return out_(tokSetStatus_(body, s));
     if (a === 'setFloor') return out_(tokFloorReset_(body, s));
+    if (a === 'events') return out_(tokEvents_(body, s));
     if (a === 'deleteToken' || a === 'cancelToken') return out_(tokDelete_(body, s));
     return out_({ ok: false, error: 'unknown action' });
   }
