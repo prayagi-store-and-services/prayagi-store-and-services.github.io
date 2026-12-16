@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Token announcement - Prayagi</title>
+<link rel="stylesheet" href="announce.css">
+</head>
+<body>
+<main>
+  <header class="bar">
+    <span class="shop">प्रयागी स्टोर एंड सर्विसेज</span>
+    <span id="clock" class="clock">--:--</span>
+  </header>
+
+  <section class="stage">
+    <div class="label">अभी बुलाया जा रहा है / Now calling</div>
+    <div class="num" id="bigNum">—</div>
+    <div class="who" id="bigName">&nbsp;</div>
+    <div class="speaking" id="speaking" hidden>🔊 बोल रहा है…</div>
+  </section>
+
+  <section class="log">
+    <h2>पिछली आवाज़ें / Recent announcements</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <footer>
+    <span id="voice" class="voice">आवाज़ जाँची जा रही है…</span>
+    <span id="source" class="source"></span>
+    <button id="test" class="sec">आवाज़ जाँचें / Test voice</button>
+  </footer>
+</main>
+<script src="announce.js"></script>
+</body>
+</html>
