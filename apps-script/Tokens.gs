@@ -378,6 +378,14 @@ doPost = function (e) {
   if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus' || a === 'setFloor' || a === 'events') {
     var s = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
     if (!s || s.rateLimited) return out_({ ok: false, relogin: true });
+    // Staff category gate (see GoogleLogin.gs). Admin always passes; if the
+    // Google-login file is not deployed yet, glNeed_ is undefined and nothing changes.
+    var TOK_CAP = { listTokens: 'tok.list', issueToken: 'tok.issue', cancelToken: 'tok.delete', deleteToken: 'tok.delete',
+                    setPayment: 'tok.payment', setStatus: 'tok.status', setFloor: 'tok.floor', events: 'announce' };
+    if (TOK_CAP[a] && typeof glNeed_ === 'function') {
+      var deny = glNeed_(s, TOK_CAP[a]);
+      if (deny) return out_(deny);
+    }
     if (a === 'listTokens') return out_(tokList_(s));
     if (a === 'issueToken') return out_(tokIssue_(body, s));
     if (a === 'setPayment') return out_(tokSetPayment_(body, s));
