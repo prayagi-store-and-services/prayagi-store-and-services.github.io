@@ -15,6 +15,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var seen = {};
+  var known = {};
   var primed = false;
   var queue = [];
   var speaking = false;
@@ -89,17 +90,51 @@
     } catch (e) { done(); }
   }
 
+  function firstName(full) {
+    var p = String(full || '').trim().split(/\s+/).filter(function (x) { return x; });
+    return p.length ? p[0] : '';
+  }
+  function initial(full) {
+    var f = firstName(full);
+    return f ? f.charAt(0) + '.' : '';
+  }
+
+  /* A customer cancelled their own token: the token page wrote that in the
+     Events tab with the first name, so the shop hears "टोकन नंबर 4, अमित, रद्द".
+     A counter cancel has no name and keeps the short wording. */
+  function cancelWording(t) {
+    return fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'events', token: SESSION, since: 0 }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var hit = ((d && d.events) || []).filter(function (e) { return e.token === t.n && e.kind === 'cancelled' && e.name; }).pop();
+        if (hit) return { text: 'टोकन नंबर ' + t.n + ', ' + hit.name + ', रद्द', name: hit.name };
+        return { text: 'टोकन नंबर ' + t.n + ' कैंसिल', name: t.name };
+      })
+      .catch(function () { return { text: 'टोकन नंबर ' + t.n + ' कैंसिल', name: t.name }; });
+  }
+
   function handle(data) {
     var tokens = ((data && data.entries) || []).map(function (e) {
-      return { n: e.token, name: e.name, status: e.status || 'waiting' };
+      return { n: e.token, name: e.name, status: e.status || 'waiting', type: e.type || '' };
     });
     var first = !primed;
     tokens.forEach(function (t) {
       var k = dayKey() + ':' + t.n;
+      // a token the counter issued while this page was open
+      if (!first && !known[t.n] && t.type === 'staff' && !seen['i:' + k]) {
+        seen['i:' + k] = 1;
+        speak('टोकन नंबर ' + t.n + ', ' + initial(t.name), t.n, initial(t.name), false);
+      }
+      if (t.status === 'noshow' && !seen['n:' + k]) {
+        seen['n:' + k] = 1;
+        if (!first) speak('टोकन नंबर ' + t.n + ', नहीं आया', t.n, t.name, true);
+        else log('(पहले से) टोकन ' + t.n + ' नहीं आया');
+      }
       if (t.status === 'cancelled' && !seen['c:' + k]) {
         seen['c:' + k] = 1;
-        if (!first) speak('टोकन नंबर ' + t.n + ' कैंसिल', t.n, t.name, true);
-        else log('(पहले से) टोकन ' + t.n + ' कैंसिल');
+        if (!first) {
+          cancelWording(t).then(function (w) { speak(w.text, t.n, w.name, true); });
+        } else log('(पहले से) टोकन ' + t.n + ' कैंसिल');
       }
       if (t.status === 'done' && !seen['d:' + k]) {
         seen['d:' + k] = 1;
@@ -109,6 +144,7 @@
         else if (!first) log('टोकन ' + t.n + ' पूरा - आगे कोई इंतज़ार करता टोकन नहीं');
       }
     });
+    tokens.forEach(function (t) { known[t.n] = 1; });
     if (first) {
       primed = true;
       saveSeen();
