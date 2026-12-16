@@ -122,6 +122,26 @@
     call({ action: 'createCustomer', mobile: $('cu_mobile').value, name: $('cu_name').value }).then(function (r) { $('cu_msg').textContent = r.ok ? 'Customer saved.' : r.error; if (r.ok) $('custform').reset(); });
   };
   $('logout').onclick = function () { call({ action: 'logout' }).then(showLogin); };
+
+  // ---- Google staff sign-in (see apps-script/GoogleLogin.gs on the backend) ----
+  var GCLIENT = '101636656822-2a845qpmofd1jcu01n2sjgt3rdeni5g0.apps.googleusercontent.com';
+  function gReady() { return !!(window.google && google.accounts && google.accounts.id); }
+  function gInit() {
+    if (!gReady() || !$('gbtn')) return;
+    google.accounts.id.initialize({
+      client_id: GCLIENT,
+      callback: function (resp) {
+        if (!resp || !resp.credential) { $('gmsg').textContent = 'Google se jawab nahi aaya. Dobara try karein.'; return; }
+        call({ action: 'googleLogin', invite: ($('g_code') || {}).value || '', idtoken: resp.credential }).then(function (r) {
+          if (r.ok) { $('gmsg').textContent = ''; showApp(r, r.email); }
+          else { $('gmsg').textContent = r.error || 'Login nahi hua.'; }
+        });
+      }
+    });
+    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+  }
+  if (document.readyState === 'complete') gInit(); else window.addEventListener('load', function () { setTimeout(gInit, 500); });
+
   $('tokform').onsubmit = tokIssue;
   $('t_service').onchange = tokAmount;
   if ($('announce_btn')) $('announce_btn').onclick = function () { window.open('announce.html#t=' + encodeURIComponent(token), 'announce'); };
@@ -133,7 +153,16 @@
       if (r.ok) { $('bookform').reset(); refresh(); }
     });
   };
-  $('staffform').onsubmit = function (e) { e.preventDefault(); call({ action: 'addStaff', email: $('s_email').value, name: $('s_name').value, mobile: $('s_mobile').value }).then(function (r) { if (r.ok) { $('staffform').reset(); refresh(); } else alert(r.error); }); };
+  $('staffform').onsubmit = function (e) {
+    e.preventDefault();
+    call({ action: 'addStaffInvite', name: $('s_name').value, category: $('s_cat').value }).then(function (r) {
+      if (r.ok) {
+        $('staffform').reset();
+        $('invmsg').textContent = 'Staff code: ' + r.invite + '  (' + r.note + ')';
+        refresh();
+      } else alert(r.error);
+    });
+  };
   $('closeform').onsubmit = function (e) { e.preventDefault(); call({ action: 'addClosure', date: $('c_date').value, reason: $('c_reason').value }).then(function (r) { if (r.ok) { $('closeform').reset(); refresh(); } else alert(r.error); }); };
 
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Prayagi staff login</title>
 <link rel="stylesheet" href="staff.css">
 </head>
@@ -30,6 +30,14 @@
     <p class="hint">Every try sends an alert email to the admin address. After a wrong try you must wait 30 seconds, then 1 minute, 5, 15 and up to 1 hour. The admin is never locked out.</p>
   </details>
   <h2>Staff login / स्टाफ लॉगिन</h2>
+  <div id="gblock">
+    <label>Staff code (naye staff ke liye) <input id="g_code" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <p class="hint">Naye staff: admin se 8-digit code lein. Purane staff: code khaali chhod dein.</p>
+    <div id="gbtn"></div>
+    <p id="gmsg" role="status"></p>
+  </div>
+  <details id="pwold">
+    <summary>Purana tarika (email + password)</summary>
   <label>Staff email <input id="p_email" type="email" autocomplete="username"></label>
   <label>Password <input id="p_pw" type="password" autocomplete="current-password"></label>
   <button id="pwlogin">Log in</button>
@@ -40,6 +48,7 @@
     <button id="setpw">Set password</button>
   </details>
   <p id="pwmsg" role="status"></p>
+  </details>
   <p class="hint">Admin: use the email box above (code is emailed). Staff WhatsApp code login is not available yet.</p>
 </section>
 
@@ -102,8 +111,12 @@
   <section id="admin" hidden>
     <h2>Staff (admin) / स्टाफ</h2>
     <form id="staffform">
-      <label>Staff email <input id="s_email" type="email" required></label>
-      <label>Name <input id="s_name" maxlength="60"></label>
+      <label>Staff name <input id="s_name" maxlength="60" required></label>
+      <label>Category <select id="s_cat" required>
+        <option value="general">General — token issue + status</option>
+        <option value="manager">Manager — sab kuch (staff add/remove chhod kar)</option>
+        <option value="printing">Printing — sirf print queue</option>
+      </select></label>
       <label>Mobile (for later WhatsApp login) <input id="s_mobile" inputmode="numeric" maxlength="10"></label>
       <button type="submit">Add staff</button>
     </form>
@@ -127,6 +140,7 @@
   </section>
 </section>
 </main>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="staff.js"></script>
 </body>
 </html>

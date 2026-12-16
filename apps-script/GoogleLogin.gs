@@ -199,6 +199,26 @@ function glSetCategory_(b) {
   return { ok: true, category: cat };
 }
 
+
+/**
+ * Admin: add a staff member who has not signed in yet.
+ * { name, category } -> creates a row with no email, status 'pending', then
+ * returns a one-time 8-digit code (24 hours). The Google account that redeems
+ * the code fills the email column and activates the row.
+ */
+function glAddStaff_(b) {
+  var name = clean_(b.name, 60);
+  var cat = String(b.category || '').toLowerCase();
+  if (!name) return { ok: false, error: 'Staff ka naam likhein.' };
+  if (GL_CATEGORIES.indexOf(cat) < 0) return { ok: false, error: 'Category chunein.' };
+  var sh = glSheet_();
+  var code = code6_() + code6_().slice(0, 2);
+  var row = ['', name, 'pending', new Date(), '', '', '', hash_('inv|' + code), Date.now() + 24 * 3600000, 0, 0, cat];
+  sh.appendRow(row);
+  audit_('admin', 'staff invited (' + cat + ')', name);
+  return { ok: true, invite: code, category: cat, note: '24 ghante, ek baar. Staff ko khud dena hai.' };
+}
+
 /* ---------- doPost wrap (same pattern as Tokens.gs) ---------- */
 
 var glPrevDoPost_ = (typeof doPost === 'function') ? doPost : null;
@@ -213,6 +233,12 @@ doPost = function (e) {
     try { return out_(glGoogleLogin_(body)); }
     catch (err) { return out_({ ok: false, error: 'Server error.' }); }
     finally { lock.releaseLock(); }
+  }
+  if (a === 'addStaffInvite') {
+    var s2 = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
+    if (!s2 || s2.rateLimited) return out_({ ok: false, relogin: true });
+    if (s2.role !== 'admin') return out_({ ok: false, error: 'Admin only.' });
+    return out_(glAddStaff_(body));
   }
   if (a === 'setStaffCategory') {
     var s = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
