@@ -3,7 +3,7 @@ main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:1.2rem}h2{font-size:1.05rem;margin-top:24px}
 label{display:block;margin:10px 0;font-size:.95rem}
 label.row{display:flex;gap:8px;align-items:center}
-input{display:block;width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #9bb;border-radius:8px;margin-top:4px}
+input,select{display:block;width:100%;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #9bb;border-radius:8px;margin-top:4px}
 input[type=checkbox]{width:auto;margin:0}
 button{padding:12px 16px;font-size:1rem;border:0;border-radius:8px;background:#1b7f4b;color:#fff;margin:6px 6px 6px 0}
 button.sec{background:#555}
@@ -22,10 +22,16 @@ button.sec{background:#555}
 .tok-done span{display:block;font-size:.85rem;color:#2c5c42}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tokrow{display:grid;grid-template-columns:44px 1fr auto;column-gap:10px;align-items:center;border-bottom:1px solid #eef2ef;padding:8px 0}
-.tokrow .n{grid-row:1 / span 2;font-size:1.15rem;font-weight:700;color:#12365c}
+.tokrow .n{grid-row:1 / span 3;font-size:1.15rem;font-weight:700;color:#12365c}
 .tokrow .m{grid-column:2;grid-row:1;min-width:0}
 .tokrow .m .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tokrow .mo{grid-column:2;grid-row:2;color:#456;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tokrow .cx{grid-column:3;grid-row:1 / span 2;background:#b3261e;padding:8px 10px;font-size:.8rem;margin:0}
+.tokrow .act{grid-column:3;grid-row:1 / span 3;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.tokrow .cx{background:#b3261e;padding:8px 10px;font-size:.8rem;margin:0}
+.tokrow .pd{background:#8a5a00;padding:8px 10px;font-size:.8rem;margin:0}
+.tokrow .pd.on{background:#1b7f4b}
+.tokrow .sv{color:#12365c;font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tokrow .sv .pay{font-weight:700;color:#8a5a00}
+.tokrow .sv .pay.on{color:#1b7f4b}
 .file-button{display:inline-block;padding:12px 16px;border-radius:8px;background:#1b7f4b;color:#fff;text-decoration:none;font-weight:600}
 @media (prefers-color-scheme:dark){.tok-done{background:#173a26;color:#e7f2ea}.tokrow{border-color:#2a3a30}.tokrow .m small,.tokrow .mo{color:#9bb}}
