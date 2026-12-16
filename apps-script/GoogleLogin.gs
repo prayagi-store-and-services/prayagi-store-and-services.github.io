@@ -24,7 +24,7 @@
  * action that a category may not use. Admin always passes.
  */
 
-var GOOGLE_CLIENT_ID = 'PUT_THE_WEB_CLIENT_ID_HERE.apps.googleusercontent.com';
+var GOOGLE_CLIENT_ID = '101636656822-2a845qpmofd1jcu01n2sjgt3rdeni5g0.apps.googleusercontent.com';
 var GL_ENFORCE = true;                 // false = record the category but do not block (safe first deploy)
 var GL_CATEGORIES = ['general', 'manager', 'printing'];
 var GL_CAT_COL = 12;                   // Staff sheet column L (after lockuntil in K)
