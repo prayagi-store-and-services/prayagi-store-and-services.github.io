@@ -54,7 +54,9 @@
           t.onclick = function () { call({ action: 'setStaffActive', email: s.email, active: s.status !== 'active' }).then(refresh); };
           var iv = el('button', 'Invite', 'sec');
           iv.onclick = function () { call({ action: 'createInvite', email: s.email }).then(function (r) { $('invmsg').textContent = r.ok ? 'Invite for ' + s.email + ': ' + r.invite + ' (' + r.note + ')' : r.error; }); };
-          c.appendChild(t); c.appendChild(iv); box.appendChild(c);
+          c.appendChild(t);
+          if (s.email) c.appendChild(iv);   // invited staff have no email until they sign in with Google
+          box.appendChild(c);
         });
       });
       call({ action: 'listLocks' }).then(function (r) {

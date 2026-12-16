@@ -34,7 +34,7 @@ var GL_FAIL_LIMIT = 8;                 // wrong invite tries per 15 minutes, glo
 var GL_ACCESS = {
   general:  ['tok.issue', 'tok.status', 'tok.list', 'tok.payment'],
   printing: ['tok.list', 'print.queue', 'print.decide'],
-  manager:  ['tok.issue', 'tok.status', 'tok.list', 'tok.payment', 'tok.delete',
+  manager:  ['tok.issue', 'tok.status', 'tok.list', 'tok.payment', 'tok.delete', 'tok.floor',
              'print.queue', 'print.decide', 'announce', 'board']
 };
 

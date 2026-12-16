@@ -140,7 +140,7 @@
         seen['d:' + k] = 1;
         var next = tokens.filter(function (x) { return x.status === 'waiting' && x.n > t.n; })
                          .sort(function (a, b) { return a.n - b.n; })[0];
-        if (!first && next) speak('टोकन नंबर ' + next.n + ', ' + next.name, next.n, next.name, false);
+        if (!first && next) speak('टोकन नंबर ' + next.n + ', ' + initial(next.name), next.n, initial(next.name), false);
         else if (!first) log('टोकन ' + t.n + ' पूरा - आगे कोई इंतज़ार करता टोकन नहीं');
       }
     });
