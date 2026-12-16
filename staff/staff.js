@@ -123,6 +123,8 @@
   };
   $('logout').onclick = function () { call({ action: 'logout' }).then(showLogin); };
   $('tokform').onsubmit = tokIssue;
+  $('t_service').onchange = tokAmount;
+  if ($('announce_btn')) $('announce_btn').onclick = function () { window.open('announce.html#t=' + encodeURIComponent(token), 'announce'); };
   $('tok_search').oninput = tokRender;
   $('bookform').onsubmit = function (e) {
     e.preventDefault();
@@ -146,7 +148,46 @@
       if (!r.ok) { box.textContent = r.error || 'Tokens load nahi hue.'; return; }
       tokRows = r.entries || [];
       tokMeta = { next: r.next, updated: r.updated_ist, cap: r.cap };
+      tokServices(r.services || []);
       tokRender();
+    });
+  }
+  var tokSvc = [];
+  function tokServices(list) {
+    if (!list.length) return;
+    tokSvc = list;
+    var sel = $('t_service');
+    if (sel.options.length > 1) return;   // already filled
+    list.forEach(function (x) {
+      var o = document.createElement('option');
+      o.value = x.id; o.textContent = x.name + ' — ' + x.amount;
+      sel.appendChild(o);
+    });
+  }
+  function tokSvcById(id) {
+    for (var i = 0; i < tokSvc.length; i++) if (tokSvc[i].id === id) return tokSvc[i];
+    return null;
+  }
+  function tokAmount() {
+    var x = tokSvcById($('t_service').value), box = $('t_amount');
+    if (!x) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false;
+    box.textContent = 'सेवा: ' + x.name + ' · शुल्क: ' + x.amount + ' · भुगतान दुकान पर';
+  }
+  function tokStatusLabel(v) {
+    if (v === 'done') return 'हो गया / Done';
+    if (v === 'progress') return 'चल रहा / In progress';
+    if (v === 'cancelled') return 'रद्द / Cancelled';
+    if (v === 'noshow') return 'नहीं आया / No-show';
+    if (v === 'paused') return 'रुका / Paused';
+    return 'इंतज़ार / Waiting';
+  }
+  function tokMark(e, status, ask) {
+    if (ask && !confirm(ask)) return;
+    call({ action: 'setStatus', tokenNo: e.token, status: status }).then(function (r) {
+      if (r.relogin) return showLogin();
+      if (!r.ok) { alert(r.error || 'Status save nahi hua.'); return; }
+      tokLoad();
     });
   }
   function tokType(t) {
@@ -173,20 +214,59 @@
     });
     if (!shown.length) { box.appendChild(el('p', tokRows.length ? 'Koi match nahi.' : 'Aaj abhi koi token nahi.')); return; }
     shown.forEach(function (e) {
-      var row = el('div', '', 'tokrow');
+      var cx = /cancelled/i.test(String(e.by || ''));   // owner cancels a token by writing CANCELLED in the sheet's note column
+      var row = el('div', cx ? 'tokrow cxrow' : 'tokrow');
       row.appendChild(el('div', String(e.token), 'n'));
       var m = el('div', '', 'm');
       m.appendChild(el('div', e.name || '', 'nm'));
+      if (cx) m.appendChild(el('span', 'रद्द / Cancelled', 'cxbadge'));
       row.appendChild(m);
       row.appendChild(el('div', tokLine(e), 'mo'));
-      if (role === 'admin') {
-        var x = el('button', 'Cancel', 'cx');
-        x.onclick = function () {
-          if (!confirm('Token ' + e.token + ' (' + e.name + ') cancel karna hai?')) return;
-          call({ action: 'cancelToken', token: e.token }).then(function (r) { if (r.relogin) return showLogin(); if (!r.ok) alert(r.error); tokLoad(); });
-        };
-        row.appendChild(x);
+      var sv = el('div', '', 'sv');
+      if (e.service) {
+        sv.appendChild(document.createTextNode(e.service + ' · ' + (e.amount || '')));
+        var pay = el('span', ' · ' + (e.payment || 'Pending'), 'pay' + (e.payment === 'Paid' ? ' on' : ''));
+        sv.appendChild(pay);
+        m.appendChild(sv);
       }
+      var st = el('div', '', 'st ' + (e.status || 'waiting'));
+      st.textContent = tokStatusLabel(e.status);
+      m.appendChild(st);
+      var act = el('div', '', 'act');
+      if (e.status !== 'done') {
+        var db = el('button', 'पूरा / Complete', 'dn');
+        db.onclick = function () { tokMark(e, 'done'); };
+        act.appendChild(db);
+        var nb = el('button', 'नहीं आया / No-show', 'ns');
+        nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.'); };
+        act.appendChild(nb);
+        var pb2 = el('button', 'रुका / Pending', 'pz');
+        pb2.onclick = function () { tokMark(e, 'paused'); };
+        act.appendChild(pb2);
+      }
+      if (e.service) {
+        var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
+        pb.onclick = function () {
+          var next = e.payment === 'Paid' ? 'Pending' : 'Paid';
+          call({ action: 'setPayment', tokenNo: e.token, payment: next }).then(function (r) {
+            if (r.relogin) return showLogin();
+            if (!r.ok) { alert(r.error || 'Payment save nahi hua.'); return; }
+            tokLoad();
+          });
+        };
+        act.appendChild(pb);
+      }
+      var x = el('button', 'हटाओ / Delete', 'cx');
+      x.onclick = function () {
+        if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
+        call({ action: 'deleteToken', tokenNo: e.token }).then(function (r) {
+          if (r.relogin) return showLogin();
+          if (!r.ok) { alert(r.error || 'Delete nahi hua.'); return; }
+          tokLoad();
+        });
+      };
+      act.appendChild(x);
+      if (act.childNodes.length) row.appendChild(act);
       box.appendChild(row);
     });
   }
@@ -196,13 +276,17 @@
     $('tokmsg').textContent = '';
     if (!name) { $('tokmsg').textContent = 'Naam likho.'; return; }
     if (!/^\d{10}$/.test(mobile)) { $('tokmsg').textContent = '10 ank ka mobile number likho.'; return; }
-    call({ action: 'issueToken', name: name, mobile: mobile, note: ($('t_note').value || '').trim() }).then(function (r) {
+    var sid = $('t_service').value;
+    if (!sid || !tokSvcById(sid)) { $('tokmsg').textContent = 'Sewa chuno (service choose karo).'; return; }
+    call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim() }).then(function (r) {
       if (r.relogin) return showLogin();
       if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; return; }
       $('tokdone').hidden = false;
       $('tok_done_num').textContent = r.token;
-      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '');
+      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '')
+        + (r.service ? ' · ' + r.service + ' · ' + (r.amount || '') + ' · ' + (r.payment || 'Pending') : '');
       $('tokform').reset();
+      $('t_amount').hidden = true;
       tokLoad();
     });
   }

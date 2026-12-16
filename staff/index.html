@@ -52,11 +52,14 @@
     <form id="tokform">
       <label>नाम / Name <input id="t_name" maxlength="60" autocomplete="off" required></label>
       <label>मोबाइल / Mobile <input id="t_mobile" inputmode="numeric" maxlength="10" autocomplete="off" required></label>
+      <label>सेवा / Service <select id="t_service" required><option value="">सेवा चुनें / Choose service</option></select></label>
+      <p id="t_amount" class="hint" hidden></p>
       <label>काम / Note (optional) <input id="t_note" maxlength="60" autocomplete="off"></label>
       <button type="submit">टोकन दो / Issue token</button>
     </form>
     <p id="tokmsg" role="status"></p>
     <div id="tokdone" class="tok-done" hidden>टोकन <b id="tok_done_num"></b><span id="tok_done_txt"></span></div>
+    <p class="hint">सेवा चुनते ही उसका शुल्क नीचे दिखेगा। शुल्क ग्राहक से दुकान पर ही लिया जाता है; टोकन देने के बाद यहाँ Paid का निशान लगाएँ।</p>
     <p class="hint">नंबर अपने आप मिलता है। आज जो मोबाइल पहले आ चुका है उसे वही पुराना टोकन दिखेगा, नया नहीं बनेगा। कौन सा स्टाफ टोकन दे रहा है, वह शीट में दर्ज होता है।</p>
     <h2>आज के टोकन — <span id="tok_count">0</span></h2>
     <label>खोजो / Search <input id="tok_search" placeholder="नाम या मोबाइल" autocomplete="off"></label>

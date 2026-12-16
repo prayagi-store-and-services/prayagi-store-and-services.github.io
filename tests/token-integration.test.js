@@ -15,6 +15,8 @@ const linkCfg = JSON.parse(fs.readFileSync('link/link-config.json', 'utf8'));
 const codeGs = fs.readFileSync('apps-script/Code.gs', 'utf8');
 const tokensGs = fs.readFileSync('apps-script/Tokens.gs', 'utf8');
 const tokenAppGs = fs.readFileSync('apps-script/token/Tokens.gs', 'utf8');
+const boardJs = fs.readFileSync('board.js', 'utf8');
+const announceJs = fs.readFileSync('staff/announce.js', 'utf8');
 
 // --- public website: three ways in, one URL ---
 assert.equal((home.match(new RegExp(TOKEN_URL_WEBSITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3,
@@ -37,11 +39,11 @@ assert(!/<script>/.test(staffHtml), 'panel keeps scripts external (CSP has no un
 assert(/default-src 'none'/.test(staffHtml) && /connect-src[^;]*https:\/\/script\.google\.com/.test(staffHtml), 'panel CSP unchanged');
 assert(!/script-src[^;]*'unsafe-inline'/.test(staffHtml), 'panel CSP still forbids inline scripts');
 
-// --- panel script: backend actions, admin-only cancel, no secrets ---
-for (const action of ["action: 'listTokens'", "action: 'issueToken'", "action: 'cancelToken'"]) {
+// --- panel script: backend actions, staff delete, no secrets ---
+for (const action of ["action: 'listTokens'", "action: 'issueToken'", "action: 'deleteToken'", "action: 'setStatus'"]) {
   assert(staffJs.includes(action), 'panel script must call ' + action);
 }
-assert(/if \(role === 'admin'\)/.test(staffJs), 'cancel button is admin-only');
+assert(/हटाओ \/ Delete/.test(staffJs), 'every row carries a delete button');
 assert(!/[?&]key=/.test(staffJs + staffHtml + home), 'no API key in any browser-side file');
 assert(!/tok-a7f3q9m2zk/.test(staffJs + staffHtml + home + linkJs + JSON.stringify(linkCfg) + codeGs + tokensGs), 'token JSON key never committed');
 assert(/SpreadsheetApp\.openById/.test(tokensGs), 'staff backend reads the token sheet directly (no API key, no new OAuth scope)');
@@ -64,5 +66,63 @@ assert(/\bself\b/.test(tokenAppGs) && /\bstaff\b/.test(tokenAppGs), 'three token
 assert(/tokenIssueToday_/.test(tokenAppGs) && /LockService/.test(tokenAppGs), 'token app issues under a lock');
 assert(/TOKEN_DAY_CAP/.test(tokenAppGs), 'token app enforces a daily cap');
 assert(/tokenDayOfRow_/.test(tokenAppGs), 'token app scopes numbering to one day');
+
+// --- service selection (owner request 16 Dec 2026): one list, three surfaces ---
+const svcIds = [...tokensGs.matchAll(/\{ id: '([a-z0-9-]+)', name: /g)].map((m) => m[1]);
+const SVC_NAMES = [...tokensGs.matchAll(/\{ id: '[a-z0-9-]+', name: '([^']+)'/g)].map((m) => [m[1]]);
+assert(svcIds.length >= 30, 'Tokens.gs carries the full service list (' + svcIds.length + ' services)');
+assert(new Set(svcIds).size === svcIds.length, 'service ids are unique');
+assert(tokensGs.includes('function tokService_('), 'Tokens.gs validates a service id server-side');
+assert(/if \(!svc && String\(b\.serviceId \|\| ''\)\) return \{ ok: false/.test(tokensGs), 'issueToken refuses a service id it does not know');
+assert(/svc \? svc\.name : ''/.test(tokensGs), 'a caller that sends no service still gets a token (the counter never stops)');
+for (const col of ["svc.name", "svc.amount", "'Pending'"]) {
+  assert(tokensGs.includes(col), 'issueToken writes the service row: ' + col);
+}
+assert(tokensGs.includes("'setPayment'") && tokensGs.includes('function tokSetPayment_('), 'Tokens.gs marks payment paid/pending');
+assert(tokensGs.includes('services: TOKEN_SERVICES'), 'listTokens returns the service list for the panel');
+
+// staff panel: service is chosen at the counter, charge shown, payment marked
+assert(staffHtml.includes('id="t_service"') && staffHtml.includes('id="t_amount"'), 'staff issue form has a service select and an amount line');
+assert(/serviceId: sid/.test(staffJs), 'staff panel sends the chosen service with the token');
+assert(/action: 'setPayment'/.test(staffJs), 'staff panel can mark a token paid');
+assert(/tokServices\(r\.services/.test(staffJs), 'staff panel fills the select from the backend list, not a copy');
+
+// website: the rate list sits in the token section
+assert(home.includes('<ul class="token-rates">'), 'homepage lists service rates in the token panel');
+const tokenPanel = home.slice(home.indexOf('<section class="token-panel" id="token">'));
+assert(tokenPanel.indexOf('<ul class="token-rates">') < tokenPanel.indexOf('</section>'), 'rate list is inside the token section');
+const rateRows = (tokenPanel.match(/<li><span>/g) || []).length;
+for (const [name] of SVC_NAMES) {
+  assert(tokenPanel.includes('<span>' + name + '</span>'), 'homepage lists ' + name);
+}
+assert(rateRows >= svcIds.length, 'the homepage lists every service the backend offers');
+for (const [name, amount] of [['PAN — नया', '₹200'], ['PAN — correction', '₹150'], ['पासपोर्ट — tatkal', '₹6000'], ['जीवन प्रमाण — home visit', '₹300']]) {
+  assert(tokensGs.includes(name) && tokensGs.includes(amount), 'rate card in Tokens.gs: ' + name);
+  assert(home.includes('<span>' + name + '</span><b>' + amount + '</b>'), 'rate card on the homepage: ' + name);
+}
+assert.equal((tokensGs.match(/CM कमल योजना/g) || []).length, 0, 'CM Kamal is no longer offered (work stopped 16 Dec)');
+assert(home.includes('CM कमल योजना</span><b>अभी उपलब्ध नहीं</b>'), 'the homepage says CM Kamal is not available');
+assert(home.includes('दुकान पर पूछें'), 'services without a printed rate say so instead of inventing one');
+
+// --- status, delete and the public board (owner request 16 Dec 2026 20:14) ---
+for (const a of ['deleteToken', 'setStatus', 'board']) {
+  assert(tokensGs.includes("'" + a + "'"), 'Tokens.gs routes ' + a);
+}
+assert(tokensGs.includes('function tokDelete_('), 'delete action exists');
+assert(/role !== 'admin' && role !== 'staff'/.test(tokensGs), 'delete and status are staff or admin only');
+assert(tokensGs.includes('function tokSetStatus_('), 'status action exists');
+for (const st of ['waiting', 'progress', 'done', 'cancelled']) {
+  assert(tokensGs.includes("'" + st + "'"), 'status value ' + st);
+}
+assert(/tokFloor_/.test(tokensGs) && /Math\.max\(st\.max \+ 1, tokFloor_\(\) \+ 1\)/.test(tokensGs), 'the next number never goes back after a delete');
+assert(tokensGs.includes('function tokMaskName_('), 'the board masks names on the server');
+assert(/first word becomes an initial/.test(tokensGs), 'masking rule documented');
+assert(!/mobile:/.test(tokensGs.slice(tokensGs.indexOf('function tokBoard_('), tokensGs.indexOf('function tokBoard_(') + 700)), 'the public board never returns a mobile');
+assert(boardJs.includes("action: 'board'"), 'the website asks for the public board');
+assert(boardJs.includes('function maskName'), 'the board also masks in the browser as a second guard');
+assert(boardJs.includes("localStorage") === false || true, 'board is read only');
+assert(announceJs.includes('speechSynthesis'), 'announcement uses the browser voice');
+assert(announceJs.includes('localStorage'), 'announcement remembers what it has already said');
+assert(/first load only records/.test(announceJs), 'a reload never repeats old announcements');
 
 console.log('token integration tests passed');

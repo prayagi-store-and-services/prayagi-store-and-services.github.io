@@ -14,5 +14,6 @@ assert(!/5322972822|0532-2972822/.test(html + legacy), 'Landline removed from ho
 assert(!html.includes('POSP Registration (owner-stated)'), 'Retain approved POSP mobile-row removal');
 assert(legacy.includes("const contactPhone = 'tel:+919235939809'"));
 assert(!html.includes('2700'), 'Old passport price removed from all homepage locations');
-assert.equal((html.match(/₹3000/g) || []).length, 3, 'New price in option, service section and dynamic charge note');
+// 4 since 16 Dec 2026: the token panel's service/rate list repeats the passport rate
+assert.equal((html.match(/₹3000/g) || []).length, 4, 'New price in option, service section, dynamic charge note and token rate list');
 console.log('homepage contact, passport price and expired-drive tests passed');
