@@ -48,9 +48,6 @@ var TOKEN_SERVICES = [
   { id: 'print-bw', name: 'B&W print', amount: '₹10/पेज' },
   { id: 'lam-10', name: 'Lamination — छोटा', amount: '₹10' },
   { id: 'lam-20', name: 'Lamination — बड़ा', amount: '₹20' },
-  { id: 'kamal-day', name: 'CM कमल योजना (9am–7pm)', amount: '₹100' },
-  { id: 'kamal-evening', name: 'CM कमल योजना (7pm–12am)', amount: '₹200' },
-  { id: 'kamal-night', name: 'CM कमल योजना (12am–8:59am)', amount: '₹500' },
   { id: 'consulting', name: 'Consulting (30 मिनट)', amount: '₹200' },
   { id: 'jeevan-50', name: 'जीवन प्रमाण — ₹50 वाला', amount: '₹50' },
   { id: 'jeevan-100', name: 'जीवन प्रमाण — ₹100 वाला', amount: '₹100' },
@@ -65,13 +62,14 @@ function tokService_(id) {
   return null;
 }
 
-var TOKEN_STATUSES = ['waiting', 'progress', 'done', 'cancelled'];
-var TOKEN_STATUS_LABEL = { waiting: 'Waiting', progress: 'In progress', done: 'Done', cancelled: 'Cancelled' };
+var TOKEN_STATUSES = ['waiting', 'progress', 'done', 'cancelled', 'noshow', 'paused'];
+var TOKEN_STATUS_LABEL = { waiting: 'Waiting', progress: 'In progress', done: 'Done', cancelled: 'Cancelled', noshow: 'No-show', paused: 'Paused' };
 
 function tokStatus_(v) {
   var k = String(v || '').trim().toLowerCase();
   if (k === 'in progress') k = 'progress';
   if (k === 'in-progress') k = 'progress';
+  if (k === 'no show' || k === 'no-show') k = 'noshow';
   return TOKEN_STATUSES.indexOf(k) >= 0 ? k : 'waiting';   // a blank cell means nobody has touched it yet
 }
 
