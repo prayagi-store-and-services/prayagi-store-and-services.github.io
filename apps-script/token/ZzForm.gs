@@ -64,6 +64,15 @@ var ZZ_BLOCK_HTML = '<style>\n'
   + 'var ZZ_SERVICES=[\n'
   + '  {id:"pan",name:"PAN कार्ड सेवा",amount:"₹150"},\n'
   + '  {id:"voter",name:"Voter ID सेवा",amount:"₹50"},\n'
+  + '  {id:"voter-print-plain",name:"Voter ID — plain printout",amount:"₹10"},\n'
+  + '  {id:"voter-print-lam",name:"Voter ID — laminated card",amount:"₹50"},\n'
+  + '  {id:"voter-print-pvc",name:"Voter ID — Smart/PVC card",amount:"₹100"},\n'
+  + '  {id:"aadhaar-print-plain",name:"आधार — plain printout",amount:"₹10"},\n'
+  + '  {id:"aadhaar-print-lam",name:"आधार — laminated card",amount:"₹50"},\n'
+  + '  {id:"aadhaar-print-pvc",name:"आधार — PVC card",amount:"₹100"},\n'
+  + '  {id:"idprint-plain",name:"ID print (कोई भी ID) — plain",amount:"₹10"},\n'
+  + '  {id:"idprint-lam",name:"ID print — laminated",amount:"₹50"},\n'
+  + '  {id:"idprint-pvc",name:"ID print — PVC",amount:"₹100"},\n'
   + '  {id:"kamal",name:"CM कमल योजना",amount:"₹100",kamal:true},\n'
   + '  {id:"rail",name:"रेल टिकट बुकिंग",amount:"MRP + ₹20"},\n'
   + '  {id:"insurance",name:"बीमा सेवा",amount:"कोई extra charge नहीं"},\n'
@@ -160,6 +169,7 @@ var ZZ_BLOCK_HTML = '<style>\n'
   + '  zzWarn();\n'
   + '  zzServiceBlock();\n'
   + '  zzLoadServices();\n'
+  + '  zzCancelBlock();\n'
   + '  var sec=document.getElementById("zzsec");\n'
   + '  var wrap=document.querySelector(".wrap");\n'
   + '  if(sec&&wrap&&sec.parentNode!==wrap)wrap.appendChild(sec);\n'
@@ -181,6 +191,61 @@ var ZZ_BLOCK_HTML = '<style>\n'
   + '  }\n'
   + '  if(zzPrevSubmit)zzPrevSubmit();\n'
   + '};\n'
+  + '\n'
+
+  + 'function zzCancelBlock(){\n'
+  + '  if(document.getElementById("zzcxbtn"))return;\n'
+  + '  var wrap=document.querySelector(".wrap");if(!wrap)return;\n'
+  + '  var b=document.createElement("button");b.type="button";b.id="zzcxbtn";\n'
+  + '  b.textContent="मेरा टोकन रद्द करें / Cancel my token";\n'
+  + '  b.style.cssText="width:100%;margin-top:16px;font-size:16px;font-weight:600;padding:13px;border:0;border-radius:12px;background:#edf2f7;color:#2d3748";\n'
+  + '  wrap.appendChild(b);\n'
+  + '  var card=document.createElement("div");card.id="zzcxcard";\n'
+  + '  card.style.cssText="display:none;background:#fff;border-radius:16px;padding:18px;margin-top:12px;box-shadow:0 2px 12px rgba(0,0,0,.07)";\n'
+  + '  card.innerHTML="<div style=\\"font-size:17px;font-weight:700;margin-bottom:4px\\">टोकन रद्द करें</div>"\n'
+  + '    +"<div style=\\"font-size:13px;color:#718096;margin-bottom:10px\\">वही जानकारी भरें जो टोकन लेते समय दी थी। / Fill the same details you gave.</div>"\n'
+  + '    +"<label style=\\"display:block;font-size:14px;font-weight:600;margin:12px 0 6px\\">टोकन नंबर / Token number</label><input id=\\"zzcxn\\" type=\\"tel\\" inputmode=\\"numeric\\" style=\\"width:100%;font-size:17px;padding:12px;border:1.5px solid #cbd5e0;border-radius:10px\\">"\n'
+  + '    +"<label style=\\"display:block;font-size:14px;font-weight:600;margin:12px 0 6px\\">आपका नाम / Your name</label><input id=\\"zzcxname\\" type=\\"text\\" style=\\"width:100%;font-size:17px;padding:12px;border:1.5px solid #cbd5e0;border-radius:10px\\">"\n'
+  + '    +"<label style=\\"display:block;font-size:14px;font-weight:600;margin:12px 0 6px\\">मोबाइल नंबर / Mobile</label><input id=\\"zzcxmb\\" type=\\"tel\\" inputmode=\\"numeric\\" maxlength=\\"10\\" style=\\"width:100%;font-size:17px;padding:12px;border:1.5px solid #cbd5e0;border-radius:10px\\">"\n'
+  + '    +"<label style=\\"display:block;font-size:14px;font-weight:600;margin:12px 0 6px\\">सेवा / Service</label><select id=\\"zzcxsvc\\" style=\\"width:100%;font-size:16px;padding:12px;border:1.5px solid #cbd5e0;border-radius:10px\\"></select>"\n'
+  + '    +"<div id=\\"zzcxmsg\\" style=\\"font-size:14px;margin-top:12px;display:none\\"></div>"\n'
+  + '    +"<button type=\\"button\\" id=\\"zzcxgo\\" style=\\"width:100%;margin-top:14px;font-size:17px;font-weight:700;padding:14px;border:0;border-radius:12px;background:#2b6cb0;color:#fff\\">आगे बढ़ें / Continue</button>"\n'
+  + '    +"<div id=\\"zzcxcbox\\" style=\\"display:none;margin-top:14px;padding:14px;background:#fffaf0;border:1.5px solid #f6ad55;border-radius:12px\\">"\n'
+  + '    +"<div id=\\"zzcxcq\\" style=\\"font-size:15px;font-weight:700\\"></div>"\n'
+  + '    +"<div style=\\"display:flex;gap:10px;margin-top:10px\\">"\n'
+  + '    +"<button type=\\"button\\" id=\\"zzcxyes\\" style=\\"flex:1;padding:12px;border:0;border-radius:10px;background:#c53030;color:#fff;font-size:16px;font-weight:700\\">हाँ / Yes</button>"\n'
+  + '    +"<button type=\\"button\\" id=\\"zzcxno\\" style=\\"flex:1;padding:12px;border:0;border-radius:10px;background:#edf2f7;color:#2d3748;font-size:16px;font-weight:600\\">नहीं / No</button>"\n'
+  + '    +"</div></div>";\n'
+  + '  wrap.appendChild(card);\n'
+  + '  function fillSvc(){var sel=document.getElementById("zzcxsvc");if(!sel)return;var keep=sel.value;sel.innerHTML="";var o0=document.createElement("option");o0.value="";o0.textContent="— सेवा चुनें / Choose a service —";sel.appendChild(o0);for(var i=0;i<ZZ_SERVICES.length;i++){var s=ZZ_SERVICES[i];var o=document.createElement("option");o.value=s.id;o.textContent=s.name;sel.appendChild(o);}if(keep)sel.value=keep;}\n'
+  + '  fillSvc();\n'
+  + '  b.onclick=function(){var on=card.style.display==="none";card.style.display=on?"block":"none";if(on){fillSvc();window.scrollTo(0,document.body.scrollHeight);}};\n'
+  + '  var pending=null;\n'
+  + '  function msg(t,col){var m=document.getElementById("zzcxmsg");m.textContent=t;m.style.color=col||"#c53030";m.style.display=t?"block":"none";}\n'
+  + '  function vals(){return {n:document.getElementById("zzcxn").value.replace(/[^0-9]/g,""),nm:document.getElementById("zzcxname").value.trim(),mb:document.getElementById("zzcxmb").value.replace(/[^0-9]/g,""),sv:document.getElementById("zzcxsvc").value};}\n'
+  + '  document.getElementById("zzcxgo").onclick=function(){\n'
+  + '    var v=vals();document.getElementById("zzcxcbox").style.display="none";msg("");\n'
+  + '    if(!v.n||v.nm.length<2||v.mb.length!==10||!v.sv){msg("चारों जानकारी भरें / Fill all four details");return;}\n'
+  + '    var btn=this;btn.disabled=true;btn.textContent="जाँच हो रही है... / Checking...";\n'
+  + '    google.script.run.withSuccessHandler(function(r){\n'
+  + '      btn.disabled=false;btn.textContent="आगे बढ़ें / Continue";\n'
+  + '      if(!r||!r.ok){msg("details match nahi hui");return;}\n'
+  + '      if(r.already){msg("टोकन नंबर "+r.token+" पहले ही रद्द है","#2d3748");return;}\n'
+  + '      pending=v;\n'
+  + '      document.getElementById("zzcxcq").textContent="पक्का रद्द करना है? टोकन नंबर "+r.token;\n'
+  + '      document.getElementById("zzcxcbox").style.display="block";\n'
+  + '    }).withFailureHandler(function(){btn.disabled=false;btn.textContent="आगे बढ़ें / Continue";msg("कुछ गड़बड़ हुई, दोबारा कोशिश करें");}).cancelByCustomer(v.n,v.nm,v.mb,v.sv,true);\n'
+  + '  };\n'
+  + '  document.getElementById("zzcxno").onclick=function(){document.getElementById("zzcxcbox").style.display="none";};\n'
+  + '  document.getElementById("zzcxyes").onclick=function(){\n'
+  + '    if(!pending)return;var v=pending;var btn=this;btn.disabled=true;\n'
+  + '    google.script.run.withSuccessHandler(function(r){\n'
+  + '      btn.disabled=false;document.getElementById("zzcxcbox").style.display="none";\n'
+  + '      if(!r||!r.ok){msg((r&&r.error)||"रद्द नहीं हो सका");return;}\n'
+  + '      msg("टोकन नंबर "+r.token+" रद्द हो गया। / Token "+r.token+" cancelled.","#276749");\n'
+  + '    }).withFailureHandler(function(){btn.disabled=false;msg("कुछ गड़बड़ हुई, दोबारा कोशिश करें");}).cancelByCustomer(v.n,v.nm,v.mb,v.sv,false);\n'
+  + '  };\n'
+  + '}\n'
   + '\n'
   + 'if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",zzInit);}else{zzInit();}\n'
   + 'setTimeout(zzInit,900);\n'
@@ -569,6 +634,15 @@ var ZZ_BLOCK_HTML = '<style>\n'
 var ZZ_SERVICES = [
   { id: 'pan', name: 'PAN कार्ड सेवा', amount: '₹150' },
   { id: 'voter', name: 'Voter ID सेवा', amount: '₹50' },
+  { id: 'voter-print-plain', name: 'Voter ID — plain printout', amount: '₹10' },
+  { id: 'voter-print-lam', name: 'Voter ID — laminated card', amount: '₹50' },
+  { id: 'voter-print-pvc', name: 'Voter ID — Smart/PVC card', amount: '₹100' },
+  { id: 'aadhaar-print-plain', name: 'आधार — plain printout', amount: '₹10' },
+  { id: 'aadhaar-print-lam', name: 'आधार — laminated card', amount: '₹50' },
+  { id: 'aadhaar-print-pvc', name: 'आधार — PVC card', amount: '₹100' },
+  { id: 'idprint-plain', name: 'ID print (कोई भी ID) — plain', amount: '₹10' },
+  { id: 'idprint-lam', name: 'ID print — laminated', amount: '₹50' },
+  { id: 'idprint-pvc', name: 'ID print — PVC', amount: '₹100' },
   { id: 'kamal', name: 'CM कमल योजना', amount: '₹100', kamal: true },
   { id: 'rail', name: 'रेल टिकट बुकिंग', amount: 'MRP + ₹20' },
   { id: 'insurance', name: 'बीमा सेवा', amount: 'कोई extra charge नहीं' },
@@ -663,4 +737,82 @@ function zzDateHi_() {
   var s = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd').split('-');
   var months = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
   return Number(s[2]) + ' ' + months[Number(s[1]) - 1] + ' ' + s[0];
+}
+
+/* ---- Customer self-cancel (Deepak, 16 Dec 2026) -------------------------
+   The customer page offers "टोकन लें" and "टोकन रद्द करें". To cancel, the
+   customer re-enters the token number, name, mobile and the service; all four
+   must match today's row. A wrong detail gets the same reply as a token that
+   does not exist, so nobody can probe which numbers exist. */
+
+var ZZ_EVENTS_TAB = 'Events';
+
+function zzEventsSheet_() {
+  var ss = getSheet_().getParent();
+  var ev = ss.getSheetByName(ZZ_EVENTS_TAB);
+  if (!ev) {
+    ev = ss.insertSheet(ZZ_EVENTS_TAB);
+    ev.appendRow(['ts', 'token', 'kind', 'name']);
+    ev.getRange(1, 1, 1, 4).setFontWeight('bold');
+  }
+  return ev;
+}
+
+function zzLogEvent_(token, kind, name) {
+  try {
+    zzEventsSheet_().appendRow([new Date(), Number(token) || 0, String(kind || ''), String(name || '')]);
+  } catch (e) {}
+}
+
+function zzNormName_(v) { return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+function zzDigits_(v) { return String(v || '').replace(/\D/g, ''); }
+
+function zzRowDay_(row) {
+  var raw = row[4];
+  if (raw instanceof Date) return Utilities.formatDate(raw, 'Asia/Kolkata', 'yyyy-MM-dd');
+  var m = String(row[3] || '').match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+(\d{4})/);
+  if (!m) return '';
+  var mo = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'].indexOf(m[2].toLowerCase()) + 1;
+  if (!mo) return '';
+  return m[3] + '-' + ('0' + mo).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+}
+
+/* dry = true checks the four details without touching the row, so the page can
+   show the confirm step before anything changes. */
+function cancelByCustomer(tokenNo, name, mobile, serviceId, dry) {
+  var generic = { ok: false, error: 'details match nahi hui' };
+  var tok = parseInt(tokenNo, 10);
+  if (!tok) return generic;
+  var svc = zzService_(serviceId);
+  if (!svc) return generic;
+  var nm = zzNormName_(name), mb = zzDigits_(mobile);
+  if (nm.length < 2 || mb.length !== 10) return generic;
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (e) { return { ok: false, error: 'busy' }; }
+  try {
+    var sh = getSheet_();
+    var last = sh.getLastRow();
+    if (last < 2) return generic;
+    var width = Math.max(sh.getLastColumn(), 11);
+    var rows = sh.getRange(2, 1, last - 1, width).getValues();
+    var today = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd');
+    for (var i = 0; i < rows.length; i++) {
+      if (Number(rows[i][0]) !== tok) continue;
+      if (zzRowDay_(rows[i]) !== today) continue;
+      if (zzNormName_(rows[i][1]) !== nm) continue;
+      if (zzDigits_(rows[i][2]) !== mb) continue;
+      if (String(rows[i][7] || '').trim() !== String(svc.name).trim()) continue;
+      var st = String(rows[i][10] || '').trim().toLowerCase();
+      var fullName = String(rows[i][1] || '').trim();
+      var first = fullName.split(/\s+/)[0];
+      if (st === 'cancelled') return { ok: true, token: tok, name: fullName, first: first, already: true };
+      if (st === 'done') return { ok: false, error: 'token poora ho chuka hai' };
+      if (dry) return { ok: true, token: tok, name: fullName, first: first, dry: true };
+      sh.getRange(1, 11).setValue('Status');
+      sh.getRange(i + 2, 11).setValue('Cancelled');
+      zzLogEvent_(tok, 'cancelled', first);
+      return { ok: true, token: tok, name: fullName, first: first };
+    }
+    return generic;
+  } finally { try { lock.releaseLock(); } catch (e2) {} }
 }
