@@ -124,6 +124,7 @@
   $('logout').onclick = function () { call({ action: 'logout' }).then(showLogin); };
   $('tokform').onsubmit = tokIssue;
   $('t_service').onchange = tokAmount;
+  if ($('announce_btn')) $('announce_btn').onclick = function () { window.open('announce.html#t=' + encodeURIComponent(token), 'announce'); };
   $('tok_search').oninput = tokRender;
   $('bookform').onsubmit = function (e) {
     e.preventDefault();
@@ -173,6 +174,22 @@
     box.hidden = false;
     box.textContent = 'सेवा: ' + x.name + ' · शुल्क: ' + x.amount + ' · भुगतान दुकान पर';
   }
+  function tokStatusLabel(v) {
+    if (v === 'done') return 'हो गया / Done';
+    if (v === 'progress') return 'चल रहा / In progress';
+    if (v === 'cancelled') return 'रद्द / Cancelled';
+    if (v === 'noshow') return 'नहीं आया / No-show';
+    if (v === 'paused') return 'रुका / Paused';
+    return 'इंतज़ार / Waiting';
+  }
+  function tokMark(e, status, ask) {
+    if (ask && !confirm(ask)) return;
+    call({ action: 'setStatus', token: e.token, status: status }).then(function (r) {
+      if (r.relogin) return showLogin();
+      if (!r.ok) { alert(r.error || 'Status save nahi hua.'); return; }
+      tokLoad();
+    });
+  }
   function tokType(t) {
     if (t === 'staff') return 'काउंटर';
     if (t === 'website') return 'वेबसाइट';
@@ -212,7 +229,21 @@
         sv.appendChild(pay);
         m.appendChild(sv);
       }
+      var st = el('div', '', 'st ' + (e.status || 'waiting'));
+      st.textContent = tokStatusLabel(e.status);
+      m.appendChild(st);
       var act = el('div', '', 'act');
+      if (e.status !== 'done') {
+        var db = el('button', 'पूरा / Complete', 'dn');
+        db.onclick = function () { tokMark(e, 'done'); };
+        act.appendChild(db);
+        var nb = el('button', 'नहीं आया / No-show', 'ns');
+        nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.'); };
+        act.appendChild(nb);
+        var pb2 = el('button', 'रुका / Pending', 'pz');
+        pb2.onclick = function () { tokMark(e, 'paused'); };
+        act.appendChild(pb2);
+      }
       if (e.service) {
         var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
         pb.onclick = function () {
@@ -225,14 +256,16 @@
         };
         act.appendChild(pb);
       }
-      if (role === 'admin') {
-        var x = el('button', 'Cancel', 'cx');
-        x.onclick = function () {
-          if (!confirm('Token ' + e.token + ' (' + e.name + ') cancel karna hai?')) return;
-          call({ action: 'cancelToken', token: e.token }).then(function (r) { if (r.relogin) return showLogin(); if (!r.ok) alert(r.error); tokLoad(); });
-        };
-        act.appendChild(x);
-      }
+      var x = el('button', 'हटाओ / Delete', 'cx');
+      x.onclick = function () {
+        if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
+        call({ action: 'deleteToken', token: e.token }).then(function (r) {
+          if (r.relogin) return showLogin();
+          if (!r.ok) { alert(r.error || 'Delete nahi hua.'); return; }
+          tokLoad();
+        });
+      };
+      act.appendChild(x);
       if (act.childNodes.length) row.appendChild(act);
       box.appendChild(row);
     });
