@@ -184,7 +184,7 @@
   }
   function tokMark(e, status, ask) {
     if (ask && !confirm(ask)) return;
-    call({ action: 'setStatus', token: e.token, status: status }).then(function (r) {
+    call({ action: 'setStatus', tokenNo: e.token, status: status }).then(function (r) {
       if (r.relogin) return showLogin();
       if (!r.ok) { alert(r.error || 'Status save nahi hua.'); return; }
       tokLoad();
@@ -248,7 +248,7 @@
         var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
         pb.onclick = function () {
           var next = e.payment === 'Paid' ? 'Pending' : 'Paid';
-          call({ action: 'setPayment', token: e.token, payment: next }).then(function (r) {
+          call({ action: 'setPayment', tokenNo: e.token, payment: next }).then(function (r) {
             if (r.relogin) return showLogin();
             if (!r.ok) { alert(r.error || 'Payment save nahi hua.'); return; }
             tokLoad();
@@ -259,7 +259,7 @@
       var x = el('button', 'हटाओ / Delete', 'cx');
       x.onclick = function () {
         if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
-        call({ action: 'deleteToken', token: e.token }).then(function (r) {
+        call({ action: 'deleteToken', tokenNo: e.token }).then(function (r) {
           if (r.relogin) return showLogin();
           if (!r.ok) { alert(r.error || 'Delete nahi hua.'); return; }
           tokLoad();
