@@ -33,5 +33,8 @@ button.sec{background:#555}
 .tokrow .sv{color:#12365c;font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tokrow .sv .pay{font-weight:700;color:#8a5a00}
 .tokrow .sv .pay.on{color:#1b7f4b}
+.tokrow.cxrow .n,.tokrow.cxrow .m .nm{text-decoration:line-through;opacity:.6}
+.tokrow.cxrow{background:#fff5f4}
+.cxbadge{display:inline-block;background:#b3261e;color:#fff;font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-top:2px}
 .file-button{display:inline-block;padding:12px 16px;border-radius:8px;background:#1b7f4b;color:#fff;text-decoration:none;font-weight:600}
 @media (prefers-color-scheme:dark){.tok-done{background:#173a26;color:#e7f2ea}.tokrow{border-color:#2a3a30}.tokrow .m small,.tokrow .mo{color:#9bb}}
