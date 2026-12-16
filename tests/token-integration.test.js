@@ -66,8 +66,8 @@ assert(/TOKEN_DAY_CAP/.test(tokenAppGs), 'token app enforces a daily cap');
 assert(/tokenDayOfRow_/.test(tokenAppGs), 'token app scopes numbering to one day');
 
 // --- service selection (owner request 16 Dec 2026): one list, three surfaces ---
-const svcIds = [...tokensGs.matchAll(/\{ id: '([a-z]+)', name: /g)].map((m) => m[1]);
-assert.equal(svcIds.length, 18, 'Tokens.gs carries the 18-service list');
+const svcIds = [...tokensGs.matchAll(/\{ id: '([a-z0-9-]+)', name: /g)].map((m) => m[1]);
+assert(svcIds.length >= 30, 'Tokens.gs carries the full service list (' + svcIds.length + ' services)');
 assert(new Set(svcIds).size === svcIds.length, 'service ids are unique');
 assert(tokensGs.includes('function tokService_('), 'Tokens.gs validates a service id server-side');
 assert(/if \(!svc\) return \{ ok: false/.test(tokensGs), 'issueToken refuses a token with no valid service');
@@ -87,7 +87,13 @@ assert(/tokServices\(r\.services/.test(staffJs), 'staff panel fills the select f
 assert(home.includes('<ul class="token-rates">'), 'homepage lists service rates in the token panel');
 const tokenPanel = home.slice(home.indexOf('<section class="token-panel" id="token">'));
 assert(tokenPanel.indexOf('<ul class="token-rates">') < tokenPanel.indexOf('</section>'), 'rate list is inside the token section');
-assert((tokenPanel.match(/<li><span>/g) || []).length === 18, 'all 18 services are listed with a rate');
+const rateRows = (tokenPanel.match(/<li><span>/g) || []).length;
+assert.equal(rateRows, svcIds.length, 'the homepage rate list and the backend service list carry the same number of services');
+for (const [name, amount] of [['PAN — नया', '₹200'], ['PAN — correction', '₹150'], ['पासपोर्ट — tatkal', '₹6000'], ['जीवन प्रमाण — home visit', '₹300']]) {
+  assert(tokensGs.includes(name) && tokensGs.includes(amount), 'rate card in Tokens.gs: ' + name);
+  assert(home.includes('<span>' + name + '</span><b>' + amount + '</b>'), 'rate card on the homepage: ' + name);
+}
+assert.equal((tokensGs.match(/CM कमल योजना/g) || []).length, 3, 'CM Kamal carries all three time slots');
 assert(home.includes('दुकान पर पूछें'), 'services without a printed rate say so instead of inventing one');
 
 console.log('token integration tests passed');
