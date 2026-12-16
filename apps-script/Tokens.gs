@@ -65,6 +65,14 @@ function tokService_(id) {
 var TOKEN_STATUSES = ['waiting', 'progress', 'done', 'cancelled', 'noshow', 'paused'];
 var TOKEN_STATUS_LABEL = { waiting: 'Waiting', progress: 'In progress', done: 'Done', cancelled: 'Cancelled', noshow: 'No-show', paused: 'Paused' };
 
+// The session rides in body.token, so a token number can never travel in that
+// field: call() overwrites it. Read the number from tokenNo/n/number instead.
+function tokNum_(b) {
+  var v = b && (b.tokenNo !== undefined ? b.tokenNo : (b.n !== undefined ? b.n : b.number));
+  if (v === undefined || v === null || v === '') return 0;
+  return parseInt(v, 10) || 0;
+}
+
 function tokStatus_(v) {
   var k = String(v || '').trim().toLowerCase();
   if (k === 'in progress') k = 'progress';
@@ -73,11 +81,13 @@ function tokStatus_(v) {
   return TOKEN_STATUSES.indexOf(k) >= 0 ? k : 'waiting';   // a blank cell means nobody has touched it yet
 }
 
-// The public board never receives a full name: first word becomes an initial,
-// the rest stays. "Amit Kumar Verma" -> "A. Kumar Verma", "Gudiya" -> "Gudiya".
+// The public board never receives a full name: the first word becomes an initial,
+// the rest stays. "Amit Kumar Verma" -> "A. Kumar Verma". A one-word name shows as
+// a bare initial, "Gudiya" -> "G.", so the board alone cannot identify anyone.
 function tokMaskName_(name) {
   var parts = String(name || '').trim().split(/\s+/).filter(function (x) { return x; });
-  if (parts.length < 2) return parts[0] || '';
+  if (!parts.length) return '';
+  if (parts.length < 2) return parts[0].charAt(0) + '.';
   return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
 }
 
@@ -195,7 +205,7 @@ function tokIssue_(b, s) {
 // Staff marks the money as taken at the counter (payment itself stays at the shop:
 // nothing is collected online). Any logged-in staff member or the admin can set it.
 function tokSetPayment_(b, s) {
-  var tok = parseInt(b.token, 10);
+  var tok = tokNum_(b);
   if (!tok) return { ok: false, error: 'Token number chahiye.' };
   var pay = String(b.payment || '');
   if (pay !== 'Paid' && pay !== 'Pending') return { ok: false, error: 'Payment Paid ya Pending hona chahiye.' };
@@ -225,7 +235,7 @@ function tokSetPayment_(b, s) {
 function tokDelete_(b, s) {
   var role = String((s && s.role) || '');
   if (role !== 'admin' && role !== 'staff') return { ok: false, error: 'Login chahiye.' };
-  var tok = parseInt(b.token, 10);
+  var tok = tokNum_(b);
   if (!tok) return { ok: false, error: 'Token number chahiye.' };
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return { ok: false, error: 'Busy. Dobara try karo.' }; }
@@ -250,7 +260,7 @@ function tokDelete_(b, s) {
 function tokSetStatus_(b, s) {
   var role = String((s && s.role) || '');
   if (role !== 'admin' && role !== 'staff') return { ok: false, error: 'Login chahiye.' };
-  var tok = parseInt(b.token, 10);
+  var tok = tokNum_(b);
   if (!tok) return { ok: false, error: 'Token number chahiye.' };
   var want = tokStatus_(b.status);
   if (TOKEN_STATUSES.indexOf(String(b.status || '').toLowerCase()) < 0 && want === 'waiting' && String(b.status || '').toLowerCase() !== 'waiting') {
@@ -276,6 +286,24 @@ function tokSetStatus_(b, s) {
   }
 }
 
+// The shop owner can pull the day's counter back if a test token was issued, so the
+// next real customer gets the number it should have. Admin only; it can only lower it.
+function tokFloorReset_(b, s) {
+  var role = String((s && s.role) || '');
+  if (role !== 'admin') return { ok: false, error: 'Sirf admin.' };
+  var n = parseInt(b.floor, 10);
+  if (isNaN(n) || n < 0) return { ok: false, error: 'Floor number chahiye.' };
+  var cur = tokFloor_();
+  if (n >= cur) return { ok: true, floor: cur, next: Math.max(cur + 1, tokMaxToday_() + 1), unchanged: true };
+  PropertiesService.getScriptProperties().setProperty(tokFloorKey_(), String(n));
+  return { ok: true, floor: n, next: Math.max(n + 1, tokMaxToday_() + 1) };
+}
+function tokMaxToday_() {
+  var st = tokState_(), m = 0;
+  for (var i = 0; i < st.entries.length; i++) if (st.entries[i].token > m) m = st.entries[i].token;
+  return m;
+}
+
 // Public board: today's queue for the website. No login, and the name leaves the
 // server already shortened - the full name and the mobile never go out.
 function tokBoard_() {
@@ -299,13 +327,14 @@ doPost = function (e) {
   try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { body = {}; }
   var a = String(body.action || '');
   if (a === 'board') return out_(tokBoard_());   // public: masked names only
-  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus') {
+  if (a === 'listTokens' || a === 'issueToken' || a === 'cancelToken' || a === 'deleteToken' || a === 'setPayment' || a === 'setStatus' || a === 'setFloor') {
     var s = (typeof session_ === 'function') ? session_(String(body.token || '')) : null;
     if (!s || s.rateLimited) return out_({ ok: false, relogin: true });
     if (a === 'listTokens') return out_(tokList_(s));
     if (a === 'issueToken') return out_(tokIssue_(body, s));
     if (a === 'setPayment') return out_(tokSetPayment_(body, s));
     if (a === 'setStatus') return out_(tokSetStatus_(body, s));
+    if (a === 'setFloor') return out_(tokFloorReset_(body, s));
     if (a === 'deleteToken' || a === 'cancelToken') return out_(tokDelete_(body, s));
     return out_({ ok: false, error: 'unknown action' });
   }
