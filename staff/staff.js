@@ -199,6 +199,9 @@
     }
   };
   $('tok_search').oninput = tokRender;
+  if ($('day_today')) $('day_today').onclick = function () { tokView = 'today'; tokLoad(); };
+  if ($('day_next')) $('day_next').onclick = function () { tokView = 'next'; tokLoad(); };
+  if ($('day_toggle')) $('day_toggle').onclick = function () { tokDaySet(!(tokDay && tokDay.day_open)); };
   $('bookform').onsubmit = function (e) {
     e.preventDefault();
     call({ action: 'addAppointment', name: $('b_name').value, mobile: $('b_mobile').value, service: $('b_service').value, date: $('b_date').value, time: $('b_time').value, emergency: $('b_emerg').checked, note: $('b_note').value }).then(function (r) {
@@ -220,18 +223,66 @@
 
 
   // ---- Tokens: today's counter queue. The token web app owns the Sheet; this panel only asks the backend. ----
-  var tokRows = [], tokTimer = null, tokMeta = {};
+  var tokRows = [], tokTimer = null, tokMeta = {}, tokView = 'today', tokDay = {};
   function tokStart() { tokStop(); tokLoad(); tokTimer = setInterval(tokLoad, 20000); }
   function tokStop() { if (tokTimer) { clearInterval(tokTimer); tokTimer = null; } }
   function tokLoad() {
-    call({ action: 'listTokens' }).then(function (r) {
+    call({ action: 'listTokens', day: tokView }).then(function (r) {
       if (r.relogin) return showLogin();
       var box = $('toklist');
       if (!r.ok) { box.textContent = r.error || 'Tokens load nahi hue.'; return; }
       tokRows = r.entries || [];
       tokMeta = { next: r.next, updated: r.updated_ist, cap: r.cap };
+      tokDay = r;
       tokServices(r.services || []);
+      tokRenderDay();
       tokRender();
+    });
+  }
+  function tokRenderDay() {
+    var d = tokDay || {};
+    var isNext = !!d.is_next;
+    if ($('day_today')) $('day_today').className = 'daybtn' + (isNext ? '' : ' on');
+    if ($('day_next')) {
+      $('day_next').className = 'daybtn' + (isNext ? ' on' : '');
+      $('day_next').textContent = d.next_open ? ('\u0905\u0917\u0932\u093e \u0926\u093f\u0928 \u2014 ' + d.next_open_label) : '\u0905\u0917\u0932\u093e \u0926\u093f\u0928';
+    }
+    if ($('day_label')) $('day_label').textContent = d.day_label || '';
+    if ($('day_state')) {
+      $('day_state').textContent = d.day_open ? '\u0916\u0941\u0932\u093e / Open' : '\u092c\u0902\u0926 / Closed';
+      $('day_state').className = 'daystate' + (d.day_open ? ' open' : ' closed');
+    }
+    if ($('tok_head')) $('tok_head').textContent = isNext ? '\u0905\u0917\u0932\u0947 \u0926\u093f\u0928 \u0915\u0947 \u091f\u094b\u0915\u0928' : '\u0906\u091c \u0915\u0947 \u091f\u094b\u0915\u0928';
+    if ($('t_day')) $('t_day').value = isNext ? 'next' : 'today';
+    var sw = $('dayswitch');
+    if (sw) {
+      sw.hidden = !d.can_switch;
+      if (d.can_switch && $('day_toggle')) {
+        $('day_toggle').textContent = d.day_open
+          ? '\u0907\u0938 \u0926\u093f\u0928 \u0926\u0941\u0915\u093e\u0928 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902 / Close shop'
+          : '\u0907\u0938 \u0926\u093f\u0928 \u0926\u0941\u0915\u093e\u0928 \u0916\u094b\u0932\u0947\u0902 / Open shop';
+      }
+      var lg = $('day_log');
+      if (lg) {
+        lg.textContent = '';
+        (d.day_log || []).forEach(function (x) {
+          lg.appendChild(el('p', x.label + ' \u2014 ' + (x.status === 'open' ? '\u0916\u0941\u0932\u093e' : '\u092c\u0902\u0926') + ' \u00b7 ' + x.by + ' \u00b7 ' + x.at, 'hint'));
+        });
+      }
+    }
+  }
+  function tokDaySet(open) {
+    var d = tokDay || {};
+    if (!d.day) return;
+    if (!open && !confirm(d.day_label + ' ko band mark karna hai? Us din ke jo token abhi baaki hain wo agle khule din par chale jayenge.')) return;
+    var btn = $('day_toggle');
+    var done = busy(btn, '\u2026');
+    call({ action: 'daySet', date: d.day, open: open }).then(function (r) {
+      done();
+      if (r.relogin) return showLogin();
+      if (!r.ok) { flash(r.error || 'Day save nahi hua.', true); return; }
+      flash(d.day_label + (open ? ' khul gaya' : ' band ho gaya') + (r.carried ? (' \u00b7 ' + r.carried + ' token ' + (r.carried_to_label || '') + ' par bheje') : ''));
+      tokLoad();
     });
   }
   var tokSvc = [];
@@ -323,6 +374,7 @@
       var m = el('div', '', 'm');
       m.appendChild(el('div', e.name || '', 'nm'));
       if (cx) m.appendChild(el('span', 'रद्द / Cancelled', 'cxbadge'));
+      if (e.carried) m.appendChild(el('span', 'पिछले दिन से — ' + e.carried, 'cxbadge'));
       row.appendChild(m);
       row.appendChild(el('div', tokLine(e), 'mo'));
       var sv = el('div', '', 'sv');
@@ -401,14 +453,14 @@
     if (!sid || !tokSvcById(sid)) { $('tokmsg').textContent = 'Sewa chuno (service choose karo).'; return; }
     var issueBtn = e.submitter || $('tokform').querySelector('button[type=submit]');
     var issueDone = busy(issueBtn, 'बन रहा है…');
-    call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim() }).then(function (r) {
+    call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim(), day: (($('t_day') || {}).value || 'today') }).then(function (r) {
       issueDone();
       if (r.relogin) return showLogin();
       if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; flash(r.error || 'Token nahi bana. Dobara try karein.', true); return; }
       flash('Token ban gaya: ' + r.token);
       $('tokdone').hidden = false;
       $('tok_done_num').textContent = r.token;
-      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '')
+      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + (r.for_day_label ? (r.for_day_label + ' · ') : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '')
         + (r.service ? ' · ' + r.service + ' · ' + (r.amount || '') + ' · ' + (r.payment || 'Pending') : '');
       $('tokform').reset();
       $('t_amount').hidden = true;

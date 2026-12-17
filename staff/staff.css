@@ -63,3 +63,14 @@ button.busy{opacity:.6;cursor:progress}
 
 .tokrow .act button{font-size:.8rem;padding:8px 10px;margin:0}
 .tokrow .act button:disabled{opacity:.45}
+
+/* day bar: which day the counter list shows, and the open/closed switch */
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+.daybtn{border:1px solid #cbd5e0;background:#fff;color:#2d3748;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;margin:0;cursor:pointer}
+.daybtn.on{background:#2b6cb0;border-color:#2b6cb0;color:#fff}
+.daylabel{font-size:14px;font-weight:700;color:#1a365d}
+.daystate{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px}
+.daystate.open{background:#c6f6d5;color:#22543d}
+.daystate.closed{background:#fed7d7;color:#822727}
+#dayswitch{margin:0 0 10px}
+#day_log p{margin:2px 0}

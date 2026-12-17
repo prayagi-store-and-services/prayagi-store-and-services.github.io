@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Prayagi staff login</title>
-<link rel="stylesheet" href="staff.css?v=6">
+<link rel="stylesheet" href="staff.css?v=7">
 </head>
 <body>
 <main>
@@ -58,12 +58,23 @@
 
   <section id="tok">
     <h2>आज का टोकन / Tokens <span class="tag">नया</span></h2>
+    <div id="daybar" class="daybar">
+      <button type="button" id="day_today" class="daybtn on">आज</button>
+      <button type="button" id="day_next" class="daybtn">अगला दिन</button>
+      <span id="day_label" class="daylabel"></span>
+      <span id="day_state" class="daystate"></span>
+    </div>
+    <div id="dayswitch" hidden>
+      <p><button type="button" id="day_toggle" class="file-button">इस दिन दुकान बंद करें / Close shop</button></p>
+      <div id="day_log"></div>
+    </div>
     <div class="tok-banner"><span>अगला टोकन / Next token</span><b id="tok_next">-</b></div>
     <form id="tokform">
       <label>नाम / Name <input id="t_name" maxlength="60" autocomplete="off" required></label>
       <label>मोबाइल / Mobile <input id="t_mobile" inputmode="numeric" maxlength="10" autocomplete="off" required></label>
       <label>सेवा / Service <select id="t_service" required><option value="">सेवा चुनें / Choose service</option></select></label>
       <p id="t_amount" class="hint" hidden></p>
+      <label>किस दिन का टोकन / Token for <select id="t_day"><option value="today">आज</option><option value="next">अगला खुला दिन</option></select></label>
       <label>काम / Note (optional) <input id="t_note" maxlength="60" autocomplete="off"></label>
       <button type="submit">टोकन दो / Issue token</button>
     </form>
@@ -71,7 +82,7 @@
     <div id="tokdone" class="tok-done" hidden>टोकन <b id="tok_done_num"></b><span id="tok_done_txt"></span></div>
     <p class="hint">सेवा चुनते ही उसका शुल्क नीचे दिखेगा। शुल्क ग्राहक से दुकान पर ही लिया जाता है; टोकन देने के बाद यहाँ Paid का निशान लगाएँ।</p>
     <p class="hint">नंबर अपने आप मिलता है। आज जो मोबाइल पहले आ चुका है उसे वही पुराना टोकन दिखेगा, नया नहीं बनेगा। कौन सा स्टाफ टोकन दे रहा है, वह शीट में दर्ज होता है।</p>
-    <h2>आज के टोकन — <span id="tok_count">0</span></h2>
+    <h2><span id="tok_head">आज के टोकन</span> — <span id="tok_count">0</span></h2>
     <label>खोजो / Search <input id="tok_search" placeholder="नाम या मोबाइल" autocomplete="off"></label>
     <div id="toklist"></div>
     <p class="hint" id="tok_updated"></p>
@@ -144,6 +155,6 @@
 </section>
 </main>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="staff.js?v=6"></script>
+<script src="staff.js?v=7"></script>
 </body>
 </html>
