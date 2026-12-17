@@ -140,8 +140,11 @@
         seen['d:' + k] = 1;
         var next = tokens.filter(function (x) { return x.status === 'waiting' && x.n > t.n; })
                          .sort(function (a, b) { return a.n - b.n; })[0];
-        if (!first && next) speak('टोकन नंबर ' + next.n + ', ' + initial(next.name), next.n, initial(next.name), false);
-        else if (!first) log('टोकन ' + t.n + ' पूरा - आगे कोई इंतज़ार करता टोकन नहीं');
+        if (!first) {
+          // the token that was just completed is announced first, then the next one waiting
+          speak('टोकन नंबर ' + t.n + ' पूरा हो गया', t.n, initial(t.name), false);
+          if (next) speak('टोकन नंबर ' + next.n + ', ' + initial(next.name), next.n, initial(next.name), false);
+        } else log('(पहले से) टोकन ' + t.n + ' पूरा');
       }
     });
     tokens.forEach(function (t) { known[t.n] = 1; });
