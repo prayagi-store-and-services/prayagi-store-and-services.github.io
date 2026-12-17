@@ -15,6 +15,35 @@
       .catch(function () { return { ok: false, error: 'Network problem. Try again.' }; });
   }
 
+  /* A button that starts a server round trip goes busy the moment it is pressed,
+     so the screen answers the click even before the reply arrives. */
+  function busy(btn, label) {
+    if (!btn) return function () {};
+    var old = btn.innerHTML, was = btn.disabled;
+    btn.disabled = true;
+    btn.className = (btn.className ? btn.className + ' ' : '') + 'busy';
+    btn.textContent = label || '\u2026';
+    return function () {
+      btn.disabled = was;
+      btn.className = String(btn.className || '').replace(/\s*busy\b/, '');
+      btn.innerHTML = old;
+    };
+  }
+  /* One visible line for the result of a token action. */
+  function flash(msg, bad) {
+    var box = $('tokflash');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'tokflash';
+      var list = $('toklist');
+      if (list && list.parentNode) list.parentNode.insertBefore(box, list); else document.body.appendChild(box);
+    }
+    box.textContent = msg || '';
+    box.className = 'tokflash' + (bad ? ' bad' : '');
+    clearTimeout(flash._t);
+    flash._t = setTimeout(function () { box.textContent = ''; box.className = 'tokflash'; }, 7000);
+  }
+
   var role = 'staff';
   function showApp(r, email) {
     role = r;
@@ -83,13 +112,17 @@
 
   $('send').onclick = function () {
     $('loginmsg').textContent = 'Sending...';
+    var done = busy(this, 'भेज रहे हैं…');
     call({ action: 'requestOtp', email: $('email').value }).then(function (r) {
+      done();
       $('loginmsg').textContent = r.ok ? r.message : r.error;
       if (r.ok) { $('codebox').hidden = false; setTimeout(function () { $('nocode').hidden = false; }, 120000); }
     });
   };
   $('verify').onclick = function () {
+    var done = busy(this, 'लॉगिन हो रहा है…');
     call({ action: 'verifyOtp', email: $('email').value, code: $('code').value }).then(function (r) {
+      done();
       if (!r.ok) { $('loginmsg').textContent = r.error; if (r.masterAvailable) $('masterbox').hidden = false; return; }
       token = r.token; sessionStorage.setItem('pt', token); $('code').value = '';
       showApp(r.role, r.email);
@@ -231,11 +264,14 @@
     if (v === 'paused') return 'रुका / Pending';
     return 'इंतज़ार / Waiting';
   }
-  function tokMark(e, status, ask) {
+  function tokMark(e, status, ask, btn) {
     if (ask && !confirm(ask)) return;
+    var done = busy(btn, '\u2026');
     call({ action: 'setStatus', tokenNo: e.token, status: status }).then(function (r) {
+      done();
       if (r.relogin) return showLogin();
-      if (!r.ok) { alert(r.error || 'Status save nahi hua.'); return; }
+      if (!r.ok) { flash(r.error || 'Status save nahi hua. Dobara try karein.', true); return; }
+      flash('Token ' + e.token + ' \u2192 ' + tokStatusLabel(status));
       tokLoad();
     });
   }
@@ -284,19 +320,19 @@
       var act = el('div', '', 'act');
       if (e.status !== 'done') {
         var db = el('button', 'पूरा / Complete', 'dn');
-        db.onclick = function () { tokMark(e, 'done'); };
+        db.onclick = function () { tokMark(e, 'done', null, this); };
         act.appendChild(db);
         var nb = el('button', 'नहीं आया / No-show', 'ns');
-        nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.'); };
+        nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.', this); };
         act.appendChild(nb);
         if (e.status === 'paused') {
           // already parked: offer the way back so the button always does something visible
           var rb = el('button', 'फिर बुलाओ / Resume', 'pz');
-          rb.onclick = function () { tokMark(e, 'waiting'); };
+          rb.onclick = function () { tokMark(e, 'waiting', null, this); };
           act.appendChild(rb);
         } else {
           var pb2 = el('button', 'रुका / Pending', 'pz');
-          pb2.onclick = function () { tokMark(e, 'paused'); };
+          pb2.onclick = function () { tokMark(e, 'paused', null, this); };
           act.appendChild(pb2);
         }
       }
@@ -304,9 +340,12 @@
         var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
         pb.onclick = function () {
           var next = e.payment === 'Paid' ? 'Pending' : 'Paid';
+          var done = busy(this, '\u2026');
           call({ action: 'setPayment', tokenNo: e.token, payment: next }).then(function (r) {
+            done();
             if (r.relogin) return showLogin();
-            if (!r.ok) { alert(r.error || 'Payment save nahi hua.'); return; }
+            if (!r.ok) { flash(r.error || 'Payment save nahi hua. Dobara try karein.', true); return; }
+            flash('Token ' + e.token + ' payment: ' + next);
             tokLoad();
           });
         };
@@ -315,9 +354,12 @@
       var x = el('button', 'हटाओ / Delete', 'cx');
       x.onclick = function () {
         if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
+        var done = busy(this, '\u2026');
         call({ action: 'deleteToken', tokenNo: e.token }).then(function (r) {
+          done();
           if (r.relogin) return showLogin();
-          if (!r.ok) { alert(r.error || 'Delete nahi hua.'); return; }
+          if (!r.ok) { flash(r.error || 'Delete nahi hua. Dobara try karein.', true); return; }
+          flash('Token ' + e.token + ' delete ho gaya');
           tokLoad();
         });
       };
@@ -334,9 +376,13 @@
     if (!/^\d{10}$/.test(mobile)) { $('tokmsg').textContent = '10 ank ka mobile number likho.'; return; }
     var sid = $('t_service').value;
     if (!sid || !tokSvcById(sid)) { $('tokmsg').textContent = 'Sewa chuno (service choose karo).'; return; }
+    var issueBtn = e.submitter || $('tokform').querySelector('button[type=submit]');
+    var issueDone = busy(issueBtn, 'बन रहा है…');
     call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim() }).then(function (r) {
+      issueDone();
       if (r.relogin) return showLogin();
-      if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; return; }
+      if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; flash(r.error || 'Token nahi bana. Dobara try karein.', true); return; }
+      flash('Token ban gaya: ' + r.token);
       $('tokdone').hidden = false;
       $('tok_done_num').textContent = r.token;
       $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '')

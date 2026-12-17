@@ -44,3 +44,9 @@ button.sec{background:#555}
 .tokrow .st.progress{background:#fff3cd;color:#8a5a00}
 .tokrow .st.cancelled{background:#fde8e6;color:#b3261e}
 .tokrow .dn{background:#1b7f4b;padding:8px 10px;font-size:.8rem;margin:0}
+
+/* Pressed buttons answer at once: dim + wait cursor while the server replies. */
+button.busy{opacity:.6;cursor:progress}
+.tokflash{margin:8px 0;padding:10px 12px;border-radius:8px;background:#e3f5ea;color:#14532d;font-weight:700;font-size:.9rem}
+.tokflash.bad{background:#fde8e6;color:#b3261e}
+.tokflash:empty{display:none}
