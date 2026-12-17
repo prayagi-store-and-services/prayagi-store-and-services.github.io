@@ -318,7 +318,7 @@
     if (!shown.length) { box.appendChild(el('p', tokRows.length ? 'Koi match nahi.' : 'Aaj abhi koi token nahi.')); return; }
     shown.forEach(function (e) {
       var cx = /cancelled/i.test(String(e.by || ''));   // owner cancels a token by writing CANCELLED in the sheet's note column
-      var row = el('div', cx ? 'tokrow cxrow' : 'tokrow');
+      var row = el('div', '', 'tokrow' + (cx ? ' cxrow' : ''));   // class, not text: the row styles hang off .tokrow
       row.appendChild(el('div', String(e.token), 'n'));
       var m = el('div', '', 'm');
       m.appendChild(el('div', e.name || '', 'nm'));
