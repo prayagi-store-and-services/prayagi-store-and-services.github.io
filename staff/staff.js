@@ -150,7 +150,21 @@
 
   $('tokform').onsubmit = tokIssue;
   $('t_service').onchange = tokAmount;
-  if ($('announce_btn')) $('announce_btn').onclick = function () { window.open('announce.html#t=' + encodeURIComponent(token), 'announce'); };
+  if ($('announce_btn')) $('announce_btn').onclick = function () {
+    var url = 'announce.html#t=' + encodeURIComponent(token);
+    var w = null;
+    try { w = window.open(url, 'announce'); } catch (e) { w = null; }
+    if (!w) {                                   // popup blocked: give a plain link instead
+      var box = $('announce_msg');
+      if (box) {
+        box.textContent = 'Popup band hai - is link par click karein / popup blocked, use this link: ';
+        var a = document.createElement('a');
+        a.href = url; a.target = '_blank'; a.rel = 'noopener';
+        a.textContent = 'आवाज़ स्क्रीन / announcement screen';
+        box.appendChild(a);
+      }
+    }
+  };
   $('tok_search').oninput = tokRender;
   $('bookform').onsubmit = function (e) {
     e.preventDefault();
