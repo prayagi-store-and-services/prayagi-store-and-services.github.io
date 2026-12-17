@@ -270,8 +270,12 @@
     if (!row) return;
     var chip = row.querySelector('.st');
     if (chip) { chip.className = 'st ' + status; chip.textContent = tokStatusLabel(status); }
+    var paid = !!row.querySelector('.pay.on');
+    row.className = String(row.className || '').replace(/\s*(final|done-paid|paid-only)\b/g, '');
+    if (status === 'done') { row.className += paid ? ' done-paid' : ''; }
+    else if (status === 'noshow' || status === 'cancelled') { row.className += ' final'; }
+    else if (paid) { row.className += ' paid-only'; }
     if (status === 'done' || status === 'noshow' || status === 'cancelled') {
-      row.className = String(row.className || '').replace(/\s*final\b/, '') + ' final';
       var bs = row.querySelectorAll('.act button');
       for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
     }
@@ -331,6 +335,11 @@
       var st = el('div', '', 'st ' + (e.status || 'waiting'));
       st.textContent = tokStatusLabel(e.status);
       m.appendChild(st);
+      // Colour the row by what is done: work finished and paid = green,
+      // money taken but work not finished = golden, no-show/cancelled = grey.
+      if (e.status === 'done' && e.payment === 'Paid') row.className += ' done-paid';
+      else if (e.payment === 'Paid' && e.status !== 'done' && e.status !== 'cancelled' && e.status !== 'noshow') row.className += ' paid-only';
+      if (e.status === 'noshow' || e.status === 'cancelled') row.className += ' final';
       var act = el('div', '', 'act');
       if (e.status !== 'done') {
         var db = el('button', 'पूरा / Complete', 'dn');
