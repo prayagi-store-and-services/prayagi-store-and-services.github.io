@@ -154,15 +154,47 @@
     $('source').textContent = data && data.updated_ist ? ('अंतिम जाँच ' + data.updated_ist) : '';
   }
 
+  /* The panel session can end (8-hour limit, a sleeping shop PC, or the page
+     opened without the panel). Announcements must not go silent when that
+     happens, so the page falls back to the public board: it has the token
+     number, the short name and the status, and needs no login. Only the
+     customer-cancel wording needs the session; in fallback it uses the short
+     "टोकन N कैंसिल" line. */
+  var publicMode = false;
+  function banner(msg) { $('source').textContent = msg; }
+
+  function publicPoll() {
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'board' }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var entries = (d.tokens || []).map(function (t) {
+          return { token: t.n, name: t.name, status: t.status, type: 'staff' };
+        });
+        handle({ entries: entries, updated_ist: d.updated });
+      })
+      .catch(function () { banner('कनेक्ट नहीं हो रहा / not connected'); });
+  }
+
   function poll() {
-    if (!SESSION) { $('source').textContent = 'स्टाफ पैनल से खोलें / open this from the staff panel'; return; }
+    if (publicMode) { publicPoll(); return; }
+    if (!SESSION) {
+      publicMode = true;
+      banner('पैनल के बिना खुला है - फिर भी टोकन बोलेंगे / no panel login, announcements still work');
+      publicPoll();
+      return;
+    }
     fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'listTokens', token: SESSION }), redirect: 'follow', credentials: 'omit' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.relogin) { $('source').textContent = 'लॉगिन खत्म - पैनल से फिर खोलें / session ended, reopen from the panel'; return; }
+        if (d && d.relogin) {
+          publicMode = true;
+          banner('लॉगिन खत्म - पैनल से दोबारा खोलें. टोकन फिर भी बोलेंगे / session ended, reopen from the panel');
+          publicPoll();
+          return;
+        }
         handle(d);
       })
-      .catch(function () { $('source').textContent = 'कनेक्ट नहीं हो रहा'; });
+      .catch(function () { banner('कनेक्ट नहीं हो रहा / not connected'); });
   }
 
   function clock() {
