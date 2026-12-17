@@ -228,7 +228,7 @@
     if (v === 'progress') return 'चल रहा / In progress';
     if (v === 'cancelled') return 'रद्द / Cancelled';
     if (v === 'noshow') return 'नहीं आया / No-show';
-    if (v === 'paused') return 'रुका / Paused';
+    if (v === 'paused') return 'रुका / Pending';
     return 'इंतज़ार / Waiting';
   }
   function tokMark(e, status, ask) {
@@ -289,9 +289,16 @@
         var nb = el('button', 'नहीं आया / No-show', 'ns');
         nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.'); };
         act.appendChild(nb);
-        var pb2 = el('button', 'रुका / Pending', 'pz');
-        pb2.onclick = function () { tokMark(e, 'paused'); };
-        act.appendChild(pb2);
+        if (e.status === 'paused') {
+          // already parked: offer the way back so the button always does something visible
+          var rb = el('button', 'फिर बुलाओ / Resume', 'pz');
+          rb.onclick = function () { tokMark(e, 'waiting'); };
+          act.appendChild(rb);
+        } else {
+          var pb2 = el('button', 'रुका / Pending', 'pz');
+          pb2.onclick = function () { tokMark(e, 'paused'); };
+          act.appendChild(pb2);
+        }
       }
       if (e.service) {
         var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
