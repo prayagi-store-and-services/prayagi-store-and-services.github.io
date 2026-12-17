@@ -264,13 +264,27 @@
     if (v === 'paused') return 'रुका / Pending';
     return 'इंतज़ार / Waiting';
   }
+  /* Paint the new state on the row the moment the click lands, then let the
+     server reply confirm it. No reload and no mouse move needed. */
+  function applyRowState(row, status) {
+    if (!row) return;
+    var chip = row.querySelector('.st');
+    if (chip) { chip.className = 'st ' + status; chip.textContent = tokStatusLabel(status); }
+    if (status === 'done' || status === 'noshow' || status === 'cancelled') {
+      row.className = String(row.className || '').replace(/\s*final\b/, '') + ' final';
+      var bs = row.querySelectorAll('.act button');
+      for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
+    }
+  }
   function tokMark(e, status, ask, btn) {
     if (ask && !confirm(ask)) return;
+    var row = btn && btn.closest ? btn.closest('.tokrow') : null;
     var done = busy(btn, '\u2026');
+    applyRowState(row, status);
     call({ action: 'setStatus', tokenNo: e.token, status: status }).then(function (r) {
       done();
       if (r.relogin) return showLogin();
-      if (!r.ok) { flash(r.error || 'Status save nahi hua. Dobara try karein.', true); return; }
+      if (!r.ok) { flash(r.error || 'Status save nahi hua. Dobara try karein.', true); tokLoad(); return; }
       flash('Token ' + e.token + ' \u2192 ' + tokStatusLabel(status));
       tokLoad();
     });

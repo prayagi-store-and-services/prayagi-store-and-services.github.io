@@ -43,7 +43,7 @@ button.sec{background:#f1f5f9;color:#334155}
 .tokrow .st.done{background:#e3f5ea;color:#1b7f4b;border-color:#b7e4c7}
 .tokrow .st.progress{background:#fff3cd;color:#8a5a00}
 .tokrow .st.cancelled{background:#fde8e6;color:#b3261e}
-.tokrow .st.paused{background:#ffedd5;color:#9a3412;border-color:#fed7aa}   /* token taken at the counter */
+.tokrow .st.paused{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}   /* token taken at the counter (in process) */
 .tokrow .st.noshow{background:#e5e7eb;color:#4b5563;border-color:#d1d5db}
 .tokrow .dn{background:#1b7f4b;padding:8px 10px;font-size:.8rem;margin:0}
 
@@ -52,3 +52,7 @@ button.busy{opacity:.6;cursor:progress}
 .tokflash{margin:8px 0;padding:10px 12px;border-radius:8px;background:#e3f5ea;color:#14532d;font-weight:700;font-size:.9rem}
 .tokflash.bad{background:#fde8e6;color:#b3261e}
 .tokflash:empty{display:none}
+
+/* A finished row steps back so the next customer is obvious. */
+.tokrow.final{opacity:.55;background:#f1f5f9}
+.tokrow .nm.cut{text-decoration:line-through}
