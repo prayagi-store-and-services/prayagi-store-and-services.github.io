@@ -135,7 +135,11 @@
       callback: function (resp) {
         if (!resp || !resp.credential) { $('gmsg').textContent = 'Google se jawab nahi aaya. Dobara try karein.'; return; }
         call({ action: 'googleLogin', invite: ($('g_code') || {}).value || '', idtoken: resp.credential }).then(function (r) {
-          if (r.ok) { $('gmsg').textContent = ''; showApp(r, r.email); }
+          if (r.ok) {
+            token = r.token; sessionStorage.setItem('pt', token);
+            $('g_code').value = ''; $('gmsg').textContent = '';
+            showApp(r.role, r.email);
+          }
           else { $('gmsg').textContent = r.error || 'Login nahi hua.'; }
         });
       }
