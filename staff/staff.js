@@ -426,6 +426,31 @@
         };
         act.appendChild(pb);
       }
+      if (tokDay && tokDay.can_service !== false) {
+        var ss = document.createElement('select');
+        ss.className = 'svcsel';
+        var o0 = document.createElement('option');
+        o0.value = ''; o0.textContent = '\u0938\u0947\u0935\u093e \u092c\u0926\u0932\u094b\u2026';
+        ss.appendChild(o0);
+        (tokSvc || []).forEach(function (x) {
+          var o = document.createElement('option');
+          o.value = x.id; o.textContent = x.name + ' \u2014 ' + x.amount;
+          ss.appendChild(o);
+        });
+        ss.onchange = function () {
+          var sid = this.value, self = this;
+          if (!sid) return;
+          self.disabled = true;
+          call({ action: 'setService', tokenNo: e.token, serviceId: sid, day: tokDay.day }).then(function (r) {
+            self.disabled = false;
+            if (r.relogin) return showLogin();
+            if (!r.ok) { self.value = ''; flash(r.error || 'Seva save nahi hui. Dobara try karein.', true); return; }
+            flash('Token ' + e.token + ': ' + r.service);
+            tokLoad();
+          });
+        };
+        act.appendChild(ss);
+      }
       var canDel = (tokDay && tokDay.can_delete !== false);
       var x = el('button', 'हटाओ / Delete', 'cx');
       x.onclick = function () {
