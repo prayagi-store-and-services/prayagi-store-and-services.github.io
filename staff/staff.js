@@ -426,6 +426,7 @@
         };
         act.appendChild(pb);
       }
+      var canDel = (tokDay && tokDay.can_delete !== false);
       var x = el('button', 'हटाओ / Delete', 'cx');
       x.onclick = function () {
         if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
@@ -438,7 +439,7 @@
           tokLoad();
         });
       };
-      act.appendChild(x);
+      if (canDel) act.appendChild(x);
       if (act.childNodes.length) row.appendChild(act);
       box.appendChild(row);
     });
