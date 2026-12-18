@@ -1,8 +1,8 @@
 (function () {
   'use strict';
   var BACKEND = 'https://script.google.com/macros/s/AKfycbyAJG3ci-kniagsih7BXHpAPTk5h0-zKujN3Bu2VDyz5yh5fYNRor8GuVGedH1HdPmw/exec';
-  var EXTRA_CLOSED = ['2026-10-15', '2026-10-17', '2026-11-06', '2026-11-09', '2026-11-12'];
-  var closureText = 'आज appointment booking बंद रहेगी।';
+  var EXTRA_CLOSED = ['2026-10-15', '2026-10-17', '2026-11-06', '2026-11-09', '2026-11-12', '2026-12-18'];
+  var closureText = 'आज बंद है — कल से booking सामान्य रहेगी। / Today closed — booking from tomorrow.';
   var form = document.getElementById('booking-form');
   var todayForClosure = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
   if (EXTRA_CLOSED.indexOf(todayForClosure) >= 0 && form) {
@@ -11,6 +11,8 @@
     notice.textContent = closureText;
     notice.style.cssText = 'padding:16px;border:2px solid #8b3227;border-radius:10px;background:#fff1e8;color:#562015;font-weight:700;line-height:1.7';
     form.parentNode.insertBefore(notice, form);
+    var pd = document.getElementById('pref-date');
+    if (pd) pd.min = new Date(Date.now() + 330 * 60000 + 86400000).toISOString().slice(0, 10);
     var fields = form.querySelectorAll('input,select,textarea,button');
     for (var c = 0; c < fields.length; c++) fields[c].disabled = true;
     form.addEventListener('submit', function (event) { event.preventDefault(); event.stopImmediatePropagation(); }, true);
