@@ -30,7 +30,7 @@
   var CMK_CONFIG = {
     WINDOW_CLOSE: '2026-12-22T23:59:59+05:30',
     CAMP_START: '2026-12-21T00:00:00+05:30',
-    DATES_VERIFIED: true,
+    DATES_VERIFIED: false,  // no official last date found on cmkamal.up.gov.in (checked 21 Dec 2026)
     FORCE_CLOSED: false,
     FORCE_OPEN: false
   };
