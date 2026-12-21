@@ -17,6 +17,7 @@ var TOKEN_DAY_CAP = 250;
 // (ZZ_SERVICES in the token app, Version 8) and the website's service cards.
 // "दुकान पर पूछें" means the site has no printed rate: never invent one.
 var TOKEN_SERVICES = [
+  { id: 'kamal', name: 'CM कमल योजना', amount: '₹0 (निःशुल्क)', kamal: true },
   { id: 'pan-new', name: 'PAN — नया', amount: '₹200' },
   { id: 'pan-corr', name: 'PAN — correction', amount: '₹150' },
   { id: 'voter-new', name: 'Voter ID — नया (Form 6)', amount: '₹100' },
@@ -160,6 +161,18 @@ function tokState_() {
   return { sh: sh, max: max, entries: entries, count: entries.length };
 }
 
+/* CM KAMAL is free and leaves the panel by itself after 22 Dec 2026 (server clock). */
+var TOKEN_KAMAL_UNTIL_MS = Date.parse('2026-12-23T00:00:00+05:30');
+function tokenKamalOpen_() { return new Date().getTime() < TOKEN_KAMAL_UNTIL_MS; }
+function tokenServices_() {
+  var out = [];
+  for (var i = 0; i < TOKEN_SERVICES.length; i++) {
+    if (TOKEN_SERVICES[i].id === 'kamal' && !tokenKamalOpen_()) continue;
+    out.push(TOKEN_SERVICES[i]);
+  }
+  return out;
+}
+
 function tokList_(s) {
   var st = tokState_();
   return {
@@ -168,7 +181,7 @@ function tokList_(s) {
     next: Math.max(st.max + 1, tokFloor_() + 1),
     cap: TOKEN_DAY_CAP,
     updated_ist: Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd MMM yyyy, hh:mm a'),
-    services: TOKEN_SERVICES,
+    services: tokenServices_(),
     entries: st.entries
   };
 }

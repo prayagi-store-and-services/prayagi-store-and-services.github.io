@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "updated": "2026-12-21T17:45:00+05:30",
+  "season": "winter",
+  "hero": {
+    "eyebrow": "पंजीकृत CSC जन सेवा केंद्र · 2017 से",
+    "heading": "डिजिटल सेवाएँ और दस्तावेज़ी सहायता",
+    "highlight": "एक ही स्थान पर",
+    "lead": "Prayagi Store &amp; Services — नैनी, प्रयागराज में स्थित आपका विश्वसनीय CSC जन सेवा केंद्र। PAN, रेल टिकट, बीमा, पासपोर्ट और प्रमाण पत्रों के कामों में सहायता, साफ़ शुल्क और दस्तावेज़ों की पूरी सूची के साथ।"
+  },
+  "hours": {
+    "winter": {
+      "label": "शीतकालीन समय",
+      "slots": [
+        [
+          "09:30",
+          "14:00"
+        ],
+        [
+          "16:30",
+          "20:00"
+        ]
+      ],
+      "rows": [
+        [
+          "सोम – शनि:",
+          "9:30 – 2:00"
+        ],
+        [
+          "शाम:",
+          "4:30 – 8:00"
+        ]
+      ]
+    },
+    "summer": {
+      "label": "ग्रीष्मकालीन समय",
+      "slots": [
+        [
+          "09:00",
+          "13:00"
+        ],
+        [
+          "17:00",
+          "20:00"
+        ]
+      ],
+      "rows": [
+        [
+          "सोम – शनि:",
+          "9:00 – 1:00"
+        ],
+        [
+          "शाम:",
+          "5:00 – 8:00"
+        ]
+      ]
+    },
+    "sunday_closed": true
+  },
+  "announcements": [
+    {
+      "id": "cmkamal",
+      "label": "CM कमल योजना",
+      "from": "2026-12-15",
+      "to": "",
+      "text": "आवेदन चालू हैं (15 दिसंबर 2026 से)।",
+      "link": "/cm-kamal-yojana/",
+      "link_text": "पूरी जानकारी और पात्रता देखें"
+    }
+  ],
+  "social": [
+    {
+      "name": "Instagram",
+      "handle": "@prayagidigital",
+      "url": "https://www.instagram.com/prayagidigital/"
+    },
+    {
+      "name": "Facebook",
+      "handle": "Prayagi Store And Services",
+      "url": "https://www.facebook.com/prayagidigital/"
+    },
+    {
+      "name": "X (Twitter)",
+      "handle": "@prayagidigital",
+      "url": "https://x.com/prayagidigital"
+    },
+    {
+      "name": "YouTube",
+      "handle": "@prayagidigital",
+      "url": "https://www.youtube.com/@prayagidigital"
+    },
+    {
+      "name": "Google review",
+      "handle": "समीक्षा लिखें",
+      "url": "https://g.page/r/Cb-auT1nZLC5EBM/review"
+    }
+  ],
+  "contact": {
+    "phone": "+919235939809",
+    "phone_display": "92359 39809",
+    "email": "prayagijanseva@gmail.com",
+    "address": "Shop No 2, Vinod Mehra Market, Sangam Road, Near Arail Prathmik Vidyalaya, Naini, Prayagraj 211008",
+    "maps": "https://www.google.com/maps/search/?api=1&query=25.416621%2C81.878152"
+  },
+  "seo": {
+    "title": "Prayagi Store &amp; Services | PAN, CSC सेवाएँ और प्रिंट — नैनी, प्रयागराज",
+    "description": "नैनी, प्रयागराज में पंजीकृत CSC जन सेवा केंद्र: PAN कार्ड, रेल टिकट, बीमा, पासपोर्ट आवेदन, प्रमाण पत्र, प्रिंट और स्कैन। समय, दस्तावेज़ सूची, टोकन और appointment request एक ही जगह।"
+  },
+  "services": [
+    {
+      "id": "01",
+      "title": "PAN कार्ड सेवा",
+      "sub": "PAN Application"
+    },
+    {
+      "id": "02",
+      "title": "रेल टिकट बुकिंग",
+      "sub": "IRCTC · CSC"
+    },
+    {
+      "id": "03",
+      "title": "बीमा सेवा",
+      "sub": "Insurance · POSP"
+    },
+    {
+      "id": "04",
+      "title": "आयुष्मान सहायता",
+      "sub": "Ayushman · CSC"
+    },
+    {
+      "id": "05",
+      "title": "पासपोर्ट आवेदन सहायता",
+      "sub": "Passport"
+    },
+    {
+      "id": "06",
+      "title": "वाहन प्रदूषण / PUC",
+      "sub": "Vehicle · PUC"
+    },
+    {
+      "id": "07",
+      "title": "ड्राइविंग लाइसेंस व RTO",
+      "sub": "DL · RTO"
+    },
+    {
+      "id": "08",
+      "title": "Voter ID सेवा",
+      "sub": "Voter ID"
+    },
+    {
+      "id": "09",
+      "title": "Print out",
+      "sub": "Print Service"
+    },
+    {
+      "id": "10",
+      "title": "Consulting",
+      "sub": "Consulting"
+    },
+    {
+      "id": "11",
+      "title": "Police Verification Application (UP)",
+      "sub": "Police Verification"
+    },
+    {
+      "id": "12",
+      "title": "Caste Certificate",
+      "sub": "Certificate"
+    },
+    {
+      "id": "13",
+      "title": "Income Certificate",
+      "sub": "Certificate"
+    },
+    {
+      "id": "14",
+      "title": "Domicile Certificate",
+      "sub": "Certificate"
+    }
+  ]
+}

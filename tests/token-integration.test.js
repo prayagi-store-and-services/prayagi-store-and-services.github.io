@@ -80,7 +80,7 @@ for (const col of ["svc.name", "svc.amount", "'Pending'"]) {
   assert(tokensGs.includes(col), 'issueToken writes the service row: ' + col);
 }
 assert(tokensGs.includes("'setPayment'") && tokensGs.includes('function tokSetPayment_('), 'Tokens.gs marks payment paid/pending');
-assert(tokensGs.includes('services: TOKEN_SERVICES'), 'listTokens returns the service list for the panel');
+assert(tokensGs.includes('services: tokenServices_()'), 'listTokens returns the service list for the panel');
 
 // staff panel: service is chosen at the counter, charge shown, payment marked
 assert(staffHtml.includes('id="t_service"') && staffHtml.includes('id="t_amount"'), 'staff issue form has a service select and an amount line');
@@ -101,8 +101,9 @@ for (const [name, amount] of [['PAN — नया', '₹200'], ['PAN — correct
   assert(tokensGs.includes(name) && tokensGs.includes(amount), 'rate card in Tokens.gs: ' + name);
   assert(home.includes('<span>' + name + '</span><b>' + amount + '</b>'), 'rate card on the homepage: ' + name);
 }
-assert.equal((tokensGs.match(/CM कमल योजना/g) || []).length, 0, 'CM Kamal is no longer offered (work stopped 16 Dec)');
-assert(home.includes('CM कमल योजना</span><b>दुकान पर पूछें</b>'), 'CM Kamal rate row asks at the shop for the fee');
+assert((tokensGs.match(/CM कमल योजना/g) || []).length === 1, 'CM Kamal is offered again (owner, 21 Dec 2026)');
+assert(/id: 'kamal', name: 'CM कमल योजना', amount: '₹0/.test(tokensGs), 'CM Kamal is free in the staff panel');
+assert(home.includes('CM कमल योजना</span><b>निःशुल्क (₹0)</b>'), 'CM Kamal rate row shows it is free');
 assert(!/आवेदन अभी बंद हैं/.test(home), 'homepage must not claim CM Kamal applications are closed (they opened 15 Dec 2026)');
 assert(home.includes('दुकान पर पूछें'), 'services without a printed rate say so instead of inventing one');
 
