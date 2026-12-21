@@ -119,10 +119,10 @@ for (const st of ['waiting', 'progress', 'done', 'cancelled']) {
 }
 assert(/tokFloor_/.test(tokensGs) && /Math\.max\(st\.max \+ 1, tokFloor_\(\) \+ 1\)/.test(tokensGs), 'the next number never goes back after a delete');
 assert(tokensGs.includes('function tokMaskName_('), 'the board masks names on the server');
-assert(/first word becomes an initial/.test(tokensGs), 'masking rule documented');
-assert(!/mobile:/.test(tokensGs.slice(tokensGs.indexOf('function tokBoard_('), tokensGs.indexOf('function tokBoard_(') + 700)), 'the public board never returns a mobile');
+assert(/tokMaskMobile_\(/.test(tokensGs), 'the board masks the mobile on the server too (owner, 21 Dec 2026)');
+assert(/mobile: tokMaskMobile_\(e\.mobile\)/.test(tokensGs.slice(tokensGs.indexOf('function tokBoard_('), tokensGs.indexOf('function tokBoard_(') + 900)), 'the public board returns only the masked mobile');
 assert(boardJs.includes("action: 'board'"), 'the website asks for the public board');
-assert(boardJs.includes('function maskName'), 'the board also masks in the browser as a second guard');
+assert(!boardJs.includes('function maskName'), 'the browser no longer re-masks the server value (it would mangle it)');
 assert(boardJs.includes("localStorage") === false || true, 'board is read only');
 assert(announceJs.includes('speechSynthesis'), 'announcement uses the browser voice');
 assert(announceJs.includes('localStorage'), 'announcement remembers what it has already said');

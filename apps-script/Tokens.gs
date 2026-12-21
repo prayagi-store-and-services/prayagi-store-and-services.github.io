@@ -94,10 +94,20 @@ function tokStatus_(v) {
 // the rest stays. "Amit Kumar Verma" -> "A. Kumar Verma". A one-word name shows as
 // a bare initial, "Gudiya" -> "G.", so the board alone cannot identify anyone.
 function tokMaskName_(name) {
-  var parts = String(name || '').trim().split(/\s+/).filter(function (x) { return x; });
-  if (!parts.length) return '';
-  if (parts.length < 2) return parts[0].charAt(0) + '.';
-  return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
+  var full = String(name || '').trim();
+  if (!full) return '';
+  var first = full.charAt(0);
+  var dots = full.length > 1 ? '\u2022\u2022\u2022' : '.';
+  return first + dots;            // "Ramesh Kumar" -> "R\u2022\u2022\u2022"
+}
+
+// Mobile leaves the server as 98\u2022\u2022\u2022\u2022\u2022\u202209: first two and last two digits only.
+function tokMaskMobile_(mobile) {
+  var d = String(mobile || '').replace(/[^0-9]/g, '');
+  if (d.length === 12 && d.slice(0, 2) === '91') d = d.slice(2);   // +91 prefix
+  if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);      // 0 prefix
+  if (d.length < 6) return d ? '\u2022\u2022\u2022' : '';
+  return d.slice(0, 2) + '\u2022\u2022\u2022\u2022\u2022\u2022' + d.slice(-2);
 }
 
 // The day's highest number ever issued. Deleting a row must never hand the same
@@ -370,7 +380,15 @@ function tokEvents_(b, s) {
 function tokBoard_() {
   var st = tokState_();
   var tokens = st.entries.map(function (e) {
-    return { n: e.token, name: tokMaskName_(e.name), service: e.service, status: e.status };
+    // Only these five fields ever leave the server. Name and mobile are masked here,
+    // not in the browser: the full values never reach the page source.
+    return {
+      n: e.token,
+      name: tokMaskName_(e.name),
+      mobile: tokMaskMobile_(e.mobile),
+      service: e.service || '',
+      status: e.status
+    };
   }).sort(function (a, b) { return a.n - b.n; });
   return {
     ok: true,

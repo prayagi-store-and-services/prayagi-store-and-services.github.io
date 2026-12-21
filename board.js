@@ -9,13 +9,9 @@
   var box = document.getElementById('board-rows');
   if (!box) return;
 
-  // "Amit Kumar Verma" -> "A. Kumar Verma"; "Gudiya" stays "Gudiya";
-  // two words "Amit Kumar" -> "A. Kumar".
-  function maskName(name) {
-    var parts = String(name || '').trim().split(/\s+/).filter(Boolean);
-    if (parts.length < 2) return parts[0] ? parts[0].charAt(0) + '.' : '';
-    return parts[0].charAt(0) + '. ' + parts.slice(1).join(' ');
-  }
+  // The server already sends "R\u2022\u2022\u2022" and "98\u2022\u2022\u2022\u2022\u2022\u202209"; the page only
+  // displays them. Nothing is masked in the browser, so the source holds no full data.
+  function shown(value) { return String(value || ''); }
 
   var LABEL = { waiting: 'इंतज़ार / Waiting', progress: 'चल रहा / In progress', done: 'हो गया / Done', cancelled: 'रद्द / Cancelled', noshow: 'नहीं आया / No-show', paused: 'रुका / Paused' };
 
@@ -31,10 +27,11 @@
       var row = document.createElement('div');
       row.className = 'board-row ' + (t.status || 'waiting');
       var n = document.createElement('span'); n.className = 'bn'; n.textContent = t.n;
-      var nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = maskName(t.name);
-      var sv = document.createElement('span'); sv.className = 'bsvc'; sv.textContent = t.service || '—';
+      var nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = shown(t.name);
+      var sv = document.createElement('span'); sv.className = 'bsvc'; sv.textContent = shown(t.service) || '—';
+      var mb = document.createElement('span'); mb.className = 'bmob'; mb.textContent = shown(t.mobile);
       var st = document.createElement('span'); st.className = 'bst'; st.textContent = LABEL[t.status] || t.status || '';
-      row.appendChild(n); row.appendChild(nm); row.appendChild(sv); row.appendChild(st);
+      row.appendChild(n); row.appendChild(nm); row.appendChild(sv); row.appendChild(mb); row.appendChild(st);
       box.appendChild(row);
     });
     var noteEl = document.getElementById('board-note');
