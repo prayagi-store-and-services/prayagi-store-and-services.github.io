@@ -90,23 +90,23 @@ function tokStatus_(v) {
   return TOKEN_STATUSES.indexOf(k) >= 0 ? k : 'waiting';   // a blank cell means nobody has touched it yet
 }
 
-// The public board never receives a full name: the first word becomes an initial,
-// the rest stays. "Amit Kumar Verma" -> "A. Kumar Verma". A one-word name shows as
-// a bare initial, "Gudiya" -> "G.", so the board alone cannot identify anyone.
+// The public board never receives a name: only the first letter, then a mask.
+// "Amit Kumar Verma" -> "A\u2022\u2022\u2022", "Gudiya" -> "G\u2022\u2022\u2022",
+// "rahul kumar" -> "R\u2022\u2022\u2022". No surname and no second letter, so the
+// board alone cannot identify anyone.
 function tokMaskName_(name) {
-  var full = String(name || '').trim();
-  if (!full) return '';
-  var first = full.charAt(0);
-  var dots = full.length > 1 ? '\u2022\u2022\u2022' : '.';
-  return first + dots;            // "Ramesh Kumar" -> "R\u2022\u2022\u2022"
+  var s = String(name || '').trim();
+  if (!s) return '';
+  var ch = s.charAt(0);
+  var up = ch.toUpperCase();
+  return (up === ch ? ch : up) + '\u2022\u2022\u2022';
 }
 
 // Mobile leaves the server as 98\u2022\u2022\u2022\u2022\u2022\u202209: first two and last two digits only.
 function tokMaskMobile_(mobile) {
   var d = String(mobile || '').replace(/[^0-9]/g, '');
-  if (d.length === 12 && d.slice(0, 2) === '91') d = d.slice(2);   // +91 prefix
-  if (d.length === 11 && d.charAt(0) === '0') d = d.slice(1);      // 0 prefix
-  if (d.length < 6) return d ? '\u2022\u2022\u2022' : '';
+  if (d.length > 10) d = d.slice(-10);          // +91 / 0 prefix never survives
+  if (d.length !== 10) return '';
   return d.slice(0, 2) + '\u2022\u2022\u2022\u2022\u2022\u2022' + d.slice(-2);
 }
 
