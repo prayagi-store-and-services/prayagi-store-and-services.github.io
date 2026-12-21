@@ -51,8 +51,14 @@
     return;
   }
 
-  fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'board' }), redirect: 'follow', credentials: 'omit' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) { render(d.tokens || [], d.updated ? ('अंतिम जाँच ' + d.updated) : ''); })
-    .catch(function () { render([], 'कतार अभी नहीं दिख रही। दुकान पर पूछें।'); });
+  function load() {
+    fetch(ENDPOINT, { method: 'POST', body: JSON.stringify({ action: 'board' }), redirect: 'follow', credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { render(d.tokens || [], d.updated ? ('अंतिम जाँच ' + d.updated) : ''); })
+      .catch(function () { render([], 'कतार अभी नहीं दिख रही। दुकान पर पूछें।'); });
+  }
+  load();
+  // Live-ish queue: refresh every 30s while the tab is visible (no polling in background).
+  setInterval(function () { if (!document.hidden) load(); }, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });
 })();
