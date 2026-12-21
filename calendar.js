@@ -18,13 +18,35 @@
     form.addEventListener('submit', function (event) { event.preventDefault(); event.stopImmediatePropagation(); }, true);
     form.hidden = true;
     var done = document.getElementById('booking-done'); if (done) done.hidden = true;
+    var pill = document.getElementById('booking-status');
+    if (pill) pill.classList.add('is-closed');
+    var statusEl = document.getElementById('booking-status-text');
+    if (statusEl) statusEl.textContent = 'आज बंद है';
   }
   var box = document.getElementById('availability-days'), note = document.getElementById('availability-note');
   if (!box) return;
-  var DAYS = 21, WD = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
+  var DAYS = 7, WD = ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'];
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function istToday() { return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); }
   function addDays(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+  var MONTHS = ['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'];
+  var WEEKDAYS = ['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'];
+  function prettyDate(iso) {
+    var d = new Date(iso + 'T00:00:00Z');
+    return Number(iso.slice(8)) + ' ' + MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear() + ' (' + WEEKDAYS[d.getUTCDay()] + ')';
+  }
+  function setBookingMeta(d) {
+    var today = istToday(), next = null;
+    for (var i = 0; i < DAYS; i++) {
+      var iso = addDays(today, i), wd = new Date(iso + 'T00:00:00Z').getUTCDay();
+      if (wd === 0 || d.closedDays.indexOf(iso) >= 0 || EXTRA_CLOSED.indexOf(iso) >= 0) continue;
+      next = iso; break;
+    }
+    var nextEl = document.getElementById('next-available');
+    if (nextEl) nextEl.textContent = next ? prettyDate(next) : 'दुकान पर पूछें';
+    var statusEl = document.getElementById('booking-status-text');
+    if (statusEl) statusEl.textContent = 'बुकिंग खुली है';
+  }
   function render(d) {
     box.textContent = '';
     var today = istToday();
@@ -45,10 +67,20 @@
   function load() {
     fetch(BACKEND + '?action=availability', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || !d.ok || !Array.isArray(d.closedDays) || !Array.isArray(d.blocks)) throw new Error('bad');
-      render(d); document.getElementById('availability').hidden = false;
+      render(d); setBookingMeta(d); document.getElementById('availability').hidden = false;
     }).catch(function () {
       document.getElementById('availability').hidden = true;   // no data: the whole block stays hidden (owner rule)
+      var nextEl = document.getElementById('next-available');
+      if (nextEl) nextEl.textContent = 'दुकान पर पूछें';
+      var statusEl = document.getElementById('booking-status-text');
+      if (statusEl) statusEl.textContent = 'दुकान पर पूछें';
     });
   }
-  load(); setInterval(load, 5 * 60 * 1000);
+  load();
+  setInterval(load, 5 * 60 * 1000);
+  // If the backend never answers, do not leave the booking card saying "checking".
+  setTimeout(function () {
+    var statusEl = document.getElementById('booking-status-text');
+    if (statusEl && /जाँच|देख रहे/.test(statusEl.textContent)) statusEl.textContent = 'दुकान पर पूछें';
+  }, 9000);
 })();
