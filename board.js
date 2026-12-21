@@ -39,13 +39,15 @@
   }
 
   if (DEMO) {
+    // Demo rows carry the same masked shape the server sends: first letter only
+    // for the name, 98••••••09 for the mobile, full service name.
     render([
-      { n: 1, name: 'Gudiya', service: 'Voter ID सेवा', status: 'done' },
-      { n: 2, name: 'Mukesh kanaujiya', service: 'अन्य / Other', status: 'noshow' },
-      { n: 3, name: 'Amit Kumar Verma', service: 'PAN — नया', status: 'progress' },
-      { n: 4, name: 'Sneha Nishad', service: 'PAN — नया', status: 'paused' },
-      { n: 5, name: 'Rina Devi', service: 'Xerox — one side', status: 'waiting' }
-    ], 'डेमो पंक्तियाँ / demo rows');
+      { n: 1, name: 'G\u2022\u2022\u2022', mobile: '98\u2022\u2022\u2022\u2022\u2022\u202209', service: 'Voter ID सेवा', status: 'done' },
+      { n: 2, name: 'M\u2022\u2022\u2022', mobile: '99\u2022\u2022\u2022\u2022\u2022\u202217', service: 'अन्य / Other', status: 'noshow' },
+      { n: 3, name: 'A\u2022\u2022\u2022', mobile: '97\u2022\u2022\u2022\u2022\u2022\u202241', service: 'PAN — नया', status: 'progress' },
+      { n: 4, name: 'S\u2022\u2022\u2022', mobile: '91\u2022\u2022\u2022\u2022\u2022\u202208', service: 'CM कमल योजना', status: 'paused' },
+      { n: 5, name: 'R\u2022\u2022\u2022', mobile: '88\u2022\u2022\u2022\u2022\u2022\u202253', service: 'Xerox — one side', status: 'waiting' }
+    ], 'डेमो पंक्तियाँ / demo rows (masked values, as the server sends them)');
     return;
   }
 
