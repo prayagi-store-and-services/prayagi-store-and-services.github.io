@@ -102,7 +102,8 @@ for (const [name, amount] of [['PAN — नया', '₹200'], ['PAN — correct
   assert(home.includes('<span>' + name + '</span><b>' + amount + '</b>'), 'rate card on the homepage: ' + name);
 }
 assert.equal((tokensGs.match(/CM कमल योजना/g) || []).length, 0, 'CM Kamal is no longer offered (work stopped 16 Dec)');
-assert(home.includes('CM कमल योजना</span><b>अभी उपलब्ध नहीं</b>'), 'the homepage says CM Kamal is not available');
+assert(home.includes('CM कमल योजना</span><b>दुकान पर पूछें</b>'), 'CM Kamal rate row asks at the shop for the fee');
+assert(!/आवेदन अभी बंद हैं/.test(home), 'homepage must not claim CM Kamal applications are closed (they opened 15 Dec 2026)');
 assert(home.includes('दुकान पर पूछें'), 'services without a printed rate say so instead of inventing one');
 
 // --- status, delete and the public board (owner request 16 Dec 2026 20:14) ---
