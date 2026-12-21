@@ -1,5 +1,7 @@
-/* Public token board: today's queue under the token section. No login, no mobile
- * number. Names are shortened in the browser and the server never sends a mobile.
+/* Public token board: today's queue under the token section. No login.
+ * The server sends only masked values (name "D\u2022\u2022\u2022", mobile "98\u2022\u2022\u2022\u2022\u2022\u202209").
+ * This page displays them and never unmasks anything; if a value ever arrives
+ * unmasked it is replaced with "\u2014" instead of being shown.
  * Add ?demo=1 to the page to see the layout with sample rows.
  */
 (function () {
@@ -11,7 +13,19 @@
 
   // The server already sends "R\u2022\u2022\u2022" and "98\u2022\u2022\u2022\u2022\u2022\u202209"; the page only
   // displays them. Nothing is masked in the browser, so the source holds no full data.
+  // Guard: an unmasked value (a second word, or more than four digits) is never shown.
   function shown(value) { return String(value || ''); }
+  function safeName(value) {
+    var s = shown(value);
+    if (/\s/.test(s.trim())) return '\u2014';
+    if ((s.match(/[0-9]/g) || []).length > 4) return '\u2014';
+    return s;
+  }
+  function safeMobile(value) {
+    var s = shown(value);
+    if ((s.match(/[0-9]/g) || []).length > 4) return '\u2014';
+    return s;
+  }
 
   var LABEL = { waiting: 'इंतज़ार / Waiting', progress: 'चल रहा / In progress', done: 'हो गया / Done', cancelled: 'रद्द / Cancelled', noshow: 'नहीं आया / No-show', paused: 'रुका / Paused' };
 
@@ -27,9 +41,9 @@
       var row = document.createElement('div');
       row.className = 'board-row ' + (t.status || 'waiting');
       var n = document.createElement('span'); n.className = 'bn'; n.textContent = t.n;
-      var nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = shown(t.name);
+      var nm = document.createElement('span'); nm.className = 'bname'; nm.textContent = safeName(t.name);
       var sv = document.createElement('span'); sv.className = 'bsvc'; sv.textContent = shown(t.service) || '—';
-      var mb = document.createElement('span'); mb.className = 'bmob'; mb.textContent = shown(t.mobile);
+      var mb = document.createElement('span'); mb.className = 'bmob'; mb.textContent = safeMobile(t.mobile);
       var st = document.createElement('span'); st.className = 'bst'; st.textContent = LABEL[t.status] || t.status || '';
       row.appendChild(n); row.appendChild(nm); row.appendChild(sv); row.appendChild(mb); row.appendChild(st);
       box.appendChild(row);

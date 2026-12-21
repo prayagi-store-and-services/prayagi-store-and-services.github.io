@@ -23,9 +23,11 @@ vm.runInContext(pick('tokMaskName_') + '\n' + pick('tokMaskMobile_') + '\nthis.m
 const nameCases = [
   ['Ramesh Kumar', 'R\u2022\u2022\u2022'],
   ['Gudiya', 'G\u2022\u2022\u2022'],
-  ['A', 'A.'],
+  ['A', 'A\u2022\u2022\u2022'],
   ['', ''],
-  ['  Sneha Nishad ', 'S\u2022\u2022\u2022']
+  ['  Sneha Nishad ', 'S\u2022\u2022\u2022'],
+  ['rahul kumar', 'R\u2022\u2022\u2022'],
+  ['\u0917\u0941\u0921\u093c\u093f\u092f\u093e', '\u0917\u2022\u2022\u2022']
 ];
 for (const [input, want] of nameCases) {
   const got = ctx.maskName(input);
@@ -36,7 +38,7 @@ for (const [input, want] of nameCases) {
 const mobileCases = [
   ['9876543209', '98\u2022\u2022\u2022\u2022\u2022\u202209'],
   ['+91 98765 43209', '98\u2022\u2022\u2022\u2022\u2022\u202209'],
-  ['12345', '\u2022\u2022\u2022'],
+  ['12345', ''],
   ['', '']
 ];
 for (const [input, want] of mobileCases) {
@@ -56,6 +58,6 @@ for (const leak of ['e.name,', 'e.mobile,', 'time_ist', 'by:', 'amount:', 'payme
 // The browser no longer masks: it would mangle the server value.
 const page = fs.readFileSync('board.js', 'utf8');
 assert(!/function maskName/.test(page), 'board.js does not mask locally any more');
-assert(page.includes('shown(t.name)') && page.includes('shown(t.mobile)'), 'board.js displays server values as-is');
+assert(page.includes('safeName(t.name)') && page.includes('safeMobile(t.mobile)'), 'board.js displays the server values, guarded against unmasked data');
 
 console.log('public board masking tests passed');
