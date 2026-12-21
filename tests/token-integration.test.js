@@ -8,6 +8,7 @@ const TOKEN_URL = 'https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxa
 const TOKEN_URL_WEBSITE = TOKEN_URL + '?src=website';
 
 const home = fs.readFileSync('index.html', 'utf8');
+const siteCss = fs.readFileSync('assets/site-2026.css', 'utf8');
 const staffHtml = fs.readFileSync('staff/index.html', 'utf8');
 const staffJs = fs.readFileSync('staff/staff.js', 'utf8');
 const linkJs = fs.readFileSync('link/link.js', 'utf8');
@@ -23,7 +24,7 @@ assert.equal((home.match(new RegExp(TOKEN_URL_WEBSITE.replace(/[.*+?^${}()|[\]\\
   'homepage links the token page exactly three times, all as website traffic (menu, hero, token panel)');
 assert(home.includes('href="' + TOKEN_URL_WEBSITE + '" target="_blank" rel="noopener">आज का टोकन</a>'), 'menu entry carries src=website');
 assert(home.includes('<section class="token-panel" id="token">'), 'token panel section present');
-assert(/\.token-panel\{/.test(home), 'token panel styles present');
+assert(/\.token-panel\b[^{]*\{/.test(siteCss), 'token panel styles present (assets/site-2026.css)');
 
 // --- link-in-bio page ---
 assert(linkCfg.token === TOKEN_URL_WEBSITE, 'link-config carries the token URL with src=website');

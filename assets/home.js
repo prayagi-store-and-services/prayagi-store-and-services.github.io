@@ -8,33 +8,34 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
-  /* ---------- opening hours: winter (current) and summer (season switch) ---------- */
-  // Owner answer 21 Dec 2026 (Q23 = 3): keep both seasons, winter is live now.
-  // Summer runs Apr-Sep, winter Oct-Mar; both tables will be editable in /admin/.
+  /* ---------- opening hours ---------- */
+  // Owner answers: Q23 = 3 (winter live, summer kept) and Q25 = 3 (no automatic
+  // month switch; the owner flips the season from /admin/). Until the admin panel
+  // exists, ACTIVE_SEASON is the single place to change it.
+  var ACTIVE_SEASON = 'winter';
   var SEASONS = {
     winter: {
       label: 'शीतकालीन समय',
-      months: [9, 10, 11, 0, 1, 2],
       slots: [
         { open: 9 * 60 + 30, close: 14 * 60, until: 'दोपहर 2:00' },
         { open: 16 * 60 + 30, close: 20 * 60, until: 'रात 8:00' }
       ],
-      rows: [['सुबह', '9:30 – 2:00'], ['शाम', '4:30 – 8:00'], ['दोपहर का विराम', '2:00 – 4:30']]
+      rows: [['सोम – शनि:', '9:30 – 2:00'], ['शाम:', '4:30 – 8:00']]
     },
     summer: {
       label: 'ग्रीष्मकालीन समय',
-      months: [3, 4, 5, 6, 7, 8],
       slots: [
         { open: 9 * 60, close: 13 * 60, until: 'दोपहर 1:00' },
         { open: 17 * 60, close: 20 * 60, until: 'रात 8:00' }
       ],
-      rows: [['सुबह', '9:00 – 1:00'], ['शाम', '5:00 – 8:00'], ['दोपहर का विराम', '1:00 – 5:00']]
+      rows: [['सोम – शनि:', '9:00 – 1:00'], ['शाम:', '5:00 – 8:00']]
     }
   };
+  function activeSeason() { return SEASONS[ACTIVE_SEASON] ? ACTIVE_SEASON : 'winter'; }
 
   function istNow() {
     var d = new Date(Date.now() + 330 * 60000);
-    return { day: d.getUTCDay(), month: d.getUTCMonth(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
+    return { day: d.getUTCDay(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
   }
   function activeSeason() {
     var m = istNow().month;
