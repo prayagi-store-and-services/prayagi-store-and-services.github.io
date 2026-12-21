@@ -37,10 +37,6 @@
     var d = new Date(Date.now() + 330 * 60000);
     return { day: d.getUTCDay(), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
   }
-  function activeSeason() {
-    var m = istNow().month;
-    return (SEASONS.summer.months.indexOf(m) >= 0) ? 'summer' : 'winter';
-  }
   function statusText() {
     var t = istNow(), season = SEASONS[activeSeason()];
     var openH = Math.floor(season.slots[0].open / 60);
