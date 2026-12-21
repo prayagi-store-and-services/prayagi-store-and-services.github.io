@@ -3,7 +3,8 @@
  * सारी सेटिंग नीचे CMK_CONFIG में है। कुछ भी बदलना हो तो सिर्फ यहीं बदलें।
  *
  * तारीखें (भारतीय समय, IST):
- *   WINDOW_CLOSE   आवेदन की अंतिम तिथि का अंत (जिस पल से आवेदन बंद माना जाए)
+ *   WINDOW_CLOSE   केंद्र के शिविर का आखिरी पल (इसके बाद पेज बंद दिखाता है)।
+ *                  यह सरकारी अंतिम तिथि नहीं है — पोर्टल पर कोई अंतिम तिथि घोषित नहीं है।
  *                  पहला टाइमर हर दिन का है: वह आज की रात 12 बजे (IST) पर खत्म होता है
  *                  और तारीख बदलते ही अगले दिन का नया टाइमर शुरू हो जाता है।
  *                  आखिरी दिन यह WINDOW_CLOSE पर ही रुकता है।
@@ -113,24 +114,24 @@
       var dayEnd = Math.min(nextIstMidnight(now), closeMs);
       var leftP = split(dayEnd - now);
       el.left.innerHTML = leftP.d > 0 ? units(leftP) : unitsShort(leftP);
-      el.leftMeta.textContent = 'आज रात 12:00 बजे तक · अंतिम तिथि 22 दिसंबर 2026';
+      el.leftMeta.textContent = 'आज रात 12:00 बजे तक · केंद्र पर फॉर्म भरने का आखिरी दिन';
 
       if (now < campMs) {
         el.campLbl.textContent = '21 दिसंबर का शिविर शुरू होने में';
         el.camp.innerHTML = units(split(campMs - now));
-        el.campMeta.textContent = 'शिविर 21–22 दिसंबर 2026; शिविर का समय सरकार ने नहीं बताया, गिनती 21 दिसंबर की शुरुआत तक है।';
+        el.campMeta.textContent = 'केंद्र का शिविर 21–22 दिसंबर 2026; शिविर का समय केंद्र पर पूछें।';
       } else {
         el.campLbl.textContent = 'आवेदन के लिए बचा समय';
         el.camp.innerHTML = minutes(split(closeMs - now));
-        el.campMeta.textContent = '22 दिसंबर 2026 के अंत तक';
+        el.campMeta.textContent = '22 दिसंबर 2026 तक केंद्र पर फॉर्म भरने की सुविधा';
       }
       if (el.verify) el.verify.hidden = true;
     } else {
       el.left.innerHTML = '<span class="noverify">पोर्टल पर पुष्टि करें</span>';
-      el.leftMeta.textContent = 'सरकारी घोषणा में अंतिम तिथि 22 दिसंबर 2026 बताई गई है; पोर्टल पर ताज़ा पुष्टि कर लें।';
+      el.leftMeta.textContent = 'आवेदन चालू हैं (15 दिसंबर 2026 से)। पोर्टल पर कोई सरकारी अंतिम तिथि घोषित नहीं है।';
       el.campLbl.textContent = '21 दिसंबर का शिविर';
       el.camp.innerHTML = '<span class="noverify">पोर्टल पर पुष्टि करें</span>';
-      el.campMeta.textContent = 'सरकारी घोषणा के अनुसार शिविर 21–22 दिसंबर 2026; समय केंद्र पर पूछें।';
+      el.campMeta.textContent = 'केंद्र का शिविर 21–22 दिसंबर 2026; समय केंद्र पर पूछें।';
       if (el.verify) el.verify.hidden = false;
     }
   }
