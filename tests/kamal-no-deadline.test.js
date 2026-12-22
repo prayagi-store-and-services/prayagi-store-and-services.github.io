@@ -19,8 +19,11 @@ for (const f of all) {
   // Where the date does appear, it is the kendra's camp or an explicit "not declared".
   for (const m of s.matchAll(/([^।<>\n]{0,60})22 दिसंबर([^।<>\n]{0,60})/g)) {
     const ctx = (m[1] + '22 दिसंबर' + m[2]).trim();
-    const ok = /शिविर|camp|घोषित नहीं|केंद्र पर फॉर्म|काउंटडाउन|countdown|तक केंद्र/i.test(ctx);
-    assert(ok, f + ' mentions 22 Dec only as the camp / an undeclared date: ' + ctx);
+    // Only mentions that tie 22 Dec to applications can be a deadline claim.
+    const aboutApplications = /आवेदन|aavedan|application|last date|अंतिम/i.test(ctx);
+    if (!aboutApplications) continue;   // a data sync or camp date is fine
+    const ok = /शिविर|camp|घोषित नहीं|केंद्र पर फॉर्म|काउंटडाउन|countdown|तक केंद्र|सिंक|sync/i.test(ctx);
+    assert(ok, f + ' must not tie 22 Dec to applications as a deadline: ' + ctx);
   }
 }
 

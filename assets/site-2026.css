@@ -469,3 +469,39 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 }
 .ic-brand { fill: currentColor; stroke: none; }
 .svc-detail .d-h { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+
+/* Status check: official application-status links, searchable */
+.status-search { margin: 0 0 18px; max-width: 520px; }
+.status-search label { display: block; font-weight: 600; margin-bottom: 6px; }
+.status-search input[type="search"] {
+  width: 100%; padding: 12px 14px; font: inherit; border: 1.5px solid #cbd5e0;
+  border-radius: 10px; background: #fff;
+}
+.status-search input[type="search"]:focus { outline: 3px solid rgba(29, 78, 216, .25); outline-offset: 1px; border-color: var(--brand, #1d4ed8); }
+.status-grid { align-items: start; }
+.status-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.status-list li { border-top: 1px solid #e6ebf2; padding-top: 12px; }
+.status-list li:first-child { border-top: 0; padding-top: 0; }
+.status-list li b { display: block; margin-bottom: 4px; }
+.status-list li span { display: block; color: var(--ink-2, #46505f); line-height: 1.55; }
+.status-list li a { display: inline-block; margin-top: 6px; font-weight: 600; word-break: break-word; }
+@media (max-width: 720px) { .status-search { max-width: none; } }
+
+/* Age calculator */
+.age-card { max-width: 640px; }
+.age-card form { display: grid; gap: 8px; margin-bottom: 14px; }
+.age-card label { font-weight: 600; }
+.age-card input[type="date"] {
+  width: 100%; padding: 14px 14px; font: inherit; font-size: 17px;
+  border: 1.5px solid #cbd5e0; border-radius: 10px; background: #fff;
+}
+.age-card input[type="date"]:focus { outline: 3px solid rgba(29, 78, 216, .25); outline-offset: 1px; border-color: var(--brand, #1d4ed8); }
+.age-card .file-button { justify-self: start; }
+.age-err { color: #b42318; font-weight: 600; margin: 4px 0 0; }
+.age-out { margin-top: 6px; }
+.age-big { font-size: clamp(20px, 5.2vw, 28px); font-weight: 700; line-height: 1.35; margin: 0 0 14px; }
+.age-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.age-cell { background: #f5f8fc; border: 1px solid #e2e9f2; border-radius: 12px; padding: 12px; text-align: center; }
+.age-n { display: block; font-size: 26px; font-weight: 700; line-height: 1.2; }
+.age-l { display: block; font-size: 13px; color: var(--ink-2, #46505f); margin-top: 2px; }
+@media (min-width: 560px) { .age-grid { grid-template-columns: repeat(4, 1fr); } }
