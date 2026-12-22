@@ -74,13 +74,23 @@ assert(/inputmode="numeric"/.test(field[0]), 'numeric keyboard on a phone');
 assert(!/type="date"/.test(field[0]), 'no locale-formatted date field in front');
 assert(html.includes('id="age-pick"'), 'calendar button present');
 const nativeTag = /<input id="age-dob-native"[^>]*>/.exec(html);
-assert(nativeTag, 'hidden native picker present');
-assert(/type="date"/.test(nativeTag[0]) && /aria-hidden="true"/.test(nativeTag[0]), 'native picker is a date field hidden from the layout');
-assert(/dd\/mm\/yyyy/.test(html.slice(html.indexOf('id="age-dob"'), html.indexOf('id="age-dob"') + 900)), 'hint repeats dd/mm/yyyy');
+assert.equal(nativeTag, null, 'no native date input: the calendar is ours');
+
+// our own calendar module
+assert(html.includes('assets/age-calendar.js'), 'calendar script loaded');
+const cal = fs.readFileSync('assets/age-calendar.js', 'utf8');
+for (const bit of ['age-cal-month', 'age-cal-year', 'data-nav="-12"', 'data-nav="12"', 'is-today', 'btn.disabled = true']) {
+  assert(cal.includes(bit), 'calendar has ' + bit);
+}
+assert(/\.age-pick \{[^}]*min-height: 48px/.test(fs.readFileSync('assets/site-2026.css', 'utf8')), 'calendar button is at least 48px tall');
+assert(/input\.value = fmt\(date\)/.test(cal), 'picking a day fills the field');
+assert(/dispatchEvent\(new Event\('change'/.test(cal), 'picking a day runs the calculator at once');
+assert(/e\.key === 'Escape'/.test(cal), 'Escape closes the calendar');
+assert(!/type="date"/.test(cal), 'no native date input anywhere in the calendar');
 
 // the picker copies the chosen day into the text field as dd/mm/yyyy
 const js = fs.readFileSync('assets/age-calc.js', 'utf8');
-assert(/input\.value = m\[3\] \+ '\/' \+ m\[2\] \+ '\/' \+ m\[1\]/.test(js), 'picker writes dd/mm/yyyy into the field');
+assert(/input\.value = fmt\(date\)/.test(fs.readFileSync('assets/age-calendar.js', 'utf8')), 'picker writes dd/mm/yyyy into the field');
 assert(/function tidy\(/.test(js), 'typing is formatted as dd/mm/yyyy');
 assert(!/type="date"/.test(html.split('id="age-form"')[1].split('</form>')[0].replace(/id="age-dob-native"[\s\S]{0,120}/, '')), 'no second date field in the form');
 
