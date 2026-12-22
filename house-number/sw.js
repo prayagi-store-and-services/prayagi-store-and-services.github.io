@@ -4,13 +4,17 @@
    refreshed in the background (stale-while-revalidate), so the 15-day data
    refresh reaches a returning visitor on their next visit without them having
    to clear anything. */
-var CACHE = "house-number-v2";
+var CACHE = "house-number-v3";
 var ASSETS = ["./", "./index.html", "./app.js", "./data.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
     caches.open(CACHE)
-      .then(function (c) { return c.addAll(ASSETS); })
+      .then(function (c) {
+        // revalidate on install so a new deploy is picked up even while the
+        // browser still holds the old copies in its HTTP cache
+        return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: "no-cache" }); }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -29,7 +33,7 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      var fresh = fetch(req).then(function (res) {
+      var fresh = fetch(new Request(req, { cache: "no-cache" })).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
