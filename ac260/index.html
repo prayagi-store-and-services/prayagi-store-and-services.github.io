@@ -18,6 +18,7 @@ h1{font-size:1.15rem;margin:6px 0 2px}
 .warn li{margin:3px 0}
 input[type=search]{width:100%;font-size:1.05rem;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b131b;color:var(--ink)}
 input[type=search]:focus{outline:2px solid #3b82f6}
+.src{background:#0f2233;border:1px solid #274a63;border-radius:10px;padding:10px 12px;font-size:.84rem;color:#cfe3f5;margin:0 0 10px}
 .tabs{display:flex;gap:8px;margin:0 0 10px}
 .tab{flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:#0b131b;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
 .tab.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -74,6 +75,10 @@ a{color:#7cc4ff}
     </ul>
   </div>
 
+  <div class="src">
+    <b>यह जानकारी कहाँ से है:</b> यहाँ दिख रहा डेटा आधिकारिक स्रोत (जिला निर्वाचन कार्यालय / ECI की मतदाता सूची) से लिया गया है। हम सिर्फ़ खोजने में मदद कर रहे हैं — कोई फ़ॉर्म यहाँ नहीं भरा जाता। आवेदन या सुधार आधिकारिक वेबसाइट (voters.eci.gov.in) पर ही करें।
+  </div>
+
   <div class="tabs">
     <button id="tab-epic" class="tab on" type="button">EPIC नंबर से</button>
     <button id="tab-name" class="tab" type="button">नाम से</button>
@@ -105,7 +110,7 @@ a{color:#7cc4ff}
     दोनों सूचियाँ अलग-अलग कारणों की हैं; दोनों मिलाकर दिखाई गई हैं। यह सरकारी पुष्टि नहीं है।
   </footer>
 </div>
-<script src="data2.js"></script>
+<script src="data3.js"></script>
 <script>
 (function(){
   var ROWS = window.AC260_ROWS || [];
