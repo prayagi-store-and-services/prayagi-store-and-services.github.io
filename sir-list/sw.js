@@ -1,7 +1,7 @@
 /* Offline cache for the SIR-2026 list page.
    After the first visit the page, its script and the data file are served from
    this cache, so search and CSV download keep working with no network. */
-var CACHE = "sir-list-v1";
+var CACHE = "sir-list-v2";
 var ASSETS = ["./", "./index.html", "./app.js", "./data.js"];
 
 self.addEventListener("install", function (e) {
