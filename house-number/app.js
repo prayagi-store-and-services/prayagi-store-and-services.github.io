@@ -164,14 +164,19 @@
         .replace(/!/g, "%21").replace(/'/g, "%27").replace(/\*/g, "%2A");
     }
 
-    function removeLink(house, pn, moh) {
-      var msg = "नमस्ते, house-number पेज पर मेरा रिकॉर्ड है, कृपया इसे हटा दें। मकान नंबर: " + house +
+    // mobile mode never claims the record is the visitor's: a 4-digit suffix
+    // match cannot establish that, so the link there is worded neutrally
+    function removeLink(house, pn, moh, neutral) {
+      var msg = "नमस्ते, house-number पेज पर यह रिकॉर्ड है, कृपया इसे हटा दें। मकान नंबर: " + house +
         ", संपत्ति नंबर: " + pn + ", मोहल्ला: " + moh;
+      var label = neutral
+        ? "यह रिकॉर्ड हटवाना हो तो WhatsApp पर बताएँ"
+        : "यह रिकॉर्ड मेरा है — हटवाने के लिए WhatsApp करें";
       return '<div class="rmeta"><a class="rm" href="' + esc(waLink(msg)) +
-        '" target="_blank" rel="noopener">यह रिकॉर्ड मेरा है — हटवाने के लिए WhatsApp करें</a></div>';
+        '" target="_blank" rel="noopener">' + label + '</a></div>';
     }
 
-    function card(r, kind, total, showRel) {
+    function card(r, kind, total, showRel, neutral) {
       var hit = total <= 5 ? ' hit' : '';
       if (kind === "named") {
         return '<div class="rrow' + hit + '">' +
@@ -179,21 +184,21 @@
           '<div class="rmeta"><b>मकान ' + esc(r[H]) + '</b> · ' + esc(MOH[r[M]]) + '</div>' +
           (showRel ? '<div class="rmeta">रिश्तेदार का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' : '') +
           '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[P]) + '</span></div>' +
-          removeLink(r[H], r[P], MOH[r[M]]) +
+          removeLink(r[H], r[P], MOH[r[M]], neutral) +
           '</div>';
       }
       return '<div class="rrow' + hit + '">' +
         '<div class="rname rn">नाम दर्ज नहीं</div>' +
         '<div class="rmeta"><b>मकान ' + esc(r[AH]) + '</b> · ' + esc(MOH[r[AM]]) + '</div>' +
         '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[AP]) + '</span></div>' +
-        removeLink(r[AH], r[AP], MOH[r[AM]]) +
+        removeLink(r[AH], r[AP], MOH[r[AM]], neutral) +
         '</div>';
     }
 
-    function list(rows, kind, total, showRel) {
+    function list(rows, kind, total, showRel, neutral) {
       var show = rows.slice(0, MAX_RENDER);
       var h = '<div class="rlist">';
-      for (var i = 0; i < show.length; i++) h += card(show[i], kind, total, showRel);
+      for (var i = 0; i < show.length; i++) h += card(show[i], kind, total, showRel, neutral);
       h += '</div>';
       if (total > show.length) {
         h += '<p class="count">पहले ' + num(show.length) + ' नतीजे दिख रहे हैं — खोज को और स्पष्ट करें।</p>';
@@ -201,13 +206,13 @@
       return h;
     }
 
-    function sectionNamed(rows, showRel) {
+    function sectionNamed(rows, showRel, neutral) {
       return '<div class="card"><h2 style="margin-top:0">नाम दर्ज है — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<p class="count">नगर निगम के रिकॉर्ड में इन मकानों पर मालिक का नाम दर्ज है।</p>' +
-        list(rows, "named", rows.length, showRel) + '</div>';
+        list(rows, "named", rows.length, showRel, neutral) + '</div>';
     }
 
-    function sectionAgyat(rows, showRel) {
+    function sectionAgyat(rows, showRel, neutral) {
       return '<div class="card"><h2 style="margin-top:0">नाम दर्ज नहीं (AGYAT) — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<div class="note"><b>इन मकानों पर नगर निगम ने मालिक का नाम दर्ज ही नहीं किया है</b> (रिकॉर्ड में “अज्ञात” लिखा है), ' +
         'इसलिए यहाँ मालिक का नाम नहीं दिखाया जा सकता। अगर इनमें से कोई मकान आपका है, तो नगर निगम जाकर अपना नाम दर्ज करवाएँ — ' +
@@ -215,7 +220,17 @@
         '<p><b>नगर निगम कार्यालय:</b> 1, सरोजिनी नायडू मार्ग, सिविल लाइंस, प्रयागराज — 211001 · फ़ोन ' +
         '<a href="tel:+915322427221">0532-2427221</a> · हेल्पलाइन 1920<br>' +
         'अपने ज़ोन कार्यालय (ज़ोन 5, नैनी) में भी जा सकते हैं।</p>' +
-        list(rows, "agyat", rows.length, showRel) + '</div>';
+        list(rows, "agyat", rows.length, showRel, neutral) + '</div>';
+    }
+
+    // The register only ever gives the last 4 digits, so a mobile search is a
+    // suffix match. Say so above the results: it narrows a list, it does not
+    // confirm that a number belongs to the person looking.
+    function mobileNotice(total) {
+      return '<div class="warn">यह मिलान सिर्फ़ अंतिम 4 अंकों से है। पूरा मोबाइल नंबर सत्यापित नहीं होता, ' +
+        'इसलिए यह रिकॉर्ड पहचान का प्रमाण नहीं है।' +
+        (total > 1 ? ' इन 4 अंकों पर <b>' + num(total) + '</b> रिकॉर्ड मिले — सब नीचे दिख रहे हैं।' : '') +
+        '</div>';
     }
 
     function idle(message) {
@@ -235,9 +250,10 @@
       // रिश्तेदार का नाम is a name-mode field only: in house, property and
       // mobile mode it is neither searched nor shown on the cards.
       var showRel = (currentMode() === "name");
-      var h = "";
-      if (named.length) h += sectionNamed(named, showRel);
-      if (agyat.length) h += sectionAgyat(agyat, showRel);
+      var isMobile = (currentMode() === "mobile");
+      var h = isMobile ? mobileNotice(total) : "";
+      if (named.length) h += sectionNamed(named, showRel, isMobile);
+      if (agyat.length) h += sectionAgyat(agyat, showRel, isMobile);
       resEl.innerHTML = h;
     }
 
