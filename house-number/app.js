@@ -86,6 +86,23 @@
     return dots + show;
   }
 
+  // every typed word must be the start of some word in the father's name
+  function fatherHit(tokens, father) {
+    var f = (father || "").toUpperCase();
+    if (!f || !tokens.length) return false;
+    var words = f.split(/[^A-Z\u0900-\u097F]+/).filter(Boolean);
+    for (var i = 0; i < tokens.length; i++) {
+      var t = alpha(tokens[i]);
+      if (!t) continue;
+      var ok = false;
+      for (var j = 0; j < words.length; j++) {
+        if (words[j].indexOf(t) === 0) { ok = true; break; }
+      }
+      if (!ok) return false;
+    }
+    return true;
+  }
+
   function classify(q, houseQ) {
     var raw = (q || "").trim();
     var d = digits(raw);
@@ -105,16 +122,19 @@
     var tokens = q.trim().toUpperCase().split(/\s+/).filter(Boolean);
     var hk = houseKey(houseQ);
     var target = hk || (opts.mode === "house" ? houseKey(q) : "");
+    var fTok = (opts.father || "").trim().toUpperCase().split(/\s+/).filter(Boolean);
     var out = [], exact = [];
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var mi = r[kind === "agyat" ? AM : M];
       if (moh >= 0 && mi !== moh) continue;
       var rh = houseKey(r[kind === "agyat" ? AH : H]);
+      // a father's-name search never matches a record with no name on it
+      if (fTok.length && (kind === "agyat" || !fatherHit(fTok, r[F]))) continue;
       if (target && rh === target) { exact.push(r); continue; }
       if (opts.exactOnly) continue;
       var hit = false;
-      if (opts.mode === "all") {
+      if (opts.mode === "all" || opts.mode === "father") {
         hit = true;
       } else if (hk) {
         hit = rh.indexOf(hk) !== -1;
@@ -133,6 +153,7 @@
   // ---- page wiring (skipped when loaded outside a browser, for tests) -----
   function init() {
     var qEl = document.getElementById("q");
+    var fatherEl = document.getElementById("father");
     var houseEl = document.getElementById("house");
     var houseRow = document.getElementById("houseRow");
     var mohEl = document.getElementById("mohalla");
@@ -208,28 +229,29 @@
       return h + list(rows, "agyat", rows.length) + '</div>';
     }
 
-    function render(kind, q, houseQ) {
+    function render(kind, q, houseQ, fatherQ) {
       var moh = parseInt(mohEl.value, 10);
       if (isNaN(moh)) moh = -1;
       var mode = classify(q, houseQ);
+      if (!mode && (fatherQ || "").trim()) mode = "father";
       var named = [], agyat = [];
       if (mode === "house") {
         // a house number typed in full should show that house only, never a
         // hundred neighbours that merely start with the same digits
-        var eN = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true });
-        var eA = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true });
+        var eN = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true, father: fatherQ });
+        var eA = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true, father: fatherQ });
         if (eN.length + eA.length) { named = eN; agyat = eA; }
         else {
-          named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode });
-          agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode });
+          named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
+          agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
         }
       } else if (mode) {
-        named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode });
-        agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode });
+        named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
+        agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
       } else if (moh >= 0) {
         // mohalla picked, no query: show that mohalla
-        named = matchRows(NAMED, { kind: "named", q: "", houseQ: "", mohalla: moh, mode: "all" });
-        agyat = matchRows(AGYAT, { kind: "agyat", q: "", houseQ: "", mohalla: moh, mode: "all" });
+        named = matchRows(NAMED, { kind: "named", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
+        agyat = matchRows(AGYAT, { kind: "agyat", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
       } else {
         resEl.innerHTML = HINT;
         countEl.innerHTML = 'कुल <b>' + num(NAMED.length + AGYAT.length) + '</b> मकान — ' +
@@ -251,12 +273,13 @@
     }
 
     var t = null;
-    function go() { clearTimeout(t); t = setTimeout(function () { render(null, qEl.value, houseEl ? houseEl.value : ""); }, 160); }
+    function go() { clearTimeout(t); t = setTimeout(function () { render(null, qEl.value, houseEl ? houseEl.value : "", fatherEl ? fatherEl.value : ""); }, 160); }
     qEl.addEventListener("input", go);
+    if (fatherEl) fatherEl.addEventListener("input", go);
     if (houseEl) houseEl.addEventListener("input", go);
     mohEl.addEventListener("change", go);
     clearEl.addEventListener("click", function () {
-      qEl.value = ""; if (houseEl) houseEl.value = ""; mohEl.value = "-1"; render(null, "", ""); qEl.focus();
+      qEl.value = ""; if (fatherEl) fatherEl.value = ""; if (houseEl) houseEl.value = ""; mohEl.value = "-1"; render(null, "", "", ""); qEl.focus();
     });
 
     // #q=... opens with a search already run (shareable link)
@@ -264,7 +287,7 @@
       var hsh = location.hash.slice(1).replace(/^q=/, "");
       try { qEl.value = decodeURIComponent(hsh); } catch (e) { qEl.value = hsh; }
     }
-    render(null, qEl.value, houseEl ? houseEl.value : "");
+    render(null, qEl.value, houseEl ? houseEl.value : "", fatherEl ? fatherEl.value : "");
 
     var remEl = document.getElementById("removeLink");
     if (remEl) {
@@ -278,7 +301,7 @@
     }
   }
 
-  var API = { matchRows: matchRows, nameHit: nameHit, mobileHit: mobileHit, classify: classify, maskMobile: maskMobile, CFG: CFG };
+  var API = { matchRows: matchRows, nameHit: nameHit, fatherHit: fatherHit, mobileHit: mobileHit, classify: classify, maskMobile: maskMobile, CFG: CFG };
   if (typeof window !== "undefined") window.MUNSHI_API = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof document !== "undefined") init();

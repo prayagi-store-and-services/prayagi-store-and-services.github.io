@@ -43,7 +43,7 @@ small{font-size:14px}
 .search .row{display:flex;gap:10px;flex-wrap:wrap}
 .search input[type=search],.search input[type=text]{flex:1 1 240px;min-width:0;font:inherit;padding:13px 14px;border:1.5px solid #b9c8da;border-radius:11px;background:#fff}
 .search input[type=search]:focus,.search input[type=text]:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
-.search select{font:inherit;padding:13px 10px;border:1.5px solid #b9c8da;border-radius:11px;background:#fff;max-width:100%}
+.search select{font:inherit;padding:13px 10px;border:1.5px solid #b9c8da;border-radius:11px;background:#fff;max-width:100%;flex:1 1 180px}
 .search .row2{margin-top:10px}
 .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;padding:12px 16px;border-radius:11px;border:0;cursor:pointer;background:var(--green);color:#fff;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid #b9c8da}
@@ -97,7 +97,8 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-si
 
 <div class="search">
   <div class="row">
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="नाम या मोबाइल नंबर लिखें…" aria-label="नाम या मोबाइल नंबर से खोजें">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="नाम या मोबाइल नंबर…" aria-label="नाम या मोबाइल नंबर से खोजें">
+    <input id="father" type="search" inputmode="search" autocomplete="off" placeholder="पिता का नाम…" aria-label="पिता के नाम से खोजें">
     <select id="mohalla" aria-label="मोहल्ला चुनें">
       <option value="-1">सभी मोहल्ले</option>
     </select>
@@ -114,6 +115,7 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-si
   <ul>
     <li><b>मोबाइल नंबर से:</b> अपना पूरा 10 अंकों का नंबर लिखें। मिलान सिर्फ़ नंबर के आख़िरी 4 अंकों से होता है, क्योंकि नगर निगम भी पूरा नंबर नहीं दिखाता।</li>
     <li><b>नाम से:</b> अपना पहला नाम लिखें (जैसे KEERTI)। उपनाम सूची में छिपा है, इसलिए पूरा नाम लिखने पर भी मिलान पहले नाम और उपनाम के पहले अक्षर से होता है।</li>
+    <li><b>पिता के नाम से:</b> अलग बॉक्स में पिता का नाम लिखें (जैसे SATISH KUMAR)। अकेले भी चलता है और नाम के साथ मिलाकर भी — दोनों भरने पर नतीजा सिर्फ़ उन्हीं रिकॉर्ड तक सिमटता है जिनमें दोनों मिलते हैं।</li>
     <li><b>मकान नंबर से:</b> मकान नंबर लिखें (जैसे 47/3873)। जिन मकानों पर मालिक का नाम दर्ज नहीं है, वे सिर्फ़ इसी तरह मिलेंगे।</li>
     <li><b>मोहल्ला:</b> ऊपर मोहल्ला चुनें तो खोज सिर्फ़ उसी मोहल्ले में होगी।</li>
   </ul>
