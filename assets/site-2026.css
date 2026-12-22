@@ -553,3 +553,8 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .age-cal-day:disabled { color: #b6c1cf; cursor: not-allowed; }
 .age-cal-day:focus-visible { outline: 3px solid rgba(29, 78, 216, .35); outline-offset: 1px; }
 @media (max-width: 420px) { .age-cal { max-width: none; } }
+
+/* Ayushman eligibility block */
+.ayushman-elig ul { margin: 8px 0 10px; padding-left: 20px; }
+.ayushman-elig li { margin-bottom: 8px; line-height: 1.6; }
+.ayushman-elig li b { font-weight: 700; }
