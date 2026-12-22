@@ -89,7 +89,41 @@
 
     var today = new Date();
     today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    input.max = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+
+    var pick = document.getElementById('age-pick');
+    var native = document.getElementById('age-dob-native');
+    if (native) {
+      native.max = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+    }
+
+    // Typing stays dd/mm/yyyy: digits only, slashes added as you type.
+    function tidy(value) {
+      var digits = String(value || '').replace(/[^0-9]/g, '').slice(0, 8);
+      var out = digits;
+      if (digits.length > 4) out = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+      else if (digits.length > 2) out = digits.slice(0, 2) + '/' + digits.slice(2);
+      return out;
+    }
+
+    if (pick && native) {
+      pick.addEventListener('click', function () {
+        if (typeof native.showPicker === 'function') { try { native.showPicker(); return; } catch (e) {} }
+        native.click();
+      });
+      native.addEventListener('change', function () {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(native.value || '');
+        if (m) { input.value = m[3] + '/' + m[2] + '/' + m[1]; run(); }
+      });
+    }
+
+    input.addEventListener('input', function () {
+      var caretAtEnd = input.selectionStart === input.value.length;
+      var cleaned = tidy(input.value);
+      if (cleaned !== input.value) {
+        input.value = cleaned;
+        if (caretAtEnd) { try { input.setSelectionRange(cleaned.length, cleaned.length); } catch (e) {} }
+      }
+    });
 
     function show(message) {
       err.textContent = message || '';
@@ -117,7 +151,7 @@
 
     form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
     input.addEventListener('change', run);
-    input.addEventListener('input', run);
+    input.addEventListener('blur', run);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
