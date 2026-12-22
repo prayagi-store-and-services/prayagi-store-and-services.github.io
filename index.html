@@ -49,6 +49,8 @@
     <li><a href="#main" class="is-active" aria-current="page">होम</a></li>
     <li><a href="#about">हमारे बारे में</a></li>
     <li><a href="#services">सेवाएँ</a></li><li><a href="#tools">खोज</a></li>
+    <li><a href="#status">स्टेटस</a></li>
+    <li><a href="#age">उम्र</a></li>
     <li><a href="#booking">अपॉइंटमेंट</a></li>
     <li><a href="https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxahVSJs0s4v6oVLP2T38z4sQnvH8WYz2VTFB2uq73oVxj298/exec?src=website" target="_blank" rel="noopener">आज का टोकन</a></li>
     <li><a href="#updates">अपडेट</a></li>
@@ -185,6 +187,129 @@
       <p class="file-caption">कुल 5,894 प्रविष्टियाँ · जिला निर्वाचन कार्यालय की रिपोर्ट से।</p>
       <a class="file-button is-compact" href="sir-list/">मतदाता सूची खोजें →</a>
     </section></div>
+  </div>
+</div></section>
+<section class="section" id="status"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">सरकारी स्टेटस चेक</span><h2>अपना आवेदन स्टेटस देखें</h2>
+    <p>हर सेवा का सिर्फ़ <b>सरकारी</b> स्टेटस पेज नीचे है। किसी सेवा का भरोसेमंद सरकारी स्टेटस पेज न मिलने पर वह इस सूची में नहीं है — उसके लिए दुकान पर पूछें। हम आपका आवेदन नंबर नहीं माँगते और कोई स्टेटस अपनी तरफ़ से नहीं दिखाते; लिंक सीधे सरकारी वेबसाइट खोलते हैं।</p></div>
+  <div class="status-search">
+    <label for="status-q">सेवा खोजें / Search a service</label>
+    <input id="status-q" type="search" placeholder="जैसे PAN, voter, passport, RTO" autocomplete="off" aria-describedby="status-count">
+    <p class="file-caption" id="status-count" role="status"></p>
+  </div>
+  <div class="contact-grid status-grid" id="status-grid">
+
+    <div class="card status-card" data-group="pan"><section class="file-group" aria-labelledby="st-pan-h">
+      <h2 class="file-group-label" id="st-pan-h">PAN कार्ड — दो अलग पोर्टल</h2>
+      <ul class="status-list">
+        <li data-k="pan uti utiitsl track application status acknowledgement">
+          <b>PAN — UTI (UTIITSL)</b>
+          <span>UTIITSL से भरा आवेदन यहीं देखें। आवेदन के बाद मिला <b>15 अंकों का Acknowledgement Number</b> डालें; वह न हो तो PAN नंबर और जन्म तिथि से खोजें।</span>
+          <a href="https://trackpan.utiitsl.com/PANONLINE/forms/TrackPan/trackApp" target="_blank" rel="noopener noreferrer">trackpan.utiitsl.com ↗</a>
+        </li>
+        <li data-k="pan nsdl protean tin track status acknowledgement">
+          <b>PAN — NSDL / Protean</b>
+          <span>NSDL (Protean) से भरा आवेदन यहाँ देखें। <b>Application Type, Acknowledgement Number, नाम और जन्म तिथि</b> भरें।</span>
+          <a href="https://tin.tin.nsdl.com/pantan/StatusTrack.html" target="_blank" rel="noopener noreferrer">tin.tin.nsdl.com ↗</a>
+        </li>
+      </ul>
+      <p class="file-caption">दोनों अलग-अलग संस्थाएँ हैं; आवेदन कहाँ से भरा था वहीं स्टेटस मिलेगा।</p>
+    </section></div>
+
+    <div class="card status-card" data-group="id"><section class="file-group" aria-labelledby="st-id-h">
+      <h2 class="file-group-label" id="st-id-h">पहचान और दस्तावेज़</h2>
+      <ul class="status-list">
+        <li data-k="voter id epic eci application status form 6 correction">
+          <b>Voter ID / मतदाता सूची</b>
+          <span>Election Commission के Citizen Service Portal में <b>EPIC नंबर</b> या आवेदन के समय मिला reference number डालें। फ़ॉर्म 6/8 के आवेदन भी यहीं दिखते हैं।</span>
+          <a href="https://voters.eci.gov.in/" target="_blank" rel="noopener noreferrer">voters.eci.gov.in ↗</a>
+        </li>
+        <li data-k="aadhaar uidai enrolment update status eid urn">
+          <b>आधार — enrolment / update स्टेटस</b>
+          <span>UIDAI पर <b>EID (28 अंकों की enrolment id)</b> या URN और enrolment का समय डालें। अपडेट की स्थिति भी इसी पेज से देखी जाती है।</span>
+          <a href="https://myaadhaar.uidai.gov.in/check-aadhaar-status" target="_blank" rel="noopener noreferrer">myaadhaar.uidai.gov.in ↗</a>
+        </li>
+        <li data-k="passport seva file number status police clearance pcc">
+          <b>पासपोर्ट</b>
+          <span>Passport Seva पर <b>Track Application Status</b> खोलें और <b>File Number</b> (या ARN) और जन्म तिथि डालें।</span>
+          <a href="https://www.passportindia.gov.in/psp/passportApp" target="_blank" rel="noopener noreferrer">passportindia.gov.in ↗</a>
+        </li>
+      </ul>
+    </section></div>
+
+    <div class="card status-card" data-group="vehicle"><section class="file-group" aria-labelledby="st-veh-h">
+      <h2 class="file-group-label" id="st-veh-h">वाहन और RTO</h2>
+      <ul class="status-list">
+        <li data-k="driving licence dl sarathi parivahan rto application status learner">
+          <b>ड्राइविंग लाइसेंस / RTO आवेदन</b>
+          <span>Sarathi (परिवहन) पर अपना राज्य चुनकर <b>Application Number</b> और जन्म तिथि डालें। DL, learner और RTO के दूसरे आवेदन यहीं दिखते हैं।</span>
+          <a href="https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do" target="_blank" rel="noopener noreferrer">sarathi.parivahan.gov.in ↗</a>
+        </li>
+      </ul>
+    </section></div>
+
+    <div class="card status-card" data-group="rail"><section class="file-group" aria-labelledby="st-rail-h">
+      <h2 class="file-group-label" id="st-rail-h">रेल यात्रा</h2>
+      <ul class="status-list">
+        <li data-k="pnr irctc rail ticket booking status indian railways">
+          <b>ट्रेन टिकट — PNR स्टेटस</b>
+          <span>भारतीय रेल की PNR enquiry में <b>10 अंकों का PNR नंबर</b> डालें। बर्थ, चार्ट और ट्रेन की स्थिति यहीं दिखती है।</span>
+          <a href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" target="_blank" rel="noopener noreferrer">indianrail.gov.in ↗</a>
+        </li>
+      </ul>
+    </section></div>
+
+    <div class="card status-card" data-group="scheme"><section class="file-group" aria-labelledby="st-scheme-h">
+      <h2 class="file-group-label" id="st-scheme-h">योजनाएँ और पेंशन</h2>
+      <ul class="status-list">
+        <li data-k="cm kamal yojana application status registration uttar pradesh">
+          <b>CM कमल योजना</b>
+          <span>आधिकारिक पोर्टल पर आवेदन/पंजीकरण की स्थिति देखें। <b>आवेदन संख्या और पंजीकृत मोबाइल</b> साथ रखें। पोर्टल पर कोई सरकारी अंतिम तिथि घोषित नहीं है।</span>
+          <a href="https://cmkamal.up.gov.in/" target="_blank" rel="noopener noreferrer">cmkamal.up.gov.in ↗</a>
+        </li>
+        <li data-k="jeevan pramaan life certificate pension pramaan id status">
+          <b>जीवन प्रमाण / Jeevan Pramaan</b>
+          <span>पेंशनर <b>Pramaan ID</b> या आधार नंबर से अपना डिजिटल जीवन प्रमाण देख सकते हैं। बायोमेट्रिक जमा होने के बाद ही रिकॉर्ड बनता है।</span>
+          <a href="https://jeevanpramaan.gov.in/" target="_blank" rel="noopener noreferrer">jeevanpramaan.gov.in ↗</a>
+        </li>
+      </ul>
+    </section></div>
+
+    <div class="card status-card" data-group="cert"><section class="file-group" aria-labelledby="st-cert-h">
+      <h2 class="file-group-label" id="st-cert-h">प्रमाण पत्र (UP e-District)</h2>
+      <ul class="status-list">
+        <li data-k="caste income domicile certificate edistrict up application status jan seva">
+          <b>जाति / आय / निवास प्रमाण पत्र</b>
+          <span>UP e-District पर <b>application / reference number</b> डालकर स्थिति देखें। आवेदन केंद्र से भरा हो तो वही नंबर डालें।</span>
+          <a href="https://edistrict.up.gov.in/" target="_blank" rel="noopener noreferrer">edistrict.up.gov.in ↗</a>
+        </li>
+      </ul>
+    </section></div>
+
+  </div>
+  <p class="file-caption">सभी लिंक सरकारी डोमेन के हैं और 22 दिसंबर 2026 को जाँचे गए। सरकारी साइटें अपना पता या पेज बदल सकती हैं; लिंक न खुले तो हमें 92359 39809 पर बताएँ। यह वेबसाइट आपका आवेदन नंबर, OTP या कोई दस्तावेज़ नहीं माँगती।</p>
+</div></section>
+<section class="section" id="age"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">फ्री टूल</span><h2>उम्र कैलकुलेटर / Age calculator</h2>
+    <p>अपनी जन्म तिथि डालें — आज तक कितने साल, कितने महीने और कितने दिन हुए, वह दिख जाएगा। कुछ भी सेव नहीं होता और कोई जानकारी बाहर नहीं जाती।</p></div>
+  <div class="card age-card">
+    <form id="age-form" novalidate>
+      <label for="age-dob">जन्म तिथि / Date of birth</label>
+      <input id="age-dob" name="dob" type="date" inputmode="numeric" placeholder="dd/mm/yyyy" required>
+      <p class="file-caption">कैलेंडर से चुनें या सीधे <b>dd/mm/yyyy</b> लिखें।</p>
+      <button class="file-button" type="submit">उम्र देखें</button>
+      <p class="age-err" id="age-err" role="alert" hidden></p>
+    </form>
+    <div class="age-out" id="age-out" aria-live="polite" hidden>
+      <p class="age-big" id="age-big"></p>
+      <div class="age-grid">
+        <div class="age-cell"><span class="age-n" id="age-years">0</span><span class="age-l">साल / Years</span></div>
+        <div class="age-cell"><span class="age-n" id="age-months">0</span><span class="age-l">महीने / Months</span></div>
+        <div class="age-cell"><span class="age-n" id="age-days">0</span><span class="age-l">दिन / Days</span></div>
+        <div class="age-cell"><span class="age-n" id="age-total">0</span><span class="age-l">कुल दिन / Total days</span></div>
+      </div>
+      <p class="file-caption">29 फरवरी को जन्मे हों तो non-leap साल में जन्मदिन 28 फरवरी माना जाता है। सरकारी फॉर्म की तारीख-सीमा के लिए विभाग का नियम देखें।</p>
+    </div>
   </div>
 </div></section>
 <section class="section" id="booking"><div class="wrap">
@@ -356,6 +481,8 @@
 <script src="assets/newyear-2027.js" defer></script>
 <script src="assets/home.js" defer></script>
 <script src="board.js" defer></script>
+<script src="assets/status-search.js" defer></script>
+<script src="assets/age-calc.js" defer></script>
 <script src="calendar.js?v=3" defer></script>
 <script src="assets/metricool.js" defer></script>
 <script src="analytics.js?v=20261221" defer></script>
