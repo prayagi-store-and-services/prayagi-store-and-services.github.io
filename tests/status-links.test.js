@@ -10,7 +10,7 @@ const VERIFIED = {
   'https://trackpan.utiitsl.com/PANONLINE/forms/TrackPan/trackApp': 'PAN — UTI (UTIITSL)',
   'https://tin.tin.nsdl.com/pantan/StatusTrack.html': 'PAN — NSDL / Protean',
   'https://voters.eci.gov.in/': 'Voter ID',
-  'https://myaadhaar.uidai.gov.in/check-aadhaar-status': 'Aadhaar',
+  'https://myaadhaar.uidai.gov.in/check-aadhaar-validity/en': 'Aadhaar validity / linked mobile',
   'https://www.passportindia.gov.in/psp/passportApp': 'Passport',
   'https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do': 'Driving licence / RTO',
   'https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html': 'Rail PNR',
@@ -51,6 +51,10 @@ const nsdl = links.filter((u) => u.includes('nsdl.com'));
 assert.equal(uti.length, 1, 'one UTIITSL link');
 assert.equal(nsdl.length, 1, 'one NSDL link');
 assert(grid.includes('PAN — UTI (UTIITSL)') && grid.includes('PAN — NSDL / Protean'), 'both PAN portals are named separately');
+// one Aadhaar row only, on the owner's URL
+assert.equal(links.filter((u) => u.includes('myaadhaar.uidai.gov.in')).length, 1, 'exactly one Aadhaar row');
+assert(grid.includes('check-aadhaar-validity/en'), 'Aadhaar row uses the owner\'s URL');
+assert(!/जाँचे गए|verified/i.test(grid), 'no row claims the link was verified');
 assert(grid.indexOf('PAN — UTI') < grid.indexOf('PAN — NSDL'), 'UTI and NSDL are separate rows');
 
 // Every row carries a two-line instruction: what to enter.
