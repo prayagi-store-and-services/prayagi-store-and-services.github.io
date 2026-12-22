@@ -8,12 +8,13 @@ const assert = require('node:assert/strict');
 
 const VERIFIED = {
   'https://trackpan.utiitsl.com/PANONLINE/forms/TrackPan/trackApp': 'PAN — UTI (UTIITSL)',
-  'https://tin.tin.nsdl.com/pantan/StatusTrack.html': 'PAN — NSDL / Protean',
+  'https://tin.tin.proteantech.in/tan/servlet/PanStatusTrack': 'PAN — NSDL / Protean',
   'https://voters.eci.gov.in/': 'Voter ID',
   'https://myaadhaar.uidai.gov.in/check-aadhaar-validity/en': 'Aadhaar validity / linked mobile',
-  'https://www.passportindia.gov.in/psp/passportApp': 'Passport',
+  'https://www.passportindia.gov.in/psp/trackApplicationService': 'Passport',
   'https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do': 'Driving licence / RTO',
   'https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html': 'Rail PNR',
+  'https://indianrail.gov.in/enquiry/TBIS/TrainBetweenImportantStations.html': 'Train search between stations',
   'https://cmkamal.up.gov.in/': 'CM KAMAL Yojana',
   'https://jeevanpramaan.gov.in/': 'Jeevan Pramaan',
   'https://edistrict.up.gov.in/': 'UP e-District certificates'
@@ -41,13 +42,13 @@ for (const url of Object.keys(VERIFIED)) {
 }
 
 // Official domains only: no blog, shortener, aggregator or http://.
-const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.in|nic\.in|utiitsl\.com|nsdl\.com|eci\.gov\.in|uidai\.gov\.in|passportindia\.gov\.in|parivahan\.gov\.in|indianrail\.gov\.in)\//;
+const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.in|nic\.in|utiitsl\.com|nsdl\.com|proteantech\.in|eci\.gov\.in|uidai\.gov\.in|passportindia\.gov\.in|parivahan\.gov\.in|indianrail\.gov\.in)\//;
 for (const url of links) assert(OFFICIAL.test(url), 'official domain only: ' + url);
 assert(!/http:\/\//.test(grid), 'no plain-http link in the status grid');
 
 // PAN is two separate entries, each with its own link.
 const uti = links.filter((u) => u.includes('utiitsl.com'));
-const nsdl = links.filter((u) => u.includes('nsdl.com'));
+const nsdl = links.filter((u) => u.includes('nsdl.com') || u.includes('proteantech.in'));
 assert.equal(uti.length, 1, 'one UTIITSL link');
 assert.equal(nsdl.length, 1, 'one NSDL link');
 assert(grid.includes('PAN — UTI (UTIITSL)') && grid.includes('PAN — NSDL / Protean'), 'both PAN portals are named separately');
