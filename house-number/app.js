@@ -171,13 +171,13 @@
         '" target="_blank" rel="noopener">यह रिकॉर्ड मेरा है — हटवाने के लिए WhatsApp करें</a></div>';
     }
 
-    function card(r, kind, total) {
+    function card(r, kind, total, showRel) {
       var hit = total <= 5 ? ' hit' : '';
       if (kind === "named") {
         return '<div class="rrow' + hit + '">' +
           '<div class="rname">' + esc(r[N]) + '</div>' +
           '<div class="rmeta"><b>मकान ' + esc(r[H]) + '</b> · ' + esc(MOH[r[M]]) + '</div>' +
-          '<div class="rmeta">पिता का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' +
+          (showRel ? '<div class="rmeta">रिश्तेदार का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' : '') +
           '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[P]) + '</span></div>' +
           removeLink(r[H], r[P], MOH[r[M]]) +
           '</div>';
@@ -190,10 +190,10 @@
         '</div>';
     }
 
-    function list(rows, kind, total) {
+    function list(rows, kind, total, showRel) {
       var show = rows.slice(0, MAX_RENDER);
       var h = '<div class="rlist">';
-      for (var i = 0; i < show.length; i++) h += card(show[i], kind, total);
+      for (var i = 0; i < show.length; i++) h += card(show[i], kind, total, showRel);
       h += '</div>';
       if (total > show.length) {
         h += '<p class="count">पहले ' + num(show.length) + ' नतीजे दिख रहे हैं — खोज को और स्पष्ट करें।</p>';
@@ -201,21 +201,21 @@
       return h;
     }
 
-    function sectionNamed(rows) {
+    function sectionNamed(rows, showRel) {
       return '<div class="card"><h2 style="margin-top:0">नाम दर्ज है — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<p class="count">नगर निगम के रिकॉर्ड में इन मकानों पर मालिक का नाम दर्ज है।</p>' +
-        list(rows, "named", rows.length) + '</div>';
+        list(rows, "named", rows.length, showRel) + '</div>';
     }
 
-    function sectionAgyat(rows) {
+    function sectionAgyat(rows, showRel) {
       return '<div class="card"><h2 style="margin-top:0">नाम दर्ज नहीं (AGYAT) — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<div class="note"><b>इन मकानों पर नगर निगम ने मालिक का नाम दर्ज ही नहीं किया है</b> (रिकॉर्ड में “अज्ञात” लिखा है), ' +
-        'इसलिए यहाँ नाम या पिता का नाम नहीं दिखाया जा सकता। अगर इनमें से कोई मकान आपका है, तो नगर निगम जाकर अपना नाम दर्ज करवाएँ — ' +
+        'इसलिए यहाँ मालिक का नाम नहीं दिखाया जा सकता। अगर इनमें से कोई मकान आपका है, तो नगर निगम जाकर अपना नाम दर्ज करवाएँ — ' +
         'तभी आगे के रिकॉर्ड और बिल आपके नाम पर आएँगे।</div>' +
         '<p><b>नगर निगम कार्यालय:</b> 1, सरोजिनी नायडू मार्ग, सिविल लाइंस, प्रयागराज — 211001 · फ़ोन ' +
         '<a href="tel:+915322427221">0532-2427221</a> · हेल्पलाइन 1920<br>' +
         'अपने ज़ोन कार्यालय (ज़ोन 5, नैनी) में भी जा सकते हैं।</p>' +
-        list(rows, "agyat", rows.length) + '</div>';
+        list(rows, "agyat", rows.length, showRel) + '</div>';
     }
 
     function idle(message) {
@@ -232,9 +232,12 @@
           '<p>नंबर या नाम एक बार फिर जाँचें। मकान नंबर slash के साथ या बिना slash दोनों चलते हैं (47/4086 या 474086)।</p></div>';
         return;
       }
+      // रिश्तेदार का नाम is a name-mode field only: in house, property and
+      // mobile mode it is neither searched nor shown on the cards.
+      var showRel = (currentMode() === "name");
       var h = "";
-      if (named.length) h += sectionNamed(named);
-      if (agyat.length) h += sectionAgyat(agyat);
+      if (named.length) h += sectionNamed(named, showRel);
+      if (agyat.length) h += sectionAgyat(agyat, showRel);
       resEl.innerHTML = h;
     }
 
