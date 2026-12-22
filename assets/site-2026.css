@@ -541,6 +541,7 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 6px; font: inherit; font-size: 15px;
   border: 1px solid #dbe3ee; border-radius: 8px; background: #fff;
 }
+.age-cal-year { flex: 0 0 auto; min-width: 86px; }   /* four digits always visible */
 .age-cal-week, .age-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .age-cal-week span { text-align: center; font-size: 12px; color: var(--ink-2, #46505f); padding: 4px 0; }
 .age-cal-blank { display: block; }
