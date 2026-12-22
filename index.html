@@ -295,8 +295,12 @@
   <div class="card age-card">
     <form id="age-form" novalidate>
       <label for="age-dob">जन्म तिथि / Date of birth</label>
-      <input id="age-dob" name="dob" type="date" inputmode="numeric" placeholder="dd/mm/yyyy" required>
-      <p class="file-caption">कैलेंडर आइकन से तारीख चुनें, या सीधे लिखें — <b>17/04/1995</b> या <b>1995-04-17</b>।</p>
+      <div class="age-input-row">
+        <input id="age-dob" name="dob" type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/yyyy" maxlength="10" required>
+        <button class="age-pick" id="age-pick" type="button" aria-label="कैलेंडर से तारीख चुनें / Pick from calendar"><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></button>
+        <input id="age-dob-native" class="age-native" type="date" tabindex="-1" aria-hidden="true">
+      </div>
+      <p class="file-caption">तारीख <b>dd/mm/yyyy</b> में लिखें (जैसे 17/04/1995), या कैलेंडर आइकन से चुनें।</p>
       <button class="file-button" type="submit">उम्र देखें</button>
       <p class="age-err" id="age-err" role="alert" hidden></p>
     </form>

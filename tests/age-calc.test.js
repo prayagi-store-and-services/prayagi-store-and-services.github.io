@@ -1,6 +1,7 @@
 'use strict';
 // Age calculator: years/months/days, total days, leap-day birthdays, future dates.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { computeAge, parseInput, daysInMonth } = require('../assets/age-calc.js');
 
 const D = (y, m, d) => new Date(y, m - 1, d);
@@ -63,4 +64,24 @@ assert.equal(daysInMonth(2024, 1), 29, 'Feb 2024');
 assert.equal(daysInMonth(2025, 1), 28, 'Feb 2025');
 assert.equal(daysInMonth(2026, 11), 31, 'Dec 2026');
 
-console.log('age calculator maths passed (leap day, month ends, future date)');
+// --- the field itself: dd/mm/yyyy, not the browser's mm/dd/yyyy ---
+const html = fs.readFileSync('index.html', 'utf8');
+const field = /<input id="age-dob"[^>]*>/.exec(html);
+assert(field, 'age input exists');
+assert(/type="text"/.test(field[0]), 'plain text field so the format is ours, not the browser locale');
+assert(/placeholder="dd\/mm\/yyyy"/.test(field[0]), 'placeholder is dd/mm/yyyy');
+assert(/inputmode="numeric"/.test(field[0]), 'numeric keyboard on a phone');
+assert(!/type="date"/.test(field[0]), 'no locale-formatted date field in front');
+assert(html.includes('id="age-pick"'), 'calendar button present');
+const nativeTag = /<input id="age-dob-native"[^>]*>/.exec(html);
+assert(nativeTag, 'hidden native picker present');
+assert(/type="date"/.test(nativeTag[0]) && /aria-hidden="true"/.test(nativeTag[0]), 'native picker is a date field hidden from the layout');
+assert(/dd\/mm\/yyyy/.test(html.slice(html.indexOf('id="age-dob"'), html.indexOf('id="age-dob"') + 900)), 'hint repeats dd/mm/yyyy');
+
+// the picker copies the chosen day into the text field as dd/mm/yyyy
+const js = fs.readFileSync('assets/age-calc.js', 'utf8');
+assert(/input\.value = m\[3\] \+ '\/' \+ m\[2\] \+ '\/' \+ m\[1\]/.test(js), 'picker writes dd/mm/yyyy into the field');
+assert(/function tidy\(/.test(js), 'typing is formatted as dd/mm/yyyy');
+assert(!/type="date"/.test(html.split('id="age-form"')[1].split('</form>')[0].replace(/id="age-dob-native"[\s\S]{0,120}/, '')), 'no second date field in the form');
+
+console.log('age calculator maths passed (leap day, month ends, future date, dd/mm/yyyy field)');

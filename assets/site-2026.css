@@ -505,3 +505,19 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .age-n { display: block; font-size: 26px; font-weight: 700; line-height: 1.2; }
 .age-l { display: block; font-size: 13px; color: var(--ink-2, #46505f); margin-top: 2px; }
 @media (min-width: 560px) { .age-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Age calculator: dd/mm/yyyy typing plus a calendar picker */
+.age-input-row { display: flex; gap: 8px; align-items: stretch; }
+.age-input-row input[type="text"] {
+  flex: 1 1 auto; min-width: 0; padding: 14px 14px; font: inherit; font-size: 17px;
+  border: 1.5px solid #cbd5e0; border-radius: 10px; background: #fff; letter-spacing: .02em;
+}
+.age-input-row input[type="text"]:focus { outline: 3px solid rgba(29, 78, 216, .25); outline-offset: 1px; border-color: var(--brand, #1d4ed8); }
+.age-pick {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; border: 1.5px solid #cbd5e0; border-radius: 10px; background: #f5f8fc; color: var(--ink, #12263f);
+  cursor: pointer;
+}
+.age-pick:hover { background: #e9f0fa; }
+.age-pick:focus-visible { outline: 3px solid rgba(29, 78, 216, .3); outline-offset: 1px; }
+.age-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
