@@ -71,6 +71,13 @@
     return d.slice(-CFG.mobileMatchDigits) === mob4.slice(-CFG.mobileMatchDigits);
   }
 
+  var WA_NUMBER = "91923593809";
+  function waLink(text) {
+    return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text)
+      .replace(/%20/g, "+").replace(/\(/g, "%28").replace(/\)/g, "%29")
+      .replace(/!/g, "%21").replace(/'/g, "%27").replace(/\*/g, "%2A");
+  }
+
   function maskMobile(mob4) {
     if (!mob4) return "";
     var show = mob4.slice(-CFG.mobileShowDigits);
@@ -147,6 +154,13 @@
       mohEl.appendChild(o);
     });
 
+    function removeLink(house, pn, moh) {
+      var msg = "नमस्ते, house-number पेज पर मेरा रिकॉर्ड है, कृपया इसे हटा दें। मकान नंबर: " + house +
+        ", संपत्ति नंबर: " + pn + ", मोहल्ला: " + moh;
+      return '<div class="rmeta"><a class="rm" href="' + esc(waLink(msg)) +
+        '" target="_blank" rel="noopener">यह रिकॉर्ड मेरा है — हटवाने के लिए WhatsApp करें</a></div>';
+    }
+
     function card(r, kind, total) {
       var hit = total <= 5 ? ' hit' : '';
       if (kind === "named") {
@@ -155,12 +169,14 @@
           '<div class="rmeta"><b>मकान ' + esc(r[H]) + '</b> · ' + esc(MOH[r[M]]) + '</div>' +
           '<div class="rmeta">पिता का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' +
           '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[P]) + '</span></div>' +
+          removeLink(r[H], r[P], MOH[r[M]]) +
           '</div>';
       }
       return '<div class="rrow' + hit + '">' +
         '<div class="rname rn">नाम दर्ज नहीं<span class="rmob">' + esc(maskMobile(r[AB]) || "मोबाइल दर्ज नहीं") + '</span></div>' +
         '<div class="rmeta"><b>मकान ' + esc(r[AH]) + '</b> · ' + esc(MOH[r[AM]]) + '</div>' +
         '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[AP]) + '</span></div>' +
+        removeLink(r[AH], r[AP], MOH[r[AM]]) +
         '</div>';
     }
 
@@ -249,6 +265,11 @@
       try { qEl.value = decodeURIComponent(hsh); } catch (e) { qEl.value = hsh; }
     }
     render(null, qEl.value, houseEl ? houseEl.value : "");
+
+    var remEl = document.getElementById("removeLink");
+    if (remEl) {
+      remEl.href = waLink("नमस्ते, house-number पेज (prayagi-store-and-services.github.io/house-number) पर मेरा रिकॉर्ड है। कृपया इसे हटा दें।");
+    }
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {

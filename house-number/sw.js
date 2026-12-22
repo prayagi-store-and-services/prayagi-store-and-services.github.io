@@ -1,7 +1,10 @@
 /* Offline cache for the house-number page.
-   After the first visit the page, its script and the data file are served from
-   this cache, so search keeps working with no network. */
-var CACHE = "house-number-v1";
+   The page, its script and the data file are cached on the first visit, so
+   search keeps working with no network. Cached copies are served first and
+   refreshed in the background (stale-while-revalidate), so the 15-day data
+   refresh reaches a returning visitor on their next visit without them having
+   to clear anything. */
+var CACHE = "house-number-v2";
 var ASSETS = ["./", "./index.html", "./app.js", "./data.js"];
 
 self.addEventListener("install", function (e) {
@@ -26,14 +29,16 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+      var fresh = fetch(req).then(function (res) {
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
+        }
         return res;
       }).catch(function () {
-        return caches.match("./index.html");
+        return hit || caches.match("./index.html");
       });
+      return hit || fresh;
     })
   );
 });
