@@ -1,15 +1,16 @@
 /* अपना मकान नंबर खोजें — वार्ड 47 अरैल (प्रयागराज नगर निगम गृहकर रिकॉर्ड)
-   Data lives in records.js:
+   Data lives in house-records.js:
      MUNSHI_MOHALLAS  [name, ...]                 32 mohallas
-     MUNSHI_NAMED     [[m, house, owner, father, pn], ...]
-     MUNSHI_AGYAT     [[m, house, pn], ...]       owner not recorded by PMC
-   Owner and father names are shown in full, as the municipal record has them.
-   Mobile numbers are not stored at all, so they cannot be shown or searched. */
+     MUNSHI_NAMED     [[m, house, owner, father, pn, mob4], ...]
+     MUNSHI_AGYAT     [[m, house, pn, mob4], ...]  owner not recorded by PMC
+   Names are shown in full, as the municipal record has them. The mobile is
+   stored only as its last 4 digits (the source never sends more) and is used
+   for searching only - it is never displayed anywhere. */
 (function () {
   "use strict";
 
   var CFG = {
-    houseSearch: true,   // separate house-number box
+    houseSearch: true,   // separate house-number box in name mode
     exportCsv: false     // no bulk export
   };
 
@@ -17,10 +18,11 @@
   var NAMED = window.MUNSHI_NAMED || [];
   var AGYAT = window.MUNSHI_AGYAT || [];
 
-  var M = 0, H = 1, N = 2, F = 3, P = 4;
-  var AM = 0, AH = 1, AP = 2;
+  var M = 0, H = 1, N = 2, F = 3, P = 4, B = 5;
+  var AM = 0, AH = 1, AP = 2, AB = 3;
 
   var MAX_RENDER = 200;
+  var MODE = "name";   // "name" | "mobile"
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -31,28 +33,23 @@
   function alpha(s) { return (s || "").toUpperCase().replace(/[^A-Z]/g, ""); }
   function digits(s) { return (s || "").replace(/\D/g, ""); }
   function houseKey(s) { return (s || "").toUpperCase().replace(/\s+/g, ""); }
+  // "47/4086", "47 4086" and "474086" all become "474086"
+  function normNum(s) { return (s || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function words(s) { return (s || "").split(/\s+/).filter(Boolean); }
 
-  // SMT, SH., LATE and the like are part of the register's text but not part
-  // of the name, so they are ignored on both sides of a name search
   var HON = { SMT: 1, SH: 1, SHRI: 1, SRI: 1, LATE: 1, MO: 1, MOHD: 1, MOHAMMAD: 1,
-              DR: 1, MS: 1, MR: 1, KU: 1, KUMARI: 1, SMT: 1 };
+              DR: 1, MS: 1, MR: 1, KU: 1, KUMARI: 1 };
   function stripHon(list) {
     return list.filter(function (w) { return !HON[alpha(w)]; });
   }
 
-  // a typed word matches a name word when it starts it, or when it is a
-  // later word of the name typed in full ("TIWARI" finds "... TIWARI")
   function wordHit(typed, word) {
     var t = alpha(typed), w = alpha(word);
     if (!t || !w) return false;
     return w.indexOf(t) === 0;
   }
 
-  /* Name search: every typed word must match one of the name's words, in
-     order, starting at the beginning. "KEERTI TIWARI" and "KEERTI" both find
-     KEERTI TIWARI; "TIWARI" alone does not, because it is the surname and
-     would return the whole neighbourhood. */
+  // "KEERTI" and "KEERTI TIWARI" both find her; a bare surname does not
   function nameHit(tokens, name) {
     var nw = stripHon(words(name));
     var tw = stripHon(tokens);
@@ -62,7 +59,6 @@
     return true;
   }
 
-  // every typed word must be the start of some word in the father's name
   function fatherHit(tokens, father) {
     var w = (father || "").toUpperCase().split(/[^A-Z\u0900-\u097F]+/).filter(Boolean);
     if (!w.length || !tokens.length) return false;
@@ -74,6 +70,13 @@
       if (!ok) return false;
     }
     return true;
+  }
+
+  // we hold only the last 4 digits, so that is what a typed number is matched on
+  function mobileHit(typed, mob4) {
+    var d = digits(typed);
+    if (!mob4 || d.length !== 10) return false;   // a mobile is 10 digits, nothing less
+    return d.slice(-4) === mob4.slice(-4);
   }
 
   function classify(q, houseQ) {
@@ -88,29 +91,36 @@
 
   function matchRows(list, opts) {
     var kind = opts.kind, q = opts.q || "", houseQ = opts.houseQ || "", moh = opts.mohalla;
+    var mode = opts.mode;
     var tokens = q.trim().toUpperCase().split(/\s+/).filter(Boolean);
-    var hk = houseKey(houseQ);
-    var target = hk || (opts.mode === "house" ? houseKey(q) : "");
     var fTok = (opts.father || "").trim().toUpperCase().split(/\s+/).filter(Boolean);
+    var target = "";
+    if (mode === "house") target = normNum(houseQ || q);
+    else if (mode === "property") target = normNum(q);
     var out = [], exact = [];
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var mi = r[kind === "agyat" ? AM : M];
       if (moh >= 0 && mi !== moh) continue;
-      // a father's-name search never matches a record with no name on it
       if (fTok.length && (kind === "agyat" || !fatherHit(fTok, r[F]))) continue;
-      var rh = houseKey(r[kind === "agyat" ? AH : H]);
-      if (target && rh === target) { exact.push(r); continue; }
+      var rowHouse = normNum(r[kind === "agyat" ? AH : H]);
+      var rowProp = normNum(r[kind === "agyat" ? AP : P]);
+      if (target) {
+        var exactVal = (mode === "property") ? rowProp : rowHouse;
+        if (exactVal === target) { exact.push(r); continue; }
+      }
       if (opts.exactOnly) continue;
       var hit = false;
-      if (opts.mode === "all" || opts.mode === "father") {
+      if (mode === "all" || mode === "father") {
         hit = true;
-      } else if (hk) {
-        hit = rh.indexOf(hk) !== -1;
-      } else if (opts.mode === "name") {
+      } else if (mode === "name") {
         hit = kind === "named" ? nameHit(tokens, r[N]) : false;
-      } else if (opts.mode === "house") {
-        hit = rh.indexOf(houseKey(q)) !== -1;
+      } else if (mode === "mobile") {
+        hit = mobileHit(q, r[kind === "agyat" ? AB : B]);
+      } else if (mode === "house") {
+        hit = rowHouse.indexOf(target) !== -1;
+      } else if (mode === "property") {
+        hit = rowProp.indexOf(target) !== -1;
       }
       if (hit) out.push(r);
     }
@@ -119,17 +129,23 @@
 
   // ---- page wiring (skipped when loaded outside a browser, for tests) -----
   function init() {
+    var modeEl = document.getElementById("mode");
     var qEl = document.getElementById("q");
     var fatherEl = document.getElementById("father");
-    var houseEl = document.getElementById("house");
-    var houseRow = document.getElementById("houseRow");
+    var nameExtras = document.getElementById("nameExtras");
+    var mobHint = document.getElementById("mobHint");
     var mohEl = document.getElementById("mohalla");
     var countEl = document.getElementById("count");
     var resEl = document.getElementById("results");
     var clearEl = document.getElementById("clear");
     var HINT = resEl.innerHTML;
 
-    if (!CFG.houseSearch && houseRow) houseRow.style.display = "none";
+    var LABEL = {
+      name:     { ph: "नाम लिखें…",                 aria: "नाम से खोजें",              im: "search",  max: "" },
+      house:    { ph: "मकान नंबर (जैसे 47/4086)",    aria: "मकान नंबर से खोजें",         im: "text",    max: "" },
+      property: { ph: "संपत्ति नंबर (जैसे 0547004086)", aria: "संपत्ति नंबर से खोजें",  im: "numeric", max: "12" },
+      mobile:   { ph: "10 अंकों का मोबाइल नंबर",     aria: "मोबाइल नंबर से खोजें",      im: "numeric", max: "10" }
+    };
 
     var per = {};
     NAMED.forEach(function (r) { per[r[M]] = (per[r[M]] || 0) + 1; });
@@ -180,60 +196,40 @@
       for (var i = 0; i < show.length; i++) h += card(show[i], kind, total);
       h += '</div>';
       if (total > show.length) {
-        h += '<p class="count">पहले ' + num(show.length) + ' नतीजे दिख रहे हैं — खोज को और स्पष्ट करें (पूरा नाम, पिता का नाम या मकान नंबर)।</p>';
+        h += '<p class="count">पहले ' + num(show.length) + ' नतीजे दिख रहे हैं — खोज को और स्पष्ट करें।</p>';
       }
       return h;
     }
 
     function sectionNamed(rows) {
-      var h = '<div class="card"><h2 style="margin-top:0">नाम दर्ज है — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
-        '<p class="count">नगर निगम के रिकॉर्ड में इन मकानों पर मालिक का नाम दर्ज है।</p>';
-      return h + list(rows, "named", rows.length) + '</div>';
+      return '<div class="card"><h2 style="margin-top:0">नाम दर्ज है — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
+        '<p class="count">नगर निगम के रिकॉर्ड में इन मकानों पर मालिक का नाम दर्ज है।</p>' +
+        list(rows, "named", rows.length) + '</div>';
     }
 
     function sectionAgyat(rows) {
-      var h = '<div class="card"><h2 style="margin-top:0">नाम दर्ज नहीं (AGYAT) — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
+      return '<div class="card"><h2 style="margin-top:0">नाम दर्ज नहीं (AGYAT) — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<div class="note"><b>इन मकानों पर नगर निगम ने मालिक का नाम दर्ज ही नहीं किया है</b> (रिकॉर्ड में “अज्ञात” लिखा है), ' +
         'इसलिए यहाँ नाम या पिता का नाम नहीं दिखाया जा सकता। अगर इनमें से कोई मकान आपका है, तो नगर निगम जाकर अपना नाम दर्ज करवाएँ — ' +
         'तभी आगे के रिकॉर्ड और बिल आपके नाम पर आएँगे।</div>' +
         '<p><b>नगर निगम कार्यालय:</b> 1, सरोजिनी नायडू मार्ग, सिविल लाइंस, प्रयागराज — 211001 · फ़ोन ' +
         '<a href="tel:+915322427221">0532-2427221</a> · हेल्पलाइन 1920<br>' +
-        'अपने ज़ोन कार्यालय (ज़ोन 5, नैनी) में भी जा सकते हैं।</p>';
-      return h + list(rows, "agyat", rows.length) + '</div>';
+        'अपने ज़ोन कार्यालय (ज़ोन 5, नैनी) में भी जा सकते हैं।</p>' +
+        list(rows, "agyat", rows.length) + '</div>';
     }
 
-    function render(kind, q, houseQ, fatherQ) {
-      var moh = parseInt(mohEl.value, 10);
-      if (isNaN(moh)) moh = -1;
-      var mode = classify(q, houseQ);
-      if (!mode && (fatherQ || "").trim()) mode = "father";
-      var named = [], agyat = [];
-      if (mode === "house") {
-        var eN = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true, father: fatherQ });
-        var eA = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, exactOnly: true, father: fatherQ });
-        if (eN.length + eA.length) { named = eN; agyat = eA; }
-        else {
-          named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
-          agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
-        }
-      } else if (mode) {
-        named = matchRows(NAMED, { kind: "named", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
-        agyat = matchRows(AGYAT, { kind: "agyat", q: q, houseQ: houseQ, mohalla: moh, mode: mode, father: fatherQ });
-      } else if (moh >= 0) {
-        named = matchRows(NAMED, { kind: "named", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
-        agyat = matchRows(AGYAT, { kind: "agyat", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
-      } else {
-        resEl.innerHTML = HINT;
-        countEl.innerHTML = 'कुल <b>' + num(NAMED.length + AGYAT.length) + '</b> मकान — ' +
-          num(NAMED.length) + ' नाम दर्ज, ' + num(AGYAT.length) + ' नाम दर्ज नहीं · ' + MOH.length + ' मोहल्ले';
-        return;
-      }
+    function idle(message) {
+      resEl.innerHTML = HINT;
+      countEl.innerHTML = message || ('कुल <b>' + num(NAMED.length + AGYAT.length) + '</b> मकान — ' +
+        num(NAMED.length) + ' नाम दर्ज, ' + num(AGYAT.length) + ' नाम दर्ज नहीं · ' + MOH.length + ' मोहल्ले');
+    }
+
+    function showSections(named, agyat) {
       var total = named.length + agyat.length;
       countEl.innerHTML = '<b>' + num(total) + '</b> रिकॉर्ड मिले — ' + num(named.length) + ' नाम दर्ज, ' + num(agyat.length) + ' नाम दर्ज नहीं';
       if (!total) {
         resEl.innerHTML = '<div class="card empty"><p><b>इस खोज से कोई रिकॉर्ड नहीं मिला।</b></p>' +
-          '<p>मकान नंबर जैसे 47/3873, नाम का पहला शब्द, या पिता का नाम लिखकर देखें। ' +
-          'मोहल्ला “सभी मोहल्ले” पर रखकर भी देखें — हो सकता है मकान किसी दूसरे मोहल्ले में दर्ज हो।</p></div>';
+          '<p>नंबर या नाम एक बार फिर जाँचें। मकान नंबर slash के साथ या बिना slash दोनों चलते हैं (47/4086 या 474086)।</p></div>';
         return;
       }
       var h = "";
@@ -242,15 +238,84 @@
       resEl.innerHTML = h;
     }
 
+    function renderName() {
+      var moh = parseInt(mohEl.value, 10);
+      if (isNaN(moh)) moh = -1;
+      var fatherQ = fatherEl ? fatherEl.value : "";
+      var mode = (qEl.value || "").trim() ? "name" : (fatherQ.trim() ? "father" : "");
+      var named = [], agyat = [];
+      if (mode) {
+        named = matchRows(NAMED, { kind: "named", q: qEl.value, houseQ: "", mohalla: moh, mode: mode, father: fatherQ });
+        agyat = matchRows(AGYAT, { kind: "agyat", q: qEl.value, houseQ: "", mohalla: moh, mode: mode, father: fatherQ });
+      } else if (moh >= 0) {
+        named = matchRows(NAMED, { kind: "named", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
+        agyat = matchRows(AGYAT, { kind: "agyat", q: "", houseQ: "", mohalla: moh, mode: "all", father: "" });
+      } else { idle(); return; }
+      showSections(named, agyat);
+    }
+
+    function renderNumber(mode) {
+      var raw = (qEl.value || "").trim();
+      if (!raw) { idle(); return; }
+      var named = matchRows(NAMED, { kind: "named", q: raw, houseQ: "", mohalla: -1, mode: mode, father: "" });
+      var agyat = matchRows(AGYAT, { kind: "agyat", q: raw, houseQ: "", mohalla: -1, mode: mode, father: "" });
+      showSections(named, agyat);
+    }
+
+    function renderMobile() {
+      var d = digits(qEl.value);
+      if (!d) { idle(); if (mobHint) { mobHint.textContent = "पूरा 10 अंकों का मोबाइल नंबर डालें।"; mobHint.className = "hint"; } return; }
+      if (d.length !== 10) {
+        countEl.innerHTML = '';
+        resEl.innerHTML = '<div class="card empty"><p><b>मोबाइल नंबर 10 अंकों का होता है।</b></p>' +
+          '<p>अभी ' + num(d.length) + ' अंक लिखे हैं — पूरा नंबर लिखें (जैसे 9876543210)।</p></div>';
+        if (mobHint) { mobHint.textContent = "अभी " + num(d.length) + " अंक — 10 अंक चाहिए।"; mobHint.className = "hint warn-hint"; }
+        return;
+      }
+      if (mobHint) {
+        mobHint.textContent = "मिलान रिकॉर्ड में दर्ज नंबर के आख़िरी 4 अंकों से होता है (नगर निगम पूरा नंबर नहीं देता)।";
+        mobHint.className = "hint";
+      }
+      var named = matchRows(NAMED, { kind: "named", q: qEl.value, houseQ: "", mohalla: -1, mode: "mobile", father: "" });
+      var agyat = matchRows(AGYAT, { kind: "agyat", q: qEl.value, houseQ: "", mohalla: -1, mode: "mobile", father: "" });
+      showSections(named, agyat);
+    }
+
+    function currentMode() { return modeEl ? modeEl.value : "name"; }
+
+    function render() {
+      var m = currentMode();
+      if (m === "mobile") renderMobile();
+      else if (m === "house" || m === "property") renderNumber(m);
+      else renderName();
+    }
+
+    function applyMode() {
+      var m = currentMode();
+      var cfg = LABEL[m] || LABEL.name;
+      qEl.setAttribute("placeholder", cfg.ph);
+      qEl.setAttribute("aria-label", cfg.aria);
+      qEl.setAttribute("inputmode", cfg.im);
+      if (cfg.max) qEl.setAttribute("maxlength", cfg.max); else qEl.removeAttribute("maxlength");
+      qEl.type = (m === "mobile" || m === "property") ? "text" : "search";
+      var nameMode = (m === "name");
+      if (nameExtras) nameExtras.hidden = !nameMode;
+      if (mobHint) mobHint.hidden = (m !== "mobile");
+      qEl.value = "";
+      if (fatherEl) fatherEl.value = "";
+      if (mohEl) mohEl.value = "-1";
+      if (mobHint) { mobHint.textContent = "पूरा 10 अंकों का मोबाइल नंबर डालें।"; mobHint.className = "hint"; }
+      render();
+    }
+
     var t = null;
-    function go() { clearTimeout(t); t = setTimeout(function () { render(null, qEl.value, houseEl ? houseEl.value : "", fatherEl ? fatherEl.value : ""); }, 160); }
+    function go() { clearTimeout(t); t = setTimeout(render, 160); }
     qEl.addEventListener("input", go);
     if (fatherEl) fatherEl.addEventListener("input", go);
-    if (houseEl) houseEl.addEventListener("input", go);
     mohEl.addEventListener("change", go);
+    if (modeEl) modeEl.addEventListener("change", applyMode);
     clearEl.addEventListener("click", function () {
-      qEl.value = ""; if (fatherEl) fatherEl.value = ""; if (houseEl) houseEl.value = "";
-      mohEl.value = "-1"; render(null, "", "", ""); qEl.focus();
+      qEl.value = ""; if (fatherEl) fatherEl.value = ""; mohEl.value = "-1"; render(); qEl.focus();
     });
 
     var remEl = document.getElementById("removeLink");
@@ -258,12 +323,11 @@
       remEl.href = waLink("नमस्ते, house-number पेज (prayagi-store-and-services.github.io/house-number) पर मेरा रिकॉर्ड है। कृपया इसे हटा दें।");
     }
 
-    // #q=... opens with a search already run (shareable link)
     if (location.hash.length > 1) {
       var hsh = location.hash.slice(1).replace(/^q=/, "");
       try { qEl.value = decodeURIComponent(hsh); } catch (e) { qEl.value = hsh; }
     }
-    render(null, qEl.value, houseEl ? houseEl.value : "", fatherEl ? fatherEl.value : "");
+    applyMode();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
@@ -272,7 +336,7 @@
     }
   }
 
-  var API = { matchRows: matchRows, nameHit: nameHit, fatherHit: fatherHit, classify: classify, CFG: CFG };
+  var API = { matchRows: matchRows, nameHit: nameHit, fatherHit: fatherHit, mobileHit: mobileHit, classify: classify, CFG: CFG };
   if (typeof window !== "undefined") window.MUNSHI_API = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   if (typeof document !== "undefined") init();

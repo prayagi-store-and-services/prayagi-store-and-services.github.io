@@ -48,6 +48,11 @@ small{font-size:14px}
 .btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;padding:12px 16px;border-radius:11px;border:0;cursor:pointer;background:var(--green);color:#fff;text-decoration:none}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid #b9c8da}
 .btn:active{transform:translateY(1px)}
+.modes{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.mode{font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:11px;border:1.5px solid #b9c8da;background:#fff;color:var(--navy);cursor:pointer}
+.mode.is-active{background:var(--navy);border-color:var(--navy);color:#fff}
+.hint{font-size:14px;color:var(--ink2);margin:8px 0 0}
+.warn-hint{color:var(--red);font-weight:700}
 .count{font-size:15px;color:var(--ink2);margin:10px 0 0}
 .count b{color:var(--navy)}
 .rlist{display:grid;gap:10px;margin-top:12px}
@@ -97,25 +102,36 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-si
 
 <div class="search">
   <div class="row">
+    <select id="mode" aria-label="खोज का तरीका चुनें">
+      <option value="name">नाम से खोजें</option>
+      <option value="house">मकान नंबर से खोजें</option>
+      <option value="property">संपत्ति नंबर से खोजें</option>
+      <option value="mobile">मोबाइल नंबर से खोजें</option>
+    </select>
+  </div>
+  <div class="row row2">
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="नाम लिखें…" aria-label="नाम से खोजें">
+    <button class="btn ghost" id="clear" type="button">साफ़ करें</button>
+  </div>
+  <div class="row row2" id="nameExtras">
     <input id="father" type="search" inputmode="search" autocomplete="off" placeholder="पिता का नाम…" aria-label="पिता के नाम से खोजें">
     <select id="mohalla" aria-label="मोहल्ला चुनें">
       <option value="-1">सभी मोहल्ले</option>
     </select>
   </div>
-  <div class="row row2" id="houseRow">
-    <input id="house" type="text" inputmode="text" autocomplete="off" placeholder="मकान नंबर (जैसे 47/3873)" aria-label="मकान नंबर से खोजें">
-    <button class="btn ghost" id="clear" type="button">साफ़ करें</button>
-  </div>
+  <p class="hint" id="mobHint" hidden>पूरा 10 अंकों का मोबाइल नंबर डालें।</p>
   <p class="count" id="count" aria-live="polite">कुल <b>8,515</b> मकान — वार्ड 47 अरैल के 32 मोहल्ले</p>
 </div>
 
 <div id="results"><div class="card">
   <h2 style="margin-top:0">कैसे खोजें</h2>
   <ul>
+    <li><b>चार तरीके:</b> ऊपर की सूची से चुनें — नाम, मकान नंबर, संपत्ति नंबर या मोबाइल नंबर। एक बार में एक ही तरीका चलता है। मकान और संपत्ति नंबर slash के साथ, space के साथ या बिना slash — तीनों तरह से चलते हैं (47/4086, 47 4086, 474086)। मोहल्ला और पिता का बॉक्स सिर्फ़ नाम वाले तरीके में दिखते हैं।</li>
     <li><b>नाम से:</b> अपना नाम लिखें (जैसे KEERTI TIWARI)। पहला शब्द अकेले भी चलता है, और पूरा नाम लिखने पर नतीजा और साफ़ होता है।</li>
     <li><b>पिता के नाम से:</b> अलग बॉक्स में पिता का नाम लिखें (जैसे SATISH KUMAR)। अकेले भी चलता है और नाम के साथ मिलाकर भी — दोनों भरने पर नतीजा सिर्फ़ उन्हीं रिकॉर्ड तक सिमटता है जिनमें दोनों मिलते हैं।</li>
     <li><b>मकान नंबर से:</b> मकान नंबर लिखें (जैसे 47/3873)। जिन मकानों पर मालिक का नाम दर्ज नहीं है, वे सिर्फ़ इसी तरह मिलेंगे।</li>
+    <li><b>संपत्ति नंबर से:</b> बिल पर छपा 10 अंकों का नंबर (जैसे 0547004086) लिखें।</li>
+    <li><b>मोबाइल नंबर से:</b> पूरा 10 अंकों का नंबर लिखें। मिलान रिकॉर्ड में दर्ज नंबर के आख़िरी 4 अंकों से होता है — नगर निगम पूरा नंबर किसी को नहीं देता। नंबर कहीं दिखाया नहीं जाता।</li>
     <li><b>मोहल्ला:</b> ऊपर मोहल्ला चुनें तो खोज सिर्फ़ उसी मोहल्ले में होगी।</li>
   </ul>
   <p><b>नतीजे दो हिस्सों में दिखते हैं:</b> “नाम दर्ज है” और “नाम दर्ज नहीं (AGYAT)”। नगर निगम ने कुछ मकानों पर मालिक का नाम दर्ज ही नहीं किया — वे रिकॉर्ड अलग हिस्से में रखे गए हैं, ताकि कोई उन्हें किसी और का नाम न समझे।
@@ -157,7 +173,7 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-si
 </footer>
 </div>
 
-<script src="records.js"></script>
+<script src="house-records.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
    refreshed in the background (stale-while-revalidate), so the 15-day data
    refresh reaches a returning visitor on their next visit without them having
    to clear anything. */
-var CACHE = "house-number-v4";
-var ASSETS = ["./", "./index.html", "./app.js", "./records.js"];
+var CACHE = "house-number-v5";
+var ASSETS = ["./", "./index.html", "./app.js", "./house-records.js"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
