@@ -30,6 +30,9 @@ input[type=search]:focus{outline:2px solid #3b82f6}
 .hint{color:var(--muted);font-size:.78rem;margin:6px 2px 12px}
 .card{border-radius:12px;padding:12px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
 .card.red{border-color:#7f1d1d;background:#2a1416}
+.card.green{border-color:#166534;background:#0f2a1c}
+.card.green h2.nm{color:#d1fae5}
+.card.green .why{color:#bbf7d0}
 .card.none{border-color:#7a3a1e;background:#2b1c12}
 .card h2{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
@@ -110,6 +113,7 @@ a{color:#7cc4ff}
     दोनों सूचियाँ अलग-अलग कारणों की हैं; दोनों मिलाकर दिखाई गई हैं। यह सरकारी पुष्टि नहीं है।
   </footer>
 </div>
+<script src="roll.js"></script>
 <script src="data3.js"></script>
 <script>
 (function(){
@@ -189,6 +193,27 @@ a{color:#7cc4ff}
       + '</div>';
   }
 
+  function rollPdf(part){return 'https://voters.eci.gov.in/eroll/2026/s24/sir-finalroll/260/2026-EROLLGEN-S24-260-SIR-FinalRoll-Revision1-HIN-'+part+'-WI.pdf';}
+  function greenCard(e, cutRow, rollPart){
+    var rows='';
+    if (cutRow && cutRow.nf) rows += '<dt>नाम<span class="en">Name</span></dt><dd>'+esc(cutRow.nf)+'</dd>';
+    rows += '<dt>EPIC Number</dt><dd class="epic">'+esc(e)+'</dd>';
+    rows += '<dt>भाग (अंतिम रोल)<span class="en">Part Number - final roll</span></dt><dd>'+esc(rollPart)+'</dd>';
+    rows += '<dt>क्रमांक<span class="en">Serial Number</span></dt><dd>अंतिम सूची से देखें / see the final roll</dd>';
+    rows += '<dt>अंतिम सूची<span class="en">Final roll PDF</span></dt><dd><a href="'+rollPdf(rollPart)+'" target="_blank" rel="noopener">भाग '+esc(rollPart)+' की सूची खोलें</a></dd>';
+    return '<div class="card green">'
+      + '<h2 class="nm">अंतिम मतदाता सूची में मौजूद</h2>'
+      + '<dl>'+rows+'</dl>'
+      + '<div class="why"><span>ध्यान दें</span> यह हमारा OCR मिलान है, ECI का प्रमाण-पत्र नहीं। पक्की पुष्टि voters.eci.gov.in पर करें।</div>'
+      + '<div class="note">ऊपर दिया भाग नंबर <b>अंतिम मतदाता सूची</b> का है - यही नंबर CM कमल योजना फॉर्म में डालें। हमारी कटी/नोटिस सूची की गिनती पुरानी है, इसलिए वहाँ भाग नंबर अलग दिख सकता है।</div>'
+      + (cutRow ? '<div class="note">यह EPIC हमारी कटी/नोटिस सूची में भी दर्ज था - वहाँ भाग '+cutRow.p+' क्र. '+cutRow.s+' है।</div>' : '')
+      + '<div class="why"><span>सीमा</span> सूची की आधी एंट्री पर पुराना कोड (UP/56/...) छपा है, EPIC नहीं। और हमारा पढ़ा हुआ हिस्सा पूरा नहीं है, इसलिए हर मौजूद व्यक्ति को हरा नहीं दिखेगा। हरा = सूची में मिला, क्लीयरेंस नहीं।</div>'
+      + '<div class="actions">'
+      +   '<button type="button" onclick="window.print()">प्रिंट करें / Print</button>'
+      +   '<button type="button" onclick="window.print()">PDF सेव करें / Save PDF</button>'
+      + '</div></div>';
+  }
+
   function noneBlock(qtxt){
     return '<div class="card none">'
       + '<h2><span>इस सूची में कुछ नहीं मिला</span><span class="tag warn">सावधान</span></h2>'
@@ -204,9 +229,18 @@ a{color:#7cc4ff}
   function runEpic(){
     var raw = q.value.trim().replace(/\s/g,'').toUpperCase();
     if (raw.length < 2) { out.innerHTML=''; return; }
+    var ROLLM = window.AC260_ROLL || {};
+    var html='';
+    if (raw.length === 10){
+      var cutRow = null;
+      for (var i=0;i<ROWS.length;i++){ if (ROWS[i].e === raw){ cutRow = ROWS[i]; break; } }
+      if (ROLLM[raw]){ try { out.innerHTML = greenCard(raw, cutRow, ROLLM[raw]); return; } catch(err){ /* fall through to the red card rather than show nothing */ } }
+      if (cutRow){ out.innerHTML = card(cutRow, null, '', false); return; }
+      out.innerHTML = noneBlock(q.value.trim()); return;
+    }
     var hits = ROWS.filter(function(r){ return r.e.indexOf(raw)>=0; }).slice(0,12);
     if (!hits.length){ out.innerHTML = noneBlock(q.value.trim()); return; }
-    var html=''; hits.forEach(function(r){ html += card(r, null, '', false); });
+    hits.forEach(function(r){ html += card(r, null, '', false); });
     out.innerHTML = html;
   }
 
