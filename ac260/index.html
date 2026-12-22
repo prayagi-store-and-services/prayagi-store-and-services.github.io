@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>AC 260 करछना भाग 1-10 — नाम कटा / सूची जाँच</title>
+<style>
+:root{--bg:#0f1720;--card:#182430;--ink:#eef4fa;--muted:#9fb0c0;--red:#d92d20;--amber:#b54708;--line:#2a3a4a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Devanagari",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:1.15rem;margin:6px 0 2px}
+.sub{color:var(--muted);font-size:.82rem;margin-bottom:10px}
+.warn{background:#3a1d12;border:1px solid #7a3a1e;border-radius:10px;padding:11px 12px;font-size:.9rem;margin-bottom:12px}
+.warn b{color:#ffb4a2}
+.warn ul{margin:6px 0 0 18px;padding:0}
+.warn li{margin:3px 0}
+input[type=search]{width:100%;font-size:1.05rem;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b131b;color:var(--ink)}
+input[type=search]:focus{outline:2px solid #3b82f6}
+.hint{color:var(--muted);font-size:.78rem;margin:6px 2px 12px}
+.card{border-radius:12px;padding:12px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
+.card.red{border-color:#7f1d1d;background:#2a1416}
+.card.none{border-color:#7a3a1e;background:#2b1c12}
+.card h2{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
+.tag.warn{background:var(--amber);border:0;padding:2px 8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:.88rem}
+dt{color:var(--muted)}
+dd{margin:0}
+.epic{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
+.score{font-size:.75rem;color:var(--muted)}
+footer{color:var(--muted);font-size:.74rem;margin:22px 0 30px;border-top:1px solid var(--line);padding-top:10px}
+a{color:#7cc4ff}
+.none b{color:#ffb4a2}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>AC 260 करछना — भाग 1 से 10</h1>
+  <div class="sub">नाम कटने / सूचना जारी होने की जाँच · मतदाता संख्या (EPIC) या नाम से खोजें</div>
+
+  <div class="warn">
+    <b>ध्यान दें — यह सूची अधूरी हो सकती है।</b>
+    <ul>
+      <li>यह डेटाबेस हाथ से बनाया गया है, इसमें गलती हो सकती है। इसे 100% सही न मानें।</li>
+      <li><b>यहाँ नाम न मिलने का मतलब यह नहीं कि आप सुरक्षित हैं।</b> किसी का नाम इस सूची में न होना "सब ठीक है" नहीं है।</li>
+      <li>यह सूची केवल विधानसभा 260 करछना के <b>भाग 1 से 10</b> की है। किसी दूसरे भाग का व्यक्ति यहाँ कभी नहीं दिखेगा।</li>
+      <li>पक्की पुष्टि के लिए ECI पोर्टल (voters.eci.gov.in) पर या दुकान पर जाँच कराएँ।</li>
+    </ul>
+  </div>
+
+  <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="EPIC नंबर या नाम लिखें…">
+  <div class="hint">EPIC अधूरा भी चलेगा (जैसे AFF6843)। नाम अंग्रेज़ी या हिंदी में, गलत स्पेलिंग भी चलेगी।</div>
+  <div id="out"></div>
+
+  <footer>
+    स्रोत: जिला निर्वाचन कार्यालय, प्रयागराज — SIR-2026 असेंबली 260 भाग 1-10<br>
+    (1) अनुपलब्ध/स्थानांतरित/मृत सूची, जनरेट 10/12/2025 · (2) विसंगति नोटिस सूची, जनरेट 03/02/2026<br>
+    दोनों सूचियाँ अलग-अलग कारणों की हैं; दोनों मिलाकर दिखाई गई हैं। यह सरकारी पुष्टि नहीं है।
+  </footer>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+  var ROWS = window.AC260_ROWS || [];
+  var out = document.getElementById('out');
+  var q = document.getElementById('q');
+
+  function norm(s){
+    s = (s||'').toLowerCase();
+    s = s.replace(/[^a-z0-9]/g,'');
+    return s;
+  }
+  var MAP = [['aa','a'],['ee','i'],['ii','i'],['oo','u'],['uu','u'],['ai','e'],['au','o'],
+             ['w','v'],['z','j'],['x','ks'],['sh','s'],['chh','c'],['ch','c'],['kh','k'],
+             ['gh','g'],['bh','b'],['dh','d'],['jh','j'],['ph','f'],['th','t'],['rh','r'],['y','i']];
+  function keyFull(s){
+    s = norm(s);
+    for (var i=0;i<MAP.length;i++) s = s.split(MAP[i][0]).join(MAP[i][1]);
+    return s.replace(/(.)\1+/g,'$1');
+  }
+  function keySkel(s){ return keyFull(s).replace(/[aeiou]/g,''); }
+
+  function lev(a,b){
+    if (a===b) return 0;
+    var m=a.length, n=b.length;
+    if (!m) return n; if (!n) return m;
+    var prev=new Array(n+1), cur=new Array(n+1), i, j;
+    for (j=0;j<=n;j++) prev[j]=j;
+    for (i=1;i<=m;i++){
+      cur[0]=i;
+      for (j=1;j<=n;j++){
+        cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a[i-1]===b[j-1]?0:1));
+      }
+      var t=prev; prev=cur; cur=t;
+    }
+    return prev[n];
+  }
+  function ratio(a,b){
+    if(!a||!b) return 0;
+    if (a===b) return 1;
+    if (a.indexOf(b)===0 || b.indexOf(a)===0) return 0.92;
+    var d=lev(a,b);
+    return 1 - d/Math.max(a.length,b.length);
+  }
+
+  function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  function card(r, score){
+    var nm = r.nh || '';
+    var nmEn = r.ne || '';
+    var rel = r.rel ? '<dt>संबंध</dt><dd>'+(r.k?esc(r.k)+' — ':'')+esc(r.rel)+'</dd>' : '';
+    var age = r.age ? '<dt>आयु</dt><dd>'+esc(r.age)+'</dd>' : '';
+    return '<div class="card red">'
+      + '<h2><span>नाम कटा / सूचना जारी</span><span class="tag">भाग '+r.p+' · क्र. '+r.s+'</span></h2>'
+      + '<dl>'
+      + '<dt>नाम</dt><dd><b>'+esc(nm||nmEn)+'</b>'+(nm&&nmEn?' <span class="score">('+esc(nmEn)+')</span>':'')+'</dd>'
+      + rel + age
+      + '<dt>EPIC</dt><dd class="epic">'+esc(r.e)+'</dd>'
+      + '<dt>कारण</dt><dd>'+esc(r.w)+'</dd>'
+      + '</dl>'
+      + (score!=null && score<0.999 ? '<div class="score">मिलान: '+Math.round(score*100)+'%</div>' : '')
+      + '</div>';
+  }
+
+  function noneBlock(qtxt){
+    return '<div class="card none">'
+      + '<h2><span>इस सूची में कुछ नहीं मिला</span><span class="tag warn">सावधान</span></h2>'
+      + '<p style="margin:6px 0 0;font-size:.9rem"><b>न मिलना सुरक्षित होना नहीं है।</b> '
+      + 'यह सूची केवल भाग 1 से 10 की है और अधूरी हो सकती है। “'+esc(qtxt)+'” किसी दूसरे भाग का हो सकता है, '
+      + 'या इसकी जानकारी हमारे पास नहीं हो।</p>'
+      + '<p style="margin:8px 0 0;font-size:.9rem">कृपया ECI पोर्टल <a href="https://voters.eci.gov.in" target="_blank" rel="noopener">voters.eci.gov.in</a> पर या दुकान पर पक्की जाँच कराएँ।</p>'
+      + '</div>';
+  }
+
+  var timer=null;
+  function run(){
+    var raw = q.value.trim();
+    out.innerHTML='';
+    if (raw.length < 2) return;
+
+    var isEpic = /^[A-Za-z]{1,3}[0-9]{0,7}$/.test(raw.replace(/\s/g,''));
+    var html='';
+
+    if (isEpic){
+      var e = raw.replace(/\s/g,'').toUpperCase();
+      var hits = ROWS.filter(function(r){ return r.e.indexOf(e)===0 || r.e.indexOf(e)>=0; }).slice(0,12);
+      if (!hits.length){ out.innerHTML = noneBlock(raw); return; }
+      hits.forEach(function(r){ html += card(r, null); });
+      out.innerHTML = html; return;
+    }
+
+    if (raw.replace(/[^A-Za-z\u0900-\u097F]/g,'').length < 4){ out.innerHTML = noneBlock(raw); return; }
+    var qf = keyFull(raw), qs = keySkel(raw);
+    var scored=[];
+    for (var i=0;i<ROWS.length;i++){
+      var r=ROWS[i];
+      if(!r.kf) continue;
+      var s1 = ratio(qf, r.kf);
+      var s2 = ratio(qs, r.ks);
+      var s = 0.65*s1 + 0.35*s2;
+      var lr = Math.min(qf.length, r.kf.length) / Math.max(qf.length, r.kf.length);
+      if (s >= 0.75 && lr >= 0.6) scored.push([s, r]);
+    }
+    scored.sort(function(a,b){ return b[0]-a[0]; });
+    scored = scored.slice(0,10);
+    if (!scored.length){ out.innerHTML = noneBlock(raw); return; }
+    scored.forEach(function(x){ html += card(x[1], x[0]); });
+    out.innerHTML = html;
+  }
+
+  q.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(run,140); });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
