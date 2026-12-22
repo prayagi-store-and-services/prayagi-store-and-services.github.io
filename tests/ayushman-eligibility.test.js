@@ -35,6 +35,16 @@ assert(/आरोग्य मित्र|CSC|जन सेवा केंद�
 assert(/1800 1800 4444/.test(block), 'SACHIS helpline given');
 assert(/अंतिम पात्रता सरकारी सूची\/पोर्टल से तय होती है/.test(block), 'final eligibility is the government list, not the shop');
 
+// The eligibility-check link, on the owner's official URL, opening in a new tab.
+const linkTag = /<a[^>]+href="https:\/\/beneficiary\.nha\.gov\.in\/"[^>]*>([^<]*)<\/a>/.exec(block);
+assert(linkTag, 'eligibility-check link present');
+assert(/target="_blank"/.test(linkTag[0]) && /rel="noopener noreferrer"/.test(linkTag[0]), 'link opens in a new tab, safely');
+assert(/अपनी पात्रता यहाँ जाँचें/.test(linkTag[1]), 'link text tells the customer what it does');
+// Only what was actually seen on the page: mobile number + captcha, then Check Status.
+assert(/मोबाइल नंबर और captcha/.test(block), 'says it asks for mobile number and captcha');
+assert(/Check Status/.test(block), 'names the Check Status feature');
+assert(!/OTP|आधार नंबर डाल|ration number/i.test(block), 'no unverified OTP/Aadhaar/ration step is claimed');
+
 // The block makes no claim that routes 1 and 2 are published government rules.
 assert(!/सरकारी नियम|सरकार का नियम|official rule/i.test(block), 'no official-rule claim for the owner routes');
 
