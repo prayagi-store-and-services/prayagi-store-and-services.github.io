@@ -176,5 +176,18 @@
   clearEl.addEventListener("click", function () { qEl.value = ""; partEl.value = "0"; search(); qEl.focus(); });
   dlEl.addEventListener("click", downloadCsv);
 
-  render(null, 0, "");
+  // a shared link like /sir-list/#AFF6843502 opens with that search already run
+  if (location.hash.length > 1) {
+    try { qEl.value = decodeURIComponent(location.hash.slice(1)); } catch (e) { qEl.value = location.hash.slice(1); }
+    search();
+  } else {
+    render(null, 0, "");
+  }
+
+  // offline support: cache the page, script and data after the first visit
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});
+    });
+  }
 })();
