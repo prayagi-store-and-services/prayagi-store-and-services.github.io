@@ -18,6 +18,14 @@ h1{font-size:1.15rem;margin:6px 0 2px}
 .warn li{margin:3px 0}
 input[type=search]{width:100%;font-size:1.05rem;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b131b;color:var(--ink)}
 input[type=search]:focus{outline:2px solid #3b82f6}
+.tabs{display:flex;gap:8px;margin:0 0 10px}
+.tab{flex:1;padding:11px;border-radius:11px;border:1px solid var(--line);background:#0b131b;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.tab.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 input{flex:1.6}
+.row2 select{flex:1;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b131b;color:var(--ink);font:inherit}
+#nm{margin-top:8px}
+.note{font-size:.8rem;color:#ffb4a2;margin:2px 0 6px}
 .hint{color:var(--muted);font-size:.78rem;margin:6px 2px 12px}
 .card{border-radius:12px;padding:12px;margin:10px 0;border:1px solid var(--line);background:var(--card)}
 .card.red{border-color:#7f1d1d;background:#2a1416}
@@ -25,7 +33,23 @@ input[type=search]:focus{outline:2px solid #3b82f6}
 .card h2{margin:0 0 6px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:.72rem;padding:2px 8px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
 .tag.warn{background:var(--amber);border:0;padding:2px 8px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:.88rem}
+h2.nm{font-size:1.35rem;line-height:1.25;margin:0 0 10px;color:#fff;letter-spacing:.3px}
+dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 12px;margin:0;font-size:.9rem}
+.en{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.2px}
+.why{margin-top:9px;font-size:.85rem;color:#ffd9c9}
+.why span{color:var(--muted);font-size:.72rem}
+.actions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.actions button{flex:1 1 140px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b131b;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.actions button:active{background:#132030}
+@media(max-width:480px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:7px}h2.nm{font-size:1.2rem}}
+@media print{
+  body{background:#fff;color:#000}
+  .warn,.tabs,#pane-epic,#pane-name,.hint,.actions,footer{display:none!important}
+  .card{border:1px solid #999;background:#fff;color:#000;page-break-inside:avoid}
+  h2.nm{color:#000}
+  dl,.en,.why,.score{color:#000}
+  dt{color:#444}
+}
 dt{color:var(--muted)}
 dd{margin:0}
 .epic{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px}
@@ -50,8 +74,29 @@ a{color:#7cc4ff}
     </ul>
   </div>
 
-  <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="EPIC नंबर या नाम लिखें…">
-  <div class="hint">EPIC अधूरा भी चलेगा (जैसे AFF6843)। नाम अंग्रेज़ी या हिंदी में, गलत स्पेलिंग भी चलेगी।</div>
+  <div class="tabs">
+    <button id="tab-epic" class="tab on" type="button">EPIC नंबर से</button>
+    <button id="tab-name" class="tab" type="button">नाम से</button>
+  </div>
+
+  <div id="pane-epic">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="EPIC नंबर लिखें (जैसे AFF6843502)">
+    <div class="hint">EPIC अधूरा भी चलेगा (जैसे AFF6843)। यह सबसे पक्का तरीका है।</div>
+  </div>
+
+  <div id="pane-name" style="display:none">
+    <input id="nm" type="search" autocomplete="off" placeholder="नाम (अंग्रेज़ी या हिंदी)">
+    <div class="row2">
+      <input id="rel" type="search" autocomplete="off" placeholder="पिता / पति / माता का नाम">
+      <select id="relType">
+        <option value="">संबंध चुनें</option>
+        <option value="पिता">पिता</option>
+        <option value="पति">पति</option>
+        <option value="माता">माता</option>
+      </select>
+    </div>
+    <div class="hint">नाम ज़रूरी है। संबंध का नाम वैकल्पिक है। स्पेलिंग गलत हो तो भी चलेगा, प्रतिशत के साथ क्रम में दिखेगा।</div>
+  </div>
   <div id="out"></div>
 
   <footer>
@@ -107,20 +152,35 @@ a{color:#7cc4ff}
 
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
 
-  function card(r, score){
-    var nm = r.nh || '';
-    var nmEn = r.ne || '';
-    var rel = r.rel ? '<dt>संबंध</dt><dd>'+(r.k?esc(r.k)+' — ':'')+esc(r.rel)+'</dd>' : '';
-    var age = r.age ? '<dt>आयु</dt><dd>'+esc(r.age)+'</dd>' : '';
+  function cardNote(t){ return t ? '<div class="note">'+t+'</div>' : ''; }
+
+  function maskStr(s){
+    if(!s) return '';
+    return s.split(/\s+/).map(function(w){
+      var L=w.replace(/[^A-Za-z\u0900-\u097F]/g,'');
+      if(L.length<2) return L;
+      return L.charAt(0)+new Array(L.length).join('\u2022');
+    }).filter(Boolean).join(' ');
+  }
+
+  function card(r, score, note, masked){
+    var nm = r.nf||'';
+    var rel = r.rf||'';
+    var rows = '';
+    if (rel) rows += '<dt>संबंधी का नाम<span class="en">Relative Name</span></dt><dd>'+(r.k?esc(r.k)+' — ':'')+esc(rel)+'</dd>';
+    if (r.e) rows += '<dt>EPIC Number</dt><dd class="epic">'+esc(r.e)+'</dd>';
+    if (r.p) rows += '<dt>भाग<span class="en">Part Number</span></dt><dd>'+esc(r.p)+'</dd>';
+    if (r.s) rows += '<dt>क्रम संख्या<span class="en">Serial Number</span></dt><dd>'+esc(r.s)+'</dd>';
     return '<div class="card red">'
-      + '<h2><span>नाम कटा / सूचना जारी</span><span class="tag">भाग '+r.p+' · क्र. '+r.s+'</span></h2>'
-      + '<dl>'
-      + '<dt>नाम</dt><dd><b>'+esc(nm||nmEn)+'</b>'+(nm&&nmEn?' <span class="score">('+esc(nmEn)+')</span>':'')+'</dd>'
-      + rel + age
-      + '<dt>EPIC</dt><dd class="epic">'+esc(r.e)+'</dd>'
-      + '<dt>कारण</dt><dd>'+esc(r.w)+'</dd>'
-      + '</dl>'
-      + (score!=null && score<0.999 ? '<div class="score">मिलान: '+Math.round(score*100)+'%</div>' : '')
+      + '<h2 class="nm">'+esc(nm)+'</h2>'
+      + '<dl>'+rows+'</dl>'
+      + (r.w ? '<div class="why"><span>कारण / Reason</span> '+esc(r.w)+'</div>' : '')
+      + cardNote(note)
+      + (score!=null && score<0.999 ? '<div class="score">मिलान / match: '+Math.round(score*100)+'%</div>' : '')
+      + '<div class="actions">'
+      +   '<button type="button" onclick="window.print()">प्रिंट करें / Print</button>'
+      +   '<button type="button" onclick="window.print()">PDF सेव करें / Save PDF</button>'
+      + '</div>'
       + '</div>';
   }
 
@@ -135,42 +195,69 @@ a{color:#7cc4ff}
   }
 
   var timer=null;
-  function run(){
-    var raw = q.value.trim();
-    out.innerHTML='';
-    if (raw.length < 2) return;
 
-    var isEpic = /^[A-Za-z]{1,3}[0-9]{0,7}$/.test(raw.replace(/\s/g,''));
-    var html='';
-
-    if (isEpic){
-      var e = raw.replace(/\s/g,'').toUpperCase();
-      var hits = ROWS.filter(function(r){ return r.e.indexOf(e)===0 || r.e.indexOf(e)>=0; }).slice(0,12);
-      if (!hits.length){ out.innerHTML = noneBlock(raw); return; }
-      hits.forEach(function(r){ html += card(r, null); });
-      out.innerHTML = html; return;
-    }
-
-    if (raw.replace(/[^A-Za-z\u0900-\u097F]/g,'').length < 4){ out.innerHTML = noneBlock(raw); return; }
-    var qf = keyFull(raw), qs = keySkel(raw);
-    var scored=[];
-    for (var i=0;i<ROWS.length;i++){
-      var r=ROWS[i];
-      if(!r.kf) continue;
-      var s1 = ratio(qf, r.kf);
-      var s2 = ratio(qs, r.ks);
-      var s = 0.65*s1 + 0.35*s2;
-      var lr = Math.min(qf.length, r.kf.length) / Math.max(qf.length, r.kf.length);
-      if (s >= 0.75 && lr >= 0.6) scored.push([s, r]);
-    }
-    scored.sort(function(a,b){ return b[0]-a[0]; });
-    scored = scored.slice(0,10);
-    if (!scored.length){ out.innerHTML = noneBlock(raw); return; }
-    scored.forEach(function(x){ html += card(x[1], x[0]); });
+  function runEpic(){
+    var raw = q.value.trim().replace(/\s/g,'').toUpperCase();
+    if (raw.length < 2) { out.innerHTML=''; return; }
+    var hits = ROWS.filter(function(r){ return r.e.indexOf(raw)>=0; }).slice(0,12);
+    if (!hits.length){ out.innerHTML = noneBlock(q.value.trim()); return; }
+    var html=''; hits.forEach(function(r){ html += card(r, null, '', false); });
     out.innerHTML = html;
   }
 
-  q.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(run,140); });
+  function runName(){
+    var nq = (document.getElementById('nm').value||'').trim();
+    var rq = (document.getElementById('rel').value||'').trim();
+    var rt = document.getElementById('relType').value;
+    if (nq.replace(/[^A-Za-z\u0900-\u097F]/g,'').length < 3){ out.innerHTML=''; return; }
+    var qf=keyFull(nq), qs=keySkel(nq);
+    var rqf=rq?keyFull(rq):'', rqs=rq?keySkel(rq):'';
+    var scored=[];
+    for (var i=0;i<ROWS.length;i++){
+      var r=ROWS[i]; if(!r.kf) continue;
+      var s1=ratio(qf,r.kf), s2=ratio(qs,r.ks);
+      var s=0.65*s1+0.35*s2;
+      var lr=Math.min(qf.length,r.kf.length)/Math.max(qf.length,r.kf.length);
+      if (lr < 0.6) continue;
+      var notes=[];
+      if (rq){
+        if (r.rkf){
+          var t1=ratio(rqf,r.rkf), t2=ratio(rqs,r.rks);
+          s = 0.6*s + 0.4*(0.65*t1+0.35*t2);
+        } else { s = s*0.9; notes.push('संबंध का नाम दर्ज नहीं'); }
+      }
+      if (rt){
+        if (r.k){ if (r.k !== rt){ s = s*0.55; notes.push('संबंध '+r.k+' दर्ज है'); } }
+        else { notes.push('संबंध दर्ज नहीं'); }
+      }
+      if (s >= 0.72) scored.push([s,r,notes.join(' · ')]);
+    }
+    scored.sort(function(a,b){ return b[0]-a[0]; });
+    scored = scored.slice(0,10);
+    if (!scored.length){ out.innerHTML = noneBlock(nq); return; }
+    var html='';
+    scored.forEach(function(x){ html += card(x[1], x[0], x[2], true); });
+    out.innerHTML = html;
+  }
+
+  function run(){ if (mode==='epic') runEpic(); else runName(); }
+
+  var mode='epic';
+  function setMode(m){
+    mode=m;
+    document.getElementById('tab-epic').className='tab'+(m==='epic'?' on':'');
+    document.getElementById('tab-name').className='tab'+(m==='name'?' on':'');
+    document.getElementById('pane-epic').style.display = (m==='epic')?'block':'none';
+    document.getElementById('pane-name').style.display = (m==='name')?'block':'none';
+    out.innerHTML=''; run();
+  }
+  document.getElementById('tab-epic').addEventListener('click', function(){ setMode('epic'); });
+  document.getElementById('tab-name').addEventListener('click', function(){ setMode('name'); });
+  ['q','nm','rel'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(run,150); });
+  });
+  document.getElementById('relType').addEventListener('change', function(){ clearTimeout(timer); timer=setTimeout(run,50); });
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
