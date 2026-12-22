@@ -143,9 +143,9 @@
   function ready() {
     var pick = document.getElementById('age-pick');
     var input = document.getElementById('age-dob');
-    var card = document.querySelector('.age-card');
+    var row = document.querySelector('.age-input-row');
     var form = document.getElementById('age-form');
-    if (!pick || !input || !card || !form) return;
+    if (!pick || !input || !row || !form) return;
 
     var cal = build(function (date) {
       window.__agePickedDate = date;
@@ -153,7 +153,7 @@
       input.dispatchEvent(new Event('change', { bubbles: true }));
       input.focus();
     });
-    card.appendChild(cal.root);
+    row.appendChild(cal.root);
 
     pick.addEventListener('click', function (e) {
       e.preventDefault();

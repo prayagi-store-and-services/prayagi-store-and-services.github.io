@@ -507,7 +507,7 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 @media (min-width: 560px) { .age-grid { grid-template-columns: repeat(4, 1fr); } }
 
 /* Age calculator: dd/mm/yyyy typing plus a calendar picker */
-.age-input-row { display: flex; gap: 8px; align-items: stretch; }
+.age-input-row { display: flex; gap: 8px; align-items: stretch; position: relative; }
 .age-input-row input[type="text"] {
   flex: 1 1 auto; min-width: 0; padding: 14px 14px; font: inherit; font-size: 17px;
   border: 1.5px solid #cbd5e0; border-radius: 10px; background: #fff; letter-spacing: .02em;
@@ -526,7 +526,7 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .age-card { position: relative; }
 .age-pick { min-width: 48px; min-height: 48px; }          /* comfortable tap area */
 .age-cal {
-  position: absolute; z-index: 40; left: 0; right: 0; margin-top: 8px;
+  position: absolute; z-index: 40; left: 0; right: 0; top: calc(100% + 8px); margin-top: 0;
   background: #fff; border: 1px solid #dbe3ee; border-radius: 14px;
   box-shadow: 0 12px 32px rgba(15, 35, 65, .18); padding: 10px;
   max-width: 360px;
