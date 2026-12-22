@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>AC 260 करछना: नाम कटे मतदाताओं की सूची (भाग 1–10) | प्रयागी स्टोर एंड सर्विसेज</title>
+<meta name="description" content="विधानसभा क्षेत्र 260 करछना (प्रयागराज) के भाग 1 से 10 तक उन मतदाताओं की सूची जिनका नाम SIR-2026 में शामिल नहीं हो सका — EPIC संख्या से या नाम से खोजें और कारण देखें।">
+<meta name="theme-color" content="#12365c">
+<link rel="icon" href="../assets/favicon.png">
+<style>
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/rozha-one-devanagari.woff2') format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B0A}
+@font-face{font-family:'Rozha One';font-style:normal;font-weight:400;font-display:swap;src:url('../assets/fonts/rozha-one-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+:root{
+  --navy:#12365c;--blue:#1a5fb4;--green:#187a4c;--gold:#e8a828;
+  --ink:#20354a;--ink2:#4d637a;--bg:#f3f6fa;--card:#ffffff;--line:#dbe4ee;--red:#b3261e;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Devanagari","Nirmala UI",sans-serif;font-size:17px;line-height:1.7}
+a{color:#0f4c86}
+.wrap{width:100%;max-width:900px;margin:0 auto;padding:0 14px 48px}
+h1,h2,h3{font-family:'Rozha One',Arial,"Noto Sans Devanagari",serif;font-weight:400;color:var(--navy);margin:0}
+h1{font-size:27px;line-height:1.45}
+h2{font-size:22px;line-height:1.5;margin-top:26px}
+h3{font-size:19px;margin-top:18px}
+p{margin:0 0 12px}
+small{font-size:14px}
+.top{background:var(--navy);color:#fff}
+.top .bar{max-width:900px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top img{width:40px;height:40px;border-radius:8px;background:#fff;padding:2px}
+.top a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.top .sub{font-size:12.5px;opacity:.85;font-weight:400;display:block}
+.hero{background:linear-gradient(160deg,#12365c,#1a5fb4);color:#fff;padding:22px 0 26px}
+.hero .wrap{padding-bottom:0}
+.hero h1{color:#fff}
+.hero p{color:#e7eff9;margin-top:8px;font-size:15.5px}
+.badge{display:inline-block;background:var(--gold);color:#3a2a00;font-weight:700;font-size:13px;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px;box-shadow:0 1px 2px rgba(18,54,92,.06)}
+.search{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.search .row{display:flex;gap:10px;flex-wrap:wrap}
+.search input[type=search]{flex:1 1 240px;min-width:0;font:inherit;padding:13px 14px;border:1.5px solid #b9c8da;border-radius:11px;background:#fff}
+.search input[type=search]:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.search select{font:inherit;padding:13px 10px;border:1.5px solid #b9c8da;border-radius:11px;background:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;padding:12px 16px;border-radius:11px;border:0;cursor:pointer;background:var(--green);color:#fff;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid #b9c8da}
+.btn:active{transform:translateY(1px)}
+.count{font-size:15px;color:var(--ink2);margin:10px 0 0}
+.count b{color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top}
+th{background:#eaf1f8;color:var(--navy);font-size:13.5px;position:sticky;top:0}
+td.epic{font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:13.5px;white-space:nowrap}
+td.mask{font-size:15.5px;letter-spacing:.5px}
+tr.hit td{background:#fff7e0}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.note{background:#fffaf0;border:1px solid #f0d9a8;border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:15px}
+.warn{background:#fdf1f0;border:1px solid #f2c9c5;border-left:4px solid var(--red);border-radius:10px;padding:12px 14px;font-size:15px;margin-top:14px}
+ul{padding-left:22px}
+li{margin:7px 0}
+.kv{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.kv span{background:#eef4fb;border:1px solid #d6e3f2;border-radius:99px;padding:4px 11px;font-size:14px}
+.empty{padding:18px;text-align:center;color:var(--ink2)}
+footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-size:13.5px;color:var(--ink2)}
+.rel-sm{display:none}
+@media(max-width:600px){
+  h1{font-size:23px}
+  body{font-size:16px}
+  table{font-size:13.5px}
+  th,td{padding:8px 6px}
+  .hide-sm{display:none}
+  .rel-sm{display:block;font-size:12.5px;color:var(--ink2);letter-spacing:0;margin-top:3px}
+  table{width:100%;table-layout:fixed}
+  th,td{padding:7px 4px;word-break:break-word}
+  td.epic{font-size:12px;white-space:normal}
+  td.mask{font-size:14px;letter-spacing:0}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="bar">
+  <img src="../assets/logo.jpg" alt="">
+  <a href="../">प्रयागी स्टोर एंड सर्विसेज<span class="sub">CSC जन सेवा केंद्र, नैनी, प्रयागराज</span></a>
+</div></div>
+
+<div class="hero"><div class="wrap">
+  <span class="badge">SIR-2026 · विधानसभा क्षेत्र 260 करछना</span>
+  <h1>नाम कटे मतदाताओं की सूची — भाग 1 से 10</h1>
+  <p>उन मतदाताओं की सूची जिनका नाम इस क्षेत्र के भाग 1–10 में शामिल नहीं हो सका। EPIC संख्या या अपना नाम डालकर देखें कि नाम सूची में है या नहीं, और कारण क्या लिखा है।</p>
+</div></div>
+
+<div class="wrap">
+
+<div class="search">
+  <div class="row">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="EPIC संख्या या नाम लिखें…" aria-label="EPIC संख्या या नाम से खोजें">
+    <select id="part" aria-label="भाग चुनें">
+      <option value="0">सभी भाग</option>
+    </select>
+    <button class="btn ghost" id="clear" type="button">साफ़ करें</button>
+  </div>
+  <p class="count" id="count" aria-live="polite">कुल <b>5,894</b> प्रविष्टियाँ — भाग 1 से 10</p>
+</div>
+
+<div id="results"><div class="card">
+  <h2 style="margin-top:0">कैसे खोजें</h2>
+  <ul>
+    <li><b>EPIC संख्या से:</b> अपना मतदाता संख्या (जैसे AFF6843502) लिखें — सबसे पक्का तरीका।</li>
+    <li><b>नाम से:</b> अपना पूरा नाम लिखें (जैसे PHULKALI या PHULE SINGH)। नाम आधा छिपा है, इसलिए मिलान पहले अक्षर और अक्षरों की संख्या से होता है — एक जैसे कई नाम आ सकते हैं, अपनी पंक्ति EPIC से पक्की करें।</li>
+    <li><b>भाग से:</b> ऊपर भाग चुनें (जैसे भाग 1) — उस भाग की पूरी सूची दिखेगी।</li>
+  </ul>
+</div></div>
+
+<div class="card">
+  <h2 style="margin-top:0">यह सूची कहाँ से है</h2>
+  <p>यह सूची जिला निर्वाचन कार्यालय, प्रयागराज की SIR-2026 रिपोर्ट (“View Enumeration Form Details”) से बनाई गई है, जो
+  <a href="http://electiondata.cdoprayagraj.in/boothSIR.aspx" rel="noopener nofollow" target="_blank">electiondata.cdoprayagraj.in/boothSIR.aspx</a>
+  पर विधानसभा क्षेत्र और बूथ चुनकर देखी जा सकती है। AC 260 करछना के भाग 1 से 10 की अलग-अलग PDF हैं; उनमें हर पंक्ति में EPIC संख्या, मतदाता का नाम, पिता/पति का नाम और “Uncollectable Reason” दिया गया है।</p>
+  <p><b>कारण वही है जो सरकारी PDF में छपा है</b> — हमने कोई कारण नहीं जोड़ा। PDF में जो शब्द हैं: स्थायी रूप से स्थानांतरित (Permanently Shifted), अनुपलब्ध (Untraceable/Absent), मृत्यु (Death), पहले से पंजीकृत (Already enrolled), फॉर्म देने से मना (EF Refused)।</p>
+  <div class="note">
+    <b>नाम आधा छिपा है।</b> गोपनीयता के लिए नाम का सिर्फ़ पहला अक्षर और शब्द की लंबाई दिखाई गई है (जैसे RAJESH → R•••••)। EPIC संख्या पूरी दिखाई गई है, क्योंकि आवेदन में वही काम आती है।
+  </div>
+  <div class="warn">
+    <b>ध्यान दें:</b> यह सत्यापन सूची है, नाम कटने का अंतिम आदेश नहीं। सूची में नाम होने पर घबराने की ज़रूरत नहीं — नामांकन फॉर्म/सत्यापन पूरा होने पर नाम दोबारा जुड़ सकता है। सहायता के लिए केंद्र पर आएँ या अपने BLO/निर्वाचन कार्यालय से मिलें।
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0">पूरी सूची डाउनलोड करें</h2>
+  <p>सारी 5,894 प्रविष्टियाँ CSV फ़ाइल में — Excel या मोबाइल में खोलकर देख सकते हैं, प्रिंट कर सकते हैं।</p>
+  <button class="btn" id="dl" type="button">पूरी सूची CSV में डाउनलोड करें</button>
+  <p><small>फ़ाइल में वही कॉलम हैं: भाग, क्रमांक, नाम (आधा छिपा), पिता/पति का नाम (आधा छिपा), संबंध, EPIC संख्या, कारण।</small></p>
+</div>
+
+<footer>
+  <p>स्रोत: जिला निर्वाचन कार्यालय, प्रयागराज — SIR-2026 बूथ रिपोर्ट (PDF जनरेट 10/12/2025)। सूची की प्रविष्टियाँ स्रोत से जैसी हैं वैसी ली गई हैं।</p>
+  <p><a href="../">← प्रयागी स्टोर एंड सर्विसेज मुख्य पेज</a></p>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
