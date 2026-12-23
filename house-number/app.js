@@ -184,6 +184,7 @@
           '<div class="rmeta"><b>मकान ' + esc(r[H]) + '</b> · ' + esc(MOH[r[M]]) + '</div>' +
           (showRel ? '<div class="rmeta">रिश्तेदार का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' : '') +
           '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[P]) + '</span></div>' +
+          actions(r[H], r[P], r[N], r[F], MOH[r[M]], false) +
           removeLink(r[H], r[P], MOH[r[M]], neutral) +
           '</div>';
       }
@@ -191,9 +192,86 @@
         '<div class="rname rn">नाम दर्ज नहीं</div>' +
         '<div class="rmeta"><b>मकान ' + esc(r[AH]) + '</b> · ' + esc(MOH[r[AM]]) + '</div>' +
         '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[AP]) + '</span></div>' +
+        actions(r[AH], r[AP], '', '', MOH[r[AM]], true) +
         removeLink(r[AH], r[AP], MOH[r[AM]], neutral) +
         '</div>';
     }
+
+
+    // Two municipal pages, both checked by hand on 23 Dec 2026:
+    //  - Property Bill / OTS Bill-Form DOES take the number from the URL
+    //    (param propBillPaymentDto.assNo), so the box is already filled when it
+    //    opens; only the Search button is left to press. No captcha there.
+    //  - "Know Your Property ID" ignores URL parameters (POST + CSRF), so there
+    //    the number can only be copied for pasting.
+    var BILL_BASE = "https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyBillPrint&propBillPaymentDto.assNo=";
+    var ID_PAGE = "https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyDetailSearchHome";
+    var BILL_HELP = "portal खुल गया है और <b>Property No. का बॉक्स पहले से भरा हुआ है</b> — " +
+      "बस <b>Search</b> दबाएँ। वहाँ कोई captcha नहीं है। संपत्ति नंबर clipboard में भी कॉपी हो गया है।";
+    var ID_HELP = "मकान नंबर कॉपी हो गया — यहाँ ज़ोन <b>5-NAINI</b> और वार्ड <b>47-ARAIL</b> चुनें, " +
+      "फिर House No. के बॉक्स में paste करके Search दबाएँ।";
+
+    function actions(house, pn, owner, father, moh, agyat) {
+      var d = ' data-house="' + esc(house) + '" data-pn="' + esc(pn) + '" data-owner="' + esc(owner || "") +
+        '" data-father="' + esc(father || "") + '" data-moh="' + esc(moh) + '" data-agyat="' + (agyat ? "1" : "0") + '"';
+      return '<div class="acts">' +
+        '<button type="button" class="open"' + d + '>नगर निगम पर बिल खोलें ↗</button>' +
+        '<button type="button" class="sec2 idp"' + d + '>Know Your Property ID खोलें</button>' +
+        '<button type="button" class="sec2 prn"' + d + '>यह रिकॉर्ड प्रिंट करें</button>' +
+        '</div><p class="copymsg" hidden></p>';
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+    function legacyCopy(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.top = "-1000px";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    function say(box, msg, ok) {
+      if (!box) return;
+      box.hidden = false;
+      box.className = "copymsg " + (ok ? "ok" : "bad");
+      box.innerHTML = msg;
+    }
+
+    // print view: our own page prints cleanly, the municipal page does not
+    function printRecord(el) {
+      var house = el.getAttribute("data-house"), pn = el.getAttribute("data-pn");
+      var owner = el.getAttribute("data-owner"), father = el.getAttribute("data-father");
+      var moh = el.getAttribute("data-moh"), agyat = el.getAttribute("data-agyat") === "1";
+      var pv = document.getElementById("printview");
+      if (!pv) return;
+      var row = function (k, v) { return "<tr><th>" + k + "</th><td>" + esc(v) + "</td></tr>"; };
+      pv.innerHTML = "<h1>प्रयागराज नगर निगम — गृहकर रिकॉर्ड</h1>" +
+        "<p>वार्ड 47 अरैल, ज़ोन 5 नैनी · प्रयागराज</p>" +
+        "<table>" +
+        row("मकान नंबर / House No.", house) +
+        row("संपत्ति नंबर / Property No.", pn) +
+        row("मालिक का नाम / Owner", agyat ? "नगर निगम रिकॉर्ड में दर्ज नहीं (AGYAT)" : (owner || "दर्ज नहीं")) +
+        (agyat ? "" : row("रिश्तेदार का नाम / Relation", father || "दर्ज नहीं")) +
+        row("मोहल्ला / Mohalla", moh) +
+        row("वार्ड / Ward", "47-ARAIL") +
+        row("ज़ोन / Zone", "5-NAINI") +
+        "</table>" +
+        '<p class="src">स्रोत: प्रयागराज नगर निगम गृहकर रिकॉर्ड · हमारी सूची का आख़िरी सिंक: ' +
+        esc(window.MUNSHI_SYNC || "") + " · जाँच: prayagrajmc.up.gov.in (Know Your Property ID)<br>" +
+        "यह गृहकर रिकॉर्ड है — मालिकाना या निवास का सरकारी सबूत नहीं। प्रयागी स्टोर एंड सर्विसेज, अरैल, प्रयागराज।</p>";
+      document.body.classList.add("printing");
+      window.print();
+    }
+    window.addEventListener("afterprint", function () { document.body.classList.remove("printing"); });
 
     function list(rows, kind, total, showRel, neutral) {
       var show = rows.slice(0, MAX_RENDER);
@@ -337,16 +415,46 @@
       qEl.value = ""; if (fatherEl) fatherEl.value = ""; mohEl.value = "-1"; render(); qEl.focus();
     });
 
+
+    // buttons inside the result cards
+    resEl.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button.open, button.idp, button.prn") : null;
+      if (!b) return;
+      if (b.classList.contains("prn")) { printRecord(b); return; }
+      var box = b.parentNode ? b.parentNode.nextElementSibling : null;
+      var house = b.getAttribute("data-house") || "";
+      var pn = b.getAttribute("data-pn") || "";
+      var toIdPage = b.classList.contains("idp");
+      var copyVal = toIdPage ? house : (pn || house);
+      var url = toIdPage ? ID_PAGE : BILL_BASE + encodeURIComponent(pn || house);
+      var help = toIdPage ? ID_HELP : BILL_HELP;
+      var w = null;
+      try { w = window.open(url, "_blank", "noopener"); } catch (e) { w = null; }
+      copyText(copyVal).then(function (ok) {
+        var msg = ok ? help : ("कॉपी नहीं हो सका — नंबर खुद लिखें: <b>" + esc(copyVal) + "</b>");
+        say(box, msg, ok);
+        if (!w) say(box, msg + "<br>नया tab नहीं खुला (browser ne roka) — यह लिंक खुद खोलें: " +
+          '<a href="' + url + '" target="_blank" rel="noopener">नगर निगम portal</a>', ok);
+      });
+    });
+
     var remEl = document.getElementById("removeLink");
     if (remEl) {
       remEl.href = waLink("नमस्ते, house-number पेज (prayagi-store-and-services.github.io/house-number) पर मेरा रिकॉर्ड है। कृपया इसे हटा दें।");
     }
 
-    if (location.hash.length > 1) {
-      var hsh = location.hash.slice(1).replace(/^q=/, "");
-      try { qEl.value = decodeURIComponent(hsh); } catch (e) { qEl.value = hsh; }
-    }
     applyMode();
+    // a link can point straight at a search: #q=474086 or #m=house&q=474086
+    // (mode names: name, house, property, mobile). It runs after applyMode so
+    // the value is not cleared with the rest of the form.
+    if (location.hash.length > 1) {
+      var hsh = location.hash.slice(1), hm = /(?:^|&)m=([a-z]+)/.exec(hsh), qv = hsh;
+      if (hm) qv = qv.replace(/(?:^|&)m=[a-z]+/, "").replace(/^&/, "");
+      qv = qv.replace(/^q=/, "");
+      if (hm && LABEL[hm[1]] && modeEl) { modeEl.value = hm[1]; applyMode(); }
+      try { qEl.value = decodeURIComponent(qv); } catch (e) { qEl.value = qv; }
+      render();
+    }
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
