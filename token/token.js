@@ -33,7 +33,7 @@
   }
 
   function loadPage() {
-    return post({ action: 'page' }).then(function (d) {
+    return post({ action: 'webPage' }).then(function (d) {
       pageData = d || {};
       var daySel = $('day');
       daySel.textContent = '';
@@ -112,7 +112,7 @@
     $('go').disabled = true;
     msg($('msg'), 'टोकन बन रहा है…', 'ok');
     post({
-      action: 'issue',
+      action: 'webIssue',
       credential: credential,
       name: name,
       mobile: mobile,
