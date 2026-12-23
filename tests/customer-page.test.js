@@ -49,6 +49,10 @@ assert(home.includes('<a href="/customer/">ग्राहक लॉगिन</a
 assert(home.includes('<a href="/customer/">Customer login</a>'), 'footer has the customer login link');
 assert(fs.readFileSync('robots.txt', 'utf8').includes('Disallow: /customer/'), 'robots keeps the page out of search');
 
+// 6b. The closed page says it once, and builds no Google button behind a closed form.
+assert(/\$\('state'\)\.textContent = ''/.test(js), 'closed state does not repeat the banner text');
+assert(/if \(\$\('login'\)\.hidden\) return;/.test(js), 'Google button is not built while login is closed');
+
 // 7. Nothing turns on by itself: the owner's flag stays off until the tests pass.
 assert(/CUSTOMER_LOGIN_ENABLED\s*=\s*false/.test(code), 'CUSTOMER_LOGIN_ENABLED is still false');
 
