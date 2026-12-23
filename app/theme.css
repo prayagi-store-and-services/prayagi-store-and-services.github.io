@@ -1,0 +1,115 @@
+/* ==========================================================================
+   Prayagi app — THEME TOKENS (the only file a visual style needs to touch)
+
+   Style: owner's ChatGPT brief, 23 Dec 2026 — "modern fintech + simple
+   government service portal". Clarity before decoration; trust before
+   animation; speed before visual effects.
+
+   How to restyle: change values here. Every colour, size, radius, spacing,
+   shadow and gradient used by app.css comes from this file. app.css holds
+   layout and structure only; app.js holds behaviour and carries no style.
+
+   Two places outside this file must be kept in step by hand (they are not CSS):
+   theme_color / background_color in app/manifest.webmanifest.
+
+   Fonts: the brief asks for Noto Sans Devanagari + Inter. Both are named first
+   in the stack, so they are used when the phone has them, with no external font
+   request — his own risk list asks for speed on a slow 4G connection.
+   ========================================================================== */
+
+:root {
+  /* ---------- colour ---------- */
+  --blue:        #174ea6;   /* primary: nav, main button, headings */
+  --blue-strong: #123f85;   /* pressed / darker step */
+  --blue-soft:   #e7f0ff;   /* selected row, soft fill */
+  --teal:        #16845b;   /* secondary: success, rates */
+  --teal-soft:   #ddf5e8;
+  --teal-ink:    #146c43;
+  --orange:      #e99a24;   /* accent: highlights, notices only */
+  --orange-ink:  #5a3a00;
+  --page:        #f4f7fc;   /* screen background */
+  --surface:     #ffffff;   /* cards, bars */
+  --ink:         #172b4d;   /* main text */
+  --ink-2:       #63738a;   /* muted text */
+  --hairline:    #e4eaf2;   /* card and input borders */
+  --danger:      #b42318;
+  --danger-soft: #fce4e4;
+  --warn-bg:     #fff1d6;
+  --warn-border: #f0d59a;
+  --warn-ink:    #8a5200;
+  --note-bg:     #e7f0ff;
+  --note-border: #c9dcfa;
+  --note-ink:    #17427f;
+  --filled-bg:   #f2f8f4;
+  --filled-border: #bfe0cd;
+  --tab-idle:    #63738a;
+  --on-dark:     #ffffff;
+  --on-dark-2:   #e3ecfb;
+  --on-dark-ok:  #e6f6ee;
+  --thumb-bg:    #e9eff8;
+
+  /* update tags (brief: one colour per tag, never on big blocks) */
+  --tag-form-bg: #e7f0ff;   --tag-form-ink: #174ea6;
+  --tag-notice-bg: #fff1d6; --tag-notice-ink: #8a5200;
+  --tag-job-bg: #ede9fe;    --tag-job-ink: #5b36a6;
+  --tag-result-bg: #ddf5e8; --tag-result-ink: #146c43;
+
+  /* ---------- gradients ---------- */
+  --hero-grad:    linear-gradient(135deg, #174ea6, #1f63c9);
+  --hero-ok-grad: linear-gradient(135deg, #16845b, #1c9c6c);
+  --avatar-grad:  linear-gradient(135deg, #16845b, #174ea6);
+
+  /* ---------- type (px; the phone's own font scaling still applies) ---------- */
+  --font-sans: "Inter", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Nirmala UI", Arial, sans-serif;
+  --fs-h1: 26px;    --lh-h1: 1.35;   --fw-h1: 700;
+  --fs-hero: 26px;
+  --fs-h2: 20px;    --lh-h2: 1.4;    --fw-h2: 700;
+  --fs-card: 17px;  --lh-card: 1.5;  --fw-card: 600;
+  --fs-body: 16px;  --lh-body: 1.65;
+  --fs-field: 16px;
+  --fs-sub: 14px;   --lh-sub: 1.55;
+  --fs-label: 13px; --fw-label: 600;
+  --fs-meta: 12px;  --fw-meta: 500;
+  --fs-chip: 12px;
+  --fs-btn: 16px;
+  --fs-tab: 12px;
+  --fs-tab-ico: 24px;
+  --fs-tile-ico: 22px;
+  --fs-token: 52px;
+  --fs-big: 40px;
+  --fw-bold: 600;
+  --fw-strong: 700;
+  --fw-black: 700;
+
+  /* ---------- shape ---------- */
+  --r-xs: 8px;
+  --r-s: 10px;
+  --r-m: 12px;      /* buttons, inputs */
+  --r-l: 16px;      /* cards */
+  --r-xl: 16px;
+  --r-pill: 99px;
+
+  /* ---------- spacing ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --pad-screen: 16px;
+  --pad-card: 16px;
+  --gap-grid: 12px;
+  --gap-section: 24px;
+  --h-btn: 52px;
+  --h-input: 52px;
+  --h-nav: 68px;
+  --tap: 48px;      /* minimum touch target */
+
+  /* ---------- elevation ---------- */
+  --sh-1: 0 3px 12px rgba(23, 43, 77, .06);
+
+  /* ---------- motion (100-200ms, never longer) ---------- */
+  --t-press: 100ms;
+  --t-card: 120ms;
+  --t-page: 180ms;
+  --ease: cubic-bezier(.2, .7, .3, 1);
+}

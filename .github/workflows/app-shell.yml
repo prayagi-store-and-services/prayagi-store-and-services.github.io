@@ -1,0 +1,24 @@
+name: App shell tests
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'apps-script/App.gs'
+      - 'tests/app-shell.test.js'
+      - '.github/workflows/app-shell.yml'
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'apps-script/App.gs'
+      - 'tests/app-shell.test.js'
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: node tests/app-shell.test.js
