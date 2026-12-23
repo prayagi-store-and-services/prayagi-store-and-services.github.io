@@ -86,6 +86,11 @@ function clCheck_(token) {
 
 /* ---------- actions ---------- */
 
+/** The page asks this first so it can show the honest state instead of a dead form. */
+function clOpenState_() {
+  return { ok: true, open: clOpen_() };
+}
+
 /** First login creates the account: name + mobile + email + password. */
 function clSignup_(b) {
   if (!clOpen_()) return { ok: false, error: 'Customer login abhi khula nahi hai.' };
@@ -186,6 +191,7 @@ doPost = function (e) {
   var body = null;
   try { body = PrayagiAbuse.parseBody(e && e.postData && e.postData.contents); } catch (x) { body = null; }
   var a = body && body.action;
+  if (a === 'custOpen') return out_(clOpenState_());
   if (a === 'custSignup' || a === 'custLogin' || a === 'custHistory' || a === 'custLogout') {
     var lock = LockService.getScriptLock();
     try { lock.waitLock(10000); } catch (x) { return out_({ ok: false, error: 'Busy, try again.' }); }
