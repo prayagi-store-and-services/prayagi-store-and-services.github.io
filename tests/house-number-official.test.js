@@ -26,6 +26,9 @@ assert(js.includes('कोई captcha नहीं है'), 'says the bill page
 const openAt = js.indexOf('window.open(url');
 const copyAt = js.indexOf('copyText(copyVal)');
 assert(openAt > 0 && copyAt > openAt, 'the tab opens before the async copy, so no popup block');
+const sayAt = js.indexOf('say(box, help, true)');
+assert(sayAt > 0 && sayAt < copyAt, 'the "copied, press Search" line shows at once, not after the clipboard promise');
+assert(/if \(legacyCopy\(text\)\) return Promise\.resolve\(true\)/.test(js), 'copy tries the synchronous path first');
 
 // 3. The line under the button tells the truth: paste it, and which zone/ward.
 assert(/कॉपी हो गया/.test(js), 'says the number was copied');
