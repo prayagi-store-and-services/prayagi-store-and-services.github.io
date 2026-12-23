@@ -217,7 +217,6 @@
       return '<div class="acts">' +
         '<button type="button" class="open"' + d + '>नगर निगम पर बिल खोलें ↗</button>' +
         '<button type="button" class="sec2 idp"' + d + '>Know Your Property ID खोलें</button>' +
-        '<button type="button" class="sec2 prn"' + d + '>यह रिकॉर्ड प्रिंट करें</button>' +
         '</div><p class="copymsg" hidden></p>';
     }
 
@@ -243,6 +242,18 @@
       } catch (e) { return false; }
     }
 
+
+    // Copy must never fail silently: the number is shown large, with its own
+    // retry button and a plain line saying it did not copy.
+    function copyFailed(box, value) {
+      if (!box) return;
+      box.hidden = false;
+      box.className = "copymsg bad";
+      box.innerHTML = "कॉपी नहीं हुआ — नंबर यहाँ है, खुद लिख लें: " +
+        '<span class="bignum">' + esc(value) + "</span> " +
+        '<button type="button" class="retry" data-copy="' + esc(value) + '">फिर से कॉपी करें</button>';
+    }
+
     function say(box, msg, ok) {
       if (!box) return;
       box.hidden = false;
@@ -250,32 +261,6 @@
       box.innerHTML = msg;
     }
 
-    // print view: our own page prints cleanly, the municipal page does not
-    function printRecord(el) {
-      var house = el.getAttribute("data-house"), pn = el.getAttribute("data-pn");
-      var owner = el.getAttribute("data-owner"), father = el.getAttribute("data-father");
-      var moh = el.getAttribute("data-moh"), agyat = el.getAttribute("data-agyat") === "1";
-      var pv = document.getElementById("printview");
-      if (!pv) return;
-      var row = function (k, v) { return "<tr><th>" + k + "</th><td>" + esc(v) + "</td></tr>"; };
-      pv.innerHTML = "<h1>प्रयागराज नगर निगम — गृहकर रिकॉर्ड</h1>" +
-        "<p>वार्ड 47 अरैल, ज़ोन 5 नैनी · प्रयागराज</p>" +
-        "<table>" +
-        row("मकान नंबर / House No.", house) +
-        row("संपत्ति नंबर / Property No.", pn) +
-        row("मालिक का नाम / Owner", agyat ? "नगर निगम रिकॉर्ड में दर्ज नहीं (AGYAT)" : (owner || "दर्ज नहीं")) +
-        (agyat ? "" : row("रिश्तेदार का नाम / Relation", father || "दर्ज नहीं")) +
-        row("मोहल्ला / Mohalla", moh) +
-        row("वार्ड / Ward", "47-ARAIL") +
-        row("ज़ोन / Zone", "5-NAINI") +
-        "</table>" +
-        '<p class="src">स्रोत: प्रयागराज नगर निगम गृहकर रिकॉर्ड · हमारी सूची का आख़िरी सिंक: ' +
-        esc(window.MUNSHI_SYNC || "") + " · जाँच: prayagrajmc.up.gov.in (Know Your Property ID)<br>" +
-        "यह गृहकर रिकॉर्ड है — मालिकाना या निवास का सरकारी सबूत नहीं। प्रयागी स्टोर एंड सर्विसेज, अरैल, प्रयागराज।</p>";
-      document.body.classList.add("printing");
-      window.print();
-    }
-    window.addEventListener("afterprint", function () { document.body.classList.remove("printing"); });
 
     function list(rows, kind, total, showRel, neutral) {
       var show = rows.slice(0, MAX_RENDER);
@@ -422,9 +407,17 @@
 
     // buttons inside the result cards
     resEl.addEventListener("click", function (ev) {
-      var b = ev.target.closest ? ev.target.closest("button.open, button.idp, button.prn") : null;
+      var rb = ev.target.closest ? ev.target.closest("button.retry") : null;
+      if (rb) {
+        var val = rb.getAttribute("data-copy") || "";
+        var box2 = rb.parentNode;
+        copyText(val).then(function (ok2) {
+          if (ok2) say(box2, BILL_HELP, true); else copyFailed(box2, val);
+        });
+        return;
+      }
+      var b = ev.target.closest ? ev.target.closest("button.open, button.idp") : null;
       if (!b) return;
-      if (b.classList.contains("prn")) { printRecord(b); return; }
       var box = b.parentNode ? b.parentNode.nextElementSibling : null;
       var house = b.getAttribute("data-house") || "";
       var pn = b.getAttribute("data-pn") || "";
@@ -436,10 +429,12 @@
       try { w = window.open(url, "_blank", "noopener"); } catch (e) { w = null; }
       // the tab is already open, so say so at once instead of waiting on the clipboard
       say(box, help, true);
-      if (!w) say(box, help + "<br>नया tab नहीं खुला (browser ने रोका) — यह लिंक खुद खोलें: " +
+      // a blocked popup gives no window back, but a browser can also open the
+      // tab and still report nothing here, so never claim the tab stayed shut
+      if (!w) say(box, help + "<br>अगर नया tab न खुला हो तो यह लिंक खोलें: " +
         '<a href="' + url + '" target="_blank" rel="noopener">नगर निगम portal</a>', true);
       copyText(copyVal).then(function (ok) {
-        if (!ok) say(box, "कॉपी नहीं हो सका — नंबर खुद लिखें: <b>" + esc(copyVal) + "</b>", false);
+        if (!ok) copyFailed(box, copyVal);
       });
     });
 
