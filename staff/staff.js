@@ -481,6 +481,7 @@
     var issueDone = busy(issueBtn, 'बन रहा है…');
     call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim(), day: (($('t_day') || {}).value || 'today') }).then(function (r) {
       issueDone();
+      if (!r || typeof r !== 'object') r = { ok: false, error: 'Server se jawab nahi aaya. Dobara try karein.' };
       if (r.relogin) return showLogin();
       if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; flash(r.error || 'Token nahi bana. Dobara try karein.', true); return; }
       flash('Token ban gaya: ' + r.token);
@@ -491,6 +492,10 @@
       $('tokform').reset();
       $('t_amount').hidden = true;
       tokLoad();
+    }).catch(function () {
+      issueDone();
+      $('tokmsg').textContent = 'Server se jawab nahi aaya. Internet check karke dobara try karein.';
+      flash('Server se jawab nahi aaya. Dobara try karein.', true);
     });
   }
 
