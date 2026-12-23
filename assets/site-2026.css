@@ -96,9 +96,9 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 }
 .nav-toggle svg { width: 18px; height: 18px; }
 .site-nav { margin-left: auto; }
-.site-nav ul { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.site-nav ul { display: flex; align-items: center; gap: 0; list-style: none; margin: 0; padding: 0; }
 .site-nav a {
-  display: inline-block; padding: 8px 12px; border-radius: 8px; color: #2b4257;
+  display: inline-block; padding: 8px 9px; border-radius: 8px; color: #2b4257;
   text-decoration: none; font-size: 14.5px; font-weight: 600; white-space: nowrap;
 }
 .site-nav a:hover { background: var(--blue-soft); color: var(--navy); }
