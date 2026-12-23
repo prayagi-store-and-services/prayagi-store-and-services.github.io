@@ -221,11 +221,15 @@
         '</div><p class="copymsg" hidden></p>';
     }
 
+    // Copy runs synchronously first (execCommand inside the click), because the
+    // async clipboard call can sit waiting for a permission prompt and leave the
+    // visitor without any message. The async API is only the fallback.
     function copyText(text) {
+      if (legacyCopy(text)) return Promise.resolve(true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
       }
-      return Promise.resolve(legacyCopy(text));
+      return Promise.resolve(false);
     }
     function legacyCopy(text) {
       try {
@@ -430,11 +434,12 @@
       var help = toIdPage ? ID_HELP : BILL_HELP;
       var w = null;
       try { w = window.open(url, "_blank", "noopener"); } catch (e) { w = null; }
+      // the tab is already open, so say so at once instead of waiting on the clipboard
+      say(box, help, true);
+      if (!w) say(box, help + "<br>नया tab नहीं खुला (browser ने रोका) — यह लिंक खुद खोलें: " +
+        '<a href="' + url + '" target="_blank" rel="noopener">नगर निगम portal</a>', true);
       copyText(copyVal).then(function (ok) {
-        var msg = ok ? help : ("कॉपी नहीं हो सका — नंबर खुद लिखें: <b>" + esc(copyVal) + "</b>");
-        say(box, msg, ok);
-        if (!w) say(box, msg + "<br>नया tab नहीं खुला (browser ne roka) — यह लिंक खुद खोलें: " +
-          '<a href="' + url + '" target="_blank" rel="noopener">नगर निगम portal</a>', ok);
+        if (!ok) say(box, "कॉपी नहीं हो सका — नंबर खुद लिखें: <b>" + esc(copyVal) + "</b>", false);
       });
     });
 
