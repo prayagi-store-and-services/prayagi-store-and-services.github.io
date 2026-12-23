@@ -29,28 +29,17 @@
   .msg.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid #9dc79a}
   .msg.bad{display:block;background:var(--badbg);color:var(--bad);border:1px solid #d9a696}
   .tok{font-size:2.6rem;font-weight:800;color:var(--brand);text-align:center;margin:10px 0}
-  .who{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
-  .who b{color:var(--ink)}
   .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600}
   .consent input{width:auto;margin-top:5px}
   .hidden{display:none!important}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  .row>*{flex:1 1 160px}
 </style>
 </head>
 <body>
 <header><div class="wrap"><h1>प्रयागी स्टोर एंड सर्विसेज</h1><p>टोकन लें / Get your token</p></div></header>
 <div class="wrap">
 
-  <section class="card" id="gate">
-    <h2>पहले Google से साइन इन करें / Sign in with Google first</h2>
-    <p class="hint">टोकन लेने के लिए Google खाता ज़रूरी है। इससे आपका नाम अपने आप भर जाता है और आपका टोकन आपके नाम पर रहता है।</p>
-    <div id="gbtn" style="margin-top:12px"></div>
-    <p class="msg bad" id="gate-msg"></p>
-  </section>
-
-  <section class="card hidden" id="panel">
-    <div class="who"><span>साइन इन:</span> <b id="who-email">—</b> <button class="ghost" id="signout" type="button" style="padding:6px 10px;font-size:.85rem;margin-left:auto">बदलें</button></div>
+  <section class="card" id="panel">
+    <p class="hint" style="margin-top:0">नाम और मोबाइल डालकर टोकन नंबर लें। यही नंबर काउंटर पर बताना है।</p>
 
     <label for="day">किस दिन का टोकन? / Which day?</label>
     <select id="day"></select>
@@ -82,7 +71,6 @@
 
   <p class="hint" style="margin-top:18px"><a href="../">← मुख्य पेज / Main page</a></p>
 </div>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="token.js?v=2" defer></script>
+<script src="token.js?v=3" defer></script>
 </body>
 </html>
