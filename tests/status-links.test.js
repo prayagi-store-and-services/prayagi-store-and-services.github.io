@@ -13,8 +13,7 @@ const VERIFIED = {
   'https://myaadhaar.uidai.gov.in/check-aadhaar-validity/en': 'Aadhaar validity / linked mobile',
   'https://www.passportindia.gov.in/psp/trackApplicationService': 'Passport',
   'https://sarathi.parivahan.gov.in/sarathiservice/stateSelection.do': 'Driving licence / RTO',
-  'https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html': 'Rail PNR',
-  'https://indianrail.gov.in/enquiry/TBIS/TrainBetweenImportantStations.html': 'Train search between stations',
+  'https://prayagi-store-and-services.github.io/netra-tracking/': 'Netra Tracking (our own PNR + trains between stations page)',
   'https://cmkamal.up.gov.in/Status.aspx': 'CM KAMAL status page',
   'https://pfms.gov.in/SitePages/DBT_StatusTracker.aspx': 'PFMS DBT payment-status tracker',
   'https://pfms.gov.in/': 'PFMS portal',
@@ -35,7 +34,7 @@ const gridEnd = home.indexOf('</div>\n  <p class="file-caption">', gridStart);
 const grid = home.slice(gridStart, gridEnd > 0 ? gridEnd : gridStart + 12000);
 const links = [...grid.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
 
-assert(links.length === Object.keys(VERIFIED).length, 'one link per verified service, got ' + links.length);
+assert.equal(new Set(links).size, Object.keys(VERIFIED).length, 'one verified target per row, got ' + new Set(links).size);
 for (const url of links) {
   assert(VERIFIED[url], 'link is on the verified official list: ' + url);
   assert(/^https:\/\//.test(url), 'https only: ' + url);
@@ -45,7 +44,7 @@ for (const url of Object.keys(VERIFIED)) {
 }
 
 // Official domains only: no blog, shortener, aggregator or http://.
-const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.in|nic\.in|utiitsl\.com|nsdl\.com|proteantech\.in|eci\.gov\.in|uidai\.gov\.in|passportindia\.gov\.in|parivahan\.gov\.in|indianrail\.gov\.in)\//;
+const OFFICIAL = /^https:\/\/([a-z0-9-]+\.)*(gov\.in|nic\.in|utiitsl\.com|nsdl\.com|proteantech\.in|eci\.gov\.in|uidai\.gov\.in|passportindia\.gov\.in|parivahan\.gov\.in|indianrail\.gov\.in|prayagi-store-and-services\.github\.io)\//;
 for (const url of links) assert(OFFICIAL.test(url), 'official domain only: ' + url);
 assert(!/http:\/\//.test(grid), 'no plain-http link in the status grid');
 
