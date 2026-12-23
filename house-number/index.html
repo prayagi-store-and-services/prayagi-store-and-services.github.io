@@ -84,6 +84,8 @@ footer{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;font-si
 .copymsg{font-size:14px;margin:8px 0 0;line-height:1.55}
 .copymsg.ok{color:#187a4c;font-weight:700}
 .copymsg.bad{color:var(--red)}
+.rmeta.nearwhy{color:#8a5a00;font-weight:700}
+
 .bignum{display:inline-block;font-family:"DejaVu Sans Mono",Consolas,monospace;font-size:20px;font-weight:700;color:#12365c;background:#eef4fb;border:1px solid #b9cde3;border-radius:8px;padding:4px 10px;margin:4px 6px 0 0;letter-spacing:.5px;user-select:all}
 button.retry{font:inherit;font-size:15px;font-weight:700;background:#fff;color:#12365c;border:1px solid #b9cde3;border-radius:10px;padding:9px 12px;min-height:44px;cursor:pointer}
 
@@ -123,7 +125,11 @@ button.retry{font:inherit;font-size:15px;font-weight:700;background:#fff;color:#
   </div>
   <div class="row row2">
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="नाम लिखें…" aria-label="नाम से खोजें">
-    <button class="btn ghost" id="clear" type="button">साफ़ करें</button>
+    <button class="btn" id="go" type="button">खोजें / Search</button>
+  </div>
+  <p class="hint" id="searchHint">अपनी एंट्री लिखकर <b>खोजें / Search</b> दबाएँ (या Enter)। तभी नतीजे दिखेंगे।</p>
+  <div class="row row2">
+    <button class="btn ghost" id="clear" type="button">साफ़ करें / Clear</button>
   </div>
   <div class="row row2" id="nameExtras">
     <input id="father" type="search" inputmode="search" autocomplete="off" placeholder="रिश्तेदार का नाम…" aria-label="रिश्तेदार के नाम से खोजें">
