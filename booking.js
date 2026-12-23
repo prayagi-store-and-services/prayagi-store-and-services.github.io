@@ -76,6 +76,7 @@
     }).then(function (res) {
       if (submitBtn) submitBtn.disabled = false;
       if (res && res.ok) {
+        HTMLFormElement.prototype.submit.call(form);
         form.hidden = true;
         if (doneBox) doneBox.hidden = false;
         say('Request bhej di gayi. Email par jawab aayega.', false);
