@@ -26,6 +26,11 @@
       (bad ? 'background:#fff1e8;border:1px solid #8b3227;color:#562015' : 'background:#eef5ec;border:1px solid #3c6b3a;color:#24401f');
   }
 
+  function restoreForm() {
+    form.hidden = false;
+    if (doneBox) doneBox.hidden = true;
+  }
+
   function geo() {
     return new Promise(function (resolve) {
       if (!navigator.geolocation) return resolve(null);
@@ -48,6 +53,7 @@
     if (pin.length !== 6) {
       if (submitBtn) submitBtn.disabled = false;
       say('6 ank ka pincode likhiye.', true);
+      restoreForm();
       return;
     }
 
@@ -76,9 +82,11 @@
         return;
       }
       say((res && res.error) ? res.error : 'Request nahi bhej paye. Dukaan par phone karein: 92359 39809.', true);
+      restoreForm();
     }).catch(function () {
       if (submitBtn) submitBtn.disabled = false;
       say('Request nahi bhej paye. Dukaan par phone karein: 92359 39809.', true);
+      restoreForm();
     });
   });
 })();
