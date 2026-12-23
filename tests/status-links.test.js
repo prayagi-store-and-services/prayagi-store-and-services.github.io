@@ -16,6 +16,9 @@ const VERIFIED = {
   'https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html': 'Rail PNR',
   'https://indianrail.gov.in/enquiry/TBIS/TrainBetweenImportantStations.html': 'Train search between stations',
   'https://cmkamal.up.gov.in/Status.aspx': 'CM KAMAL status page',
+  'https://pfms.gov.in/SitePages/DBT_StatusTracker.aspx': 'PFMS DBT payment-status tracker',
+  'https://pfms.gov.in/': 'PFMS portal',
+  'https://pfms.nic.in/': 'PFMS payment (DBT) status, NIC address',
   'https://jeevanpramaan.gov.in/': 'Jeevan Pramaan',
   'https://edistrict.up.gov.in/': 'UP e-District certificates'
 };
