@@ -14,20 +14,25 @@ const html = fs.readFileSync('house-number/index.html', 'utf8');
 assert(/function actions\(house, pn, owner, father, moh, agyat\)/.test(js), 'actions() builds the two buttons');
 assert(/actions\(r\[H\], r\[P\], r\[N\], r\[F\], MOH\[r\[M\]\], false\)/.test(js), 'named record has the buttons');
 assert(/actions\(r\[AH\], r\[AP\], '', '', MOH\[r\[AM\]\], true\)/.test(js), 'AGYAT record has the buttons');
-assert(js.includes('नगर निगम पर खोलें'), 'open button label');
+assert(js.includes('नगर निगम पर बिल खोलें'), 'bill button label');
+assert(js.includes('Know Your Property ID खोलें'), 'property-ID button label');
 assert(js.includes('यह रिकॉर्ड प्रिंट करें'), 'print button label');
 
 // 2. The official portal, and the honest order: tab opens inside the click, copy after.
-assert(js.includes('https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyDetailSearchHome'), 'official Prayagraj portal URL');
-const openAt = js.indexOf('window.open(PORTAL');
-const copyAt = js.indexOf('copyText(house)');
+assert(js.includes('PropertyBillPayment.html?propertyBillPrint&propBillPaymentDto.assNo='), 'property bill page with the number in the URL');
+assert(js.includes('PropertyBillPayment.html?propertyDetailSearchHome'), 'Know Your Property ID page kept as the second button');
+assert(js.includes('पहले से भरा हुआ है'), 'says the number is already in the box on the bill page');
+assert(js.includes('कोई captcha नहीं है'), 'says the bill page asks for no captcha');
+const openAt = js.indexOf('window.open(url');
+const copyAt = js.indexOf('copyText(copyVal)');
 assert(openAt > 0 && copyAt > openAt, 'the tab opens before the async copy, so no popup block');
 
 // 3. The line under the button tells the truth: paste it, and which zone/ward.
 assert(/कॉपी हो गया/.test(js), 'says the number was copied');
-assert(/paste करके Search दबाएँ/.test(js), 'says to paste and press Search');
+assert(/paste करके Search दबाएँ/.test(js), 'says to paste and press Search on the property-ID page');
+assert(/बस <b>Search<\/b> दबाएँ/.test(js), 'says only Search is left on the bill page');
 assert(/5-NAINI/.test(js) && /47-ARAIL/.test(js), 'names the zone and ward to pick');
-assert(/captcha नहीं माँगता/.test(js), 'says this portal asks for no captcha');
+assert(/कोई captcha नहीं है/.test(js), 'says this portal asks for no captcha');
 
 // 4. No false promise anywhere that the portal fills itself in.
 for (const bad of ['apne aap bhar', 'अपने आप भर', 'auto-fill', 'autoFill', 'autofill']) {
