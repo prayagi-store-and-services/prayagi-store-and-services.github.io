@@ -198,19 +198,25 @@
     }
 
 
-    // The municipal portal takes its search by POST, so a number cannot be put
-    // into the URL. The honest help is: copy the number here, open the portal,
-    // paste it there. The tab opens first (inside the click) so the browser
-    // does not treat it as a popup, then the copy runs.
-    var PORTAL = "https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyDetailSearchHome";
-    var COPY_HELP = "मकान नंबर कॉपी हो गया — portal में ज़ोन <b>5-NAINI</b> और वार्ड <b>47-ARAIL</b> चुनें, " +
-      "फिर House No. के बॉक्स में paste करके Search दबाएँ। यह portal कोई captcha नहीं माँगता।";
+    // Two municipal pages, both checked by hand on 23 Dec 2026:
+    //  - Property Bill / OTS Bill-Form DOES take the number from the URL
+    //    (param propBillPaymentDto.assNo), so the box is already filled when it
+    //    opens; only the Search button is left to press. No captcha there.
+    //  - "Know Your Property ID" ignores URL parameters (POST + CSRF), so there
+    //    the number can only be copied for pasting.
+    var BILL_BASE = "https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyBillPrint&propBillPaymentDto.assNo=";
+    var ID_PAGE = "https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyDetailSearchHome";
+    var BILL_HELP = "portal खुल गया है और <b>Property No. का बॉक्स पहले से भरा हुआ है</b> — " +
+      "बस <b>Search</b> दबाएँ। वहाँ कोई captcha नहीं है। संपत्ति नंबर clipboard में भी कॉपी हो गया है।";
+    var ID_HELP = "मकान नंबर कॉपी हो गया — यहाँ ज़ोन <b>5-NAINI</b> और वार्ड <b>47-ARAIL</b> चुनें, " +
+      "फिर House No. के बॉक्स में paste करके Search दबाएँ।";
 
     function actions(house, pn, owner, father, moh, agyat) {
       var d = ' data-house="' + esc(house) + '" data-pn="' + esc(pn) + '" data-owner="' + esc(owner || "") +
         '" data-father="' + esc(father || "") + '" data-moh="' + esc(moh) + '" data-agyat="' + (agyat ? "1" : "0") + '"';
       return '<div class="acts">' +
-        '<button type="button" class="open"' + d + '>नगर निगम पर खोलें ↗</button>' +
+        '<button type="button" class="open"' + d + '>नगर निगम पर बिल खोलें ↗</button>' +
+        '<button type="button" class="sec2 idp"' + d + '>Know Your Property ID खोलें</button>' +
         '<button type="button" class="sec2 prn"' + d + '>यह रिकॉर्ड प्रिंट करें</button>' +
         '</div><p class="copymsg" hidden></p>';
     }
@@ -412,18 +418,23 @@
 
     // buttons inside the result cards
     resEl.addEventListener("click", function (ev) {
-      var b = ev.target.closest ? ev.target.closest("button.open, button.prn") : null;
+      var b = ev.target.closest ? ev.target.closest("button.open, button.idp, button.prn") : null;
       if (!b) return;
       if (b.classList.contains("prn")) { printRecord(b); return; }
       var box = b.parentNode ? b.parentNode.nextElementSibling : null;
       var house = b.getAttribute("data-house") || "";
+      var pn = b.getAttribute("data-pn") || "";
+      var toIdPage = b.classList.contains("idp");
+      var copyVal = toIdPage ? house : (pn || house);
+      var url = toIdPage ? ID_PAGE : BILL_BASE + encodeURIComponent(pn || house);
+      var help = toIdPage ? ID_HELP : BILL_HELP;
       var w = null;
-      try { w = window.open(PORTAL, "_blank", "noopener"); } catch (e) { w = null; }
-      copyText(house).then(function (ok) {
-        var msg = ok ? COPY_HELP : ("कॉपी नहीं हो सका। मकान नंबर खुद लिखें: <b>" + esc(house) + "</b> — portal में ज़ोन 5-NAINI, वार्ड 47-ARAIL चुनकर House No. में डालें।");
+      try { w = window.open(url, "_blank", "noopener"); } catch (e) { w = null; }
+      copyText(copyVal).then(function (ok) {
+        var msg = ok ? help : ("कॉपी नहीं हो सका — नंबर खुद लिखें: <b>" + esc(copyVal) + "</b>");
         say(box, msg, ok);
         if (!w) say(box, msg + "<br>नया tab नहीं खुला (browser ne roka) — यह लिंक खुद खोलें: " +
-          '<a href="' + PORTAL + '" target="_blank" rel="noopener">नगर निगम portal</a>', ok);
+          '<a href="' + url + '" target="_blank" rel="noopener">नगर निगम portal</a>', ok);
       });
     });
 
