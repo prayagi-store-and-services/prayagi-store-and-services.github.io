@@ -34,7 +34,7 @@
   function setOpen(open) {
     $('login').hidden = !open;
     $('closed').hidden = open;
-    $('state').textContent = open ? '' : 'ग्राहक लॉगिन अभी खुला नहीं है।';
+    $('state').textContent = '';   // the banner above already says it; no second copy
   }
 
   function checkOpen() {
@@ -130,6 +130,7 @@
   var GCLIENT = '101636656822-2a845qpmofd1jcu01n2sjgt3rdeni5g0.apps.googleusercontent.com';
   var gDone = false;
   function gInit() {
+    if ($('login').hidden) return;      // never build a Google button while the login is closed
     if (gDone || !(window.google && google.accounts && google.accounts.id) || !$('gbtn')) return;
     gDone = true;
     google.accounts.id.initialize({
