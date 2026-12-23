@@ -53,7 +53,22 @@ for (const bad of ['apne aap bhar', 'अपने आप भर', 'auto-fill', '
 assert(!js.includes('नया tab नहीं खुला'), 'never claims the tab stayed shut');
 assert(js.includes('अगर नया tab न खुला हो'), 'offers the link only as a fallback');
 
-// 7. A link can open a search straight away: #m=house&q=47/4086
+// 7. Results only on Search (owner 13:58): no live typeahead.
+assert(html.includes('id="go"'), 'search button exists');
+assert(js.includes('document.getElementById("go")'), 'search button is wired');
+assert(!/qEl\.addEventListener\("input"/.test(js), 'typing no longer searches by itself');
+assert(/e\.key === "Enter"/.test(js), 'Enter runs the search');
+assert(/id="searchHint"/.test(html), 'the page tells the visitor to press Search');
+
+// 8. Nearest match: closest records shown, with the reason, when nothing exact is found.
+assert(js.includes('function nearRows'), 'nearest-match search exists');
+assert(js.includes('function lev'), 'edit distance used for near numbers/names');
+assert(js.includes('Exact match नहीं मिला — सबसे करीब ये रिकॉर्ड हैं'), 'honest heading when nothing exact matched');
+assert(js.includes('करीबी: '), 'each near record says why it is close');
+assert(js.includes('nearSectionHtml(cm, cq, cmoh, true)'), 'near list shown when there is no exact record');
+assert(js.includes('nearSectionHtml(cm, cq, cmoh, false)'), 'near list shown below the exact records too');
+
+// 9. A link can open a search straight away: #m=house&q=47/4086
 assert(/#m=house&q=/.test(js), 'deep link with mode and number');
 assert(/applyMode\(\);\s*\n\s*\/\/ a link can point straight at a search/.test(js), 'deep link runs after the form reset');
 
