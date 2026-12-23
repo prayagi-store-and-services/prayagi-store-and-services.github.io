@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>टोकन लें / Get Token — Prayagi Store &amp; Services</title>
+<meta name="theme-color" content="#12365c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.png">
+<style>
+  :root{--ink:#16212b;--muted:#5b6b7a;--line:#dfe6ec;--brand:#12365c;--brand2:#1c4f80;--ok:#245c2c;--okbg:#eaf4ea;--bad:#8b3227;--badbg:#fff1e8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:#f4f7fa;line-height:1.65}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 48px}
+  header{background:var(--brand);color:#fff;padding:18px 16px}
+  header .wrap{padding:0}
+  header h1{font-size:1.15rem;margin:0 0 4px}
+  header p{margin:0;opacity:.85;font-size:.9rem}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+  h2{font-size:1.05rem;margin:0 0 10px}
+  label{display:block;font-weight:600;font-size:.95rem;margin:14px 0 6px}
+  input,select{width:100%;font-size:1rem;padding:12px;border:1px solid #c9d5df;border-radius:10px;background:#fff;font-family:inherit}
+  input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px}
+  button{font-family:inherit;font-size:1rem;font-weight:700;padding:13px 18px;border-radius:10px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+  button:disabled{opacity:.55;cursor:default}
+  .ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .hint{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+  .msg{margin:14px 0 0;padding:11px 13px;border-radius:10px;font-weight:600;display:none}
+  .msg.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid #9dc79a}
+  .msg.bad{display:block;background:var(--badbg);color:var(--bad);border:1px solid #d9a696}
+  .tok{font-size:2.6rem;font-weight:800;color:var(--brand);text-align:center;margin:10px 0}
+  .who{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+  .who b{color:var(--ink)}
+  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600}
+  .consent input{width:auto;margin-top:5px}
+  .hidden{display:none!important}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 160px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>प्रयागी स्टोर एंड सर्विसेज</h1><p>टोकन लें / Get your token</p></div></header>
+<div class="wrap">
+
+  <section class="card" id="gate">
+    <h2>पहले Google से साइन इन करें / Sign in with Google first</h2>
+    <p class="hint">टोकन लेने के लिए Google खाता ज़रूरी है। इससे आपका नाम अपने आप भर जाता है और आपका टोकन आपके नाम पर रहता है।</p>
+    <div id="gbtn" style="margin-top:12px"></div>
+    <p class="msg bad" id="gate-msg"></p>
+  </section>
+
+  <section class="card hidden" id="panel">
+    <div class="who"><span>साइन इन:</span> <b id="who-email">—</b> <button class="ghost" id="signout" type="button" style="padding:6px 10px;font-size:.85rem;margin-left:auto">बदलें</button></div>
+
+    <label for="day">किस दिन का टोकन? / Which day?</label>
+    <select id="day"></select>
+    <p class="hint" id="day-note"></p>
+
+    <label for="service">सेवा चुनें / Service</label>
+    <select id="service"></select>
+    <p class="hint" id="fee"></p>
+
+    <label for="name">पूरा नाम / Full name</label>
+    <input id="name" maxlength="60" autocomplete="name">
+
+    <label for="mobile">मोबाइल नंबर / Mobile number</label>
+    <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंक">
+
+    <label class="consent"><input type="checkbox" id="consent"> WhatsApp पर बुकिंग की जानकारी भेजें (वैकल्पिक)</label>
+
+    <div style="margin-top:16px"><button id="go" type="button">टोकन लें / Get Token</button></div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card hidden" id="result">
+    <h2 id="res-title">आपका टोकन तैयार है</h2>
+    <div class="tok" id="res-token">—</div>
+    <p class="hint" id="res-line"></p>
+    <p class="hint">काउंटर पर यही नंबर बताएँ। सेवा का शुल्क दुकान पर दें — ऑनलाइन कुछ नहीं।</p>
+    <button class="ghost" id="again" type="button" style="margin-top:12px">दूसरा टोकन लें</button>
+  </section>
+
+  <p class="hint" style="margin-top:18px"><a href="../">← मुख्य पेज / Main page</a></p>
+</div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="token.js?v=1" defer></script>
+</body>
+</html>
