@@ -127,6 +127,64 @@
     return exact.length ? exact : out;
   }
 
+
+  // "Nearest match": when the exact number or name is not there, show the
+  // closest records and say why each one is close. Small edit distance on the
+  // house/property number, or a name whose words nearly match what was typed.
+  function lev(a, b) {
+    a = String(a); b = String(b);
+    var m = a.length, n = b.length, i, j;
+    if (!m) return n;
+    if (!n) return m;
+    var prev = [], cur = [];
+    for (j = 0; j <= n; j++) prev[j] = j;
+    for (i = 1; i <= m; i++) {
+      cur[0] = i;
+      for (j = 1; j <= n; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      var t = prev; prev = cur; cur = t;
+    }
+    return prev[n];
+  }
+
+  function nearRows(mode, q, moh) {
+    var raw = (q || "").trim();
+    if (!raw) return [];
+    var found = [], i, r, score, why;
+    var qn = normNum(raw), qtok = stripHon(words(raw.toUpperCase()));
+    for (i = 0; i < NAMED.length + AGYAT.length; i++) {
+      var kind = i < NAMED.length ? "named" : "agyat";
+      r = kind === "named" ? NAMED[i] : AGYAT[i - NAMED.length];
+      var mi = r[kind === "agyat" ? AM : M];
+      if (moh >= 0 && mi !== moh) continue;
+      score = 99; why = "";
+      if (mode === "house" || mode === "property") {
+        var val = normNum(r[kind === "agyat" ? (mode === "property" ? AP : AH) : (mode === "property" ? P : H)]);
+        var d = lev(qn, val);
+        if (val.indexOf(qn) === 0 && qn.length >= 3) d = Math.min(d, 1);
+        if (d <= 2) {
+          score = d;
+          why = (mode === "property" ? "संपत्ति नंबर " : "मकान नंबर ") +
+            r[kind === "agyat" ? (mode === "property" ? AP : AH) : (mode === "property" ? P : H)];
+        }
+      } else if (mode === "name" && kind === "named" && qtok.length) {
+        var nw = stripHon(words(r[N].toUpperCase())), best = 99;
+        for (var a = 0; a < qtok.length; a++) {
+          for (var b2 = 0; b2 < nw.length; b2++) {
+            var dd = lev(alpha(qtok[a]), alpha(nw[b2]));
+            if (nw[b2].indexOf(alpha(qtok[a])) === 0 && alpha(qtok[a]).length >= 3) dd = 0;
+            if (dd < best) best = dd;
+          }
+        }
+        if (best <= 2) { score = best; why = "नाम " + r[N]; }
+      }
+      if (score > 0 && score < 99) found.push({ row: r, kind: kind, score: score, why: why });   // an exact record is not a "near" one
+    }
+    found.sort(function (x, y) { return x.score - y.score; });
+    return found.slice(0, 8);
+  }
+
   // ---- page wiring (skipped when loaded outside a browser, for tests) -----
   function init() {
     var modeEl = document.getElementById("mode");
@@ -176,12 +234,13 @@
         '" target="_blank" rel="noopener">' + label + '</a></div>';
     }
 
-    function card(r, kind, total, showRel, neutral) {
+    function card(r, kind, total, showRel, neutral, reason) {
       var hit = total <= 5 ? ' hit' : '';
       if (kind === "named") {
         return '<div class="rrow' + hit + '">' +
           '<div class="rname">' + esc(r[N]) + '</div>' +
           '<div class="rmeta"><b>मकान ' + esc(r[H]) + '</b> · ' + esc(MOH[r[M]]) + '</div>' +
+          (reason ? '<div class="rmeta nearwhy">करीबी: ' + esc(reason) + '</div>' : '') +
           (showRel ? '<div class="rmeta">रिश्तेदार का नाम: ' + esc(r[F] || "दर्ज नहीं") + '</div>' : '') +
           '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[P]) + '</span></div>' +
           actions(r[H], r[P], r[N], r[F], MOH[r[M]], false) +
@@ -191,6 +250,7 @@
       return '<div class="rrow' + hit + '">' +
         '<div class="rname rn">नाम दर्ज नहीं</div>' +
         '<div class="rmeta"><b>मकान ' + esc(r[AH]) + '</b> · ' + esc(MOH[r[AM]]) + '</div>' +
+        (reason ? '<div class="rmeta nearwhy">करीबी: ' + esc(reason) + '</div>' : '') +
         '<div class="rmeta">संपत्ति नंबर: <span class="pn">' + esc(r[AP]) + '</span></div>' +
         actions(r[AH], r[AP], '', '', MOH[r[AM]], true) +
         removeLink(r[AH], r[AP], MOH[r[AM]], neutral) +
@@ -273,6 +333,17 @@
       return h;
     }
 
+
+    function nearSectionHtml(mode, q, moh, noneExact) {
+      var near = nearRows(mode, q, moh);
+      if (!near.length) return "";
+      var h = '<div class="card"><h2 style="margin-top:0">' +
+        (noneExact ? "Exact match नहीं मिला — सबसे करीब ये रिकॉर्ड हैं" : "करीबी रिकॉर्ड") + "</h2>" +
+        '<p class="count">ये ठीक वही नहीं हैं, पर सबसे करीब हैं — वजह हर रिकॉर्ड पर लिखी है। मिलान गलत भी हो सकता है, इसलिए नाम और मोहल्ला खुद मिलाएँ।</p><div class="rlist">';
+      for (var i = 0; i < near.length; i++) h += card(near[i].row, near[i].kind, 1, false, false, near[i].why);
+      return h + "</div></div>";
+    }
+
     function sectionNamed(rows, showRel, neutral) {
       return '<div class="card"><h2 style="margin-top:0">नाम दर्ज है — ' + num(rows.length) + ' रिकॉर्ड</h2>' +
         '<p class="count">नगर निगम के रिकॉर्ड में इन मकानों पर मालिक का नाम दर्ज है।</p>' +
@@ -308,10 +379,14 @@
 
     function showSections(named, agyat) {
       var total = named.length + agyat.length;
+      var cm = currentMode();
+      var cq = qEl.value || "";
+      var cmoh = parseInt(mohEl.value, 10); if (isNaN(cmoh)) cmoh = -1;
       countEl.innerHTML = '<b>' + num(total) + '</b> रिकॉर्ड मिले — ' + num(named.length) + ' नाम दर्ज, ' + num(agyat.length) + ' नाम दर्ज नहीं';
       if (!total) {
-        resEl.innerHTML = '<div class="card empty"><p><b>इस खोज से कोई रिकॉर्ड नहीं मिला।</b></p>' +
-          '<p>नंबर या नाम एक बार फिर जाँचें। मकान नंबर slash के साथ या बिना slash दोनों चलते हैं (47/4086 या 474086)।</p></div>';
+        resEl.innerHTML = '<div class="card empty"><p><b>इस खोज से कोई सीधा रिकॉर्ड नहीं मिला।</b></p>' +
+          '<p>नंबर या नाम एक बार फिर जाँचें। मकान नंबर slash के साथ या बिना slash दोनों चलते हैं (47/4086 या 474086)।</p></div>' +
+          nearSectionHtml(cm, cq, cmoh, true);
         return;
       }
       // रिश्तेदार का नाम is a name-mode field only: in house, property and
@@ -321,6 +396,7 @@
       var h = isMobile ? mobileNotice(total) : "";
       if (named.length) h += sectionNamed(named, showRel, isMobile);
       if (agyat.length) h += sectionAgyat(agyat, showRel, isMobile);
+      h += nearSectionHtml(cm, cq, cmoh, false);
       resEl.innerHTML = h;
     }
 
@@ -391,17 +467,21 @@
       if (fatherEl) fatherEl.value = "";
       if (mohEl) mohEl.value = "-1";
       if (mobHint) { mobHint.textContent = "पूरा 10 अंकों का मोबाइल नंबर डालें।"; mobHint.className = "hint"; }
-      render();
+      idle();
     }
 
-    var t = null;
-    function go() { clearTimeout(t); t = setTimeout(render, 160); }
-    qEl.addEventListener("input", go);
-    if (fatherEl) fatherEl.addEventListener("input", go);
-    mohEl.addEventListener("change", go);
+    // Owner's order 23 Dec 2026 13:58: results appear only when Search is
+    // pressed (or Enter). Typing no longer searches, which was awkward on a phone.
+    var goEl = document.getElementById("go");
+    function searchNow() { render(); }
+    if (goEl) goEl.addEventListener("click", searchNow);
+    qEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchNow(); } });
+    if (fatherEl) fatherEl.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); searchNow(); } });
+    // changing how you search clears the old answer instead of searching by itself
     if (modeEl) modeEl.addEventListener("change", applyMode);
+    if (mohEl) mohEl.addEventListener("change", function () { idle(); });
     clearEl.addEventListener("click", function () {
-      qEl.value = ""; if (fatherEl) fatherEl.value = ""; mohEl.value = "-1"; render(); qEl.focus();
+      qEl.value = ""; if (fatherEl) fatherEl.value = ""; mohEl.value = "-1"; idle(); qEl.focus();
     });
 
 
