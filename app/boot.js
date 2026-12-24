@@ -5,8 +5,12 @@
   if (!view) return;
   var shown = false;
 
+  // The app renders the language screen and the login gate before the tabs
+  // exist, so tabs being hidden is not a failure. Ready means: the loading
+  // line is gone and the app has drawn a screen of its own.
   function appReady() {
-    return !!tabs && !tabs.hidden && !view.querySelector('p.loading');
+    if (view.querySelector('p.loading')) return false;
+    return view.children.length > 0;
   }
 
   function showFailure() {
@@ -48,8 +52,13 @@
   }
 
   // A script that never loaded or threw should not leave the visitor on the loading line.
-  window.addEventListener('error', function () { showFailure(); }, true);
-  window.addEventListener('unhandledrejection', function () { showFailure(); });
+  // Only a script or stylesheet that never loaded is a boot failure. A runtime
+  // error inside the app is the app's own business; the timer below still
+  // catches a page that never draws anything.
+  window.addEventListener('error', function (e) {
+    var t = e && e.target;
+    if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) showFailure();
+  }, true);
 
   var waited = 0;
   var iv = setInterval(function () {
