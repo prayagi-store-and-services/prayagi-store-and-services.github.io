@@ -261,6 +261,10 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .update-list li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; font-size: 14px; margin: 0; }
 .update-list .ui-ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: #fff6e6; color: #b45f00; }
 .update-list .ui-ic svg { width: 17px; height: 17px; }
+.update-lead { display: block; margin-top: 4px; }
+.update-points { margin: 6px 0 4px; padding-left: 18px; display: grid; gap: 3px; font-size: 13.5px; line-height: 1.5; }
+.update-points li { display: list-item; grid-template-columns: none; font-size: 13.5px; }
+.update-src { display: block; margin-top: 6px; font-size: 11.5px; color: #5b6b7a; line-height: 1.6; }
 .update-list .new-badge { display: inline-block; background: #ffe1e1; color: #a11212; font-size: 10px; font-weight: 800; border-radius: 4px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
 .about-card { display: grid; grid-template-columns: 160px 1fr; gap: 14px; align-items: start; }
 .about-card img { border-radius: 12px; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1 / 1; }
