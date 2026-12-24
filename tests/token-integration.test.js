@@ -8,6 +8,7 @@ const TOKEN_URL = 'https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxa
 const TOKEN_URL_WEBSITE = TOKEN_URL + '?src=website';
 
 const home = fs.readFileSync('index.html', 'utf8');
+const tokenJs = fs.readFileSync('token/token.js', 'utf8');
 const siteCss = fs.readFileSync('assets/site-2026.css', 'utf8');
 const staffHtml = fs.readFileSync('staff/index.html', 'utf8');
 const staffJs = fs.readFileSync('staff/staff.js', 'utf8');
@@ -19,12 +20,13 @@ const tokenAppGs = fs.readFileSync('apps-script/token/Tokens.gs', 'utf8');
 const boardJs = fs.readFileSync('board.js', 'utf8');
 const announceJs = fs.readFileSync('staff/announce.js', 'utf8');
 
-// --- public website: three ways in, one URL ---
-assert.equal((home.match(new RegExp(TOKEN_URL_WEBSITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3,
-  'homepage links the token page exactly three times, all as website traffic (menu, hero, token panel)');
-assert(home.includes('href="' + TOKEN_URL_WEBSITE + '" target="_blank" rel="noopener">आज का टोकन</a>'), 'menu entry carries src=website');
+// --- public website: the local token page, entered from the hero and the token panel ---
+assert.equal((home.match(/href="token\/"/g) || []).length, 2,
+  'homepage links the local token page exactly twice (hero and token panel)');
 assert(home.includes('<section class="token-panel" id="token">'), 'token panel section present');
 assert(/\.token-panel\b[^{]*\{/.test(siteCss), 'token panel styles present (assets/site-2026.css)');
+assert.equal((tokenJs.match(/src:\s*'website'/g) || []).length, 2,
+  'both token page backend calls mark the traffic as website (webPage and webIssue)');
 
 // --- link-in-bio page ---
 assert(linkCfg.token === TOKEN_URL_WEBSITE, 'link-config carries the token URL with src=website');
@@ -35,7 +37,7 @@ assert(staffHtml.includes('<section id="tok">'), 'panel has the token section');
 for (const id of ['tok_next', 't_name', 't_mobile', 't_note', 'tokform', 'tokdone', 'tok_count', 'tok_search', 'toklist', 'tok_page']) {
   assert(staffHtml.includes('id="' + id + '"'), 'panel element missing: ' + id);
 }
-assert(staffHtml.includes('id="tok_page" href="' + TOKEN_URL + '"'), 'panel links to the customer token page');
+assert(staffHtml.includes('id="tok_page" href="../token/"'), 'panel links to the customer token page (local /token/ page)');
 assert(!/<script>/.test(staffHtml), 'panel keeps scripts external (CSP has no unsafe-inline)');
 assert(/default-src 'none'/.test(staffHtml) && /connect-src[^;]*https:\/\/script\.google\.com/.test(staffHtml), 'panel CSP unchanged');
 assert(!/script-src[^;]*'unsafe-inline'/.test(staffHtml), 'panel CSP still forbids inline scripts');
