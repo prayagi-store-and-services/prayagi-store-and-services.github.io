@@ -2,11 +2,11 @@
   "name": "prayagi-store-and-services",
   "version": "1.0.0",
   "description": "Prayagi Store & Services CSC Jan Seva Kendra Naini Prayagraj website and web apps",
-  "type": "module",
-  "main": "server.js",
+  "type": "commonjs",
+  "main": "server.mjs",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
     "build": "echo 'Static site, no build step required'",
     "lint": "echo 'No lint required'"
   },
