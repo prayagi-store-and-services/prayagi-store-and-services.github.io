@@ -84,6 +84,32 @@
   .site-foot { border-top: 1px solid var(--hairline); margin-top: 30px; padding: 22px 0 34px; background: #fff; }
   .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--ink-2); }
   .site-foot a { font-weight: 700; }
+  /* ---------- document templates ---------- */
+  .doc-preview { margin-top: 14px; background: #eef3f8; border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; overflow: auto; }
+  .doc-page { background: #fff; color: #111; width: 100%; max-width: 780px; margin: 0 auto; padding: 24px 26px; border-radius: 6px; box-shadow: var(--shadow-s); font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif; font-size: 13.5px; line-height: 1.65; }
+  .doc-page h1 { font-size: 22px; margin: 0 0 2px; color: #111; }
+  .doc-page h2 { font-size: 13.5px; margin: 14px 0 6px; color: #111; border-bottom: 1px solid #ccc; padding-bottom: 3px; letter-spacing: .04em; }
+  .doc-head { text-align: center; border-bottom: 2px solid #111; padding-bottom: 8px; margin-bottom: 10px; }
+  .doc-head p { margin: 2px 0 0; font-size: 13px; }
+  .doc-table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+  .doc-table th { text-align: left; width: 34%; vertical-align: top; font-weight: 700; padding: 3px 8px 3px 0; }
+  .doc-table td { padding: 3px 0; vertical-align: top; }
+  .doc-table-num th { width: 60%; }
+  .doc-table-num td { text-align: right; }
+  .doc-items th, .doc-items td { border: 1px solid #bbb; padding: 5px 7px; }
+  .doc-total th, .doc-total td { border-top: 2px solid #111; font-weight: 800; }
+  .doc-list { margin: 4px 0 8px 18px; padding: 0; }
+  .doc-list li { margin: 3px 0; }
+  .doc-sign { margin-top: 18px; }
+  .doc-sign2 { margin-top: 6px; text-align: right; }
+  .doc-signrow { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 8px 0 12px; }
+  .doc-right { text-align: right; }
+  .doc-note { margin-top: 14px; font-size: 11.5px; color: #7a4b06; background: #fff7e6; border: 1px solid #ffd699; border-radius: 6px; padding: 6px 9px; }
+  .doc-net { font-size: 15px; margin-top: 6px; }
+  @media print {
+    .doc-page { width: 210mm; min-height: 297mm; max-width: none; padding: 18mm; border-radius: 0; box-shadow: none; font-size: 12pt; }
+  }
+
   /* ---------- print ---------- */
   #print-area { display: none; }
   @media print {
@@ -166,6 +192,13 @@
     <a class="tool-card" href="#photo-4x6"><span class="tc-ic">🖨️</span><span><strong>4×6 फोटो प्रिंट</strong><span>फोटो को ठीक 4×6 इंच में</span></span></a>
     <a class="tool-card" href="#photo-name"><span class="tc-ic">🏷️</span><span><strong>फोटो पर नाम और तारीख</strong><span>फोटो के नीचे नाम और तारीख जोड़ें</span></span></a>
     <a class="tool-card" href="#name-sticker"><span class="tc-ic">📛</span><span><strong>नोटबुक नेम स्टिकर</strong><span>बच्चों के नाम की स्टिकर शीट</span></span></a>
+    <a class="tool-card" href="#resume"><span class="tc-ic">🎓</span><span><strong>रिज़्यूमे / CV</strong><span>नौकरी के लिए साफ़ CV, A4</span></span></a>
+    <a class="tool-card" href="#affidavit"><span class="tc-ic">📜</span><span><strong>शपथ पत्र</strong><span>सामान्य एफिडेविट फ़ॉर्मेट</span></span></a>
+    <a class="tool-card" href="#agreement"><span class="tc-ic">🤝</span><span><strong>समझौता पत्र</strong><span>किराया, दुकान, गाड़ी का सादा फ़ॉर्मेट</span></span></a>
+    <a class="tool-card" href="#bank-app"><span class="tc-ic">🏦</span><span><strong>बैंक आवेदन</strong><span>बैंक को हिंदी में आवेदन</span></span></a>
+    <a class="tool-card" href="#salary-slip"><span class="tc-ic">🧾</span><span><strong>सैलरी स्लिप</strong><span>वेतन पर्ची, जोड़-घटाव के साथ</span></span></a>
+    <a class="tool-card" href="#invoice"><span class="tc-ic">🧮</span><span><strong>बिल / इनवॉइस</strong><span>सामान की लिस्ट और GST के साथ</span></span></a>
+    <a class="tool-card" href="#job-app"><span class="tc-ic">✉️</span><span><strong>नौकरी का आवेदन</strong><span>हिंदी में प्रार्थना पत्र</span></span></a>
   </div>
 </section>
 
@@ -510,6 +543,178 @@
     </div>
   </article>
 
+  <!-- 18. resume -->
+  <article class="tool" id="resume" data-tool>
+    <div class="tool-head"><h2>🎓 रिज़्यूमे / CV</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="rs-name">पूरा नाम</label><input type="text" id="rs-name" placeholder="DEEPAK KUSHWAHA"></div>
+        <div class="field"><label for="rs-role">पद जिसके लिए आवेदन</label><input type="text" id="rs-role" placeholder="Computer Operator"></div>
+        <div class="field"><label for="rs-father">पिता का नाम</label><input type="text" id="rs-father"></div>
+        <div class="field"><label for="rs-dob">जन्म तिथि</label><input type="date" id="rs-dob"></div>
+        <div class="field"><label for="rs-phone">मोबाइल</label><input type="text" id="rs-phone"></div>
+        <div class="field"><label for="rs-email">ईमेल</label><input type="text" id="rs-email"></div>
+      </div>
+      <div class="field"><label for="rs-address">पता</label><textarea id="rs-address"></textarea></div>
+      <div class="field"><label for="rs-objective">उद्देश्य <span class="hint">(2-3 लाइन)</span></label><textarea id="rs-objective"></textarea></div>
+      <div class="field"><label for="rs-edu">शिक्षा <span class="hint">(एक लाइन में एक: परीक्षा, संस्थान, वर्ष, प्रतिशत)</span></label><textarea id="rs-edu" placeholder="हाई स्कूल, XYZ इंटर कॉलेज, 2018, 78%"></textarea></div>
+      <div class="field"><label for="rs-exp">अनुभव <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-exp"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="rs-skills">कौशल <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-skills"></textarea></div>
+        <div class="field"><label for="rs-lang">भाषाएँ <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-lang"></textarea></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="rs-place">स्थान</label><input type="text" id="rs-place" placeholder="प्रयागराज"></div>
+        <div class="field"><label for="rs-date">दिनांक</label><input type="date" id="rs-date"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="rs-go">CV बनाएँ</button><button class="btn btn-ghost" type="button" id="rs-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="rs-status"></span></div>
+      <div class="doc-preview" id="rs-preview"></div>
+      <p class="foot-note">प्रिंट डायलॉग में "Save as PDF" चुनकर PDF भी बन सकती है। A4, 18 mm हाशिया।</p>
+    </div>
+  </article>
+
+  <!-- 19. affidavit -->
+  <article class="tool" id="affidavit" data-tool>
+    <div class="tool-head"><h2>📜 शपथ पत्र (एफिडेविट)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="af-name">शपथकर्ता का नाम</label><input type="text" id="af-name"></div>
+        <div class="field"><label for="af-father">पिता/पति का नाम</label><input type="text" id="af-father"></div>
+        <div class="field"><label for="af-age">आयु (वर्ष)</label><input type="number" id="af-age" min="1" max="120"></div>
+        <div class="field"><label for="af-place">स्थान</label><input type="text" id="af-place" placeholder="प्रयागराज"></div>
+      </div>
+      <div class="field"><label for="af-address">पूरा पता</label><textarea id="af-address"></textarea></div>
+      <div class="field"><label for="af-points">बयान के मुद्दे <span class="hint">(एक लाइन में एक मुद्दा)</span></label><textarea id="af-points" placeholder="मेरा नाम वास्तव में ... है और मेरे प्रमाण पत्रों में यही नाम है।"></textarea></div>
+      <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date"></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="af-go">शपथ पत्र बनाएँ</button><button class="btn btn-ghost" type="button" id="af-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="af-status"></span></div>
+      <div class="doc-preview" id="af-preview"></div>
+      <p class="foot-note">यह सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। स्टाम्प पेपर, नोटरी और शपथ का तरीका राज्य के हिसाब से बदलता है — दफ़्तर में जाँच कराएँ।</p>
+    </div>
+  </article>
+
+  <!-- 20. agreement -->
+  <article class="tool" id="agreement" data-tool>
+    <div class="tool-head"><h2>🤝 समझौता पत्र</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="ag-type">किस तरह का समझौता</label><select id="ag-type"><option>किराया</option><option>दुकान</option><option>गाड़ी बिक्री</option><option>लोन</option><option>अन्य</option></select></div>
+      <div class="grid-2">
+        <div class="field"><label for="ag-first">पहला पक्ष (नाम)</label><input type="text" id="ag-first"></div>
+        <div class="field"><label for="ag-second">दूसरा पक्ष (नाम)</label><input type="text" id="ag-second"></div>
+        <div class="field"><label for="ag-first-addr">पहले पक्ष का पता</label><textarea id="ag-first-addr"></textarea></div>
+        <div class="field"><label for="ag-second-addr">दूसरे पक्ष का पता</label><textarea id="ag-second-addr"></textarea></div>
+      </div>
+      <div class="field"><label for="ag-subject">विषय</label><textarea id="ag-subject"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="ag-amount">राशि</label><input type="text" id="ag-amount" placeholder="₹ 5,000 प्रति माह"></div>
+        <div class="field"><label for="ag-period">अवधि</label><input type="text" id="ag-period" placeholder="12 महीने"></div>
+      </div>
+      <div class="field"><label for="ag-terms">शर्तें <span class="hint">(एक लाइन में एक शर्त)</span></label><textarea id="ag-terms"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="ag-witness">गवाह</label><input type="text" id="ag-witness"></div>
+        <div class="field"><label for="ag-date">दिनांक</label><input type="date" id="ag-date"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ag-go">समझौता बनाएँ</button><button class="btn btn-ghost" type="button" id="ag-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="ag-status"></span></div>
+      <div class="doc-preview" id="ag-preview"></div>
+      <p class="foot-note">यह सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। रजिस्ट्री वाले समझौतों के लिए अधिवक्ता से जाँच कराएँ।</p>
+    </div>
+  </article>
+
+  <!-- 21. bank application -->
+  <article class="tool" id="bank-app" data-tool>
+    <div class="tool-head"><h2>🏦 बैंक आवेदन</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="bk-bank">बैंक का नाम</label><input type="text" id="bk-bank" placeholder="भारतीय स्टेट बैंक"></div>
+        <div class="field"><label for="bk-branch">शाखा</label><input type="text" id="bk-branch" placeholder="नैनी, प्रयागराज"></div>
+        <div class="field"><label for="bk-name">आपका नाम</label><input type="text" id="bk-name"></div>
+        <div class="field"><label for="bk-father">पिता/पति का नाम</label><input type="text" id="bk-father"></div>
+        <div class="field"><label for="bk-account">खाता संख्या</label><input type="text" id="bk-account"></div>
+        <div class="field"><label for="bk-phone">मोबाइल</label><input type="text" id="bk-phone"></div>
+      </div>
+      <div class="field"><label for="bk-address">पता</label><textarea id="bk-address"></textarea></div>
+      <div class="field"><label for="bk-subject">विषय</label><input type="text" id="bk-subject" placeholder="खाते में मोबाइल नंबर जुड़वाने हेतु आवेदन"></div>
+      <div class="field"><label for="bk-body">आवेदन का मुख्य भाग</label><textarea id="bk-body" placeholder="मेरे खाते में मेरा मोबाइल नंबर जोड़ा जाए, जिससे मुझे लेन-देन की सूचना मिल सके।"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="bk-enclosure">संलग्न दस्तावेज़</label><input type="text" id="bk-enclosure" placeholder="आधार कार्ड की कॉपी, पासबुक"></div>
+        <div class="field"><label for="bk-date">दिनांक</label><input type="date" id="bk-date"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="bk-go">आवेदन बनाएँ</button><button class="btn btn-ghost" type="button" id="bk-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="bk-status"></span></div>
+      <div class="doc-preview" id="bk-preview"></div>
+    </div>
+  </article>
+
+  <!-- 22. salary slip -->
+  <article class="tool" id="salary-slip" data-tool>
+    <div class="tool-head"><h2>🧾 सैलरी स्लिप</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="sl-company">कंपनी / दुकान का नाम</label><input type="text" id="sl-company"></div>
+        <div class="field"><label for="sl-month">माह</label><input type="text" id="sl-month" placeholder="दिसंबर 2026"></div>
+        <div class="field"><label for="sl-emp">कर्मचारी का नाम</label><input type="text" id="sl-emp"></div>
+        <div class="field"><label for="sl-designation">पद</label><input type="text" id="sl-designation"></div>
+        <div class="field"><label for="sl-code">कर्मचारी कोड</label><input type="text" id="sl-code"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="sl-basic">मूल वेतन (₹)</label><input type="number" id="sl-basic" min="0" step="0.01"></div>
+        <div class="field"><label for="sl-hra">HRA (₹)</label><input type="number" id="sl-hra" min="0" step="0.01"></div>
+        <div class="field"><label for="sl-allow">अन्य भत्ते (₹)</label><input type="number" id="sl-allow" min="0" step="0.01"></div>
+        <div class="field"><label for="sl-pf">PF (₹)</label><input type="number" id="sl-pf" min="0" step="0.01"></div>
+        <div class="field"><label for="sl-tds">TDS (₹)</label><input type="number" id="sl-tds" min="0" step="0.01"></div>
+        <div class="field"><label for="sl-other">अन्य कटौती (₹)</label><input type="number" id="sl-other" min="0" step="0.01"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="sl-go">स्लिप बनाएँ</button><button class="btn btn-ghost" type="button" id="sl-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="sl-status"></span></div>
+      <div class="doc-preview" id="sl-preview"></div>
+      <p class="foot-note">जोड़-घटाव आपके भरे आँकड़ों से होता है। PF/TDS के नियम अलग होते हैं — यह आधिकारिक वेतन पर्ची नहीं है।</p>
+    </div>
+  </article>
+
+  <!-- 23. invoice -->
+  <article class="tool" id="invoice" data-tool>
+    <div class="tool-head"><h2>🧮 बिल / इनवॉइस</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="iv-seller">दुकान / विक्रेता</label><input type="text" id="iv-seller"></div>
+        <div class="field"><label for="iv-buyer">ग्राहक</label><input type="text" id="iv-buyer"></div>
+        <div class="field"><label for="iv-seller-addr">दुकान का पता</label><textarea id="iv-seller-addr"></textarea></div>
+        <div class="field"><label for="iv-buyer-addr">ग्राहक का पता</label><textarea id="iv-buyer-addr"></textarea></div>
+        <div class="field"><label for="iv-no">बिल नंबर</label><input type="text" id="iv-no"></div>
+        <div class="field"><label for="iv-date">दिनांक</label><input type="date" id="iv-date"></div>
+      </div>
+      <div class="field"><label for="iv-items">सामान <span class="hint">(एक लाइन में एक: नाम | संख्या | दर)</span></label><textarea id="iv-items" placeholder="A4 फोटो प्रिंट | 10 | 10"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="iv-gst">GST (%) <span class="hint">(0 रखें तो GST नहीं)</span></label><input type="number" id="iv-gst" min="0" max="28" step="1" value="0"></div>
+        <div class="field"><label for="iv-note">नीचे का नोट</label><input type="text" id="iv-note" placeholder="धन्यवाद!"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="iv-go">बिल बनाएँ</button><button class="btn btn-ghost" type="button" id="iv-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="iv-status"></span></div>
+      <div class="doc-preview" id="iv-preview"></div>
+    </div>
+  </article>
+
+  <!-- 24. job application -->
+  <article class="tool" id="job-app" data-tool>
+    <div class="tool-head"><h2>✉️ नौकरी का आवेदन (प्रार्थना पत्र)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="ja-to">किसे संबोधित</label><input type="text" id="ja-to" placeholder="प्रबंधक महोदय"></div>
+        <div class="field"><label for="ja-org">संस्थान / दुकान</label><input type="text" id="ja-org"></div>
+        <div class="field"><label for="ja-post">किस पद के लिए</label><input type="text" id="ja-post"></div>
+        <div class="field"><label for="ja-name">आपका नाम</label><input type="text" id="ja-name"></div>
+        <div class="field"><label for="ja-father">पिता का नाम</label><input type="text" id="ja-father"></div>
+        <div class="field"><label for="ja-qual">शिक्षा</label><input type="text" id="ja-qual" placeholder="B.A., 2020"></div>
+        <div class="field"><label for="ja-phone">मोबाइल</label><input type="text" id="ja-phone"></div>
+        <div class="field"><label for="ja-date">दिनांक</label><input type="date" id="ja-date"></div>
+      </div>
+      <div class="field"><label for="ja-address">पता</label><textarea id="ja-address"></textarea></div>
+      <div class="field"><label for="ja-body">आवेदन का मुख्य भाग</label><textarea id="ja-body" placeholder="मुझे कंप्यूटर का काम और हिंदी-अंग्रेज़ी टाइपिंग आती है।"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="ja-exp">अनुभव</label><input type="text" id="ja-exp"></div>
+        <div class="field"><label for="ja-attach">संलग्न दस्तावेज़</label><input type="text" id="ja-attach" placeholder="शैक्षणिक प्रमाण पत्र, अनुभव पत्र"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ja-go">आवेदन बनाएँ</button><button class="btn btn-ghost" type="button" id="ja-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="ja-status"></span></div>
+      <div class="doc-preview" id="ja-preview"></div>
+    </div>
+  </article>
+
 </section>
 </main>
 
@@ -524,6 +729,7 @@
 <script src="lib/qrcode.min.js" defer></script>
 <script src="tools.js" defer></script>
 <script src="print.js" defer></script>
+<script src="doc-tools.js" defer></script>
 <div id="print-area" aria-hidden="true"></div>
 <style id="print-style"></style>
 </body>
