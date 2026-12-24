@@ -31,7 +31,7 @@
     var style = document.getElementById('print-style');
     if (!area || !style) return;
     style.textContent = '@page { size: A4; margin: 0; }\n' +
-      '@media print { .lf-page { width: 210mm; min-height: 297mm; padding: 25.4mm 25.4mm 25.4mm 31.75mm; box-sizing: border-box; font-size: 14pt; line-height: 1.5; } .lf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
+      '@media print { .lf-page { width: 210mm; min-height: 297mm; padding: 22mm 22mm 15mm 30mm; box-sizing: border-box; font-size: 13.5pt; line-height: 1.45; } .lf-sign { display: flex; gap: 8mm; margin-top: 14px; } .lf-sign p { flex: 1 1 0; margin: 0; font-size: 12pt; } .lf-sign .lf-right { text-align: right; } .lf-note { font-size: 9.5pt; margin-top: 12px; } }';
     /* Kanooni forms ke print/PDF me branding patti nahi - sirf online preview me. */
     area.innerHTML = '<div class="lf-page">' + html + '</div>';
     window.print();
