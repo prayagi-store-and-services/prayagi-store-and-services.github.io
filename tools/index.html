@@ -375,9 +375,6 @@
         <div class="field"><label for="ag-dob">जन्म तिथि</label><input type="date" id="ag-dob"></div>
         <div class="field"><label for="ag-on">किस तारीख को उम्र चाहिए</label><input type="date" id="ag-on"></div>
       </div>
-      <div class="grid-2">
-        <div class="field"><label for="ag-top">ऊपर खाली जगह (mm) <span class="hint">e-stamp लाइन से नीचे से शुरू</span></label><input type="number" id="ag-top" min="0" max="250" value="194"></div>
-      </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="ag-go">उम्र निकालें</button><span class="status" id="ag-status"></span></div>
       <dl class="calc-out" id="ag-out"></dl>
       <hr style="border:0;border-top:1px solid var(--hairline);margin:20px 0">
@@ -388,6 +385,7 @@
       </div>
       <div class="row-actions"><button class="btn btn-ghost" type="button" id="dt-go">अंतर देखें</button><span class="status" id="dt-status"></span></div>
       <dl class="calc-out" id="dt-out"></dl>
+      <p class="foot-note">29 फरवरी को जन्मे हों तो non-leap साल में जन्मदिन 28 फरवरी माना जाता है। सरकारी फॉर्म की तारीख-सीमा के लिए विभाग का नियम देखें।</p>
     </div>
   </article>
 

@@ -6,27 +6,26 @@ import { krutiToUnicode, unicodeToKruti } from './lib/krutidev/index.js';
 /* Engine ke kuch output standard Kruti Dev 010 table se alag aate hain (font ke alternate
    glyphs). Neeche unhein standard roop me badla jata hai. Reference: krutidevtool.com ki
    open mapping table (88 rows) se milaya gaya - 86/88 match. */
-var FIX = {
-  '\u00E7': 'iz',   /* प्र */
-  '\u00E3': 'g~e',  /* ह्म */
-  '\u00EA': 'V~V',  /* ट्ट */
-  '\u00E5': '0', '\u0192': '1', '\u201E': '2', '\u2026': '3', '\u2020': '4',
-  '\u2021': '5', '\u02C6': '6', '\u2030': '7', '\u0160': '8', '\u2039': '9'
-};
-var KR_PH = '\uE300';
+/* Engine ke kuch output standard Kruti Dev 010 table se alag aate hain (font ke alternate
+   glyphs). Neeche unhein standard roop me badla jata hai. Reference: krutidevtool.com ki
+   open mapping table (88 rows) se milaya gaya - 86/88 match. */
+var FIX = [
+  ['\u00E7', 'iz'],   /* pra */
+  ['\u00E3', 'g~e'],  /* hma */
+  ['\u00EA', 'V~V'],  /* tta */
+  ['\u00E5', '0'], ['\u0192', '1'], ['\u201E', '2'], ['\u2026', '3'], ['\u2020', '4'],
+  ['\u2021', '5'], ['\u02C6', '6'], ['\u2030', '7'], ['\u0160', '8'], ['\u2039', '9']
+];
 
+/* कृ engine me em-dash ban jata hai, isliye use alag jodte hain. */
 function toKruti(text) {
-  var s = String(text).replace(/\u0915\u0943/g, KR_PH); /* कृ */
-  var k = unicodeToKruti(s);
-  k = k.split(KR_PH).join('d`');
-  var out = '';
-  for (var i = 0; i < k.length; i++) {
-    var c = k.charAt(i);
-    out += (FIX[c] !== undefined ? FIX[c] : c);
+  var parts = String(text == null ? '' : text).split('\u0915\u0943');
+  var out = parts.map(function (p) { return unicodeToKruti(p); }).join('d`');
+  for (var i = 0; i < FIX.length; i++) {
+    out = out.split(FIX[i][0]).join(FIX[i][1]);
   }
   return out;
 }
-
 
 (function () {
   var uni = document.getElementById('kd-uni');
@@ -44,7 +43,9 @@ function toKruti(text) {
     var t = uni.value;
     if (!t.trim()) { say('पहले यूनिकोड में हिंदी टेक्स्ट लिखें या पेस्ट करें', 'err'); return; }
     try {
-      kru.value = toKruti(t);
+      var converted = toKruti(t);
+      if (typeof converted !== 'string') { say('बदल नहीं सका — दोबारा कोशिश करें', 'err'); return; }
+      kru.value = converted;
       say('कृतिदेव में बदल गया — नीचे से कॉपी या डाउनलोड करें', 'ok');
     } catch (e) { say('बदल नहीं सका: ' + e.message, 'err'); }
   }
