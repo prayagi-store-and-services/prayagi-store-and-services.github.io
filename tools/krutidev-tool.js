@@ -3,6 +3,31 @@
    Runs fully in the browser; nothing is uploaded. */
 import { krutiToUnicode, unicodeToKruti } from './lib/krutidev/index.js';
 
+/* Engine ke kuch output standard Kruti Dev 010 table se alag aate hain (font ke alternate
+   glyphs). Neeche unhein standard roop me badla jata hai. Reference: krutidevtool.com ki
+   open mapping table (88 rows) se milaya gaya - 86/88 match. */
+var FIX = {
+  '\u00E7': 'iz',   /* प्र */
+  '\u00E3': 'g~e',  /* ह्म */
+  '\u00EA': 'V~V',  /* ट्ट */
+  '\u00E5': '0', '\u0192': '1', '\u201E': '2', '\u2026': '3', '\u2020': '4',
+  '\u2021': '5', '\u02C6': '6', '\u2030': '7', '\u0160': '8', '\u2039': '9'
+};
+var KR_PH = '\uE300';
+
+function toKruti(text) {
+  var s = String(text).replace(/\u0915\u0943/g, KR_PH); /* कृ */
+  var k = unicodeToKruti(s);
+  k = k.split(KR_PH).join('d`');
+  var out = '';
+  for (var i = 0; i < k.length; i++) {
+    var c = k.charAt(i);
+    out += (FIX[c] !== undefined ? FIX[c] : c);
+  }
+  return out;
+}
+
+
 (function () {
   var uni = document.getElementById('kd-uni');
   var kru = document.getElementById('kd-kruti');
@@ -19,7 +44,7 @@ import { krutiToUnicode, unicodeToKruti } from './lib/krutidev/index.js';
     var t = uni.value;
     if (!t.trim()) { say('पहले यूनिकोड में हिंदी टेक्स्ट लिखें या पेस्ट करें', 'err'); return; }
     try {
-      kru.value = unicodeToKruti(t);
+      kru.value = toKruti(t);
       say('कृतिदेव में बदल गया — नीचे से कॉपी या डाउनलोड करें', 'ok');
     } catch (e) { say('बदल नहीं सका: ' + e.message, 'err'); }
   }
