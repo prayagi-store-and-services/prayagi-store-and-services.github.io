@@ -32,8 +32,8 @@
     if (!area || !style) return;
     style.textContent = '@page { size: A4; margin: 0; }\n' +
       '@media print { .lf-page { width: 210mm; min-height: 297mm; padding: 25.4mm 25.4mm 25.4mm 31.75mm; box-sizing: border-box; font-size: 14pt; line-height: 1.5; } .lf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
-    var brand = window.docBrandOn ? window.docBrandOn() : true;
-    area.innerHTML = '<div class="lf-page">' + html + '</div>' + (brand ? '<div class="lf-foot">' + FOOT + '</div>' : '');
+    /* Kanooni forms ke print/PDF me branding patti nahi - sirf online preview me. */
+    area.innerHTML = '<div class="lf-page">' + html + '</div>';
     window.print();
   }
 
@@ -90,25 +90,100 @@
     return h;
   }
 
+  /* ---------- jamanaat (bail) - dhaara 480 BNSS, pehle 437 CrPC ---------- */
+  function bailHTML(fill) {
+    var p = fill ? {
+      court: val('#lb-court'), caseNo: val('#lb-case'), cnr: val('#lb-cnr'),
+      applicant: val('#lb-accused'), opposite: val('#lb-opposite'),
+      place: val('#lb-place'), date: val('#lb-date'), counsel: val('#lb-counsel'), enrol: val('#lb-enrol')
+    } : {};
+    var fir = fill ? val('#lb-fir') : '';
+    var ps = fill ? val('#lb-ps') : '';
+    var sections = fill ? val('#lb-sections') : '';
+    var arrest = fill ? val('#lb-arrest') : '';
+    var grounds = fill ? val('#lb-grounds') : '';
+    var h = causeTitle(p);
+    h += '<h1 class="lf-head">आवेदन पत्र — जमानत हेतु</h1>';
+    h += '<p class="lf-ref">(धारा 480 BNSS, पूर्व में धारा 437 CrPC)</p>';
+    h += '<table class="lf-table">' +
+      '<tr><th>प्राथमिकी संख्या</th><td>' + blank(fir, '________________') + '</td></tr>' +
+      '<tr><th>थाना</th><td>' + blank(ps, '________________') + '</td></tr>' +
+      '<tr><th>धाराएँ</th><td>' + blank(sections, '________________') + '</td></tr>' +
+      '<tr><th>गिरफ़्तारी की तिथि</th><td>' + (arrest ? dateHindi(arrest) : '<span class="lf-blank">__/__/____</span>') + '</td></tr>' +
+      '</table>';
+    h += '<p>महोदय,</p>';
+    h += '<p>सविनय निवेदन है कि उपरोक्त मुकदमे में आवेदक अभियुक्त है और वह निम्न आधारों पर जमानत का अधिकारी है:</p>';
+    h += fill
+      ? '<ol class="lf-list">' + (grounds ? grounds.split('\n').filter(Boolean).map(function (l) { return '<li>' + nl2br(l) + '</li>'; }).join('') : '<li><span class="lf-blank">आधार लिखें</span></li>') + '</ol>'
+      : '<ol class="lf-list"><li><span class="lf-blank">आधार 1</span></li><li><span class="lf-blank">आधार 2</span></li><li><span class="lf-blank">आधार 3</span></li></ol>';
+    h += '<p>आवेदक किसी अन्य मामले में दोषसिद्ध नहीं है, न ही उसका कोई आपराधिक इतिहास है <span class="lf-blank">(यदि लागू हो तो हटा दें)</span>। आवेदक विवेचना में सहयोग करेगा और न्यायालय के आदेश का पालन करेगा।</p>';
+    h += '<p>अतः श्रीमान जी से प्रार्थना है कि आवेदक को उचित शर्तों पर जमानत पर रिहा करने की कृपा करें।</p>';
+    h += signBlock(p);
+    h += '<p class="lf-verify">सत्यापन: मैं घोषित करता/करती हूँ कि उपरोक्त तथ्य मेरी जानकारी एवं विश्वास के अनुसार सत्य हैं।</p>';
+    h += disclaimer();
+    return h;
+  }
+
+  /* ---------- agrim jamanaat (anticipatory bail) - dhaara 482 BNSS, pehle 438 CrPC ---------- */
+  function anticipatoryHTML(fill) {
+    var p = fill ? {
+      court: val('#ab-court'), caseNo: val('#ab-case'), cnr: val('#ab-cnr'),
+      applicant: val('#ab-accused'), opposite: val('#ab-opposite'),
+      place: val('#ab-place'), date: val('#ab-date'), counsel: val('#ab-counsel'), enrol: val('#ab-enrol')
+    } : {};
+    var fir = fill ? val('#ab-fir') : '';
+    var ps = fill ? val('#ab-ps') : '';
+    var sections = fill ? val('#ab-sections') : '';
+    var grounds = fill ? val('#ab-grounds') : '';
+    var h = causeTitle(p);
+    h += '<h1 class="lf-head">आवेदन पत्र — अग्रिम जमानत हेतु</h1>';
+    h += '<p class="lf-ref">(धारा 482 BNSS, पूर्व में धारा 438 CrPC)</p>';
+    h += '<table class="lf-table">' +
+      '<tr><th>प्राथमिकी संख्या</th><td>' + blank(fir, '________________') + '</td></tr>' +
+      '<tr><th>थाना</th><td>' + blank(ps, '________________') + '</td></tr>' +
+      '<tr><th>धाराएँ</th><td>' + blank(sections, '________________') + '</td></tr>' +
+      '</table>';
+    h += '<p>महोदय,</p>';
+    h += '<p>सविनय निवेदन है कि आवेदक को उपरोक्त प्रकरण में गिरफ़्तारी की आशंका है और वह निम्न आधारों पर अग्रिम जमानत का अधिकारी है:</p>';
+    h += fill
+      ? '<ol class="lf-list">' + (grounds ? grounds.split('\n').filter(Boolean).map(function (l) { return '<li>' + nl2br(l) + '</li>'; }).join('') : '<li><span class="lf-blank">आधार लिखें</span></li>') + '</ol>'
+      : '<ol class="lf-list"><li><span class="lf-blank">आधार 1</span></li><li><span class="lf-blank">आधार 2</span></li><li><span class="lf-blank">आधार 3</span></li></ol>';
+    h += '<p>आवेदक विवेचना में पूरा सहयोग करेगा, साक्ष्य से छेड़छाड़ नहीं करेगा और न्यायालय के आदेश का पालन करेगा।</p>';
+    h += '<p>अतः श्रीमान जी से प्रार्थना है कि गिरफ़्तारी की स्थिति में आवेदक को उचित शर्तों पर अग्रिम जमानत देने की कृपा करें।</p>';
+    h += signBlock(p);
+    h += '<p class="lf-verify">सत्यापन: मैं घोषित करता/करती हूँ कि उपरोक्त तथ्य मेरी जानकारी एवं विश्वास के अनुसार सत्य हैं।</p>';
+    h += disclaimer();
+    return h;
+  }
+
   function wire() {
-    var go = $('#lf-hz-go');
-    if (go) go.addEventListener('click', function () {
-      var st = $('#lf-hz-status');
-      if (!val('#lf-applicant')) { if (st) { st.textContent = 'आवेदक का नाम लिखें'; st.className = 'status err'; } return; }
-      show('#lf-hz-preview', hajirmafiHTML(true), '#lf-hz-status');
-      var pb = $('#lf-hz-print'); if (pb) pb.disabled = false;
+    var forms = [
+      { pre: 'hz', build: hajirmafiHTML, need: '#lf-applicant' },
+      { pre: 'lb', build: bailHTML, need: '#lb-accused' },
+      { pre: 'ab', build: anticipatoryHTML, need: '#ab-accused' }
+    ];
+    forms.forEach(function (f) {
+      var go = $('#lf-' + f.pre + '-go');
+      if (go) go.addEventListener('click', function () {
+        var st = $('#lf-' + f.pre + '-status');
+        if (!val(f.need)) { if (st) { st.textContent = 'नाम लिखें'; st.className = 'status err'; } return; }
+        show('#lf-' + f.pre + '-preview', f.build(true), '#lf-' + f.pre + '-status');
+        var pb = $('#lf-' + f.pre + '-print'); if (pb) pb.disabled = false;
+      });
+      var blankBtn = $('#lf-' + f.pre + '-blank');
+      if (blankBtn) blankBtn.addEventListener('click', function () {
+        show('#lf-' + f.pre + '-preview', f.build(false), '#lf-' + f.pre + '-status');
+        var pb = $('#lf-' + f.pre + '-print'); if (pb) pb.disabled = false;
+        var st = $('#lf-' + f.pre + '-status');
+        if (st) { st.textContent = 'खाली प्रारूप तैयार — प्रिंट लें और हाथ से भरें'; st.className = 'status ok'; }
+      });
+      var pb = $('#lf-' + f.pre + '-print');
+      if (pb) pb.addEventListener('click', function () { if (lastDoc) printDoc(lastDoc); });
     });
-    var blankBtn = $('#lf-hz-blank');
-    if (blankBtn) blankBtn.addEventListener('click', function () {
-      show('#lf-hz-preview', hajirmafiHTML(false), '#lf-hz-status');
-      var pb = $('#lf-hz-print'); if (pb) pb.disabled = false;
-      var st = $('#lf-hz-status');
-      if (st) { st.textContent = 'खाली प्रारूप तैयार — प्रिंट लें और हाथ से भरें'; st.className = 'status ok'; }
+    ['#lf-date', '#lb-date', '#ab-date'].forEach(function (sel) {
+      var dt = $(sel);
+      if (dt && !dt.value) dt.value = today();
     });
-    var pb = $('#lf-hz-print');
-    if (pb) pb.addEventListener('click', function () { if (lastDoc) printDoc(lastDoc); });
-    var dt = $('#lf-date');
-    if (dt && !dt.value) dt.value = today();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
