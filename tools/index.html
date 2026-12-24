@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>फ्री CSC टूल्स — फ़ोटो, सिग्नेचर, PDF, कैलकुलेटर | Prayagi Store &amp; Services</title>
+<meta name="description" content="फ़ोटो और सिग्नेचर रीसाइज़र (KB सहित), फ़ोटो-सिग्नेचर जॉइनर, JPG से PDF, PDF मर्ज और स्प्लिट, QR कोड, उम्र, GST, मार्क्स और EMI कैलकुलेटर। सब कुछ आपके ब्राउज़र में चलता है, कोई फ़ाइल कहीं अपलोड नहीं होती।">
+<link rel="canonical" href="https://prayagi-store-and-services.github.io/tools/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="फ्री CSC टूल्स — Prayagi Store &amp; Services">
+<meta property="og:description" content="फ़ोटो-सिग्नेचर रीसाइज़, PDF टूल्स और कैलकुलेटर। ब्राउज़र में ही चलते हैं, कोई फ़ाइल सर्वर पर नहीं जाती।">
+<meta property="og:url" content="https://prayagi-store-and-services.github.io/tools/">
+<meta property="og:locale" content="hi_IN">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/site-2026.css">
+<style>
+  /* ---------- tools page ---------- */
+  .tools-hero { margin-top: 20px; }
+  .tools-hero .lead { max-width: 62ch; }
+  .privacy-note {
+    display: flex; gap: 10px; align-items: flex-start; background: var(--teal-soft);
+    border: 1px solid #c7e6d7; border-radius: 12px; padding: 11px 14px; margin-top: 16px;
+    font-size: 13.5px; color: #175c3e;
+  }
+  .privacy-note svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+  .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .tool-card {
+    display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit;
+    border: 1px solid var(--hairline); border-radius: 14px; background: #fff; padding: 14px;
+    box-shadow: var(--shadow-s); transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .tool-card:hover { border-color: #a9c1d8; transform: translateY(-1px); box-shadow: var(--shadow); color: inherit; }
+  .tool-card .tc-ic {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none;
+    background: var(--blue-soft); font-size: 20px; line-height: 1;
+  }
+  .tool-card strong { display: block; color: var(--navy); font-size: 14.5px; line-height: 1.3; }
+  .tool-card span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 3px; line-height: 1.45; }
+
+  .tool { display: none; }
+  .tool.is-open { display: block; }
+  .tool-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+  .tool-head h2 { margin: 0; }
+  .tool-head .back { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--blue); text-decoration: none; }
+  .tool-box { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius); box-shadow: var(--shadow-s); padding: 18px; }
+  .field { display: grid; gap: 5px; margin-bottom: 12px; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .field .hint { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+  .field input[type=text], .field input[type=number], .field input[type=date], .field input[type=file], .field select, .field textarea {
+    font: inherit; font-size: 14.5px; padding: 10px 12px; border: 1px solid #c6d5e3; border-radius: 10px;
+    background: #fff; color: var(--ink); width: 100%; max-width: 520px;
+  }
+  .field input[type=file] { padding: 8px; background: #f8fbfe; }
+  .field textarea { max-width: 100%; min-height: 76px; resize: vertical; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 16px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 6px 0 14px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 7px; margin: 2px 0 14px; }
+  .chip {
+    font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+    border: 1px solid #cfdcea; background: #fff; color: var(--navy); cursor: pointer;
+  }
+  .chip:hover { background: var(--blue-soft); border-color: #a9c1d8; }
+  .status { font-size: 13.5px; color: var(--ink-2); min-height: 20px; }
+  .status.err { color: #a12a1c; font-weight: 700; }
+  .status.ok { color: var(--teal); font-weight: 700; }
+  .preview { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; }
+  .preview figure { margin: 0; background: #f2f7fd; border: 1px solid var(--hairline); border-radius: 10px; padding: 8px; }
+  .preview img, .preview canvas { max-width: min(280px, 78vw); max-height: 280px; border-radius: 6px; background: #fff; }
+  .preview figcaption { font-size: 11.5px; color: var(--ink-2); margin-top: 5px; text-align: center; }
+  .result-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+  .result-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13.5px; border-top: 1px solid var(--hairline); padding-top: 8px; }
+  .result-list li:first-child { border-top: 0; padding-top: 0; }
+  .result-list .rl-name { font-weight: 700; color: var(--navy); overflow-wrap: anywhere; }
+  .result-list .rl-size { color: var(--ink-2); }
+  .calc-out { display: grid; gap: 0; margin-top: 14px; }
+  .calc-out > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hairline); font-size: 14px; }
+  .calc-out > div:last-child { border-bottom: 0; }
+  .calc-out dt { color: var(--ink-2); }
+  .calc-out dd { margin: 0; font-weight: 800; color: var(--navy); text-align: right; }
+  .calc-out .big dd { font-size: 19px; color: var(--teal); }
+  .foot-note { font-size: 12.5px; color: var(--ink-2); margin-top: 14px; }
+  .site-foot { border-top: 1px solid var(--hairline); margin-top: 30px; padding: 22px 0 34px; background: #fff; }
+  .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--ink-2); }
+  .site-foot a { font-weight: 700; }
+  @media (max-width: 780px) {
+    .site-nav { display: none; }
+    .site-nav.is-open { display: block; }
+    .nav-toggle { display: inline-flex; }
+    .site-nav ul { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">सीधे मुख्य सामग्री पर जाएँ</a>
+
+<div class="topstrip"><div class="wrap">
+  <span class="ts-item ts-brand">नैनी, प्रयागराज (इलाहाबाद), उत्तर प्रदेश</span>
+  <span class="ts-item">सोम–शनि: 9:30–2:00 · 4:30–8:00</span>
+  <span class="ts-item">रविवार बंद</span>
+  <a class="ts-item ts-phone" href="tel:+919235939809">92359 39809</a>
+</div></div>
+
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/">
+    <img src="../assets/logo.jpg" alt="Prayagi Store and Services का लोगो" width="46" height="46">
+    <span><span class="brand-name">Prayagi Store &amp; Services</span><span class="brand-sub">CSC जन सेवा केंद्र, नैनी, प्रयागराज</span></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">मेन्यू</button>
+  <nav class="site-nav" id="site-nav" aria-label="मुख्य मेन्यू"><ul>
+    <li><a href="/#main">होम</a></li>
+    <li><a href="/#services">सेवाएँ</a></li>
+    <li><a href="/#booking">अपॉइंटमेंट</a></li>
+    <li><a href="/#updates">अपडेट</a></li>
+    <li><a href="/#contact">संपर्क</a></li>
+    <li><a href="/pocketfm/">कहानियाँ</a></li>
+    <li class="nav-more"><details><summary>अधिक</summary><ul>
+      <li><a href="/tools/" aria-current="page">टूल्स</a></li>
+      <li><a href="/#about">हमारे बारे में</a></li>
+      <li><a href="/#forms">फ़ॉर्म</a></li>
+      <li><a href="/#gallery">गैलरी</a></li>
+      <li><a href="/#faq">सवाल</a></li>
+      <li><a href="/app/">ऐप / App</a></li>
+      <li><a href="/staff/">स्टाफ लॉगिन</a></li>
+    </ul></details></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+<section class="wrap section tools-hero">
+  <div class="section-head">
+    <span class="eyebrow">CSC काम के फ्री टूल्स</span>
+    <h1>फ़ोटो, सिग्नेचर और PDF के टूल्स</h1>
+    <p class="lead">फ़ॉर्म भरने से पहले फ़ोटो और सिग्नेचर सही साइज़ और KB में बनाइए, JPG से PDF बनाइए, PDF जोड़िए या अलग कीजिए, और रोज़ के हिसाब भी कीजिए।</p>
+  </div>
+  <div class="privacy-note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+    <span>आपकी फ़ाइल कहीं अपलोड नहीं होती। हर टूल सीधे आपके फ़ोन या कंप्यूटर के ब्राउज़र में चलता है, इंटरनेट पर कुछ नहीं भेजा जाता।</span>
+  </div>
+</section>
+
+<section class="wrap section" style="padding-top:6px">
+  <div class="tool-grid" id="tool-grid">
+    <a class="tool-card" href="#photo-resize"><span class="tc-ic">🖼️</span><span><strong>फ़ोटो रीसाइज़ (KB सहित)</strong><span>सही पिक्सल और 10/20/50/100 KB में</span></span></a>
+    <a class="tool-card" href="#sign-resize"><span class="tc-ic">✍️</span><span><strong>सिग्नेचर / अंगूठा</strong><span>साइन और अंगूठे का निशान सही साइज़ में</span></span></a>
+    <a class="tool-card" href="#photo-sign"><span class="tc-ic">🧩</span><span><strong>फ़ोटो + सिग्नेचर जोड़ें</strong><span>एक ही फ़ाइल में, बॉर्डर के साथ</span></span></a>
+    <a class="tool-card" href="#img-pdf"><span class="tc-ic">📄</span><span><strong>JPG / PNG से PDF</strong><span>कई फ़ोटो को एक PDF में</span></span></a>
+    <a class="tool-card" href="#pdf-merge"><span class="tc-ic">📚</span><span><strong>PDF जोड़ें (मर्ज)</strong><span>कई PDF को एक बनाइए</span></span></a>
+    <a class="tool-card" href="#pdf-split"><span class="tc-ic">✂️</span><span><strong>PDF अलग करें (स्प्लिट)</strong><span>पेज नंबर के हिसाब से अलग फ़ाइलें</span></span></a>
+    <a class="tool-card" href="#qr"><span class="tc-ic">🔳</span><span><strong>QR कोड</strong><span>लिंक, UPI या नंबर का QR</span></span></a>
+    <a class="tool-card" href="#age"><span class="tc-ic">🎂</span><span><strong>उम्र और तारीख</strong><span>जन्मतिथि से पक्की उम्र, दो तारीखों का अंतर</span></span></a>
+    <a class="tool-card" href="#gst"><span class="tc-ic">🧾</span><span><strong>GST कैलकुलेटर</strong><span>GST जोड़िए या निकालिए</span></span></a>
+    <a class="tool-card" href="#marks"><span class="tc-ic">📊</span><span><strong>प्रतिशत और मार्क्स</strong><span>नंबर से प्रतिशत, CGPA से प्रतिशत</span></span></a>
+    <a class="tool-card" href="#emi"><span class="tc-ic">🏦</span><span><strong>EMI कैलकुलेटर</strong><span>लोन की मासिक किस्त और ब्याज</span></span></a>
+  </div>
+</section>
+
+<section class="wrap section" id="tool-zone" style="padding-top:0">
+
+  <!-- 1. photo resize -->
+  <article class="tool" id="photo-resize" data-tool>
+    <div class="tool-head"><h2>🖼️ फ़ोटो रीसाइज़ (KB सहित)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="pr-file">फ़ोटो चुनें <span class="hint">(JPG, PNG, HEIC जो ब्राउज़र खोल सके)</span></label><input type="file" id="pr-file" accept="image/*"></div>
+      <div class="presets" id="pr-presets">
+        <button class="chip" type="button" data-w="132" data-h="170" data-kb="50">PAN फ़ोटो 132×170 · 50KB</button>
+        <button class="chip" type="button" data-w="200" data-h="230" data-kb="20">200×230 · 20KB</button>
+        <button class="chip" type="button" data-w="413" data-h="531" data-kb="100">पासपोर्ट 413×531 · 100KB</button>
+        <button class="chip" type="button" data-w="320" data-h="240" data-kb="20">फॉर्म फ़ोटो 320×240 · 20KB</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="pr-w">चौड़ाई (px)</label><input type="number" id="pr-w" min="1" max="6000" value="132"></div>
+        <div class="field"><label for="pr-h">ऊँचाई (px)</label><input type="number" id="pr-h" min="1" max="6000" value="170"></div>
+        <div class="field"><label for="pr-kb">अधिकतम साइज़ (KB)</label><input type="number" id="pr-kb" min="5" max="5000" value="50"></div>
+        <div class="field"><label for="pr-fit">फ़ोटो कैसे बैठे</label>
+          <select id="pr-fit"><option value="cover">पूरा भरे (किनारा कटे)</option><option value="contain">पूरा दिखे (सफ़ेद जगह)</option></select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="pr-go">रीसाइज़ करें</button><span class="status" id="pr-status"></span></div>
+      <div class="preview" id="pr-preview"></div>
+      <ul class="result-list" id="pr-results"></ul>
+      <p class="foot-note">फ़ाइल JPG में बनती है। अगर तय KB में फ़ोटो नहीं बैठती तो टूल थोड़ा और छोटा करके उसी KB के अंदर लाता है।</p>
+    </div>
+  </article>
+
+  <!-- 2. signature resize -->
+  <article class="tool" id="sign-resize" data-tool>
+    <div class="tool-head"><h2>✍️ सिग्नेचर / अंगूठा रीसाइज़र</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="sr-file">साइन या अंगूठे की फ़ोटो चुनें</label><input type="file" id="sr-file" accept="image/*"></div>
+      <div class="presets" id="sr-presets">
+        <button class="chip" type="button" data-w="140" data-h="60" data-kb="20">PAN साइन 140×60 · 20KB</button>
+        <button class="chip" type="button" data-w="160" data-h="70" data-kb="20">160×70 · 20KB</button>
+        <button class="chip" type="button" data-w="110" data-h="50" data-kb="10">110×50 · 10KB</button>
+        <button class="chip" type="button" data-w="240" data-h="120" data-kb="30">अंगूठा 240×120 · 30KB</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="sr-w">चौड़ाई (px)</label><input type="number" id="sr-w" min="1" max="6000" value="140"></div>
+        <div class="field"><label for="sr-h">ऊँचाई (px)</label><input type="number" id="sr-h" min="1" max="6000" value="60"></div>
+        <div class="field"><label for="sr-kb">अधिकतम साइज़ (KB)</label><input type="number" id="sr-kb" min="3" max="2000" value="20"></div>
+        <div class="field"><label for="sr-trim">सफ़ेद किनारा</label>
+          <select id="sr-trim"><option value="1">काट दें (साइन बड़ा दिखे)</option><option value="0">जैसा है वैसा रखें</option></select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="sr-go">साइज़ करें</button><span class="status" id="sr-status"></span></div>
+      <div class="preview" id="sr-preview"></div>
+      <ul class="result-list" id="sr-results"></ul>
+      <p class="foot-note">साइन की फ़ोटो सफ़ेद कागज़ पर ही लें। "सफ़ेद किनारा काटें" चुनने पर टूल खुद पहचान कर खाली जगह हटा देता है।</p>
+    </div>
+  </article>
+
+  <!-- 3. photo + signature joiner -->
+  <article class="tool" id="photo-sign" data-tool>
+    <div class="tool-head"><h2>🧩 फ़ोटो + सिग्नेचर जोड़ें</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="ps-photo">फ़ोटो चुनें</label><input type="file" id="ps-photo" accept="image/*"></div>
+        <div class="field"><label for="ps-sign">सिग्नेचर चुनें</label><input type="file" id="ps-sign" accept="image/*"></div>
+      </div>
+      <div class="presets" id="ps-presets">
+        <button class="chip" type="button" data-w="200" data-h="280" data-kb="50">200×280 · 50KB</button>
+        <button class="chip" type="button" data-w="240" data-h="320" data-kb="100">240×320 · 100KB</button>
+        <button class="chip" type="button" data-w="300" data-h="400" data-kb="200">300×400 · 200KB</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="ps-w">कुल चौड़ाई (px)</label><input type="number" id="ps-w" min="40" max="4000" value="200"></div>
+        <div class="field"><label for="ps-h">कुल ऊँचाई (px)</label><input type="number" id="ps-h" min="40" max="4000" value="280"></div>
+        <div class="field"><label for="ps-kb">अधिकतम साइज़ (KB)</label><input type="number" id="ps-kb" min="5" max="2000" value="50"></div>
+        <div class="field"><label for="ps-border">बॉर्डर</label>
+          <select id="ps-border"><option value="1">हाँ</option><option value="0">नहीं</option></select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ps-go">जोड़ें</button><span class="status" id="ps-status"></span></div>
+      <div class="preview" id="ps-preview"></div>
+      <ul class="result-list" id="ps-results"></ul>
+      <p class="foot-note">ऊपर फ़ोटो और नीचे सिग्नेचर आता है, दोनों के बीच बॉर्डर की लाइन रहती है।</p>
+    </div>
+  </article>
+
+  <!-- 4. image to pdf -->
+  <article class="tool" id="img-pdf" data-tool>
+    <div class="tool-head"><h2>📄 JPG / PNG से PDF</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="ip-files">फ़ोटो चुनें <span class="hint">(एक से ज़्यादा चुन सकते हैं; जिस क्रम में चुनेंगे उसी क्रम में पेज बनेंगे)</span></label><input type="file" id="ip-files" accept="image/*" multiple></div>
+      <div class="grid-2">
+        <div class="field"><label for="ip-size">पेज साइज़</label>
+          <select id="ip-size"><option value="a4">A4</option><option value="a5">A5</option><option value="full">फ़ोटो जितना पेज</option></select>
+        </div>
+        <div class="field"><label for="ip-margin">हाशिया (mm)</label><input type="number" id="ip-margin" min="0" max="30" value="8"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ip-go">PDF बनाएँ</button><span class="status" id="ip-status"></span></div>
+      <ul class="result-list" id="ip-results"></ul>
+    </div>
+  </article>
+
+  <!-- 5. pdf merge -->
+  <article class="tool" id="pdf-merge" data-tool>
+    <div class="tool-head"><h2>📚 PDF जोड़ें (मर्ज)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="pm-files">PDF चुनें <span class="hint">(जिस क्रम में चुनेंगे उसी क्रम में जुड़ेंगी)</span></label><input type="file" id="pm-files" accept="application/pdf" multiple></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="pm-go">जोड़ें</button><span class="status" id="pm-status"></span></div>
+      <ul class="result-list" id="pm-results"></ul>
+    </div>
+  </article>
+
+  <!-- 6. pdf split -->
+  <article class="tool" id="pdf-split" data-tool>
+    <div class="tool-head"><h2>✂️ PDF अलग करें (स्प्लिट)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="pf-file">PDF चुनें</label><input type="file" id="pf-file" accept="application/pdf"></div>
+      <div class="field"><label for="pf-range">पेज <span class="hint">जैसे 1-3, 5, 8-10 (खाली छोड़ें तो हर पेज अलग फ़ाइल बनेगी)</span></label><input type="text" id="pf-range" placeholder="1-3, 5"></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="pf-go">अलग करें</button><span class="status" id="pf-status"></span></div>
+      <ul class="result-list" id="pf-results"></ul>
+    </div>
+  </article>
+
+  <!-- 7. qr -->
+  <article class="tool" id="qr" data-tool>
+    <div class="tool-head"><h2>🔳 QR कोड बनाइए</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="qr-type">किस चीज़ का QR</label>
+        <select id="qr-type"><option value="text">कोई भी टेक्स्ट / लिंक</option><option value="upi">UPI भुगतान</option><option value="tel">फ़ोन नंबर</option></select>
+      </div>
+      <div id="qr-plain">
+        <div class="field"><label for="qr-text">टेक्स्ट या लिंक</label><textarea id="qr-text" placeholder="https://prayagi-store-and-services.github.io/"></textarea></div>
+      </div>
+      <div id="qr-upi" hidden>
+        <div class="grid-2">
+          <div class="field"><label for="qr-vpa">UPI ID</label><input type="text" id="qr-vpa" placeholder="naam@upi"></div>
+          <div class="field"><label for="qr-name">नाम</label><input type="text" id="qr-name" placeholder="Prayagi Store &amp; Services"></div>
+          <div class="field"><label for="qr-amount">रकम (₹, खाली छोड़ें तो कोई भी रकम)</label><input type="number" id="qr-amount" min="1" step="1" placeholder=""></div>
+        </div>
+      </div>
+      <div id="qr-tel" hidden>
+        <div class="field"><label for="qr-phone">फ़ोन नंबर</label><input type="text" id="qr-phone" placeholder="9235939809"></div>
+      </div>
+      <div class="field"><label for="qr-size">साइज़ (px)</label><input type="number" id="qr-size" min="100" max="1200" value="400"></div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="qr-go">QR बनाएँ</button><span class="status" id="qr-status"></span></div>
+      <div class="preview" id="qr-preview"></div>
+      <ul class="result-list" id="qr-results"></ul>
+    </div>
+  </article>
+
+  <!-- 8. age -->
+  <article class="tool" id="age" data-tool>
+    <div class="tool-head"><h2>🎂 उम्र और तारीख का हिसाब</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="ag-dob">जन्म तिथि</label><input type="date" id="ag-dob"></div>
+        <div class="field"><label for="ag-on">किस तारीख को उम्र चाहिए</label><input type="date" id="ag-on"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ag-go">उम्र निकालें</button><span class="status" id="ag-status"></span></div>
+      <dl class="calc-out" id="ag-out"></dl>
+      <hr style="border:0;border-top:1px solid var(--hairline);margin:20px 0">
+      <h3>दो तारीखों के बीच</h3>
+      <div class="grid-2">
+        <div class="field"><label for="dt-from">पहली तारीख</label><input type="date" id="dt-from"></div>
+        <div class="field"><label for="dt-to">दूसरी तारीख</label><input type="date" id="dt-to"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-ghost" type="button" id="dt-go">अंतर देखें</button><span class="status" id="dt-status"></span></div>
+      <dl class="calc-out" id="dt-out"></dl>
+    </div>
+  </article>
+
+  <!-- 9. gst -->
+  <article class="tool" id="gst" data-tool>
+    <div class="tool-head"><h2>🧾 GST कैलकुलेटर</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="gs-amount">रकम (₹)</label><input type="number" id="gs-amount" min="0" step="0.01" placeholder="1000"></div>
+        <div class="field"><label for="gs-rate">GST दर</label>
+          <select id="gs-rate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select>
+        </div>
+        <div class="field"><label for="gs-mode">रकम किस तरह की है</label>
+          <select id="gs-mode"><option value="add">GST के बिना (GST जोड़ना है)</option><option value="remove">GST के साथ (GST निकालना है)</option></select>
+        </div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="gs-go">हिसाब लगाएँ</button><span class="status" id="gs-status"></span></div>
+      <dl class="calc-out" id="gs-out"></dl>
+    </div>
+  </article>
+
+  <!-- 10. marks -->
+  <article class="tool" id="marks" data-tool>
+    <div class="tool-head"><h2>📊 प्रतिशत और मार्क्स</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <h3>नंबर से प्रतिशत</h3>
+      <div class="grid-2">
+        <div class="field"><label for="mk-obt">मिले नंबर</label><input type="number" id="mk-obt" min="0" step="0.01" placeholder="450"></div>
+        <div class="field"><label for="mk-total">कुल नंबर</label><input type="number" id="mk-total" min="1" step="0.01" placeholder="600"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="mk-go">प्रतिशत निकालें</button><span class="status" id="mk-status"></span></div>
+      <dl class="calc-out" id="mk-out"></dl>
+      <hr style="border:0;border-top:1px solid var(--hairline);margin:20px 0">
+      <h3>CGPA / SGPA से प्रतिशत</h3>
+      <div class="grid-2">
+        <div class="field"><label for="cg-value">CGPA</label><input type="number" id="cg-value" min="0" max="10" step="0.01" placeholder="8.4"></div>
+        <div class="field"><label for="cg-scale">पैमाना</label><select id="cg-scale"><option value="10">10 में</option><option value="4">4 में</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-ghost" type="button" id="cg-go">प्रतिशत देखें</button><span class="status" id="cg-status"></span></div>
+      <dl class="calc-out" id="cg-out"></dl>
+      <p class="foot-note">10 में CGPA पर सबसे आम फ़ॉर्मूला: प्रतिशत = CGPA × 9.5 (CBSE का तरीका)। 4 में पैमाने पर CGPA ÷ 4 × 100।</p>
+    </div>
+  </article>
+
+  <!-- 11. emi -->
+  <article class="tool" id="emi" data-tool>
+    <div class="tool-head"><h2>🏦 EMI कैलकुलेटर</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="em-p">लोन रकम (₹)</label><input type="number" id="em-p" min="1" step="1" placeholder="200000"></div>
+        <div class="field"><label for="em-r">सालाना ब्याज दर (%)</label><input type="number" id="em-r" min="0" step="0.01" placeholder="11"></div>
+        <div class="field"><label for="em-n">समय (साल)</label><input type="number" id="em-n" min="0.5" step="0.5" placeholder="5"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="em-go">EMI निकालें</button><span class="status" id="em-status"></span></div>
+      <dl class="calc-out" id="em-out"></dl>
+    </div>
+  </article>
+
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© <span id="yr">2026</span> Prayagi Store &amp; Services, नैनी, प्रयागराज</span>
+  <a href="/">मुख्य वेबसाइट</a>
+  <a href="/privacy.html">प्राइवेसी</a>
+  <a href="tel:+919235939809">92359 39809</a>
+</div></footer>
+
+<script src="lib/pdf-lib.min.js" defer></script>
+<script src="lib/qrcode.min.js" defer></script>
+<script src="tools.js" defer></script>
+</body>
+</html>
