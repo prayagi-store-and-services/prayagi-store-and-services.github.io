@@ -98,6 +98,66 @@
     })();
   }
 
+  /* min-max KB range me laao. Jo bana wahi sach batata hai. */
+  function compressToRange(canvas, minKB, maxKB) {
+    var minB = minKB > 0 ? Math.round(minKB * 1024) : 0;
+    var maxB = maxKB > 0 ? Math.round(maxKB * 1024) : 0;
+
+    function bestAt(c, cap) {
+      return (async function () {
+        if (!cap) {
+          var b0 = await toJpegBlob(c, 0.95);
+          return b0 ? { blob: b0 } : null;
+        }
+        var lo = 0.3, hi = 1.0, best = null;
+        for (var i = 0; i < 8; i++) {
+          var q = (lo + hi) / 2;
+          var blob = await toJpegBlob(c, q);
+          if (!blob) break;
+          if (blob.size <= cap) { best = { blob: blob }; lo = q; } else { hi = q; }
+        }
+        return best;
+      })();
+    }
+
+    return (async function () {
+      var cur = canvas;
+      var res = await bestAt(cur, maxB);
+      var note = '';
+      if (!res) {
+        for (var k = 0; k < 12; k++) {
+          var nc = whiteCanvas(cur.width * 0.88, cur.height * 0.88);
+          nc.getContext('2d').drawImage(cur, 0, 0, nc.width, nc.height);
+          cur = nc;
+          res = await bestAt(cur, maxB);
+          if (res) break;
+        }
+      }
+      if (!res) {
+        return { blob: await toJpegBlob(cur, 0.3), canvas: cur, note: 'अधिकतम साइज़ के अंदर नहीं आ पाई' };
+      }
+      if (minB && res.blob.size < minB) {
+        for (var s = 0; s < 8; s++) {
+          var nw = Math.round(cur.width * 1.18), nh = Math.round(cur.height * 1.18);
+          if (nw > 4000 || nh > 4000) break;
+          var big = whiteCanvas(nw, nh);
+          var bx = big.getContext('2d');
+          bx.imageSmoothingQuality = 'high';
+          bx.drawImage(cur, 0, 0, nw, nh);
+          cur = big;
+          var r2 = await bestAt(cur, maxB);
+          if (!r2) break;
+          res = r2;
+          if (res.blob.size >= minB) {
+            note = 'न्यूनतम साइज़ पाने के लिए फ़ोटो थोड़ी बड़ी की गई (' + cur.width + '×' + cur.height + ' px)';
+            break;
+          }
+        }
+      }
+      return { blob: res.blob, canvas: cur, note: note };
+    })();
+  }
+
   function trimWhite(canvas, pad) {
     var ctx = canvas.getContext('2d');
     var w = canvas.width, h = canvas.height;
@@ -217,6 +277,7 @@
       if (chip.dataset.w) $(map.w).value = chip.dataset.w;
       if (chip.dataset.h) $(map.h).value = chip.dataset.h;
       if (chip.dataset.kb) $(map.kb).value = chip.dataset.kb;
+      if (map.min) $(map.min).value = chip.dataset.min || '';
       setStatus($(map.status), 'साइज़ सेट हो गया — अब "' + map.verb + '" दबाएँ', '');
     });
   }
@@ -228,7 +289,7 @@
   function initPhotoResize() {
     var go = $('#pr-go');
     if (!go) return;
-    wirePresets('#pr-presets', { w: '#pr-w', h: '#pr-h', kb: '#pr-kb', status: '#pr-status', verb: 'रीसाइज़ करें' });
+    wirePresets('#pr-presets', { w: '#pr-w', h: '#pr-h', kb: '#pr-kb', min: '#pr-min', status: '#pr-status', verb: 'रीसाइज़ करें' });
 
     go.addEventListener('click', async function () {
       var file = ($('#pr-file').files || [])[0];
@@ -237,6 +298,7 @@
       var w = Math.round(num('#pr-w', 132));
       var h = Math.round(num('#pr-h', 170));
       var kb = num('#pr-kb', 50);
+      var minKb = num('#pr-min', 0);
       var fit = $('#pr-fit').value;
       setStatus(st, 'बन रही है…');
       clear($('#pr-preview')); clear($('#pr-results'));
@@ -244,12 +306,17 @@
         var img = await loadImage(file);
         var canvas = whiteCanvas(w, h);
         drawFit(canvas.getContext('2d'), img, 0, 0, w, h, fit);
-        var out = await compressToTarget(canvas, kb * 1024);
+        var out = await compressToRange(canvas, minKb, kb);
         var name = baseName(file.name) + '-' + out.canvas.width + 'x' + out.canvas.height + '.jpg';
+        var below = minKb > 0 && out.blob.size < minKb * 1024;
         addPreview($('#pr-preview'), out.canvas.toDataURL('image/jpeg', 0.9),
           out.canvas.width + ' × ' + out.canvas.height + ' px · ' + fmtBytes(out.blob.size));
-        addResult($('#pr-results'), out.blob, name);
-        setStatus(st, 'तैयार — ' + out.canvas.width + '×' + out.canvas.height + ', ' + fmtBytes(out.blob.size), 'ok');
+        addResult($('#pr-results'), out.blob, name, below ? 'न्यूनतम से कम' : '');
+        if (below) {
+          setStatus(st, 'इस फ़ोटो से ' + minKb + '-' + kb + ' KB की रेंज नहीं बन पाई — सिर्फ़ ' + fmtBytes(out.blob.size) + ' बना, वही दिया है', 'err');
+        } else {
+          setStatus(st, 'तैयार — ' + out.canvas.width + '×' + out.canvas.height + ', ' + fmtBytes(out.blob.size) + (out.note ? ' · ' + out.note : ''), 'ok');
+        }
       } catch (err) {
         setStatus(st, err.message || 'कुछ गड़बड़ हुई', 'err');
       }
@@ -263,7 +330,7 @@
   function initSignResize() {
     var go = $('#sr-go');
     if (!go) return;
-    wirePresets('#sr-presets', { w: '#sr-w', h: '#sr-h', kb: '#sr-kb', status: '#sr-status', verb: 'साइज़ करें' });
+    wirePresets('#sr-presets', { w: '#sr-w', h: '#sr-h', kb: '#sr-kb', min: '#sr-min', status: '#sr-status', verb: 'साइज़ करें' });
 
     go.addEventListener('click', async function () {
       var file = ($('#sr-file').files || [])[0];
@@ -272,6 +339,7 @@
       var w = Math.round(num('#sr-w', 140));
       var h = Math.round(num('#sr-h', 60));
       var kb = num('#sr-kb', 20);
+      var minKb = num('#sr-min', 0);
       var trim = $('#sr-trim').value === '1';
       setStatus(st, 'बन रही है…');
       clear($('#sr-preview')); clear($('#sr-results'));
@@ -282,12 +350,17 @@
         if (trim) src = trimWhite(src, 4);
         var canvas = whiteCanvas(w, h);
         drawFit(canvas.getContext('2d'), src, 0, 0, w, h, 'contain');
-        var out = await compressToTarget(canvas, kb * 1024);
+        var out = await compressToRange(canvas, minKb, kb);
         var name = baseName(file.name) + '-sign-' + out.canvas.width + 'x' + out.canvas.height + '.jpg';
+        var below = minKb > 0 && out.blob.size < minKb * 1024;
         addPreview($('#sr-preview'), out.canvas.toDataURL('image/jpeg', 0.9),
           out.canvas.width + ' × ' + out.canvas.height + ' px · ' + fmtBytes(out.blob.size));
-        addResult($('#sr-results'), out.blob, name);
-        setStatus(st, 'तैयार — ' + out.canvas.width + '×' + out.canvas.height + ', ' + fmtBytes(out.blob.size), 'ok');
+        addResult($('#sr-results'), out.blob, name, below ? 'न्यूनतम से कम' : '');
+        if (below) {
+          setStatus(st, 'इस साइन से ' + minKb + '-' + kb + ' KB की रेंज नहीं बन पाई — सिर्फ़ ' + fmtBytes(out.blob.size) + ' बना, वही दिया है', 'err');
+        } else {
+          setStatus(st, 'तैयार — ' + out.canvas.width + '×' + out.canvas.height + ', ' + fmtBytes(out.blob.size) + (out.note ? ' · ' + out.note : ''), 'ok');
+        }
       } catch (err) {
         setStatus(st, err.message || 'कुछ गड़बड़ हुई', 'err');
       }
@@ -301,7 +374,7 @@
   function initPhotoSign() {
     var go = $('#ps-go');
     if (!go) return;
-    wirePresets('#ps-presets', { w: '#ps-w', h: '#ps-h', kb: '#ps-kb', status: '#ps-status', verb: 'जोड़ें' });
+    wirePresets('#ps-presets', { w: '#ps-w', h: '#ps-h', kb: '#ps-kb', min: '#ps-min', status: '#ps-status', verb: 'जोड़ें' });
 
     go.addEventListener('click', async function () {
       var pf = ($('#ps-photo').files || [])[0];
@@ -311,6 +384,7 @@
       var W = Math.round(num('#ps-w', 200));
       var H = Math.round(num('#ps-h', 280));
       var kb = num('#ps-kb', 50);
+      var minKb = num('#ps-min', 0);
       var border = $('#ps-border').value === '1';
       setStatus(st, 'जोड़ रहे हैं…');
       clear($('#ps-preview')); clear($('#ps-results'));
@@ -334,12 +408,17 @@
           ctx.strokeRect(pad, photoH, W - pad * 2, H - photoH - pad);
         }
         drawFit(ctx, sign, pad + 2, photoH + pad, W - pad * 2 - 4, signH - pad * 2, 'contain');
-        var out = await compressToTarget(canvas, kb * 1024);
+        var out = await compressToRange(canvas, minKb, kb);
         var name = baseName(pf.name) + '-photo-sign.jpg';
+        var below = minKb > 0 && out.blob.size < minKb * 1024;
         addPreview($('#ps-preview'), out.canvas.toDataURL('image/jpeg', 0.9),
           out.canvas.width + ' × ' + out.canvas.height + ' px · ' + fmtBytes(out.blob.size));
-        addResult($('#ps-results'), out.blob, name);
-        setStatus(st, 'तैयार — ' + fmtBytes(out.blob.size), 'ok');
+        addResult($('#ps-results'), out.blob, name, below ? 'न्यूनतम से कम' : '');
+        if (below) {
+          setStatus(st, 'इस फ़ोटो से ' + minKb + '-' + kb + ' KB की रेंज नहीं बन पाई — सिर्फ़ ' + fmtBytes(out.blob.size) + ' बना, वही दिया है', 'err');
+        } else {
+          setStatus(st, 'तैयार — ' + fmtBytes(out.blob.size) + (out.note ? ' · ' + out.note : ''), 'ok');
+        }
       } catch (err) {
         setStatus(st, err.message || 'कुछ गड़बड़ हुई', 'err');
       }
@@ -352,52 +431,100 @@
 
   var PAGE_SIZES = { a4: [595.28, 841.89], a5: [419.53, 595.28] };
 
-  async function imagesToPdf(files, sizeKey, marginMm, statusEl) {
+  async function imagesToPdf(files, sizeKey, marginMm, minKB, maxKB, statusEl) {
     if (!window.PDFLib) throw new Error('PDF लाइब्रेरी नहीं खुली — पेज एक बार रीलोड करें');
     var PDFDocument = window.PDFLib.PDFDocument;
-    var pdf = await PDFDocument.create();
     var margin = (marginMm || 0) * 72 / 25.4;
+    var imgs = [];
     for (var i = 0; i < files.length; i++) {
-      if (statusEl) setStatus(statusEl, 'पेज ' + (i + 1) + ' / ' + files.length + ' बन रहा है…');
-      var img = await loadImage(files[i]);
-      var iw = img.naturalWidth || img.width;
-      var ih = img.naturalHeight || img.height;
-      var canvas = whiteCanvas(iw, ih);
-      canvas.getContext('2d').drawImage(img, 0, 0, iw, ih);
-      var blob = await toJpegBlob(canvas, 0.92);
-      if (!blob) throw new Error('फ़ोटो पढ़ी नहीं जा सकी: ' + files[i].name);
-      var bytes = new Uint8Array(await blob.arrayBuffer());
-      var embedded = await pdf.embedJpg(bytes);
-      var pw, ph;
-      if (sizeKey === 'full') {
-        pw = iw; ph = ih;
-      } else {
-        var size = PAGE_SIZES[sizeKey] || PAGE_SIZES.a4;
-        pw = size[0]; ph = size[1];
-      }
-      var page = pdf.addPage([pw, ph]);
-      var availW = pw - margin * 2;
-      var availH = ph - margin * 2;
-      var scale = Math.min(availW / iw, availH / ih);
-      var dw = iw * scale, dh = ih * scale;
-      page.drawImage(embedded, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+      if (statusEl) setStatus(statusEl, 'फ़ाइल ' + (i + 1) + ' / ' + files.length + ' पढ़ी जा रही है…');
+      imgs.push(await loadImage(files[i]));
     }
-    return pdf.save();
+
+    async function build(quality, scale) {
+      var pdf = await PDFDocument.create();
+      for (var j = 0; j < imgs.length; j++) {
+        var img = imgs[j];
+        var iw = img.naturalWidth || img.width;
+        var ih = img.naturalHeight || img.height;
+        var cw = Math.max(1, Math.round(iw * scale));
+        var ch = Math.max(1, Math.round(ih * scale));
+        var canvas = whiteCanvas(cw, ch);
+        canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        var blob = await toJpegBlob(canvas, quality);
+        if (!blob) throw new Error('फ़ोटो पढ़ी नहीं जा सकी: ' + files[j].name);
+        var emb = await pdf.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+        var pw, ph;
+        if (sizeKey === 'full') { pw = cw; ph = ch; }
+        else {
+          var size = PAGE_SIZES[sizeKey] || PAGE_SIZES.a4;
+          pw = size[0]; ph = size[1];
+        }
+        var page = pdf.addPage([pw, ph]);
+        var availW = pw - margin * 2;
+        var availH = ph - margin * 2;
+        var k = Math.min(availW / cw, availH / ch);
+        var dw = cw * k, dh = ch * k;
+        page.drawImage(emb, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+      }
+      return pdf.save();
+    }
+
+    /* (scale, quality) — pehle quality ghatata hai, phir naap badhata hai */
+    var tries = [
+      [1, 0.95], [1, 0.9], [1, 0.85], [1, 0.75], [1, 0.65], [1, 0.55], [1, 0.45],
+      [1.6, 0.95], [1.6, 0.85], [1.6, 0.75],
+      [2.2, 0.9], [2.2, 0.8], [3, 0.9], [3, 0.8]
+    ];
+    var bestUnderMax = null, largest = null, lastBytes = null;
+    for (var t = 0; t < tries.length; t++) {
+      if (statusEl) setStatus(statusEl, 'PDF बन रही है… (कोशिश ' + (t + 1) + ')');
+      var bytes = await build(tries[t][1], tries[t][0]);
+      lastBytes = bytes;
+      var kb = bytes.length / 1024;
+      if (!largest || kb > largest.length / 1024) largest = bytes;
+      if (maxKB > 0 && kb > maxKB) continue;
+      bestUnderMax = bytes;
+      if (minKB > 0 && kb < minKB) continue;
+      return { bytes: bytes, note: '', kb: kb };
+    }
+    var pick = bestUnderMax || largest || lastBytes;
+    var pickKb = pick.length / 1024;
+    var note = '';
+    if (minKB > 0 && pickKb < minKB) note = 'न्यूनतम ' + minKB + ' KB तक नहीं पहुँच पाई';
+    if (maxKB > 0 && pickKb > maxKB) note = 'अधिकतम ' + maxKB + ' KB से नीचे नहीं आ पाई';
+    return { bytes: pick, note: note, kb: pickKb };
   }
 
   function initImgPdf() {
     var go = $('#ip-go');
     if (!go) return;
+    var presets = $('#ip-presets');
+    if (presets) {
+      presets.addEventListener('click', function (ev) {
+        var chip = ev.target.closest('.chip');
+        if (!chip) return;
+        $('#ip-min').value = chip.dataset.min || '';
+        $('#ip-max').value = chip.dataset.max || '';
+        setStatus($('#ip-status'), 'सीमा सेट हो गई — अब "PDF बनाएँ" दबाएँ', '');
+      });
+    }
     go.addEventListener('click', async function () {
       var files = Array.prototype.slice.call($('#ip-files').files || []);
       var st = $('#ip-status');
       if (!files.length) { setStatus(st, 'पहले फ़ोटो चुनें', 'err'); return; }
       clear($('#ip-results'));
       try {
-        var bytes = await imagesToPdf(files, $('#ip-size').value, num('#ip-margin', 8), st);
-        var blob = new Blob([bytes], { type: 'application/pdf' });
+        var minKb = num('#ip-min', 0);
+        var maxKb = num('#ip-max', 0);
+        var out = await imagesToPdf(files, $('#ip-size').value, num('#ip-margin', 8), minKb, maxKb, st);
+        var blob = new Blob([out.bytes], { type: 'application/pdf' });
         addResult($('#ip-results'), blob, 'photos-' + files.length + '-pages.pdf', files.length + ' पेज');
-        setStatus(st, 'PDF तैयार — ' + fmtBytes(blob.size), 'ok');
+        if (out.note) {
+          setStatus(st, out.note + ' — जो बना वही दिया (' + fmtBytes(blob.size) + ')', 'err');
+        } else {
+          setStatus(st, 'PDF तैयार — ' + files.length + ' पेज, ' + fmtBytes(blob.size), 'ok');
+        }
       } catch (err) {
         setStatus(st, err.message || 'PDF नहीं बनी', 'err');
       }
