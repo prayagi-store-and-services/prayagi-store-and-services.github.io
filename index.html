@@ -394,10 +394,28 @@
 </div></section>
 <section class="section" id="age"><div class="wrap">
   <div class="section-head"><span class="eyebrow">फ्री टूल</span><h2>उम्र कैलकुलेटर / Age calculator</h2>
-    <p>जन्म तिथि से आज तक कितने साल, महीने और दिन हुए — यह अब हमारे टूल्स पेज पर है। वहाँ उम्र के साथ कुल महीने, जन्म का दिन, अगला जन्मदिन और दो तारीखों का अंतर भी निकलता है।</p></div>
+    <p>अपनी जन्म तिथि डालें — आज तक कितने साल, कितने महीने और कितने दिन हुए, वह दिख जाएगा। कुछ भी सेव नहीं होता और कोई जानकारी बाहर नहीं जाती।</p></div>
   <div class="card age-card">
-    <p style="margin:0 0 14px"><b>उम्र कैलकुलेटर टूल्स पेज पर खुलता है</b> — वहाँ जन्म तिथि डालें, तुरंत जवाब मिलेगा। कुछ भी सेव नहीं होता और कोई जानकारी बाहर नहीं जाती।</p>
-    <a class="file-button" href="/tools/#age" style="display:inline-block;text-decoration:none">उम्र कैलकुलेटर खोलें →</a>
+    <form id="age-form" novalidate>
+      <label for="age-dob">जन्म तिथि / Date of birth</label>
+      <div class="age-input-row">
+        <input id="age-dob" name="dob" type="text" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/yyyy" maxlength="10" required>
+        <button class="age-pick" id="age-pick" type="button" aria-label="कैलेंडर से तारीख चुनें / Pick from calendar"><svg class="ic" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg></button>
+      </div>
+      <p class="file-caption">तारीख <b>dd/mm/yyyy</b> में लिखें (जैसे 17/04/1995), या कैलेंडर आइकन से चुनें।</p>
+      <button class="file-button" type="submit">उम्र देखें</button>
+      <p class="age-err" id="age-err" role="alert" hidden></p>
+    </form>
+    <div class="age-out" id="age-out" aria-live="polite" hidden>
+      <p class="age-big" id="age-big"></p>
+      <div class="age-grid">
+        <div class="age-cell"><span class="age-n" id="age-years">0</span><span class="age-l">साल / Years</span></div>
+        <div class="age-cell"><span class="age-n" id="age-months">0</span><span class="age-l">महीने / Months</span></div>
+        <div class="age-cell"><span class="age-n" id="age-days">0</span><span class="age-l">दिन / Days</span></div>
+        <div class="age-cell"><span class="age-n" id="age-total">0</span><span class="age-l">कुल दिन / Total days</span></div>
+      </div>
+      <p class="file-caption">29 फरवरी को जन्मे हों तो non-leap साल में जन्मदिन 28 फरवरी माना जाता है। सरकारी फॉर्म की तारीख-सीमा के लिए विभाग का नियम देखें।</p>
+    </div>
   </div>
 </div></section>
 <section class="section" id="booking"><div class="wrap">
@@ -570,6 +588,7 @@
 <script src="assets/home.js" defer></script>
 <script src="board.js" defer></script>
 <script src="assets/status-search.js" defer></script>
+<script src="assets/age-calc.js" defer></script>
 <script src="assets/age-calendar.js" defer></script>
 <script src="calendar.js?v=3" defer></script>
 <script src="booking.js?v=3" defer></script>
