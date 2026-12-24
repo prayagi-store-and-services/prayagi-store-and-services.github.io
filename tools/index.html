@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>फ्री CSC टूल्स — फ़ोटो, सिग्नेचर, PDF, कैलकुलेटर | Prayagi Store &amp; Services</title>
-<meta name="description" content="फ़ोटो और सिग्नेचर रीसाइज़र (KB सहित), फ़ोटो-सिग्नेचर जॉइनर, JPG से PDF, PDF मर्ज और स्प्लिट, QR कोड, उम्र, GST, मार्क्स और EMI कैलकुलेटर। सब कुछ आपके ब्राउज़र में चलता है, कोई फ़ाइल कहीं अपलोड नहीं होती।">
+<meta name="description" content="फ़ोटो और सिग्नेचर रीसाइज़र (KB सहित), ID कार्ड और पासपोर्ट फोटो शीट, मुहर मेकर, JPG से PDF, PDF मर्ज और स्प्लिट, QR कोड, उम्र, GST, मार्क्स और EMI कैलकुलेटर। सब कुछ आपके ब्राउज़र में चलता है, कोई फ़ाइल कहीं अपलोड नहीं होती।">
 <link rel="canonical" href="https://prayagi-store-and-services.github.io/tools/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -84,6 +84,14 @@
   .site-foot { border-top: 1px solid var(--hairline); margin-top: 30px; padding: 22px 0 34px; background: #fff; }
   .site-foot .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; color: var(--ink-2); }
   .site-foot a { font-weight: 700; }
+  /* ---------- print ---------- */
+  #print-area { display: none; }
+  @media print {
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block !important; margin: 0; padding: 0; }
+    #print-area img { display: block; }
+  }
+  .sheet-note { font-size: 12.5px; color: #8a5200; background: #fff7e6; border: 1px solid #ffd699; border-radius: 10px; padding: 9px 12px; margin: 10px 0 0; }
   @media (max-width: 780px) {
     .site-nav { display: none; }
     .site-nav.is-open { display: block; }
@@ -132,7 +140,7 @@
   <div class="section-head">
     <span class="eyebrow">CSC काम के फ्री टूल्स</span>
     <h1>फ़ोटो, सिग्नेचर और PDF के टूल्स</h1>
-    <p class="lead">फ़ॉर्म भरने से पहले फ़ोटो और सिग्नेचर सही साइज़ और KB में बनाइए, JPG से PDF बनाइए, PDF जोड़िए या अलग कीजिए, और रोज़ के हिसाब भी कीजिए।</p>
+    <p class="lead">फ़ॉर्म भरने से पहले फ़ोटो और सिग्नेचर सही साइज़ और KB में बनाइए, ID कार्ड और पासपोर्ट फोटो की शीट प्रिंट कीजिए, JPG से PDF बनाइए, PDF जोड़िए या अलग कीजिए, और रोज़ के हिसाब भी कीजिए।</p>
   </div>
   <div class="privacy-note">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -153,6 +161,12 @@
     <a class="tool-card" href="#gst"><span class="tc-ic">🧾</span><span><strong>GST कैलकुलेटर</strong><span>GST जोड़िए या निकालिए</span></span></a>
     <a class="tool-card" href="#marks"><span class="tc-ic">📊</span><span><strong>प्रतिशत और मार्क्स</strong><span>नंबर से प्रतिशत, CGPA से प्रतिशत</span></span></a>
     <a class="tool-card" href="#emi"><span class="tc-ic">🏦</span><span><strong>EMI कैलकुलेटर</strong><span>लोन की मासिक किस्त और ब्याज</span></span></a>
+    <a class="tool-card" href="#id-card"><span class="tc-ic">🪪</span><span><strong>ID कार्ड प्रिंट</strong><span>आधार, PAN, PVC कार्ड सही नाप पर A4/4×6</span></span></a>
+    <a class="tool-card" href="#photo-sheet"><span class="tc-ic">📸</span><span><strong>पासपोर्ट फोटो शीट</strong><span>3.5×4.5 और बाकी नाप की शीट, कट मार्क के साथ</span></span></a>
+    <a class="tool-card" href="#photo-4x6"><span class="tc-ic">🖨️</span><span><strong>4×6 फोटो प्रिंट</strong><span>फोटो को ठीक 4×6 इंच में</span></span></a>
+    <a class="tool-card" href="#stamp"><span class="tc-ic">🔖</span><span><strong>मुहर / स्टाम्प मेकर</strong><span>दुकान की गोल या चौकोर मुहर, PNG</span></span></a>
+    <a class="tool-card" href="#photo-name"><span class="tc-ic">🏷️</span><span><strong>फोटो पर नाम और तारीख</strong><span>फोटो के नीचे नाम और तारीख जोड़ें</span></span></a>
+    <a class="tool-card" href="#name-sticker"><span class="tc-ic">📛</span><span><strong>नोटबुक नेम स्टिकर</strong><span>बच्चों के नाम की स्टिकर शीट</span></span></a>
   </div>
 </section>
 
@@ -164,7 +178,8 @@
     <div class="tool-box">
       <div class="field"><label for="pr-file">फ़ोटो चुनें <span class="hint">(JPG, PNG, HEIC जो ब्राउज़र खोल सके)</span></label><input type="file" id="pr-file" accept="image/*"></div>
       <div class="presets" id="pr-presets">
-        <button class="chip" type="button" data-w="132" data-h="170" data-kb="50">PAN फ़ोटो 132×170 · 50KB</button>
+        <button class="chip" type="button" data-w="295" data-h="413" data-kb="50" data-min="20">PAN फ़ोटो 295×413 · 20-50KB</button>
+        <button class="chip" type="button" data-w="132" data-h="170" data-kb="50">132×170 · 50KB तक</button>
         <button class="chip" type="button" data-w="200" data-h="230" data-kb="20">200×230 · 20KB</button>
         <button class="chip" type="button" data-w="413" data-h="531" data-kb="100">पासपोर्ट 413×531 · 100KB</button>
         <button class="chip" type="button" data-w="320" data-h="240" data-kb="20">फॉर्म फ़ोटो 320×240 · 20KB</button>
@@ -172,6 +187,7 @@
       <div class="grid-2">
         <div class="field"><label for="pr-w">चौड़ाई (px)</label><input type="number" id="pr-w" min="1" max="6000" value="132"></div>
         <div class="field"><label for="pr-h">ऊँचाई (px)</label><input type="number" id="pr-h" min="1" max="6000" value="170"></div>
+        <div class="field"><label for="pr-min">न्यूनतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="pr-min" min="0" max="5000" placeholder="जैसे 20"></div>
         <div class="field"><label for="pr-kb">अधिकतम साइज़ (KB)</label><input type="number" id="pr-kb" min="5" max="5000" value="50"></div>
         <div class="field"><label for="pr-fit">फ़ोटो कैसे बैठे</label>
           <select id="pr-fit"><option value="cover">पूरा भरे (किनारा कटे)</option><option value="contain">पूरा दिखे (सफ़ेद जगह)</option></select>
@@ -180,7 +196,7 @@
       <div class="row-actions"><button class="btn btn-primary" type="button" id="pr-go">रीसाइज़ करें</button><span class="status" id="pr-status"></span></div>
       <div class="preview" id="pr-preview"></div>
       <ul class="result-list" id="pr-results"></ul>
-      <p class="foot-note">फ़ाइल JPG में बनती है। अगर तय KB में फ़ोटो नहीं बैठती तो टूल थोड़ा और छोटा करके उसी KB के अंदर लाता है।</p>
+      <p class="foot-note">न्यूनतम और अधिकतम दोनों डाल सकते हैं। ऊपर वाला बढ़ाने के लिए टूल फ़ोटो थोड़ी बड़ी करता है, नीचे वाले के लिए क्वालिटी या नाप घटाता है। अगर रेंज बन ही न पाए तो साफ़ लिख देगा कि कितनी बनी है।</p>
     </div>
   </article>
 
@@ -190,7 +206,8 @@
     <div class="tool-box">
       <div class="field"><label for="sr-file">साइन या अंगूठे की फ़ोटो चुनें</label><input type="file" id="sr-file" accept="image/*"></div>
       <div class="presets" id="sr-presets">
-        <button class="chip" type="button" data-w="140" data-h="60" data-kb="20">PAN साइन 140×60 · 20KB</button>
+        <button class="chip" type="button" data-w="531" data-h="236" data-kb="50" data-min="10">PAN साइन 531×236 · 10-50KB</button>
+        <button class="chip" type="button" data-w="140" data-h="60" data-kb="20">140×60 · 20KB तक</button>
         <button class="chip" type="button" data-w="160" data-h="70" data-kb="20">160×70 · 20KB</button>
         <button class="chip" type="button" data-w="110" data-h="50" data-kb="10">110×50 · 10KB</button>
         <button class="chip" type="button" data-w="240" data-h="120" data-kb="30">अंगूठा 240×120 · 30KB</button>
@@ -198,6 +215,7 @@
       <div class="grid-2">
         <div class="field"><label for="sr-w">चौड़ाई (px)</label><input type="number" id="sr-w" min="1" max="6000" value="140"></div>
         <div class="field"><label for="sr-h">ऊँचाई (px)</label><input type="number" id="sr-h" min="1" max="6000" value="60"></div>
+        <div class="field"><label for="sr-min">न्यूनतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="sr-min" min="0" max="2000" placeholder="जैसे 10"></div>
         <div class="field"><label for="sr-kb">अधिकतम साइज़ (KB)</label><input type="number" id="sr-kb" min="3" max="2000" value="20"></div>
         <div class="field"><label for="sr-trim">सफ़ेद किनारा</label>
           <select id="sr-trim"><option value="1">काट दें (साइन बड़ा दिखे)</option><option value="0">जैसा है वैसा रखें</option></select>
@@ -206,7 +224,7 @@
       <div class="row-actions"><button class="btn btn-primary" type="button" id="sr-go">साइज़ करें</button><span class="status" id="sr-status"></span></div>
       <div class="preview" id="sr-preview"></div>
       <ul class="result-list" id="sr-results"></ul>
-      <p class="foot-note">साइन की फ़ोटो सफ़ेद कागज़ पर ही लें। "सफ़ेद किनारा काटें" चुनने पर टूल खुद पहचान कर खाली जगह हटा देता है।</p>
+      <p class="foot-note">साइन की फ़ोटो सफ़ेद कागज़ पर ही लें। "सफ़ेद किनारा काटें" चुनने पर टूल खुद पहचान कर खाली जगह हटा देता है। न्यूनतम-अधिकतम KB दोनों डाल सकते हैं।</p>
     </div>
   </article>
 
@@ -219,13 +237,14 @@
         <div class="field"><label for="ps-sign">सिग्नेचर चुनें</label><input type="file" id="ps-sign" accept="image/*"></div>
       </div>
       <div class="presets" id="ps-presets">
-        <button class="chip" type="button" data-w="200" data-h="280" data-kb="50">200×280 · 50KB</button>
+        <button class="chip" type="button" data-w="200" data-h="280" data-kb="50" data-min="20">200×280 · 20-50KB</button>
         <button class="chip" type="button" data-w="240" data-h="320" data-kb="100">240×320 · 100KB</button>
         <button class="chip" type="button" data-w="300" data-h="400" data-kb="200">300×400 · 200KB</button>
       </div>
       <div class="grid-2">
         <div class="field"><label for="ps-w">कुल चौड़ाई (px)</label><input type="number" id="ps-w" min="40" max="4000" value="200"></div>
         <div class="field"><label for="ps-h">कुल ऊँचाई (px)</label><input type="number" id="ps-h" min="40" max="4000" value="280"></div>
+        <div class="field"><label for="ps-min">न्यूनतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="ps-min" min="0" max="2000" placeholder="जैसे 20"></div>
         <div class="field"><label for="ps-kb">अधिकतम साइज़ (KB)</label><input type="number" id="ps-kb" min="5" max="2000" value="50"></div>
         <div class="field"><label for="ps-border">बॉर्डर</label>
           <select id="ps-border"><option value="1">हाँ</option><option value="0">नहीं</option></select>
@@ -234,7 +253,7 @@
       <div class="row-actions"><button class="btn btn-primary" type="button" id="ps-go">जोड़ें</button><span class="status" id="ps-status"></span></div>
       <div class="preview" id="ps-preview"></div>
       <ul class="result-list" id="ps-results"></ul>
-      <p class="foot-note">ऊपर फ़ोटो और नीचे सिग्नेचर आता है, दोनों के बीच बॉर्डर की लाइन रहती है।</p>
+      <p class="foot-note">ऊपर फ़ोटो और नीचे सिग्नेचर आता है, दोनों के बीच बॉर्डर की लाइन रहती है। न्यूनतम-अधिकतम KB दोनों डाल सकते हैं।</p>
     </div>
   </article>
 
@@ -248,9 +267,17 @@
           <select id="ip-size"><option value="a4">A4</option><option value="a5">A5</option><option value="full">फ़ोटो जितना पेज</option></select>
         </div>
         <div class="field"><label for="ip-margin">हाशिया (mm)</label><input type="number" id="ip-margin" min="0" max="30" value="8"></div>
+        <div class="field"><label for="ip-min">न्यूनतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="ip-min" min="0" max="20000" placeholder="जैसे 100"></div>
+        <div class="field"><label for="ip-max">अधिकतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="ip-max" min="0" max="20000" placeholder="जैसे 200"></div>
+      </div>
+      <div class="presets" id="ip-presets">
+        <button class="chip" type="button" data-min="100" data-max="200">PAN दस्तावेज़ 100–200 KB</button>
+        <button class="chip" type="button" data-min="" data-max="500">500 KB तक</button>
+        <button class="chip" type="button" data-min="" data-max="">कोई सीमा नहीं</button>
       </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="ip-go">PDF बनाएँ</button><span class="status" id="ip-status"></span></div>
       <ul class="result-list" id="ip-results"></ul>
+      <p class="foot-note">न्यूनतम और अधिकतम दोनों डाल सकते हैं। रेंज में लाने के लिए टूल पेज की क्वालिटी और नाप घटाता-बढ़ाता है; अगर रेंज बन ही न पाए तो साफ़ लिख देगा कि कितनी बनी है।</p>
     </div>
   </article>
 
@@ -378,6 +405,133 @@
     </div>
   </article>
 
+  <!-- 12. ID card print -->
+  <article class="tool" id="id-card" data-tool>
+    <div class="tool-head"><h2>🪪 ID कार्ड प्रिंट</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="ic-front">कार्ड का सामने वाला हिस्सा</label><input type="file" id="ic-front" accept="image/*"></div>
+        <div class="field"><label for="ic-back">पीछे वाला हिस्सा <span class="hint">(चाहें तो)</span></label><input type="file" id="ic-back" accept="image/*"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="ic-size">कार्ड साइज़</label><select id="ic-size">
+          <option value="85.6x54">आम ID कार्ड 85.6 × 54 mm</option>
+          <option value="85x55">आधार / PAN 85 × 55 mm</option>
+          <option value="78x48">छोटा कार्ड 78 × 48 mm</option>
+        </select></div>
+        <div class="field"><label for="ic-paper">पेपर</label><select id="ic-paper"><option value="a4">A4 (210 × 297 mm)</option><option value="p4x6">4 × 6 इंच (101.6 × 152.4 mm)</option></select></div>
+        <div class="field"><label for="ic-copies">कितने कार्ड</label><select id="ic-copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>10</option></select></div>
+        <div class="field"><label for="ic-cut">काटने के निशान</label><select id="ic-cut"><option value="1">हाँ</option><option value="0">नहीं</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ic-go">शीट बनाएँ</button><button class="btn btn-ghost" type="button" id="ic-print" disabled>प्रिंट करें</button><span class="status" id="ic-status"></span></div>
+      <div class="preview" id="ic-preview"></div>
+      <ul class="result-list" id="ic-results"></ul>
+      <p class="sheet-note">प्रिंट डायलॉग में “Fit to page” बंद रखें और “Actual size / 100%” चुनें, वरना कार्ड का नाप बदल जाएगा। प्रिंटर का margin 0 रखें।</p>
+      <p class="foot-note">काट कर इस्तेमाल करने के लिए यह शीट है। PVC ट्रे पर प्रिंट करने के लिए भी यही नाप इस्तेमाल होता है।</p>
+    </div>
+  </article>
+
+  <!-- 13. passport photo sheet -->
+  <article class="tool" id="photo-sheet" data-tool>
+    <div class="tool-head"><h2>📸 पासपोर्ट फोटो शीट</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="ph-file">फोटो चुनें</label><input type="file" id="ph-file" accept="image/*"></div>
+      <div class="grid-2">
+        <div class="field"><label for="ph-size">फोटो का नाप</label><select id="ph-size">
+          <option value="35x45">पासपोर्ट 35 × 45 mm</option>
+          <option value="35x35">चौकोर 35 × 35 mm</option>
+          <option value="25x35">छोटा 25 × 35 mm</option>
+          <option value="51x51">2 × 2 इंच (51 × 51 mm)</option>
+        </select></div>
+        <div class="field"><label for="ph-paper">पेपर</label><select id="ph-paper"><option value="a4">A4</option><option value="p4x6">4 × 6 इंच</option></select></div>
+        <div class="field"><label for="ph-gap">फोटो के बीच जगह (mm)</label><input type="number" id="ph-gap" min="0" max="15" value="3"></div>
+        <div class="field"><label for="ph-line">कटने वाली लाइन</label><select id="ph-line"><option value="1">हाँ</option><option value="0">नहीं</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ph-go">शीट बनाएँ</button><button class="btn btn-ghost" type="button" id="ph-print" disabled>प्रिंट करें</button><span class="status" id="ph-status"></span></div>
+      <div class="preview" id="ph-preview"></div>
+      <ul class="result-list" id="ph-results"></ul>
+      <p class="sheet-note">“Fit to page” बंद, “Actual size / 100%” चुनें।</p>
+      <p class="foot-note">फोटो को शीट पर बैठाया जाता है (किनारा कट सकता है) — इसलिए चेहरा बीच में रखकर खींची गई फोटो सबसे अच्छी आती है।</p>
+    </div>
+  </article>
+
+  <!-- 14. 4x6 photo print -->
+  <article class="tool" id="photo-4x6" data-tool>
+    <div class="tool-head"><h2>🖨️ 4×6 फोटो प्रिंट</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="p6-file">फोटो चुनें</label><input type="file" id="p6-file" accept="image/*"></div>
+      <div class="grid-2">
+        <div class="field"><label for="p6-layout">लेआउट</label><select id="p6-layout">
+          <option value="1">एक फोटो पूरा 4 × 6 इंच</option>
+          <option value="2">दो फोटो 4 × 3 इंच</option>
+          <option value="4">चार फोटो 3 × 2 इंच</option>
+        </select></div>
+        <div class="field"><label for="p6-border">बॉर्डर</label><select id="p6-border"><option value="1">हाँ</option><option value="0">नहीं</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="p6-go">बनाएँ</button><button class="btn btn-ghost" type="button" id="p6-print" disabled>प्रिंट करें</button><span class="status" id="p6-status"></span></div>
+      <div class="preview" id="p6-preview"></div>
+      <ul class="result-list" id="p6-results"></ul>
+      <p class="sheet-note">फोटो प्रिंटर में 4×6 का पेपर चुनें और “Actual size / 100%” रखें।</p>
+    </div>
+  </article>
+
+  <!-- 15. stamp maker -->
+  <article class="tool" id="stamp" data-tool>
+    <div class="tool-head"><h2>🔖 मुहर / स्टाम्प मेकर</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="st-l1">ऊपर की लाइन <span class="hint">(दुकान का नाम)</span></label><input type="text" id="st-l1" value="PRAYAGI STORE &amp; SERVICES"></div>
+        <div class="field"><label for="st-l2">नीचे की लाइन</label><input type="text" id="st-l2" value="CSC जन सेवा केंद्र, नैनी, प्रयागराज"></div>
+        <div class="field"><label for="st-l3">सबसे नीचे <span class="hint">(फ़ोन, चाहें तो)</span></label><input type="text" id="st-l3" value="92359 39809"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="st-shape">आकार</label><select id="st-shape"><option value="circle">गोल</option><option value="rect">चौकोर</option></select></div>
+        <div class="field"><label for="st-size">साइज़ (mm)</label><input type="number" id="st-size" min="25" max="90" value="40"></div>
+        <div class="field"><label for="st-color">रंग</label><select id="st-color"><option value="#12365c">गहरा नीला</option><option value="#111111">काला</option><option value="#a11212">लाल</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="st-go">मुहर बनाएँ</button><span class="status" id="st-status"></span></div>
+      <div class="preview" id="st-preview"></div>
+      <ul class="result-list" id="st-results"></ul>
+      <p class="foot-note">PNG पारदर्शी (transparent) बनती है, ताकि किसी भी कागज़ पर चिपकाई जा सके। स्टाम्प पैड बनवाने के लिए यही फ़ाइल दुकानदार को दें।</p>
+    </div>
+  </article>
+
+  <!-- 16. photo with name and date -->
+  <article class="tool" id="photo-name" data-tool>
+    <div class="tool-head"><h2>🏷️ फोटो पर नाम और तारीख</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="pn-file">फोटो चुनें</label><input type="file" id="pn-file" accept="image/*"></div>
+      <div class="grid-2">
+        <div class="field"><label for="pn-name">नाम</label><input type="text" id="pn-name" placeholder="जैसे: DEEPAK KUSHWAHA"></div>
+        <div class="field"><label for="pn-date">तारीख</label><input type="text" id="pn-date" placeholder="जैसे: 24-12-2026"></div>
+        <div class="field"><label for="pn-w">चौड़ाई (px)</label><input type="number" id="pn-w" min="100" max="2000" value="400"></div>
+        <div class="field"><label for="pn-min">न्यूनतम साइज़ (KB) <span class="hint">(खाली छोड़ सकते हैं)</span></label><input type="number" id="pn-min" min="0" max="1000" placeholder="जैसे 20"></div>
+        <div class="field"><label for="pn-kb">अधिकतम साइज़ (KB)</label><input type="number" id="pn-kb" min="10" max="1000" value="50"></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="pn-go">बनाएँ</button><span class="status" id="pn-status"></span></div>
+      <div class="preview" id="pn-preview"></div>
+      <ul class="result-list" id="pn-results"></ul>
+      <p class="foot-note">फोटो के नीचे सफ़ेद पट्टी में नाम और तारीख जुड़ती है (ऊँचाई अपने आप बढ़ती है)। फोटो का किनारा कट सकता है।</p>
+    </div>
+  </article>
+
+  <!-- 17. name stickers -->
+  <article class="tool" id="name-sticker" data-tool>
+    <div class="tool-head"><h2>📛 नोटबुक नेम स्टिकर</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="ns-names">नाम <span class="hint">(एक लाइन में एक नाम)</span></label><textarea id="ns-names" placeholder="AARAV KUSHWAHA&#10;PRIYA SINGH"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="ns-class">क्लास / स्कूल <span class="hint">(चाहें तो)</span></label><input type="text" id="ns-class" placeholder="Class 5 - A"></div>
+        <div class="field"><label for="ns-copies">हर नाम की कितनी कॉपी</label><select id="ns-copies"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></div>
+        <div class="field"><label for="ns-style">स्टाइल</label><select id="ns-style"><option value="box">बॉक्स के साथ</option><option value="line">सिर्फ़ लाइन</option></select></div>
+      </div>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="ns-go">शीट बनाएँ</button><button class="btn btn-ghost" type="button" id="ns-print" disabled>प्रिंट करें</button><span class="status" id="ns-status"></span></div>
+      <div class="preview" id="ns-preview"></div>
+      <ul class="result-list" id="ns-results"></ul>
+      <p class="sheet-note">A4 पर स्टिकर शीट बनती है। “Actual size / 100%” रखें।</p>
+    </div>
+  </article>
+
 </section>
 </main>
 
@@ -391,5 +545,8 @@
 <script src="lib/pdf-lib.min.js" defer></script>
 <script src="lib/qrcode.min.js" defer></script>
 <script src="tools.js" defer></script>
+<script src="print.js" defer></script>
+<div id="print-area" aria-hidden="true"></div>
+<style id="print-style"></style>
 </body>
 </html>
