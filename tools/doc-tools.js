@@ -39,28 +39,49 @@
   /* ---------- print ---------- */
 
   var lastDoc = null;
+  var lastCfg = { paper: 'A4', top: 0 };
 
-  function printDoc(html) {
+  /* E-stamp ki "write below this line" line se neeche se matter shuru hota hai.
+     Naapa hua default: A4 par line 192 mm par, isliye top blank 194 mm.
+     Top blank se upar kuch print nahi hota - na header, na page number. */
+  function paperSize(cfg) { return 'A4'; }  /* sirf A4 - e-stamp aaj A4 hi hota hai */
+  function pageStyle(cfg) {
+    var top = Math.max(0, Math.min(250, Number(cfg && cfg.top) || 0));
+    return 'padding-top:' + top + 'mm';
+  }
+
+  function printDoc(html, cfg) {
     var area = document.getElementById('print-area');
     var style = document.getElementById('print-style');
     if (!area || !style) return;
-    style.textContent = '@page { size: A4; margin: 0; }';
-    area.innerHTML = '<div class="doc-page">' + html + '</div>';
+    style.textContent = '@page { size: ' + paperSize(cfg) + '; margin: 0; }';
+    style.textContent += '\n@media print { .doc-foot, .cf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, -apple-system, Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
+    var brand = window.docBrandOn ? window.docBrandOn() : true;
+    area.innerHTML = '<div class="doc-page" style="' + pageStyle(cfg) + '">' + html + '</div>' +
+      (brand ? '<div class="doc-foot">PRAYAGI STORE AND SERVICES</div>' : '');
     window.print();
   }
 
-  function showDoc(previewSel, printBtnSel, html, statusSel) {
+  function showDoc(previewSel, printBtnSel, html, statusSel, cfg) {
     var host = $(previewSel);
-    if (host) host.innerHTML = '<div class="doc-page">' + html + '</div>';
+    lastCfg = cfg || { paper: 'A4', top: 0 };
+    if (host) host.innerHTML = '<div class="doc-page" style="' + pageStyle(lastCfg) + '">' + html + '</div>';
     lastDoc = html;
     var b = $(printBtnSel);
     if (b) b.disabled = false;
     setStatus($(statusSel), 'तैयार — नीचे प्रिंट या PDF सेव करें', 'ok');
   }
 
+  function docCfg(prefix) {
+    var topEl = $('#' + prefix + '-top');
+    var top = topEl ? Number(topEl.value) : 194;
+    if (!isFinite(top) || top < 0) top = 194;
+    return { paper: 'A4', top: top };
+  }
+
   function wireDocPrint(btnSel) {
     var b = $(btnSel);
-    if (b) b.addEventListener('click', function () { if (lastDoc) printDoc(lastDoc); });
+    if (b) b.addEventListener('click', function () { if (lastDoc) printDoc(lastDoc, lastCfg); });
   }
 
   /* ---------- chhote building blocks ---------- */
@@ -118,69 +139,6 @@
 
   /* ======================================================================
      Affidavit
-     ====================================================================== */
-
-  function initAffidavit() {
-    var go = $('#af-go');
-    if (!go) return;
-    wireDocPrint('#af-print');
-
-    go.addEventListener('click', function () {
-      var st = $('#af-status');
-      var name = val('#af-name');
-      if (!name) { setStatus(st, 'नाम लिखें', 'err'); return; }
-      var h = head('शपथ पत्र', '(Affidavit)');
-      h += '<p>मैं, <b>' + esc(name) + '</b>';
-      if (val('#af-father')) h += ', पुत्र/पुत्री श्री ' + esc(val('#af-father'));
-      if (val('#af-age')) h += ', आयु ' + esc(val('#af-age')) + ' वर्ष';
-      if (val('#af-address')) h += ', निवासी ' + nl2br(val('#af-address'));
-      h += ', शपथपूर्वक निम्नलिखित बयान देता/देती हूँ:</p>';
-      var points = String(val('#af-points') || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-      h += '<ol class="doc-list">' + points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>';
-      h += '<p>उपरोक्त बयान मेरी जानकारी और विश्वास के अनुसार सत्य हैं। इसमें कुछ भी छिपाया नहीं गया है। यदि कुछ असत्य पाया जाए तो इसके लिए मैं स्वयं उत्तरदायी रहूँगा/रहूँगी।</p>';
-      h += '<p class="doc-sign">स्थान: ' + esc(val('#af-place') || '__________') + '<br>दिनांक: ' + esc(dateHindi(val('#af-date') || today())) + '</p>';
-      h += '<p class="doc-sign2">शपथकर्ता: ' + esc(name) + '<br><br>हस्ताक्षर: ______________________</p>';
-      h += '<p class="doc-note">यह एक सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। नोटरी या अधिवक्ता से जाँच कराकर ही इस्तेमाल करें।</p>';
-      showDoc('#af-preview', '#af-print', h, '#af-status');
-    });
-  }
-
-  /* ======================================================================
-     Agreement
-     ====================================================================== */
-
-  function initAgreement() {
-    var go = $('#ag-go');
-    if (!go) return;
-    wireDocPrint('#ag-print');
-
-    go.addEventListener('click', function () {
-      var st = $('#ag-status');
-      var a = val('#ag-first');
-      var b = val('#ag-second');
-      if (!a || !b) { setStatus(st, 'दोनों पक्षों के नाम लिखें', 'err'); return; }
-      var type = val('#ag-type') || 'समझौता';
-      var h = head(type + ' पत्र', '(Agreement)');
-      h += '<p>यह ' + esc(type) + ' दिनांक ' + esc(dateHindi(val('#ag-date') || today())) + ' को निम्नलिखित पक्षों के बीच हुआ:</p>';
-      h += rowsTable([
-        ['प्रथम पक्ष', esc(a) + (val('#ag-first-addr') ? '<br>' + nl2br(val('#ag-first-addr')) : ''), true],
-        ['द्वितीय पक्ष', esc(b) + (val('#ag-second-addr') ? '<br>' + nl2br(val('#ag-second-addr')) : ''), true]
-      ]);
-      if (val('#ag-subject')) h += '<h2>विषय</h2><p>' + nl2br(val('#ag-subject')) + '</p>';
-      if (val('#ag-amount')) h += '<h2>राशि</h2><p>' + esc(val('#ag-amount')) + '</p>';
-      if (val('#ag-period')) h += '<h2>अवधि</h2><p>' + nl2br(val('#ag-period')) + '</p>';
-      var terms = String(val('#ag-terms') || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-      if (terms.length) h += '<h2>शर्तें</h2><ol class="doc-list">' + terms.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>';
-      h += '<p>दोनों पक्ष उपरोक्त शर्तों से सहमत हैं और इसके दो प्रतियाँ बनाई गई हैं।</p>';
-      h += '<div class="doc-signrow"><div>प्रथम पक्ष<br><br><br>हस्ताक्षर: ____________<br>' + esc(a) + '</div><div>द्वितीय पक्ष<br><br><br>हस्ताक्षर: ____________<br>' + esc(b) + '</div></div>';
-      if (val('#ag-witness')) h += '<p class="doc-sign">गवाह: ' + esc(val('#ag-witness')) + '</p>';
-      h += '<p class="doc-note">यह एक सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। रजिस्ट्री या अधिवक्ता की सलाह के बाद ही इस्तेमाल करें।</p>';
-      showDoc('#ag-preview', '#ag-print', h, '#ag-status');
-    });
-  }
-
-  /* ======================================================================
-     Bank application
      ====================================================================== */
 
   function initBankApp() {
@@ -335,12 +293,10 @@
 
   function boot() {
     var t = $('#rs-date'); if (t && !t.value) t.value = today();
-    ['#af-date', '#ag-date', '#bk-date', '#iv-date', '#ja-date'].forEach(function (s) {
+    ['#bk-date', '#iv-date', '#ja-date'].forEach(function (s) {
       var el = $(s); if (el && !el.value) el.value = today();
     });
     initResume();
-    initAffidavit();
-    initAgreement();
     initBankApp();
     initSalarySlip();
     initInvoice();
