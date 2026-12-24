@@ -86,6 +86,18 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 /* the header now carries many nav items: never squeeze the brand into a one-letter column */
 .site-nav { min-width: 0; }
 .site-nav ul { flex-wrap: wrap; row-gap: 2px; justify-content: flex-end; }
+.nav-more { position: relative; }
+.nav-more summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 9px; font-weight: 600; }
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::after { content: "\25BE"; font-size: .78em; line-height: 1; }
+.nav-more[open] summary, .nav-more summary:hover { background: #eef4fb; }
+.nav-more ul { position: absolute; right: 0; top: calc(100% + 6px); min-width: 190px; background: #fff; border: 1px solid var(--hairline); border-radius: 12px; box-shadow: 0 10px 26px rgba(18,54,92,.14); padding: 8px; z-index: 60; display: block; }
+.nav-more ul li { display: block; }
+.nav-more ul a { display: block; padding: 8px 10px; border-radius: 8px; white-space: nowrap; }
+.nav-more ul a:hover { background: #f2f7fd; }
+.btn-lg { padding: 14px 22px; font-size: 1.04rem; }
+.btn-soft { background: #fff; color: var(--navy); border: 1.5px solid var(--hairline); }
+.btn-soft:hover { background: #f4f8fd; }
 .brand img { width: 46px; height: 46px; border-radius: 10px; object-fit: contain; background: #fff; }
 .brand-name { display: block; font-weight: 800; font-size: 17px; line-height: 1.15; color: var(--navy-deep); }
 .brand-sub { display: block; font-size: 12px; color: var(--ink-2); font-weight: 600; }
