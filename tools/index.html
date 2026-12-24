@@ -193,14 +193,20 @@
     <a class="tool-card" href="#photo-name"><span class="tc-ic">🏷️</span><span><strong>फोटो पर नाम और तारीख</strong><span>फोटो के नीचे नाम और तारीख जोड़ें</span></span></a>
     <a class="tool-card" href="#name-sticker"><span class="tc-ic">📛</span><span><strong>नोटबुक नेम स्टिकर</strong><span>बच्चों के नाम की स्टिकर शीट</span></span></a>
     <a class="tool-card" href="#resume"><span class="tc-ic">🎓</span><span><strong>रिज़्यूमे / CV</strong><span>नौकरी के लिए साफ़ CV, A4</span></span></a>
-    <a class="tool-card" href="#affidavit"><span class="tc-ic">📜</span><span><strong>शपथ पत्र</strong><span>सामान्य एफिडेविट फ़ॉर्मेट</span></span></a>
-    <a class="tool-card" href="#agreement"><span class="tc-ic">🤝</span><span><strong>समझौता पत्र</strong><span>किराया, दुकान, गाड़ी का सादा फ़ॉर्मेट</span></span></a>
     <a class="tool-card" href="#bank-app"><span class="tc-ic">🏦</span><span><strong>बैंक आवेदन</strong><span>बैंक को हिंदी में आवेदन</span></span></a>
     <a class="tool-card" href="#salary-slip"><span class="tc-ic">🧾</span><span><strong>सैलरी स्लिप</strong><span>वेतन पर्ची, जोड़-घटाव के साथ</span></span></a>
     <a class="tool-card" href="#invoice"><span class="tc-ic">🧮</span><span><strong>बिल / इनवॉइस</strong><span>सामान की लिस्ट और GST के साथ</span></span></a>
     <a class="tool-card" href="#job-app"><span class="tc-ic">✉️</span><span><strong>नौकरी का आवेदन</strong><span>हिंदी में प्रार्थना पत्र</span></span></a>
+    <a class="tool-card" href="#custom-form"><span class="tc-ic">📝</span><span><strong>कस्टम फॉर्म (अपना मैटर)</strong><span>अपना टेक्स्ट e-stamp लेयर पर, प्रिंट-रेडी</span></span></a>
+    <a class="tool-card" href="#krutidev"><span class="tc-ic">🔁</span><span><strong>यूनिकोड ⇄ कृतिदेव</strong><span>हिंदी टेक्स्ट कृतिदेव में और वापस</span></span></a>
   </div>
 </section>
+
+<div class="wrap" style="padding:4px 0 0">
+  <label for="brand-toggle" style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)">
+    <input type="checkbox" id="brand-toggle" checked> नीचे ब्रांडिंग पट्टी — बिजनेस डॉक्युमेंट्स में (resume, bank, salary, invoice, application)
+  </label>
+</div>
 
 <section class="wrap section" id="tool-zone" style="padding-top:0">
 
@@ -368,6 +374,9 @@
       <div class="grid-2">
         <div class="field"><label for="ag-dob">जन्म तिथि</label><input type="date" id="ag-dob"></div>
         <div class="field"><label for="ag-on">किस तारीख को उम्र चाहिए</label><input type="date" id="ag-on"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="ag-top">ऊपर खाली जगह (mm) <span class="hint">e-stamp लाइन से नीचे से शुरू</span></label><input type="number" id="ag-top" min="0" max="250" value="194"></div>
       </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="ag-go">उम्र निकालें</button><span class="status" id="ag-status"></span></div>
       <dl class="calc-out" id="ag-out"></dl>
@@ -569,53 +578,8 @@
       </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="rs-go">CV बनाएँ</button><button class="btn btn-ghost" type="button" id="rs-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="rs-status"></span></div>
       <div class="doc-preview" id="rs-preview"></div>
+      <p class="foot-note">एक सादा सिंगल-कॉलम CV बनाता है। फ़ोटो, डिज़ाइन टेम्पलेट या लाइव लिंक नहीं जोड़ता।</p>
       <p class="foot-note">प्रिंट डायलॉग में "Save as PDF" चुनकर PDF भी बन सकती है। A4, 18 mm हाशिया।</p>
-    </div>
-  </article>
-
-  <!-- 19. affidavit -->
-  <article class="tool" id="affidavit" data-tool>
-    <div class="tool-head"><h2>📜 शपथ पत्र (एफिडेविट)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
-    <div class="tool-box">
-      <div class="grid-2">
-        <div class="field"><label for="af-name">शपथकर्ता का नाम</label><input type="text" id="af-name"></div>
-        <div class="field"><label for="af-father">पिता/पति का नाम</label><input type="text" id="af-father"></div>
-        <div class="field"><label for="af-age">आयु (वर्ष)</label><input type="number" id="af-age" min="1" max="120"></div>
-        <div class="field"><label for="af-place">स्थान</label><input type="text" id="af-place" placeholder="प्रयागराज"></div>
-      </div>
-      <div class="field"><label for="af-address">पूरा पता</label><textarea id="af-address"></textarea></div>
-      <div class="field"><label for="af-points">बयान के मुद्दे <span class="hint">(एक लाइन में एक मुद्दा)</span></label><textarea id="af-points" placeholder="मेरा नाम वास्तव में ... है और मेरे प्रमाण पत्रों में यही नाम है।"></textarea></div>
-      <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date"></div>
-      <div class="row-actions"><button class="btn btn-primary" type="button" id="af-go">शपथ पत्र बनाएँ</button><button class="btn btn-ghost" type="button" id="af-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="af-status"></span></div>
-      <div class="doc-preview" id="af-preview"></div>
-      <p class="foot-note">यह सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। स्टाम्प पेपर, नोटरी और शपथ का तरीका राज्य के हिसाब से बदलता है — दफ़्तर में जाँच कराएँ।</p>
-    </div>
-  </article>
-
-  <!-- 20. agreement -->
-  <article class="tool" id="agreement" data-tool>
-    <div class="tool-head"><h2>🤝 समझौता पत्र</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
-    <div class="tool-box">
-      <div class="field"><label for="ag-type">किस तरह का समझौता</label><select id="ag-type"><option>किराया</option><option>दुकान</option><option>गाड़ी बिक्री</option><option>लोन</option><option>अन्य</option></select></div>
-      <div class="grid-2">
-        <div class="field"><label for="ag-first">पहला पक्ष (नाम)</label><input type="text" id="ag-first"></div>
-        <div class="field"><label for="ag-second">दूसरा पक्ष (नाम)</label><input type="text" id="ag-second"></div>
-        <div class="field"><label for="ag-first-addr">पहले पक्ष का पता</label><textarea id="ag-first-addr"></textarea></div>
-        <div class="field"><label for="ag-second-addr">दूसरे पक्ष का पता</label><textarea id="ag-second-addr"></textarea></div>
-      </div>
-      <div class="field"><label for="ag-subject">विषय</label><textarea id="ag-subject"></textarea></div>
-      <div class="grid-2">
-        <div class="field"><label for="ag-amount">राशि</label><input type="text" id="ag-amount" placeholder="₹ 5,000 प्रति माह"></div>
-        <div class="field"><label for="ag-period">अवधि</label><input type="text" id="ag-period" placeholder="12 महीने"></div>
-      </div>
-      <div class="field"><label for="ag-terms">शर्तें <span class="hint">(एक लाइन में एक शर्त)</span></label><textarea id="ag-terms"></textarea></div>
-      <div class="grid-2">
-        <div class="field"><label for="ag-witness">गवाह</label><input type="text" id="ag-witness"></div>
-        <div class="field"><label for="ag-date">दिनांक</label><input type="date" id="ag-date"></div>
-      </div>
-      <div class="row-actions"><button class="btn btn-primary" type="button" id="ag-go">समझौता बनाएँ</button><button class="btn btn-ghost" type="button" id="ag-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="ag-status"></span></div>
-      <div class="doc-preview" id="ag-preview"></div>
-      <p class="foot-note">यह सामान्य सैंपल फ़ॉर्मेट है, कानूनी सलाह नहीं। रजिस्ट्री वाले समझौतों के लिए अधिवक्ता से जाँच कराएँ।</p>
     </div>
   </article>
 
@@ -640,6 +604,7 @@
       </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="bk-go">आवेदन बनाएँ</button><button class="btn btn-ghost" type="button" id="bk-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="bk-status"></span></div>
       <div class="doc-preview" id="bk-preview"></div>
+      <p class="foot-note">सिर्फ़़ सादा आवेदन फ़ॉर्मेट बनाता है। बैंक के अपने फ़ॉर्म, KYC लिस्ट या दस्तावेज़ों की जगह नहीं लेता।</p>
     </div>
   </article>
 
@@ -712,6 +677,47 @@
       </div>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="ja-go">आवेदन बनाएँ</button><button class="btn btn-ghost" type="button" id="ja-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="ja-status"></span></div>
       <div class="doc-preview" id="ja-preview"></div>
+      <p class="foot-note">सिर्फ़़ सादा हिंदी आवेदन पत्र बनाता है। फ़ोटो, हस्ताक्षर या टेबल नहीं जोड़ता।</p>
+    </div>
+  </article>
+
+  <!-- 26. custom form -->
+  <article class="tool" id="custom-form" data-tool>
+    <div class="tool-head"><h2>📝 कस्टम फॉर्म (अपना मैटर)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="field"><label for="cf-text">अपना मैटर यहाँ लिखें या पेस्ट करें <span class="hint">(खाली लाइन = नया पैरा)</span></label><textarea id="cf-text" style="min-height:180px" placeholder="शपथ पत्र&#10;मैं, राम कुमार शर्मा, पुत्र श्री ..."></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="cf-top">ऊपर खाली जगह (mm) <span class="hint">सिर्फ़़ पेज 1 पर</span></label><input type="number" id="cf-top" min="0" max="250" value="194"></div>
+        <div class="field"><label for="cf-size">फ़ॉन्ट साइज़</label><select id="cf-size"><option>10</option><option>11</option><option>12</option><option>13</option><option value="14" selected>14 pt</option><option>15</option><option>16</option></select></div>
+        <div class="field"><label for="cf-lh">लाइन स्पेसिंग</label><select id="cf-lh"><option value="1.0">1.0</option><option value="1.5" selected>1.5</option></select></div>
+      </div>
+      <label for="cf-brand" style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:2px 0 10px">
+        <input type="checkbox" id="cf-brand"> नीचे ब्रांडिंग पट्टी लगाओ (PRAYAGI STORE AND SERVICES)
+      </label>
+      <div class="row-actions"><button class="btn btn-primary" type="button" id="cf-go">फॉर्म बनाएँ</button><button class="btn btn-ghost" type="button" id="cf-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="cf-status"></span></div>
+      <div class="doc-preview" id="cf-preview"></div>
+      <p class="foot-note">पेज 1 पर ऊपर की जगह e-stamp के लिए खाली रहती है, वहाँ कुछ नहीं छपता। मैटर लंबा हो तो पेज 2 से सामान्य मार्जिन से छपता है। यह टूल सिर्फ़़ लेउट बनाता है — कानूनी सलाह नहीं देता।</p>
+    </div>
+  </article>
+
+  <!-- 25. krutidev -->
+  <article class="tool" id="krutidev" data-tool>
+    <div class="tool-head"><h2>🔁 यूनिकोड ⇄ कृतिदेव</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="grid-2">
+        <div class="field"><label for="kd-uni">यूनिकोड हिंदी <span class="hint">(मंगल / Nirmala / Noto)</span></label><textarea id="kd-uni" style="min-height:150px" placeholder="मेरा नाम राम कुमार शर्मा है।"></textarea></div>
+        <div class="field"><label for="kd-kruti">कृतिदेव 010 <span class="hint">(Kruti Dev 010)</span></label><textarea id="kd-kruti" style="min-height:150px" placeholder="esjk uke jke dqekj 'kekZ gSA"></textarea></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="kd-to-kruti">यूनिकोड → कृतिदेव</button>
+        <button class="btn btn-primary" type="button" id="kd-to-uni">कृतिदेव → यूनिकोड</button>
+        <button class="btn btn-ghost" type="button" id="kd-copy-uni">यूनिकोड कॉपी</button>
+        <button class="btn btn-ghost" type="button" id="kd-copy-kruti">कृतिदेव कॉपी</button>
+        <button class="btn btn-ghost" type="button" id="kd-dl-uni">यूनिकोड .txt</button>
+        <button class="btn btn-ghost" type="button" id="kd-dl-kruti">कृतिदेव .txt</button>
+        <span class="status" id="kd-status"></span>
+      </div>
+      <p class="foot-note">कृतिदेव वाला टेक्स्ट सिर्फ़़ कृतिदेव फ़ॉन्ट (Kruti Dev 010) लगाने पर सही दिखता है — MS Word या पेज पर फ़ॉन्ट बदलें। यूनिकोड → कृतिदेव में अंग्रेजी शब्द और नंबर जैसे हैं वैसे रहते हैं (वर्ड में उन पर Arial जैसा अंग्रेजी फ़ॉन्ट लगाएँ)। कृतिदेव → यूनिकोड में यह पहचान नहीं होता कि कौन सा अक्षर अंग्रेजी है और कौन सा हिंदी — ऐसे टेक्स्ट में अंग्रेजी शब्द (जैसे IFSC, नाम, पता) बदलने के बाद हाथ से ठीक करने पड़ते हैं। यह टूल फ़ाइल (Word/PDF) नहीं बदलता, सिर्फ़़ टेक्स्ट।</p>
     </div>
   </article>
 
@@ -730,6 +736,8 @@
 <script src="tools.js" defer></script>
 <script src="print.js" defer></script>
 <script src="doc-tools.js" defer></script>
+<script src="custom-form.js" defer></script>
+<script type="module" src="krutidev-tool.js"></script>
 <div id="print-area" aria-hidden="true"></div>
 <style id="print-style"></style>
 </body>
