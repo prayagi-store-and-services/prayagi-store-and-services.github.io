@@ -1,0 +1,16 @@
+{
+  "name": "prayagi-store-and-services",
+  "version": "1.0.0",
+  "description": "Prayagi Store & Services CSC Jan Seva Kendra Naini Prayagraj website and web apps",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'Static site, no build step required'",
+    "lint": "echo 'No lint required'"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
