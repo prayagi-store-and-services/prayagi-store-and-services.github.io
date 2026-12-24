@@ -18,7 +18,7 @@
   }
 
   function loadPage() {
-    return post({ action: 'webPage' }).then(function (d) {
+    return post({ action: 'webPage', src: 'website' }).then(function (d) {
       pageData = d || {};
       var daySel = $('day');
       daySel.textContent = '';
@@ -71,6 +71,7 @@
     msg($('msg'), 'टोकन बन रहा है…', 'ok');
     post({
       action: 'webIssue',
+      src: 'website',
       name: name,
       mobile: mobile,
       serviceId: sid,
