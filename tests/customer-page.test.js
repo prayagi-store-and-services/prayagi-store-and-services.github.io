@@ -44,9 +44,10 @@ assert(!/sessionStorage\.setItem\('ct',\s*\$?\('?s?_?pw/.test(js), 'session stor
 assert(!/console\.(log|info|warn)\([^)]*pw/.test(js), 'password is never logged');
 assert(/sessionStorage\.setItem\('ct', token\)/.test(js), 'session keeps only the login token');
 
-// 6. Entry points: header nav and footer both link the page, and robots keeps it out of search.
-assert(home.includes('<a href="/customer/">ग्राहक लॉगिन</a>'), 'header nav has the customer login link');
-assert(home.includes('<a href="/customer/">Customer login</a>'), 'footer has the customer login link');
+// 6. Entry points: the owner decided on 24 Dec 2026 (Q110 = 2) that the customer login stays out of the
+// header nav, so the homepage must not link it at all. The page is reached directly and stays out of search.
+assert(!home.includes('href="/customer/"'), 'homepage does not link the customer login (owner decision, Q110)');
+assert(!home.includes('href="../customer/"'), 'homepage does not link the customer login through a relative path');
 assert(fs.readFileSync('robots.txt', 'utf8').includes('Disallow: /customer/'), 'robots keeps the page out of search');
 
 // 6b. The closed page says it once, and builds no Google button behind a closed form.
@@ -56,4 +57,4 @@ assert(/if \(\$\('login'\)\.hidden\) return;/.test(js), 'Google button is not bu
 // 7. Nothing turns on by itself: the owner's flag stays off until the tests pass.
 assert(/CUSTOMER_LOGIN_ENABLED\s*=\s*false/.test(code), 'CUSTOMER_LOGIN_ENABLED is still false');
 
-console.log('customer page: honest closed state, backend-only password, nav + footer entries (test passed)');
+console.log('customer page: honest closed state, backend-only password, no homepage link, page kept out of search (test passed)');
