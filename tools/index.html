@@ -124,6 +124,21 @@
     .nav-toggle { display: inline-flex; }
     .site-nav ul { flex-direction: column; align-items: stretch; }
   }
+  /* kanooni form (legal forms) */
+  .lf-cause { text-align: center; border-bottom: 1px solid #999; padding-bottom: 8px; margin-bottom: 12px; }
+  .lf-cause .lf-court { font-weight: 800; font-size: 15px; margin: 0 0 4px; }
+  .lf-table { width: 100%; border-collapse: collapse; margin: 6px 0 0; }
+  .lf-table th { text-align: left; width: 26%; font-weight: 700; vertical-align: top; padding: 2px 6px 2px 0; }
+  .lf-table td { padding: 2px 0; vertical-align: top; }
+  .lf-head { font-size: 16px; text-align: center; margin: 14px 0 4px; }
+  .lf-ref { text-align: center; font-size: 12px; color: #444; margin: 0 0 12px; }
+  .lf-list { margin: 6px 0 10px 18px; padding: 0; }
+  .lf-list li { margin-bottom: 4px; }
+  .lf-sign { display: flex; justify-content: space-between; gap: 20px; margin-top: 22px; }
+  .lf-sign .lf-right { text-align: right; }
+  .lf-verify { margin-top: 16px; font-size: 13px; }
+  .lf-note { margin-top: 18px; font-size: 11.5px; color: #6b7280; border-top: 1px dashed #ccc; padding-top: 6px; }
+  .lf-blank { color: #9aa4b2; }
 </style>
 </head>
 <body>
@@ -199,6 +214,7 @@
     <a class="tool-card" href="#job-app"><span class="tc-ic">✉️</span><span><strong>नौकरी का आवेदन</strong><span>हिंदी में प्रार्थना पत्र</span></span></a>
     <a class="tool-card" href="#custom-form"><span class="tc-ic">📝</span><span><strong>कस्टम फॉर्म (अपना मैटर)</strong><span>अपना टेक्स्ट e-stamp लेयर पर, प्रिंट-रेडी</span></span></a>
     <a class="tool-card" href="#krutidev"><span class="tc-ic">🔁</span><span><strong>यूनिकोड ⇄ कृतिदेव</strong><span>हिंदी टेक्स्ट कृतिदेव में और वापस</span></span></a>
+    <a class="tool-card" href="#legal-hajirmafi"><span class="tc-ic">⚖️</span><span><strong>हाजिरमाफी (स्थगन)</strong><span>कानूनी फॉर्म · खाली या भरकर प्रिंट</span></span></a>
   </div>
 </section>
 
@@ -698,6 +714,37 @@
     </div>
   </article>
 
+  <!-- 26. legal: hajirmafi -->
+  <article class="tool" id="legal-hajirmafi" data-tool>
+    <div class="tool-head"><h2>⚖️ कानूनी फॉर्म — हाजिरमाफी (स्थगन) प्रार्थना पत्र</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <p class="foot-note" style="margin-top:0">यह साधारण प्लेन-पेपर प्रारूप है — कोई सरकारी फॉर्म नहीं। अदालत अपने फॉर्मेट में लेती है, इसलिए भरने से पहले अपने वकील से जाँच कराएँ।</p>
+      <div class="grid-2">
+        <div class="field"><label for="lf-court">न्यायालय का नाम</label><input type="text" id="lf-court" placeholder="सीनियर सिविल जज, प्रयागराज"></div>
+        <div class="field"><label for="lf-case">वाद / मुकदमा संख्या</label><input type="text" id="lf-case"></div>
+        <div class="field"><label for="lf-cnr">CNR नंबर <span class="hint">(अगर हो)</span></label><input type="text" id="lf-cnr"></div>
+        <div class="field"><label for="lf-applicant">आवेदक का नाम</label><input type="text" id="lf-applicant"></div>
+        <div class="field"><label for="lf-opposite">विपक्षी का नाम</label><input type="text" id="lf-opposite"></div>
+        <div class="field"><label for="lf-nextdate">अगली तारीख के लिए प्रार्थित</label><input type="date" id="lf-nextdate"></div>
+      </div>
+      <div class="field"><label for="lf-reason">स्थगन का कारण <span class="hint">(एक लाइन में एक कारण)</span></label><textarea id="lf-reason" placeholder="अधिवक्ता अन्य न्यायालय में व्यस्त थे।"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="lf-place">स्थान</label><input type="text" id="lf-place" placeholder="प्रयागराज"></div>
+        <div class="field"><label for="lf-date">दिनांक</label><input type="date" id="lf-date"></div>
+        <div class="field"><label for="lf-counsel">अधिवक्ता का नाम</label><input type="text" id="lf-counsel"></div>
+        <div class="field"><label for="lf-enrol">नामांकन संख्या</label><input type="text" id="lf-enrol"></div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="lf-hz-go">ऑनलाइन भरें और प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-hz-blank">खाली फॉर्म देखें / प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-hz-print" disabled>प्रिंट / PDF सेव करें</button>
+        <span class="status" id="lf-hz-status"></span>
+      </div>
+      <p class="file-caption">“ऑनलाइन भरें” में नीचे अपनी जानकारी भरें, प्रिंट निकालें — फॉर्म हाथ से भरने की ज़रूरत नहीं। “खाली फॉर्म” में पूरा फॉर्म खाली मिलता है — प्रिंट लेकर हाथ से भरें।</p>
+      <div class="doc-preview" id="lf-hz-preview"></div>
+    </div>
+  </article>
+
   <!-- 25. krutidev -->
   <article class="tool" id="krutidev" data-tool>
     <div class="tool-head"><h2>🔁 यूनिकोड ⇄ कृतिदेव</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
@@ -735,6 +782,7 @@
 <script src="print.js" defer></script>
 <script src="doc-tools.js" defer></script>
 <script src="custom-form.js" defer></script>
+<script src="legal-forms.js" defer></script>
 <script type="module" src="krutidev-tool.js"></script>
 <div id="print-area" aria-hidden="true"></div>
 <style id="print-style"></style>
