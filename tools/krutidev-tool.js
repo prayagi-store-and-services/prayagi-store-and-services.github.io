@@ -18,7 +18,7 @@ var FIX = [
 ];
 
 /* कृ engine me em-dash ban jata hai, isliye use alag jodte hain. */
-function toKruti(text) {
+function convertToKruti(text) {
   var parts = String(text == null ? '' : text).split('\u0915\u0943');
   var out = parts.map(function (p) { return unicodeToKruti(p); }).join('d`');
   for (var i = 0; i < FIX.length; i++) {
@@ -43,7 +43,7 @@ function toKruti(text) {
     var t = uni.value;
     if (!t.trim()) { say('पहले यूनिकोड में हिंदी टेक्स्ट लिखें या पेस्ट करें', 'err'); return; }
     try {
-      var converted = toKruti(t);
+      var converted = convertToKruti(t);
       if (typeof converted !== 'string') { say('बदल नहीं सका — दोबारा कोशिश करें', 'err'); return; }
       kru.value = converted;
       say('कृतिदेव में बदल गया — नीचे से कॉपी या डाउनलोड करें', 'ok');
