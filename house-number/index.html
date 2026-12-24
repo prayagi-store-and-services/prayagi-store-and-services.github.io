@@ -102,6 +102,7 @@ button.retry{font:inherit;font-size:15px;font-weight:700;background:#fff;color:#
   #hn-print { display: none; }
   @media print {
     @page { size: A4; margin: 16mm; }
+    html, body { background: #fff !important; }
     body > *:not(#hn-print) { display: none !important; }
     #hn-print { display: block !important; color: #000; background: #fff; }
     #hn-print .pf-title { font-size: 15pt; margin: 0 0 12px; text-align: center; }
