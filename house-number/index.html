@@ -97,6 +97,20 @@ button.retry{font:inherit;font-size:15px;font-weight:700;background:#fff;color:#
   .rname{font-size:16.5px}
   .rmeta{font-size:14px}
 }
+
+  /* print: sirf record ki sheet, A4 par ek page */
+  #hn-print { display: none; }
+  @media print {
+    @page { size: A4; margin: 16mm; }
+    body > *:not(#hn-print) { display: none !important; }
+    #hn-print { display: block !important; color: #000; background: #fff; }
+    #hn-print .pf-title { font-size: 15pt; margin: 0 0 12px; text-align: center; }
+    #hn-print .pf-row { border: 1px solid #333; border-radius: 3px; padding: 8px 10px; margin-bottom: 8px; page-break-inside: avoid; }
+    #hn-print .pf-l { font-size: 10.5pt; color: #444; margin-bottom: 2px; }
+    #hn-print .pf-v { font-size: 14pt; font-weight: 700; }
+    #hn-print .pf-note { font-size: 10pt; margin: 10px 0 0; }
+    #hn-print .pf-disc { font-size: 9pt; color: #333; border-top: 1px solid #999; padding-top: 8px; margin-top: 16px; }
+  }
 </style>
 </head>
 <body>
@@ -183,6 +197,8 @@ button.retry{font:inherit;font-size:15px;font-weight:700;background:#fff;color:#
   फ़ोन: <a href="tel:+915322427221">0532-2427221</a> · हेल्पलाइन: 1920</p>
   <p>मकान नंबर बदलवाना, नाम सुधारना या गृहकर की जानकारी के लिए अपने ज़ोन कार्यालय (ज़ोन 5, नैनी) में संपर्क करें।</p>
 </div>
+
+<div id="hn-print" aria-hidden="true"></div>
 
 <footer>
   <p>स्रोत: प्रयागराज नगर निगम, गृहकर/संपत्ति कर रिकॉर्ड — <a href="https://prayagrajmc.up.gov.in/PropertyBillPayment.html?propertyDetailSearchHome" rel="noopener nofollow" target="_blank">prayagrajmc.up.gov.in</a> (वार्ड 47 अरैल, ज़ोन 5 नैनी)। आख़िरी सिंक: <span id="syncDate2">22 दिसंबर 2026</span>. रिकॉर्ड जैसा नगर निगम में है वैसा ही रखा गया है; मोबाइल नंबर सूची में नहीं रखा गया है।</p>
