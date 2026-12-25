@@ -25,6 +25,27 @@ export const DEFAULT_SERVICES = Object.freeze([
   { id: '15', name: 'PM उज्ज्वला 3.0 (फॉर्म भरना)', nameEn: 'PM Ujjwala 3.0 (form help)', amount: '₹100 (फॉर्म भरने का शुल्क)' },
 ]);
 
+/* Emergency (same-day, less than 1.5 h) booking charge.
+ * Owner rule 25 Dec 2026: Rs 50 up to 31 Dec 2026, Rs 100 from 1 Jan 2027,
+ * non-refundable in both cases. One place only - change it here.
+ * The switch follows the APPOINTMENT date in IST, not today's date.
+ */
+export const EMERGENCY_CHARGE = Object.freeze({
+  beforeSwitchRupees: 50,
+  fromSwitchRupees: 100,
+  switchDateIst: '2027-01-01',
+  nonRefundable: true,
+});
+
+/** Rupees payable for an emergency booking on dateKey (yyyy-mm-dd, IST). */
+export function emergencyChargeRupees(dateKey) {
+  const day = String(dateKey || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return EMERGENCY_CHARGE.beforeSwitchRupees;
+  return day >= EMERGENCY_CHARGE.switchDateIst
+    ? EMERGENCY_CHARGE.fromSwitchRupees
+    : EMERGENCY_CHARGE.beforeSwitchRupees;
+}
+
 export const DEFAULT_SITE_CONTENT = Object.freeze({
   version: 1,
   season: 'winter',
