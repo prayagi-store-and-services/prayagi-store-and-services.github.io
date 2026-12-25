@@ -1,0 +1,326 @@
+/**
+ * Prayagi Store & Services — OTP endpoint (Cloudflare Worker)
+ *
+ * Contract expected by the site (firebase/otp-config.js + otp-guard.js):
+ *   POST /otp/send    { phone, purpose }            -> { status: 'allowed', waitSeconds, requestId }
+ *                                                   -> { status: 'blocked', reason, waitSeconds }
+ *   POST /otp/verify  { phone, purpose, otp }        -> { status: 'verified', waitSeconds: 0, customToken? }
+ *                                                   -> { status: 'blocked', reason, waitSeconds }
+ *
+ * The Fast2SMS key never leaves this Worker. The browser only ever sees
+ * allowed / blocked, a wait time and a request id.
+ */
+
+const LIMITS = {
+  phoneCooldownSeconds: 60,
+  phoneWindowMinutes: 15,
+  phoneWindowMax: 3,
+  phoneDailyMax: 5,
+  phoneVerifyFailMax: 5,
+  phoneVerifyBlockMinutes: 30,
+  ipWindowMinutes: 10,
+  ipWindowMax: 5,
+  ipDailyMax: 20,
+  globalDailyMax: 200,
+};
+
+const PURPOSES = new Set(['login', 'token', 'appointment']);
+const OTP_RE = /^[0-9]{4,10}$/;
+const PHONE_RE = /^[6-9][0-9]{9}$/;
+
+const CORS = (env) => ({
+  'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || 'https://prayagi-store-and-services.github.io',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+});
+
+const json = (body, status, env) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS(env) },
+  });
+
+const now = () => Math.floor(Date.now() / 1000);
+const dayKey = () => new Date().toISOString().slice(0, 10);
+const maskPhone = (p) => (p ? p.slice(0, 2) + 'XXXXXX' + p.slice(-2) : '');
+const maskIp = (ip) => (ip ? ip.split('.').slice(0, 2).join('.') + '.x.x' : '');
+
+async function readJson(req) {
+  try {
+    const body = await req.json();
+    return body && typeof body === 'object' ? body : null;
+  } catch {
+    return null;
+  }
+}
+
+// Counter helpers: one KV key per bucket, value is a JSON list of unix seconds.
+async function readList(env, key) {
+  const raw = await env.OTP_KV.get(key);
+  if (!raw) return [];
+  try {
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+async function pushList(env, key, list, ttlSeconds) {
+  await env.OTP_KV.put(key, JSON.stringify(list), { expirationTtl: Math.max(60, ttlSeconds) });
+}
+
+function recent(list, windowSeconds, at) {
+  return list.filter((t) => at - t < windowSeconds);
+}
+
+/**
+ * Checks every limit in the order the owner asked for.
+ * Returns { allowed: true } or { allowed: false, reason, waitSeconds }.
+ */
+async function checkLimits(env, phone, ip) {
+  const at = now();
+
+  const phoneKey = `p:${phone}`;
+  const phoneState = (await env.OTP_KV.get(phoneKey, { type: 'json' })) || {
+    sends: [],
+    fails: 0,
+    blockedUntil: 0,
+  };
+
+  if (phoneState.blockedUntil && at < phoneState.blockedUntil) {
+    return { allowed: false, reason: 'phone_verify_blocked', waitSeconds: phoneState.blockedUntil - at };
+  }
+
+  const sends = recent(phoneState.sends || [], 24 * 3600, at);
+
+  const last = sends.length ? Math.max(...sends) : 0;
+  if (last && at - last < LIMITS.phoneCooldownSeconds) {
+    return { allowed: false, reason: 'phone_cooldown', waitSeconds: LIMITS.phoneCooldownSeconds - (at - last) };
+  }
+
+  const windowSends = recent(sends, LIMITS.phoneWindowMinutes * 60, at);
+  if (windowSends.length >= LIMITS.phoneWindowMax) {
+    return {
+      allowed: false,
+      reason: 'phone_window',
+      waitSeconds: LIMITS.phoneWindowMinutes * 60 - (at - Math.min(...windowSends)),
+    };
+  }
+
+  if (sends.length >= LIMITS.phoneDailyMax) {
+    return {
+      allowed: false,
+      reason: 'phone_daily',
+      waitSeconds: 24 * 3600 - (at - Math.min(...sends)),
+    };
+  }
+
+  const ipKey = `ip:${ip}:${dayKey()}`;
+  const ipState = (await env.OTP_KV.get(ipKey, { type: 'json' })) || { sends: [] };
+  const ipSends = recent(ipState.sends || [], 24 * 3600, at);
+
+  const ipWindow = recent(ipSends, LIMITS.ipWindowMinutes * 60, at);
+  if (ipWindow.length >= LIMITS.ipWindowMax) {
+    return {
+      allowed: false,
+      reason: 'ip_window',
+      waitSeconds: LIMITS.ipWindowMinutes * 60 - (at - Math.min(...ipWindow)),
+    };
+  }
+  if (ipSends.length >= LIMITS.ipDailyMax) {
+    return { allowed: false, reason: 'ip_daily', waitSeconds: 24 * 3600 - (at - Math.min(...ipSends)) };
+  }
+
+  const globalKey = `global:${dayKey()}`;
+  const globalCount = Number((await env.OTP_KV.get(globalKey)) || 0);
+  if (globalCount >= LIMITS.globalDailyMax) {
+    return { allowed: false, reason: 'global_cap', waitSeconds: 0 };
+  }
+
+  return { allowed: true, phoneKey, phoneState, sends, ipKey, ipState, ipSends, globalKey, globalCount };
+}
+
+async function logLine(env, entry) {
+  // Server-side log: no full phone, no full IP, no OTP.
+  console.log(JSON.stringify(entry));
+}
+
+async function handleSend(req, env, ip) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const purpose = String(body?.purpose || '').trim();
+
+  if (!PHONE_RE.test(phone) || !PURPOSES.has(purpose)) {
+    return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
+  }
+
+  const check = await checkLimits(env, phone, ip);
+  if (!check.allowed) {
+    await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'blocked', reason: check.reason });
+    return json({ status: 'blocked', reason: check.reason, waitSeconds: check.waitSeconds }, 429, env);
+  }
+
+  if (!env.FAST2SMS_KEY || !env.FAST2SMS_OTP_ID) {
+    // Fail safe: no key or no OTP template configured, send nothing.
+    await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'not_configured' });
+    return json({ status: 'blocked', reason: 'not_configured', waitSeconds: 0 }, 503, env);
+  }
+
+  let provider = { ok: false, status: 0, requestId: '', message: '' };
+  try {
+    const res = await fetch('https://www.fast2sms.com/dev/otp/send', {
+      method: 'POST',
+      headers: { authorization: env.FAST2SMS_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mobile: phone,
+        otp_id: env.FAST2SMS_OTP_ID,
+        otp_expiry: Number(env.OTP_EXPIRY_MINUTES || 10),
+        otp_length: 6,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    provider = {
+      ok: res.ok && data?.return === true,
+      status: res.status,
+      requestId: String(data?.request_id || ''),
+      message: String(data?.message || ''),
+    };
+  } catch {
+    provider = { ok: false, status: 0, requestId: '', message: 'network' };
+  }
+
+  if (!provider.ok) {
+    await logLine(env, {
+      at: now(),
+      phone: maskPhone(phone),
+      ip: maskIp(ip),
+      purpose,
+      decision: 'provider_failed',
+      providerStatus: provider.status,
+    });
+    return json({ status: 'blocked', reason: 'provider_failed', waitSeconds: 30 }, 502, env);
+  }
+
+  // Count only real sends.
+  const at = now();
+  await env.OTP_KV.put(
+    check.phoneKey,
+    JSON.stringify({ ...check.phoneState, sends: [...check.sends, at], fails: 0 }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
+  await env.OTP_KV.put(
+    check.ipKey,
+    JSON.stringify({ sends: [...check.ipSends, at] }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
+  await env.OTP_KV.put(check.globalKey, String(check.globalCount + 1), { expirationTtl: 24 * 3600 + 3600 });
+
+  await logLine(env, {
+    at,
+    phone: maskPhone(phone),
+    ip: maskIp(ip),
+    purpose,
+    decision: 'allowed',
+    requestId: provider.requestId,
+  });
+
+  return json({ status: 'allowed', waitSeconds: LIMITS.phoneCooldownSeconds, requestId: provider.requestId }, 200, env);
+}
+
+async function handleVerify(req, env, ip) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const purpose = String(body?.purpose || '').trim();
+  const otp = String(body?.otp || '').trim();
+
+  if (!PHONE_RE.test(phone) || !PURPOSES.has(purpose) || !OTP_RE.test(otp)) {
+    return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
+  }
+
+  const phoneKey = `p:${phone}`;
+  const phoneState = (await env.OTP_KV.get(phoneKey, { type: 'json' })) || { sends: [], fails: 0, blockedUntil: 0 };
+  const at = now();
+
+  if (phoneState.blockedUntil && at < phoneState.blockedUntil) {
+    return json({ status: 'blocked', reason: 'phone_verify_blocked', waitSeconds: phoneState.blockedUntil - at }, 429, env);
+  }
+
+  if (!env.FAST2SMS_KEY) {
+    return json({ status: 'blocked', reason: 'not_configured', waitSeconds: 0 }, 503, env);
+  }
+
+  let provider = { ok: false, status: 0, message: '' };
+  try {
+    const res = await fetch('https://www.fast2sms.com/dev/otp/verify', {
+      method: 'POST',
+      headers: { authorization: env.FAST2SMS_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mobile: phone, otp }),
+    });
+    const data = await res.json().catch(() => ({}));
+    provider = { ok: res.ok && data?.return === true, status: res.status, message: String(data?.message || '') };
+  } catch {
+    provider = { ok: false, status: 0, message: 'network' };
+  }
+
+  if (!provider.ok) {
+    const fails = Number(phoneState.fails || 0) + 1;
+    const blockedUntil =
+      fails >= LIMITS.phoneVerifyFailMax ? at + LIMITS.phoneVerifyBlockMinutes * 60 : Number(phoneState.blockedUntil || 0);
+    await env.OTP_KV.put(
+      phoneKey,
+      JSON.stringify({ ...phoneState, fails, blockedUntil }),
+      { expirationTtl: 24 * 3600 + 3600 }
+    );
+    await logLine(env, {
+      at,
+      phone: maskPhone(phone),
+      ip: maskIp(ip),
+      purpose,
+      decision: 'verify_failed',
+      fails,
+    });
+    return json(
+      {
+        status: 'blocked',
+        reason: fails >= LIMITS.phoneVerifyFailMax ? 'phone_verify_blocked' : 'otp_invalid',
+        waitSeconds: fails >= LIMITS.phoneVerifyFailMax ? LIMITS.phoneVerifyBlockMinutes * 60 : 0,
+      },
+      400,
+      env
+    );
+  }
+
+  await env.OTP_KV.put(phoneKey, JSON.stringify({ sends: phoneState.sends || [], fails: 0, blockedUntil: 0 }), {
+    expirationTtl: 24 * 3600 + 3600,
+  });
+  await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verified' });
+
+  // STEP B (later): mint a Firebase Custom Auth token here with the claims
+  // otpVerified: true and verifiedMobile: phone, using a service account held
+  // in this Worker's secrets, and return it as customToken. Until that secret
+  // exists this endpoint only reports "verified" and the site's OTP gate stays
+  // switched off (isOtpGateLive() === false in firestore.rules).
+  return json({ status: 'verified', waitSeconds: 0 }, 200, env);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
+
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS(env) });
+    if (req.method !== 'POST') return json({ status: 'blocked', reason: 'method_not_allowed', waitSeconds: 0 }, 405, env);
+
+    const origin = req.headers.get('Origin') || '';
+    const allowed = env.ALLOWED_ORIGIN || 'https://prayagi-store-and-services.github.io';
+    if (origin && origin !== allowed) {
+      return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
+    }
+
+    if (url.pathname === '/otp/send') return handleSend(req, env, ip);
+    if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
+    return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
+  },
+};

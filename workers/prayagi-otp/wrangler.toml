@@ -1,0 +1,18 @@
+name = "prayagi-otp"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# KV namespace for the rate-limit counters. Create it first:
+#   wrangler kv namespace create OTP_KV
+# then paste the id below.
+[[kv_namespaces]]
+binding = "OTP_KV"
+id = "REPLACE_WITH_KV_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://prayagi-store-and-services.github.io"
+OTP_EXPIRY_MINUTES = "10"
+
+# Secrets (never in this file):
+#   wrangler secret put FAST2SMS_KEY
+#   wrangler secret put FAST2SMS_OTP_ID

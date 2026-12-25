@@ -76,7 +76,7 @@ test('single central OTP_RATE_LIMITS config matches required thresholds and hold
   assert.equal(OTP_RATE_LIMITS.globalDailyMax, 200);
   assert.equal(OTP_RATE_LIMITS.globalDailySec, 86400);
 
-  assert.equal(OTP_CONFIG.endpointUrl, '');
+  assert.equal(OTP_CONFIG.endpointUrl, 'https://prayagi-otp.deepak-kushwaha5276.workers.dev');
   assert.equal(
     OTP_GLOBAL_CAP_MESSAGE_HI,
     'Aaj OTP ki seema puri ho gayi hai, kal dobara koshish karein ya counter par aayein.'
