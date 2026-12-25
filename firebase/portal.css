@@ -194,10 +194,11 @@ a { color: #0f5c92; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 12px;
+  align-items: start;
 }
-.p-field { display: grid; gap: 5px; }
+.p-field { display: grid; gap: 5px; align-content: start; }
 .p-field label { font-size: 0.86rem; font-weight: 700; color: var(--p-navy); }
-.p-field input, .p-field select, .p-field textarea {
+.p-field input:not([type="checkbox"]):not([type="radio"]), .p-field select, .p-field textarea {
   width: 100%;
   font: inherit;
   font-size: 0.96rem;
@@ -206,6 +207,13 @@ a { color: #0f5c92; }
   border-radius: 10px;
   background: #fff;
   color: var(--p-ink);
+}
+.p-field input[type="checkbox"], .p-field input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--p-teal);
+  cursor: pointer;
 }
 .p-field input:focus, .p-field select:focus, .p-field textarea:focus {
   outline: 2px solid var(--p-blue);

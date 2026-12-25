@@ -1,9 +1,16 @@
 /* Homepage appointment request form powered by Firestore /bookings + Google Sign-In.
- * Replaces legacy Google Apps Script submission endpoint.
+ * Sends optional one-message WhatsApp notification via the shared Cloudflare Worker
+ * alongside email confirmation, without blocking booking creation or logging phone numbers.
  */
-import { doc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import { doc, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import { getFirebase, googleSignIn, watchAuthState } from './firebase/core.js';
 import { formatIstDate, validateBookingInput } from './firebase/domain.js';
+import { WHATSAPP_CONFIG } from './firebase/whatsapp-config.js';
+import {
+  containsSensitiveData,
+  evaluateInitialWhatsappState,
+  sendBookingWhatsappNotification,
+} from './firebase/whatsapp-notify.js';
 
 function mapPreferredTime(slotText) {
   const s = String(slotText || '');
@@ -12,6 +19,36 @@ function mapPreferredTime(slotText) {
   if (/morning|सुबह/i.test(s)) return '10:30';
   if (/evening|शाम/i.test(s)) return '17:30';
   return '10:30';
+}
+
+function normalizePhoneForBooking(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  return digits;
+}
+
+async function dispatchBookingWhatsapp(db, bookingId, booking, consent) {
+  try {
+    const result = await sendBookingWhatsappNotification({
+      bookingId,
+      date: booking.date,
+      time: booking.time,
+      mobile: booking.mobile,
+      consent,
+      lang: document.documentElement.lang === 'en' ? 'en' : 'hi',
+      config: WHATSAPP_CONFIG,
+    });
+    await updateDoc(doc(db, 'bookings', bookingId), {
+      whatsappStatus: result.whatsappStatus,
+      whatsappTime: result.whatsappTime,
+      whatsappTemplate: result.whatsappTemplate,
+      whatsappMessageId: result.whatsappMessageId,
+      whatsappReason: result.whatsappReason,
+      updatedAt: serverTimestamp(),
+    });
+  } catch {
+    // Silent to customer; never logs phone number or secrets.
+  }
 }
 
 function init() {
@@ -26,6 +63,7 @@ function init() {
   const timesSel = form.querySelector('select[name="entry.1681235766"]');
   const dateInput = document.getElementById('pref-date');
   const pinInput = document.getElementById('book-pin');
+  const waConsentInput = document.getElementById('book-wa-consent');
   const statusEl = document.getElementById('book-status');
   const doneBox = document.getElementById('booking-done');
   const submitBtn = form.querySelector('button[type="submit"]');
@@ -62,6 +100,13 @@ function init() {
     if (submitBtn) submitBtn.disabled = true;
 
     try {
+      const rawName = nameInput ? nameInput.value : '';
+      const rawMobile = mobileInput ? mobileInput.value : '';
+      if (containsSensitiveData(rawName) || containsSensitiveData(rawMobile)) {
+        say('कृपया आधार, PAN, कार्ड नंबर, पासवर्ड या OTP यहाँ न लिखें।', true);
+        return;
+      }
+
       const pin = pinInput ? String(pinInput.value).replace(/\D/g, '') : '';
       if (pinInput && pin.length !== 6) {
         say('कृपया 6 अंकों का पिनकोड लिखें।', true);
@@ -76,9 +121,10 @@ function init() {
         pin ? `PIN: ${pin}` : '',
       ].filter(Boolean).join(' · ');
 
+      const cleanedMobile = normalizePhoneForBooking(rawMobile);
       const check = validateBookingInput({
-        name: nameInput ? nameInput.value : '',
-        mobile: mobileInput ? mobileInput.value : '',
+        name: rawName,
+        mobile: cleanedMobile,
         service: serviceText,
         date: rawDate,
         time: rawTime,
@@ -101,6 +147,13 @@ function init() {
         }
       }
 
+      const waConsent = Boolean(waConsentInput && waConsentInput.checked);
+      const initialWa = evaluateInitialWhatsappState({
+        mobile: check.value.mobile,
+        consent: waConsent,
+        config: WHATSAPP_CONFIG,
+      });
+
       const { db } = await getFirebase();
       const id = `bk_${check.value.date}_${Date.now()}`;
       await setDoc(doc(db, 'bookings', id), {
@@ -116,14 +169,27 @@ function init() {
         calendarEventId: '',
         userId: currentUser.uid,
         createdByEmail: currentUser.email || '',
+        whatsappStatus: initialWa.record.whatsappStatus,
+        whatsappTime: initialWa.record.whatsappTime,
+        whatsappTemplate: initialWa.record.whatsappTemplate,
+        whatsappMessageId: initialWa.record.whatsappMessageId,
+        whatsappReason: initialWa.record.whatsappReason,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
 
       form.hidden = true;
       if (doneBox) doneBox.hidden = false;
-      say(`अपॉइंटमेंट अनुरोध सहेजा गया (${check.value.date} · ${check.value.time})।`, false, true);
-    } catch (err) {
+      say(
+        `अपॉइंटमेंट अनुरोध सहेजा गया (${check.value.date} · ${check.value.time})। पुष्टि ईमेल पर मिलेगी${waConsent ? ' (और सहमति अनुसार WhatsApp सूचना भेजने का प्रयास होगा)' : ''}।`,
+        false,
+        true
+      );
+
+      if (initialWa.shouldSend) {
+        dispatchBookingWhatsapp(db, id, check.value, waConsent);
+      }
+    } catch {
       say('अपॉइंटमेंट सहेजने में दिक्कत आई। कृपया 92359 39809 पर कॉल करें या /customer/ से प्रयास करें।', true, true);
     } finally {
       if (submitBtn) submitBtn.disabled = false;

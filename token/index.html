@@ -49,29 +49,22 @@
     </div>
   </section>
 
-  <section class="p-card p-auth-card" id="auth-gate" hidden>
-    <h1 data-i18n="authTitle">टोकन लेने के लिए Google से साइन इन करें</h1>
-    <p class="p-hint" data-i18n="authDesc">साइन इन करने से आपका टोकन सुरक्षित रूप से Firestore में दर्ज होता है और आप कभी भी अपना टोकन इतिहास देख सकते हैं।</p>
-    <ul class="p-auth-list">
-      <li data-i18n="authB1">तुरंत लाइव टोकन नंबर और प्रतीक्षा स्थिति</li>
-      <li data-i18n="authB2">मेरे खाते में पुराने और आज के सभी टोकन</li>
-      <li data-i18n="authB3">शुल्क केवल दुकान पर — ऑनलाइन कोई भुगतान नहीं</li>
-    </ul>
-    <div id="gsi-slot"></div>
-    <p class="p-msg" id="auth-msg" role="status"></p>
-  </section>
-
-  <section class="p-card" id="token-panel" hidden>
-    <div class="p-user-bar">
+  <section class="p-card" id="token-panel">
+    <div class="p-user-bar" id="guest-bar">
+      <span class="p-item-meta" data-i18n="guestNote">लॉगिन, फ़ोन या ईमेल ज़रूरी नहीं है — सीधे टोकन लें।</span>
+      <div id="gsi-slot"></div>
+    </div>
+    <div class="p-user-bar" id="user-bar" hidden>
       <span id="user-label" class="p-item-meta"></span>
       <div class="p-row">
         <a class="p-btn p-btn-ghost p-btn-sm" href="/customer/" data-i18n="viewHistory">मेरा इतिहास</a>
         <button class="p-btn p-btn-ghost p-btn-sm" id="sign-out" type="button" data-i18n="logout">लॉग आउट</button>
       </div>
     </div>
+    <p class="p-msg" id="auth-msg" role="status"></p>
 
     <h1 data-i18n="formTitle">आज का टोकन लें</h1>
-    <p class="p-hint" data-i18n="formDesc">नाम और मोबाइल नंबर भरें। यही टोकन नंबर काउंटर पर दिखाना है।</p>
+    <p class="p-hint" data-i18n="formDesc">सिर्फ़ नाम, सेवा और दिन चुनें। मोबाइल नंबर, ईमेल या लॉगिन ज़रूरी नहीं है। यही टोकन नंबर काउंटर पर दिखाना है।</p>
 
     <form id="token-form" class="p-form" novalidate style="margin-top:14px">
       <div class="p-field">
@@ -88,12 +81,13 @@
 
       <div class="p-form-grid">
         <div class="p-field">
-          <label for="name" data-i18n="lblName">पूरा नाम</label>
+          <label for="name" data-i18n="lblName">पूरा नाम *</label>
           <input id="name" maxlength="60" autocomplete="name" required>
         </div>
         <div class="p-field">
-          <label for="mobile" data-i18n="lblMobile">मोबाइल नंबर (10 अंक)</label>
-          <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="98XXXXXXXX" required>
+          <label for="mobile" data-i18n="lblMobile">टोकन संदेश के लिए WhatsApp नंबर (वैकल्पिक)</label>
+          <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="98XXXXXXXX (6-9 से शुरू, 10 अंक)">
+          <p class="p-hint" data-i18n="mobileHint">नंबर न होने पर भी टोकन बन जाएगा। कृपया आधार, PAN, कार्ड, पासवर्ड या OTP यहाँ न लिखें।</p>
         </div>
       </div>
 
@@ -102,10 +96,13 @@
         <input id="note" maxlength="120" autocomplete="off">
       </div>
 
-      <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;font-weight:600">
-        <input type="checkbox" id="consent" style="margin-top:4px">
-        <span data-i18n="lblConsent">WhatsApp पर टोकन अपडेट पाने की सहमति (वैकल्पिक)</span>
-      </label>
+      <div class="p-field">
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;font-weight:600">
+          <input type="checkbox" id="consent" style="margin-top:4px">
+          <span data-i18n="lblConsent">मैं अपने इस टोकन के बारे में केवल यह एक WhatsApp संदेश पाने की सहमति देता/देती हूँ।</span>
+        </label>
+        <p class="p-hint" data-i18n="waSenderNote">संदेश Prayagi Store And Services (+1555-975-8669) से भेजा जा सकता है। डिलीवरी की गारंटी नहीं है; कोई मार्केटिंग या रिमाइंडर संदेश नहीं भेजा जाएगा।</p>
+      </div>
 
       <div class="p-row">
         <button class="p-btn p-btn-teal" id="go" type="submit" data-i18n="btnIssue">टोकन लें</button>
@@ -119,11 +116,12 @@
     <div class="p-token-num" id="res-token">#—</div>
     <p class="p-item-title" id="res-service"></p>
     <p class="p-item-meta" id="res-meta"></p>
+    <p class="p-hint" id="res-save-note" data-i18n="resSaveNote">कृपया इस टोकन नंबर का स्क्रीनशॉट लें या प्रिंट सेव करें और काउंटर पर दिखाएँ।</p>
     <p class="p-hint" data-i18n="resPayNote">सेवा शुल्क केवल काउंटर पर जमा करें — ऑनलाइन कुछ नहीं।</p>
     <div class="p-row p-no-print" style="justify-content:center;margin-top:14px">
       <a class="p-btn p-btn-teal" id="wa-slip" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btnWhatsApp">WhatsApp पर शेयर</a>
       <button class="p-btn p-btn-primary" id="print-slip" type="button" data-i18n="btnPrint">प्रिंट / PDF सेव</button>
-      <a class="p-btn p-btn-ghost" href="/customer/" data-i18n="viewHistory">मेरा इतिहास</a>
+      <a class="p-btn p-btn-ghost" id="res-history-link" href="/customer/" data-i18n="viewHistory" hidden>मेरा इतिहास</a>
       <button class="p-btn p-btn-ghost" id="again" type="button" data-i18n="btnAgain">दूसरा टोकन</button>
     </div>
   </section>

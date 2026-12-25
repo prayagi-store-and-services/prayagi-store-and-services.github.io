@@ -1,0 +1,44 @@
+name = "prayagi-whatsapp-notify"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Exact allowed website origin(s), comma-separated (NO wildcard '*').
+ALLOWED_ORIGINS = "https://prayagi-store-and-services.github.io"
+# Approved Fast2SMS template name (update only after approval in Fast2SMS).
+TEMPLATE_NAME = "prayagi_booking_confirmation"
+# Order of placeholders {{1}}|{{2}}|{{3}} in the approved Fast2SMS template.
+TEMPLATE_VARIABLE_ORDER = "tokenNumber,shopName,counterLine"
+# Verified sender phone_number_id from Fast2SMS WhatsApp dashboard (for +1555-975-8669).
+# OTP rate limits (single source of truth; match defaults in otp.js).
+# Changing any value here updates limits without touching the website.
+OTP_PHONE_COOLDOWN_SEC = "60"
+OTP_PHONE_WINDOW_MAX = "3"
+OTP_PHONE_WINDOW_SEC = "900"
+OTP_PHONE_DAILY_MAX = "5"
+OTP_PHONE_DAILY_SEC = "86400"
+OTP_MAX_VERIFY_ATTEMPTS = "5"
+OTP_VERIFY_BLOCK_SEC = "1800"
+OTP_IP_WINDOW_MAX = "5"
+OTP_IP_WINDOW_SEC = "600"
+OTP_IP_DAILY_MAX = "20"
+OTP_IP_DAILY_SEC = "86400"
+OTP_GLOBAL_DAILY_MAX = "200"
+OTP_GLOBAL_DAILY_SEC = "86400"
+OTP_TTL_SEC = "600"
+# Fast2SMS OTP delivery mode: "whatsapp" (default) or "sms"
+FAST2SMS_OTP_MODE = "whatsapp"
+
+# Bind a Cloudflare KV namespace so OTP counters persist across edge PoPs:
+#   npx wrangler kv namespace create OTP_KV
+# [[kv_namespaces]]
+# binding = "OTP_KV"
+# id = "<your-kv-namespace-id>"
+
+# Do NOT put secrets here! Set secrets with:
+#   wrangler secret put FAST2SMS_API_KEY
+#   wrangler secret put FAST2SMS_MESSAGE_ID
+#   wrangler secret put FAST2SMS_OTP_MESSAGE_ID   # approved OTP template message_id (if whatsapp mode)
+#   wrangler secret put FAST2SMS_PHONE_NUMBER_ID
+#   wrangler secret put OTP_PEPPER                # random 32+ char secret for hashing phone/OTP
+#   wrangler secret put ALERT_WEBHOOK_URL         # optional HTTPS webhook for 200/24h cap alerts

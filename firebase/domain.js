@@ -164,19 +164,36 @@ export function nextOpenDays(closures = [], count = 4, fromDate = new Date(), la
   return out;
 }
 
+export function makeGuestTokenDocId(dateKey) {
+  let rand = '';
+  if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+    const buf = new Uint8Array(6);
+    globalThis.crypto.getRandomValues(buf);
+    rand = Array.from(buf, (b) => b.toString(16).padStart(2, '0')).join('');
+  } else {
+    rand = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  }
+  return `${dateKey}_g_${rand}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+}
+
 export function makeTokenDocId(dateKey, mobile) {
-  return `${dateKey}_${cleanMobile(mobile)}`.replace(/[^a-zA-Z0-9_-]/g, '');
+  const cleaned = cleanMobile(mobile);
+  if (isValidMobile(cleaned)) {
+    return `${dateKey}_${cleaned}`.replace(/[^a-zA-Z0-9_-]/g, '');
+  }
+  return makeGuestTokenDocId(dateKey);
 }
 
 export function validateTokenInput(input) {
   const name = String(input?.name || '').trim().slice(0, 60);
-  const mobile = cleanMobile(input?.mobile);
+  const rawMobile = String(input?.mobile || '').trim();
+  const mobile = rawMobile ? cleanMobile(rawMobile) : '';
   const serviceId = String(input?.serviceId || '').trim();
   const date = String(input?.date || '').trim();
   const note = String(input?.note || '').trim().slice(0, 120);
 
   if (!name) return { ok: false, errorKey: 'errName' };
-  if (!isValidMobile(mobile)) return { ok: false, errorKey: 'errMobile' };
+  if (rawMobile && !isValidMobile(mobile)) return { ok: false, errorKey: 'errMobile' };
   if (!serviceId) return { ok: false, errorKey: 'errService' };
   if (!isValidDateKey(date)) return { ok: false, errorKey: 'errDate' };
 

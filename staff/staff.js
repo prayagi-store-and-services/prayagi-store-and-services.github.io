@@ -84,6 +84,7 @@ const COPY = {
     lblDate: 'तारीख',
     lblName: 'नाम',
     lblMobile: 'मोबाइल (10 अंक)',
+    lblMobileOpt: 'मोबाइल (वैकल्पिक, 10 अंक)',
     lblService: 'सेवा',
     lblTime: 'समय',
     lblNote: 'नोट',
@@ -157,6 +158,7 @@ const COPY = {
     lblDate: 'Date',
     lblName: 'Name',
     lblMobile: 'Mobile (10 digits)',
+    lblMobileOpt: 'Mobile (optional, 10 digits)',
     lblService: 'Service',
     lblTime: 'Time',
     lblNote: 'Note',
@@ -304,10 +306,21 @@ function paintTokens() {
   for (const t of filtered) {
     const card = el('div', undefined, 'p-item');
     const head = el('div', undefined, 'p-item-head');
-    head.appendChild(el('span', `#${t.tokenNumber} · ${t.name} (${t.mobile})`, 'p-item-title'));
+    head.appendChild(el('span', `#${t.tokenNumber} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
     const badges = el('div', undefined, 'p-row');
     badges.appendChild(el('span', t.status, `p-badge ${t.status === 'completed' ? 'is-ok' : t.status === 'cancelled' ? 'is-bad' : t.status === 'called' ? 'is-warn' : ''}`));
     badges.appendChild(el('span', t.paid ? 'Paid' : 'Unpaid', `p-badge ${t.paid ? 'is-ok' : 'is-warn'}`));
+    if (t.whatsappStatus) {
+      const waMap = getLang() === 'en'
+        ? { sent: ['WA: Sent', 'is-ok'], queued: ['WA: Queued', 'is-warn'], failed: ['WA: Failed', 'is-bad'], not_configured: ['WA: Not sent', ''] }
+        : { sent: ['WA: भेजा गया', 'is-ok'], queued: ['WA: कतार में', 'is-warn'], failed: ['WA: विफल', 'is-bad'], not_configured: ['WA: नहीं भेजा', ''] };
+      const [waLbl, waCls] = waMap[t.whatsappStatus] || [String(t.whatsappStatus), ''];
+      const waBadge = el('span', waLbl, `p-badge ${waCls}`);
+      if (t.whatsappReason || t.whatsappTemplate) {
+        waBadge.title = [t.whatsappReason || '', t.whatsappTemplate ? `(${t.whatsappTemplate})` : ''].filter(Boolean).join(' ');
+      }
+      badges.appendChild(waBadge);
+    }
     head.appendChild(badges);
     card.appendChild(head);
     card.appendChild(el('div', `${t.serviceName}${t.amount ? ' · ' + t.amount : ''}${t.note ? ' · ' + t.note : ''}`, 'p-item-meta'));
@@ -389,7 +402,7 @@ async function handleIssueWalkIn(e) {
     note: $('t-note').value,
   });
   if (!check.ok) {
-    setMsg('tok-msg', 'कृपया नाम, 10 अंकों का मोबाइल और सेवा सही भरें।', 'bad');
+    setMsg('tok-msg', 'कृपया नाम और सेवा सही भरें। (मोबाइल डाल रहे हैं तो 10 अंक लिखें।)', 'bad');
     return;
   }
   const d = check.value;
@@ -402,8 +415,10 @@ async function handleIssueWalkIn(e) {
     const queueRef = doc(db, 'queue_status', d.date);
 
     const res = await runTransaction(db, async (tx) => {
-      const existing = await tx.get(tokenRef);
-      if (existing.exists()) return { existing: true, token: existing.data() };
+      if (d.mobile) {
+        const existing = await tx.get(tokenRef);
+        if (existing.exists()) return { existing: true, token: existing.data() };
+      }
       const qSnap = await tx.get(queueRef);
       const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
       const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
@@ -465,7 +480,20 @@ async function loadBookings() {
       const card = el('div', undefined, 'p-item');
       const head = el('div', undefined, 'p-item-head');
       head.appendChild(el('span', `${b.date} ${b.time} · ${b.service}`, 'p-item-title'));
-      head.appendChild(el('span', b.status, `p-badge ${b.status === 'confirmed' || b.status === 'completed' ? 'is-ok' : b.status === 'cancelled' ? 'is-bad' : 'is-warn'}`));
+      const headBadges = el('div', undefined, 'p-row');
+      headBadges.appendChild(el('span', b.status, `p-badge ${b.status === 'confirmed' || b.status === 'completed' ? 'is-ok' : b.status === 'cancelled' ? 'is-bad' : 'is-warn'}`));
+      if (b.whatsappStatus) {
+        const waMap = getLang() === 'en'
+          ? { sent: ['WA: Sent', 'is-ok'], queued: ['WA: Queued', 'is-warn'], failed: ['WA: Failed', 'is-bad'], not_configured: ['WA: Not sent', ''] }
+          : { sent: ['WA: भेजा गया', 'is-ok'], queued: ['WA: कतार में', 'is-warn'], failed: ['WA: विफल', 'is-bad'], not_configured: ['WA: नहीं भेजा', ''] };
+        const [waLbl, waCls] = waMap[b.whatsappStatus] || [String(b.whatsappStatus), ''];
+        const waBadge = el('span', waLbl, `p-badge ${waCls}`);
+        if (b.whatsappReason || b.whatsappTemplate) {
+          waBadge.title = [b.whatsappReason || '', b.whatsappTemplate ? `(${b.whatsappTemplate})` : ''].filter(Boolean).join(' ');
+        }
+        headBadges.appendChild(waBadge);
+      }
+      head.appendChild(headBadges);
       card.appendChild(head);
       card.appendChild(el('div', `${b.name} · ${b.mobile}${b.emergency ? ' · Emergency' : ''}${b.note ? ' · ' + b.note : ''}`, 'p-item-meta'));
 

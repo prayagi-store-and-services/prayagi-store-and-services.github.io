@@ -1,0 +1,5 @@
+{
+  "name": "prayagi-whatsapp-notify-worker",
+  "private": true,
+  "type": "module"
+}

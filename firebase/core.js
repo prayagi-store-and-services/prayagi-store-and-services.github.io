@@ -62,6 +62,24 @@ export async function getFirebase() {
     }
     providerInstance.setCustomParameters({ prompt: 'select_account' });
 
+    // Optional Firebase App Check (free tier up to 10,000 reCAPTCHA assessments/month).
+    // Activates ONLY when recaptchaSiteKey is set in firebase-applet-config.json; stays
+    // dormant with zero network calls or paid dependencies while empty.
+    const siteKey = typeof cfg.recaptchaSiteKey === 'string' ? cfg.recaptchaSiteKey.trim() : '';
+    if (siteKey) {
+      try {
+        const { initializeAppCheck, ReCaptchaV3Provider } = await import(
+          'https://www.gstatic.com/firebasejs/11.4.0/firebase-app-check.js'
+        );
+        initializeAppCheck(appInstance, {
+          provider: new ReCaptchaV3Provider(siteKey),
+          isTokenAutoRefreshEnabled: true,
+        });
+      } catch {
+        console.warn('App Check skipped: unable to initialize provider.');
+      }
+    }
+
     // Connectivity probe per firebase-integration-rpc reference
     testConnection(dbInstance);
 
