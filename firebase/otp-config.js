@@ -12,9 +12,14 @@ import { WHATSAPP_CONFIG } from './whatsapp-config.js';
 export const OTP_GLOBAL_CAP_MESSAGE_HI =
   'Aaj OTP ki seema puri ho gayi hai, kal dobara koshish karein ya counter par aayein.';
 
+// Public URL of the deployed Cloudflare Worker that holds the Fast2SMS key.
+// The Worker exposes /otp/send and /otp/verify only; the key lives in its
+// secret store, never in this repo.
+const OTP_WORKER_URL = 'https://prayagi-otp.deepak-kushwaha5276.workers.dev';
+
 export const OTP_CONFIG = Object.freeze({
   get endpointUrl() {
-    return String(WHATSAPP_CONFIG.endpointUrl || '').trim().replace(/\/+$/, '');
+    return String(OTP_WORKER_URL || WHATSAPP_CONFIG.endpointUrl || '').trim().replace(/\/+$/, '');
   },
   sendPath: '/otp/send',
   verifyPath: '/otp/verify',
