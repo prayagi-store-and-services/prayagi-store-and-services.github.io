@@ -21,6 +21,7 @@ import {
   OperationType,
   watchAuthState,
 } from '../firebase/core.js';
+import { sendTokenWhatsappNotification } from '../firebase/whatsapp-notify.js';
 import {
   buildWhatsAppSlipUrl,
   canAccessStaff,
@@ -391,6 +392,53 @@ async function subscribeTokensForDate(dateKey) {
   );
 }
 
+function istTimeNow() {
+  try {
+    return new Date().toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Token banane ke baad customer ko WhatsApp par jaankari bhejta hai.
+ * Fire-and-forget: token ka status isse nahi badalta; result token doc me likh diya jaata hai.
+ */
+async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile }) {
+  try {
+    const when = [token.date || '', istTimeNow()].filter(Boolean).join(' ').trim() + ' IST';
+    const record = await sendTokenWhatsappNotification({
+      tokenNumber: token.tokenNumber,
+      mobile,
+      consent: true,
+      name: token.name || '',
+      service: token.serviceName || '',
+      when,
+    });
+    if (record && record.whatsappStatus) {
+      try {
+        await updateDoc(doc(db, 'tokens', tokenId), {
+          whatsappStatus: record.whatsappStatus,
+          whatsappTime: record.whatsappTime || '',
+          whatsappTemplate: record.whatsappTemplate || '',
+          whatsappMessageId: record.whatsappMessageId || '',
+          whatsappReason: record.whatsappReason || '',
+          updatedAt: serverTimestamp(),
+        });
+      } catch (e) {
+        console.warn('whatsapp status write failed', e?.code || '');
+      }
+      if (record.whatsappStatus === 'failed') {
+        setMsg('tok-msg', `Token #${token.tokenNumber} bana; WhatsApp nahi gaya (${record.whatsappReason || 'reason pata nahi'})`, 'bad');
+      }
+    }
+  } catch (e) {
+    console.warn('whatsapp notify failed', e?.message || '');
+  }
+}
+
 async function handleIssueWalkIn(e) {
   e.preventDefault();
   const dateKey = $('tok-date').value || formatIstDate();
@@ -406,6 +454,7 @@ async function handleIssueWalkIn(e) {
     return;
   }
   const d = check.value;
+  const consentGiven = Boolean($('t-consent')?.checked);
   const btn = $('t-submit');
   btn.disabled = true;
   try {
@@ -432,7 +481,7 @@ async function handleIssueWalkIn(e) {
         amount: d.amount,
         date: d.date,
         note: d.note,
-        consent: false,
+        consent: consentGiven,
         status: 'waiting',
         paid: false,
         source: 'staff',
@@ -457,6 +506,12 @@ async function handleIssueWalkIn(e) {
     $('t-name').value = '';
     $('t-mobile').value = '';
     $('t-note').value = '';
+    if ($('t-consent')) $('t-consent').checked = false;
+
+    // WhatsApp jaankari — token ban jaane ke baad, fail hone par token par koi asar nahi.
+    if (!res.existing && d.mobile && consentGiven) {
+      notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile });
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'tokens');
   } finally {
