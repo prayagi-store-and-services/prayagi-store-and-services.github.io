@@ -22,6 +22,7 @@ import {
   isShopOpenNow,
   makeGuestTokenDocId,
   nextOpenDays,
+  upcomingDays,
   validateTokenInput,
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
@@ -56,6 +57,7 @@ const COPY = {
     openNow: 'खुला है',
     closedNow: 'अभी बंद',
     closedToday: 'आज बंद',
+    closedSuffix: 'बंद',
     formTitle: 'आज का टोकन लें',
     formDesc: 'लॉगिन, ईमेल या पासवर्ड ज़रूरी नहीं है — नाम, 10 अंकों का मोबाइल नंबर, सेवा और दिन चुनें। यही टोकन नंबर काउंटर पर दिखाना है।',
     lblDay: 'किस दिन का टोकन?',
@@ -107,6 +109,7 @@ const COPY = {
     openNow: 'Open Now',
     closedNow: 'Closed',
     closedToday: 'Closed Today',
+    closedSuffix: 'closed',
     formTitle: 'Get your token',
     formDesc: 'No login, email, or password required — enter your name, 10-digit mobile number, service, and day. Show this token number at the counter.',
     lblDay: 'Which day?',
@@ -220,19 +223,21 @@ function renderDays() {
   const sel = $('day');
   if (!sel) return;
   const prev = sel.value;
-  const days = nextOpenDays(closures, 5, new Date(), getLang());
+  const days = upcomingDays(closures, 5, new Date(), getLang());
   sel.replaceChildren();
   for (const d of days) {
     const o = document.createElement('option');
     o.value = d.ds;
-    o.textContent = d.label;
+    o.textContent = d.closed ? `${d.label} (${tr('closedSuffix')})` : d.label;
+    o.disabled = Boolean(d.closed);
     sel.appendChild(o);
   }
-  if (prev && days.some((d) => d.ds === prev)) sel.value = prev;
+  const prevDay = days.find((d) => d.ds === prev);
+  if (prevDay && !prevDay.closed) sel.value = prev;
   const note = $('day-note');
-  const today = formatIstDate();
+  const todayEntry = days.find((d) => d.isToday);
   if (note) {
-    note.textContent = days.length && days[0].ds !== today ? tr('closedToday') : '';
+    note.textContent = todayEntry && todayEntry.closed ? tr('closedToday') : '';
   }
 }
 
