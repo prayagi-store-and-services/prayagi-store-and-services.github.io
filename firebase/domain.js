@@ -95,7 +95,7 @@ export function cleanMobile(raw) {
 }
 
 export function isValidMobile(raw) {
-  return /^[0-9]{10}$/.test(String(raw || ''));
+  return /^[6-9][0-9]{9}$/.test(String(raw || ''));
 }
 
 export function isValidDateKey(raw) {
@@ -184,7 +184,8 @@ export function makeTokenDocId(dateKey, mobile) {
   return makeGuestTokenDocId(dateKey);
 }
 
-export function validateTokenInput(input) {
+export function validateTokenInput(input, opts = {}) {
+  const allowEmptyMobile = Boolean(opts?.allowEmptyMobile);
   const name = String(input?.name || '').trim().slice(0, 60);
   const rawMobile = String(input?.mobile || '').trim();
   const mobile = rawMobile ? cleanMobile(rawMobile) : '';
@@ -193,7 +194,9 @@ export function validateTokenInput(input) {
   const note = String(input?.note || '').trim().slice(0, 120);
 
   if (!name) return { ok: false, errorKey: 'errName' };
-  if (rawMobile && !isValidMobile(mobile)) return { ok: false, errorKey: 'errMobile' };
+  if ((!allowEmptyMobile && !mobile) || (mobile && !isValidMobile(mobile))) {
+    return { ok: false, errorKey: 'errMobile' };
+  }
   if (!serviceId) return { ok: false, errorKey: 'errService' };
   if (!isValidDateKey(date)) return { ok: false, errorKey: 'errDate' };
 

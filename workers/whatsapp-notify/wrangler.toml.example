@@ -42,3 +42,5 @@ FAST2SMS_OTP_MODE = "whatsapp"
 #   wrangler secret put FAST2SMS_PHONE_NUMBER_ID
 #   wrangler secret put OTP_PEPPER                # random 32+ char secret for hashing phone/OTP
 #   wrangler secret put ALERT_WEBHOOK_URL         # optional HTTPS webhook for 200/24h cap alerts
+#   wrangler secret put FIREBASE_CLIENT_EMAIL     # Firebase service account client_email (netra-ai-jan)
+#   wrangler secret put FIREBASE_PRIVATE_KEY      # Firebase service account PKCS#8 private_key PEM

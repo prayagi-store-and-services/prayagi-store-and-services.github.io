@@ -226,11 +226,13 @@ export async function verifyOtpGuarded({
     const waitSeconds = cleanWaitSeconds(data?.waitSeconds);
 
     if (res.ok && data?.status === 'verified') {
+      const customToken = typeof data?.customToken === 'string' ? data.customToken.trim() : '';
       return {
         status: 'verified',
         reason: '',
         waitSeconds: 0,
         requestId,
+        customToken,
         message: 'OTP sahi hai.',
       };
     }

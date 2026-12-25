@@ -171,6 +171,59 @@ async function sha256Hex(value) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+function base64UrlEncodeBytes(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function base64UrlEncodeJson(obj) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(JSON.stringify(obj)));
+}
+
+function pemToArrayBuffer(pem) {
+  const b64 = String(pem || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN [A-Z ]+-----/g, '')
+    .replace(/-----END [A-Z ]+-----/g, '')
+    .replace(/\s+/g, '');
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+export async function mintFirebaseCustomToken({ clientEmail, privateKeyPem, uid, claims, nowMs }) {
+  const email = String(clientEmail || '').trim();
+  const rawPem = String(privateKeyPem || '').trim();
+  if (!email || !rawPem) return '';
+  const iat = Math.floor((nowMs || Date.now()) / 1000);
+  const header = base64UrlEncodeJson({ alg: 'RS256', typ: 'JWT' });
+  const payload = base64UrlEncodeJson({
+    iss: email,
+    sub: email,
+    aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+    iat,
+    exp: iat + 3600,
+    uid,
+    claims,
+  });
+  const signingInput = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToArrayBuffer(rawPem),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  return `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(sigBuf))}`;
+}
+
 function timingSafeEqualHex(a, b) {
   const s1 = String(a || '');
   const s2 = String(b || '');
@@ -653,6 +706,26 @@ export async function handleOtpVerify({ body, clientIp, env = {}, corsHeaders = 
 
   // Single-use OTP: delete code and clear failed attempts on success.
   await Promise.all([store.del(codeKey), store.del(verifyKey)]);
+
+  let customToken = '';
+  if (env.FIREBASE_CLIENT_EMAIL && env.FIREBASE_PRIVATE_KEY) {
+    try {
+      customToken = await mintFirebaseCustomToken({
+        clientEmail: env.FIREBASE_CLIENT_EMAIL,
+        privateKeyPem: env.FIREBASE_PRIVATE_KEY,
+        uid: `otp_${phoneKeyHash.slice(0, 24)}`,
+        claims: {
+          otpVerified: true,
+          verifiedMobile: phone,
+          otpPurpose: purpose,
+        },
+        nowMs: now,
+      });
+    } catch {
+      customToken = '';
+    }
+  }
+
   await appendAuditLog(store, limits, {
     at: new Date(now).toISOString(),
     requestId,
@@ -661,5 +734,14 @@ export async function handleOtpVerify({ body, clientIp, env = {}, corsHeaders = 
     maskedIp,
     decision: 'verified',
   }, logFn);
-  return jsonOut({ status: 'verified', waitSeconds: 0, requestId }, 200, corsHeaders);
+  return jsonOut(
+    {
+      status: 'verified',
+      waitSeconds: 0,
+      requestId,
+      ...(customToken ? { customToken } : {}),
+    },
+    200,
+    corsHeaders
+  );
 }

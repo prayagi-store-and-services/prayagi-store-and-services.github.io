@@ -10,6 +10,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCustomToken,
   signInWithPopup,
   signOut,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
@@ -184,6 +185,14 @@ export function getAccessToken() {
 
 export function clearAccessToken() {
   cachedAccessToken = null;
+}
+
+export async function signInWithOtpToken(customToken) {
+  const token = String(customToken || '').trim();
+  if (!token) throw new Error('Missing OTP auth token');
+  const { auth } = await getFirebase();
+  cachedAccessToken = null;
+  return signInWithCustomToken(auth, token);
 }
 
 export async function logout() {

@@ -400,7 +400,7 @@ async function handleIssueWalkIn(e) {
     serviceId: $('t-service').value,
     date: dateKey,
     note: $('t-note').value,
-  });
+  }, { allowEmptyMobile: true });
   if (!check.ok) {
     setMsg('tok-msg', 'कृपया नाम और सेवा सही भरें। (मोबाइल डाल रहे हैं तो 10 अंक लिखें।)', 'bad');
     return;

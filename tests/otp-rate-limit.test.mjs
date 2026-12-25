@@ -355,3 +355,79 @@ test('client otp-guard shows exact Hindi messages, disables button with countdow
   guard.destroy();
   resetWorkerRateLimitsForTest();
 });
+
+test('Worker /otp/verify mints RS256 Firebase Custom Auth JWT with otpVerified and verifiedMobile claims', async () => {
+  resetOtpStateForTest();
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: 'RSASSA-PKCS1-v1_5',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: 'SHA-256',
+    },
+    true,
+    ['sign', 'verify']
+  );
+  const pkcs8 = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+  const b64 = Buffer.from(pkcs8).toString('base64').match(/.{1,64}/g).join('\n');
+  const pem = `-----BEGIN PRIVATE KEY-----\n${b64}\n-----END PRIVATE KEY-----`;
+
+  const env = makeMockEnv({
+    FIREBASE_CLIENT_EMAIL: 'firebase-adminsdk@netra-ai-jan.iam.gserviceaccount.com',
+    FIREBASE_PRIVATE_KEY: pem,
+  });
+
+  let sentOtp = '';
+  const fetchMock = async (url) => {
+    sentOtp = new URL(url).searchParams.get('variables_values');
+    return new Response(JSON.stringify({ return: true }), { status: 200 });
+  };
+  let now = 5_000_000;
+  const sRes = await handleRequest(
+    makeOtpPost('/otp/send', { phone: '9876543219', purpose: 'token' }),
+    env,
+    fetchMock,
+    () => now
+  );
+  assert.equal(sRes.status, 200);
+
+  const vRes = await handleRequest(
+    makeOtpPost('/otp/verify', { phone: '9876543219', purpose: 'token', otp: sentOtp }),
+    env,
+    fetchMock,
+    () => now
+  );
+  assert.equal(vRes.status, 200);
+  const vBody = await vRes.json();
+  assert.equal(vBody.status, 'verified');
+  assert.equal(typeof vBody.customToken, 'string');
+
+  const [hdrB64, payB64, sigB64] = vBody.customToken.split('.');
+  assert.ok(hdrB64 && payB64 && sigB64);
+  const payload = JSON.parse(Buffer.from(payB64, 'base64url').toString('utf8'));
+  assert.equal(payload.iss, env.FIREBASE_CLIENT_EMAIL);
+  assert.equal(payload.claims.otpVerified, true);
+  assert.equal(payload.claims.verifiedMobile, '9876543219');
+  assert.equal(payload.claims.otpPurpose, 'token');
+  assert.match(payload.uid, /^otp_[0-9a-f]{24}$/);
+
+  const sigOk = await crypto.subtle.verify(
+    'RSASSA-PKCS1-v1_5',
+    keyPair.publicKey,
+    Buffer.from(sigB64, 'base64url'),
+    new TextEncoder().encode(`${hdrB64}.${payB64}`)
+  );
+  assert.equal(sigOk, true);
+
+  // verifyOtpGuarded forwards customToken cleanly
+  const guarded = await verifyOtpGuarded({
+    phone: '9876543219',
+    purpose: 'token',
+    otp: sentOtp,
+    config: { ...OTP_CONFIG, endpointUrl: 'https://mock.workers.dev' },
+    fetchImpl: async () => new Response(JSON.stringify(vBody), { status: 200 }),
+  });
+  assert.equal(guarded.status, 'verified');
+  assert.equal(guarded.customToken, vBody.customToken);
+});
+

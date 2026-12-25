@@ -55,8 +55,10 @@ test('Indian mobile validation and sensitive-data detection', () => {
   assert.equal(sanitizeProviderMessageId('req_123:abc<script>'), 'req_123:abcscript');
 });
 
-test('domain validateTokenInput supports optional mobile and unique guest doc IDs', () => {
-  assert.equal(validateTokenInput({ name: 'Ramesh', mobile: '', serviceId: '01', date: '2026-12-24' }).ok, true);
+test('domain validateTokenInput requires Indian mobile by default and supports optional mobile for staff walk-ins', () => {
+  assert.equal(validateTokenInput({ name: 'Ramesh', mobile: '', serviceId: '01', date: '2026-12-24' }).ok, false);
+  assert.equal(validateTokenInput({ name: 'Ramesh', mobile: '', serviceId: '01', date: '2026-12-24' }, { allowEmptyMobile: true }).ok, true);
+  assert.equal(validateTokenInput({ name: 'Ramesh', mobile: '5876543210', serviceId: '01', date: '2026-12-24' }).ok, false);
   assert.equal(validateTokenInput({ name: 'Ramesh', mobile: '1234', serviceId: '01', date: '2026-12-24' }).ok, false);
   const g1 = makeGuestTokenDocId('2026-12-24');
   const g2 = makeGuestTokenDocId('2026-12-24');

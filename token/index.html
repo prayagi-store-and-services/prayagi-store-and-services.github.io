@@ -50,21 +50,8 @@
   </section>
 
   <section class="p-card" id="token-panel">
-    <div class="p-user-bar" id="guest-bar">
-      <span class="p-item-meta" data-i18n="guestNote">लॉगिन, फ़ोन या ईमेल ज़रूरी नहीं है — सीधे टोकन लें।</span>
-      <div id="gsi-slot"></div>
-    </div>
-    <div class="p-user-bar" id="user-bar" hidden>
-      <span id="user-label" class="p-item-meta"></span>
-      <div class="p-row">
-        <a class="p-btn p-btn-ghost p-btn-sm" href="/customer/" data-i18n="viewHistory">मेरा इतिहास</a>
-        <button class="p-btn p-btn-ghost p-btn-sm" id="sign-out" type="button" data-i18n="logout">लॉग आउट</button>
-      </div>
-    </div>
-    <p class="p-msg" id="auth-msg" role="status"></p>
-
     <h1 data-i18n="formTitle">आज का टोकन लें</h1>
-    <p class="p-hint" data-i18n="formDesc">सिर्फ़ नाम, सेवा और दिन चुनें। मोबाइल नंबर, ईमेल या लॉगिन ज़रूरी नहीं है। यही टोकन नंबर काउंटर पर दिखाना है।</p>
+    <p class="p-hint" data-i18n="formDesc">लॉगिन, ईमेल या पासवर्ड ज़रूरी नहीं है — नाम, 10 अंकों का मोबाइल नंबर, सेवा और दिन चुनें। यही टोकन नंबर काउंटर पर दिखाना है।</p>
 
     <form id="token-form" class="p-form" novalidate style="margin-top:14px">
       <div class="p-field">
@@ -85,9 +72,9 @@
           <input id="name" maxlength="60" autocomplete="name" required>
         </div>
         <div class="p-field">
-          <label for="mobile" data-i18n="lblMobile">टोकन संदेश के लिए WhatsApp नंबर (वैकल्पिक)</label>
-          <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="98XXXXXXXX (6-9 से शुरू, 10 अंक)">
-          <p class="p-hint" data-i18n="mobileHint">नंबर न होने पर भी टोकन बन जाएगा। कृपया आधार, PAN, कार्ड, पासवर्ड या OTP यहाँ न लिखें।</p>
+          <label for="mobile" data-i18n="lblMobile">मोबाइल / WhatsApp नंबर *</label>
+          <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" required placeholder="98XXXXXXXX (6-9 से शुरू, 10 अंक)">
+          <p class="p-hint" data-i18n="mobileHint">10 अंकों का भारतीय मोबाइल नंबर (6–9 से शुरू) ज़रूरी है। कृपया आधार, PAN, कार्ड या पासवर्ड यहाँ न लिखें।</p>
         </div>
       </div>
 
@@ -102,6 +89,16 @@
           <span data-i18n="lblConsent">मैं अपने इस टोकन के बारे में केवल यह एक WhatsApp संदेश पाने की सहमति देता/देती हूँ।</span>
         </label>
         <p class="p-hint" data-i18n="waSenderNote">संदेश Prayagi Store And Services (+1555-975-8669) से भेजा जा सकता है। डिलीवरी की गारंटी नहीं है; कोई मार्केटिंग या रिमाइंडर संदेश नहीं भेजा जाएगा।</p>
+      </div>
+
+      <div class="p-field" id="otp-box" hidden>
+        <label for="otp-code" data-i18n="lblOtp">मोबाइल सत्यापन OTP *</label>
+        <div class="p-row" style="align-items:center;flex-wrap:wrap">
+          <button class="p-btn p-btn-ghost p-btn-sm" id="otp-send" type="button" data-i18n="btnSendOtp">OTP भेजें</button>
+          <input id="otp-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 अंकों का OTP" style="max-width:170px">
+          <button class="p-btn p-btn-primary p-btn-sm" id="otp-verify" type="button" data-i18n="btnVerifyOtp">OTP सत्यापित करें</button>
+        </div>
+        <p class="p-msg" id="otp-status" role="status" aria-live="polite"></p>
       </div>
 
       <div class="p-row">
@@ -121,7 +118,6 @@
     <div class="p-row p-no-print" style="justify-content:center;margin-top:14px">
       <a class="p-btn p-btn-teal" id="wa-slip" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btnWhatsApp">WhatsApp पर शेयर</a>
       <button class="p-btn p-btn-primary" id="print-slip" type="button" data-i18n="btnPrint">प्रिंट / PDF सेव</button>
-      <a class="p-btn p-btn-ghost" id="res-history-link" href="/customer/" data-i18n="viewHistory" hidden>मेरा इतिहास</a>
       <button class="p-btn p-btn-ghost" id="again" type="button" data-i18n="btnAgain">दूसरा टोकन</button>
     </div>
   </section>

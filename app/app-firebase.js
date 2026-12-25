@@ -22,7 +22,7 @@ import {
   isSafeUrl,
   isShopOpenNow,
   liveAnnouncements,
-  makeTokenDocId,
+  makeGuestTokenDocId,
   nextOpenDays,
   validateTokenInput,
 } from '../firebase/domain.js';
@@ -321,7 +321,7 @@ function renderToken(view) {
     try {
       const { db } = await getFirebase();
       const d = check.value;
-      const tokenId = makeTokenDocId(d.date, d.mobile);
+      const tokenId = makeGuestTokenDocId(d.date);
       const tokenRef = doc(db, 'tokens', tokenId);
       const queueRef = doc(db, 'queue_status', d.date);
 
@@ -352,9 +352,9 @@ function renderToken(view) {
         };
         tx.set(tokenRef, docData);
         if (qSnap.exists()) {
-          tx.update(queueRef, { nextNumber: curNext + 1, waitingCount: curWait + 1, updatedAt: serverTimestamp() });
+          tx.update(queueRef, { nextNumber: curNext + 1, waitingCount: curWait + 1, lastTokenId: tokenId, updatedAt: serverTimestamp() });
         } else {
-          tx.set(queueRef, { date: d.date, nextNumber: 2, lastCalled: 0, waitingCount: 1, todayOpen: true, updatedAt: serverTimestamp() });
+          tx.set(queueRef, { date: d.date, nextNumber: 2, lastCalled: 0, waitingCount: 1, todayOpen: true, lastTokenId: tokenId, updatedAt: serverTimestamp() });
         }
         return docData;
       });

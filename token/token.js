@@ -10,9 +10,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
   getFirebase,
-  watchAuthState,
-  googleSignIn,
-  logout,
+  signInWithOtpToken,
   handleFirestoreError,
   OperationType,
 } from '../firebase/core.js';
@@ -23,10 +21,15 @@ import {
   formatIstDate,
   isShopOpenNow,
   makeGuestTokenDocId,
-  makeTokenDocId,
   nextOpenDays,
   validateTokenInput,
 } from '../firebase/domain.js';
+import { OTP_CONFIG } from '../firebase/otp-config.js';
+import {
+  attachOtpButtonGuard,
+  requestOtpGuarded,
+  verifyOtpGuarded,
+} from '../firebase/otp-guard.js';
 import { WHATSAPP_CONFIG } from '../firebase/whatsapp-config.js';
 import {
   containsSensitiveData,
@@ -36,7 +39,6 @@ import {
   sendTokenWhatsappNotification,
 } from '../firebase/whatsapp-notify.js';
 import {
-  createGoogleSignInButton,
   getLang,
   mountLangToggle,
 } from '../firebase/ui.js';
@@ -54,25 +56,24 @@ const COPY = {
     openNow: 'खुला है',
     closedNow: 'अभी बंद',
     closedToday: 'आज बंद',
-    guestNote: 'लॉगिन, फ़ोन या ईमेल ज़रूरी नहीं है — सीधे टोकन लें।',
-    signInBtn: 'Google से साइन इन (वैकल्पिक)',
-    viewHistory: 'मेरा इतिहास',
-    logout: 'लॉग आउट',
     formTitle: 'आज का टोकन लें',
-    formDesc: 'सिर्फ़ नाम, सेवा और दिन चुनें। मोबाइल नंबर, ईमेल या लॉगिन ज़रूरी नहीं है। यही टोकन नंबर काउंटर पर दिखाना है।',
+    formDesc: 'लॉगिन, ईमेल या पासवर्ड ज़रूरी नहीं है — नाम, 10 अंकों का मोबाइल नंबर, सेवा और दिन चुनें। यही टोकन नंबर काउंटर पर दिखाना है।',
     lblDay: 'किस दिन का टोकन?',
     lblService: 'सेवा चुनें',
     chooseSvc: '— सेवा चुनें —',
     lblName: 'पूरा नाम *',
-    lblMobile: 'टोकन संदेश के लिए WhatsApp नंबर (वैकल्पिक)',
+    lblMobile: 'मोबाइल / WhatsApp नंबर *',
     mobilePlaceholder: '98XXXXXXXX (6-9 से शुरू, 10 अंक)',
-    mobileHint: 'नंबर न होने पर भी टोकन बन जाएगा। कृपया आधार, PAN, कार्ड, पासवर्ड या OTP यहाँ न लिखें।',
+    mobileHint: '10 अंकों का भारतीय मोबाइल नंबर (6–9 से शुरू) ज़रूरी है। कृपया आधार, PAN, कार्ड या पासवर्ड यहाँ न लिखें।',
     lblNote: 'छोटा नोट (वैकल्पिक)',
     lblConsent: 'मैं अपने इस टोकन के बारे में केवल यह एक WhatsApp संदेश पाने की सहमति देता/देती हूँ।',
     waSenderNote: 'संदेश Prayagi Store And Services (+1555-975-8669) से भेजा जा सकता है। डिलीवरी की गारंटी नहीं है; कोई मार्केटिंग या रिमाइंडर संदेश नहीं भेजा जाएगा।',
+    lblOtp: 'मोबाइल सत्यापन OTP *',
+    otpPlaceholder: '6 अंकों का OTP',
+    btnSendOtp: 'OTP भेजें',
+    btnVerifyOtp: 'OTP सत्यापित करें',
     btnIssue: 'टोकन लें',
     resReady: 'आपका टोकन तैयार है',
-    resExisting: 'आपका पहले से बना टोकन',
     resSaveNote: 'कृपया इस टोकन नंबर का स्क्रीनशॉट लें या प्रिंट सेव करें और काउंटर पर दिखाएँ।',
     resPayNote: 'सेवा शुल्क केवल काउंटर पर जमा करें — ऑनलाइन कुछ नहीं।',
     btnWhatsApp: 'WhatsApp पर शेयर',
@@ -84,10 +85,14 @@ const COPY = {
     payAtShop: 'दुकान पर दें',
     issuing: 'टोकन बन रहा है…',
     errName: 'कृपया पूरा नाम लिखें।',
+    errMobile: 'कृपया 10 अंकों का सही मोबाइल नंबर (6 से 9 से शुरू) लिखें।',
     errService: 'कृपया सेवा चुनें।',
     errDate: 'कृपया सही दिन चुनें।',
     errSensitive: 'कृपया आधार, PAN, कार्ड नंबर, पासवर्ड या OTP यहाँ न लिखें।',
-    errSignIn: 'साइन इन रद्द हुआ या पॉपअप ब्लॉक था। कृपया दोबारा कोशिश करें।',
+    errQueueClosed: 'इस दिन के लिए ऑनलाइन टोकन अभी बंद हैं। कृपया काउंटर पर संपर्क करें।',
+    errOtpRequired: 'कृपया पहले अपना मोबाइल नंबर OTP से सत्यापित करें।',
+    otpSentPrompt: 'OTP सत्यापित होने पर ही टोकन बनेगा। कृपया 6 अंकों का OTP दर्ज करें।',
+    otpVerifiedMsg: 'मोबाइल सत्यापित हो गया — अब "टोकन लें" दबाएँ।',
     errIssue: 'टोकन नहीं बन सका। कृपया दोबारा कोशिश करें।',
   },
   en: {
@@ -102,25 +107,24 @@ const COPY = {
     openNow: 'Open Now',
     closedNow: 'Closed',
     closedToday: 'Closed Today',
-    guestNote: 'No login, phone, or email required — get your token directly.',
-    signInBtn: 'Sign in with Google (optional)',
-    viewHistory: 'My History',
-    logout: 'Sign out',
     formTitle: 'Get your token',
-    formDesc: 'Just pick your name, service, and day. No mobile, email, or login is required. Show this token number at the counter.',
+    formDesc: 'No login, email, or password required — enter your name, 10-digit mobile number, service, and day. Show this token number at the counter.',
     lblDay: 'Which day?',
     lblService: 'Select service',
     chooseSvc: '— Choose a service —',
     lblName: 'Full name *',
-    lblMobile: 'WhatsApp number for the token message (optional)',
+    lblMobile: 'Mobile / WhatsApp number *',
     mobilePlaceholder: '98XXXXXXXX (10 digits, 6-9)',
-    mobileHint: 'You still get a token without a number. Never enter Aadhaar, PAN, card, password, or OTP here.',
+    mobileHint: 'A 10-digit Indian mobile number (starting 6–9) is required. Never enter Aadhaar, PAN, card, or password here.',
     lblNote: 'Short note (optional)',
     lblConsent: 'I agree to receive this one WhatsApp message about my token.',
     waSenderNote: 'Message may be sent from Prayagi Store And Services (+1555-975-8669). Delivery is not guaranteed; no marketing or reminder messages are sent.',
+    lblOtp: 'Mobile Verification OTP *',
+    otpPlaceholder: '6-digit OTP',
+    btnSendOtp: 'Send OTP',
+    btnVerifyOtp: 'Verify OTP',
     btnIssue: 'Get Token',
     resReady: 'Your token is ready',
-    resExisting: 'Your existing token',
     resSaveNote: 'Please screenshot or print this token number and show it at the counter.',
     resPayNote: 'Pay the service fee at the counter only — nothing online.',
     btnWhatsApp: 'Share on WhatsApp',
@@ -132,23 +136,38 @@ const COPY = {
     payAtShop: 'Pay at shop',
     issuing: 'Creating token…',
     errName: 'Please enter your full name.',
+    errMobile: 'Please enter a valid 10-digit mobile number starting with 6–9.',
     errService: 'Please choose a service.',
     errDate: 'Please select a valid open date.',
     errSensitive: 'Please never enter Aadhaar, PAN, card numbers, passwords, or OTPs here.',
-    errSignIn: 'Sign-in was cancelled or blocked. Please allow pop-ups and try again.',
+    errQueueClosed: 'Online tokens are currently closed for this day. Please contact the counter.',
+    errOtpRequired: 'Please verify your mobile number with OTP first.',
+    otpSentPrompt: 'Token is issued after OTP verification. Enter the 6-digit OTP.',
+    otpVerifiedMsg: 'Mobile verified — now press "Get Token".',
     errIssue: 'Could not issue token. Please try again.',
   },
 };
 
 const $ = (id) => document.getElementById(id);
-let currentUser = null;
 let closures = [];
 let siteContent = DEFAULT_SITE_CONTENT;
 let queueSnapUnsub = null;
 let selectedDayQueue = null;
+let verifiedOtpState = { phone: '', uid: '' };
+let otpButtonGuard = null;
 
 function tr(key) {
   return COPY[getLang()][key] || COPY.hi[key] || key;
+}
+
+function isOtpGateConfigured() {
+  return Boolean(String(OTP_CONFIG?.endpointUrl || '').trim());
+}
+
+function syncOtpBoxVisibility() {
+  const box = $('otp-box');
+  if (!box) return;
+  box.hidden = !isOtpGateConfigured();
 }
 
 function applyCopy() {
@@ -158,11 +177,11 @@ function applyCopy() {
   });
   const mobIn = $('mobile');
   if (mobIn) mobIn.placeholder = tr('mobilePlaceholder');
+  const otpIn = $('otp-code');
+  if (otpIn) otpIn.placeholder = tr('otpPlaceholder');
   renderServices();
   renderDays();
   paintStats();
-  const gsiBtn = $('gsi-slot')?.querySelector('.gsi-material-button-contents');
-  if (gsiBtn) gsiBtn.textContent = tr('signInBtn');
 }
 
 function setMsg(id, text, kind = '') {
@@ -274,20 +293,6 @@ async function loadPublicMeta() {
   await subscribeQueue(activeDay);
 }
 
-function updateAuthBars(user) {
-  currentUser = user;
-  const guestBar = $('guest-bar');
-  const userBar = $('user-bar');
-  const histLink = $('res-history-link');
-  if (guestBar) guestBar.hidden = Boolean(user);
-  if (userBar) userBar.hidden = !user;
-  if (histLink) histLink.hidden = !user;
-  if (user) {
-    $('user-label').textContent = `${user.displayName || ''} (${user.email || ''})`.trim();
-    if (!$('name').value && user.displayName) $('name').value = user.displayName.slice(0, 60);
-  }
-}
-
 async function dispatchWhatsappAndRecord(db, tokenId, tokenNumber, rawMobile, consent, lang) {
   try {
     const result = await sendTokenWhatsappNotification({
@@ -310,6 +315,65 @@ async function dispatchWhatsappAndRecord(db, tokenId, tokenNumber, rawMobile, co
   }
 }
 
+async function handleSendOtp() {
+  const normMobile = normalizeIndianMobile($('mobile')?.value || '');
+  if (!isValidIndianMobile(normMobile)) {
+    setMsg('otp-status', tr('errMobile'), 'bad');
+    return;
+  }
+  const res = await requestOtpGuarded({
+    phone: normMobile,
+    purpose: 'token',
+    config: OTP_CONFIG,
+  });
+  if (otpButtonGuard) otpButtonGuard.applyResult(res);
+  else setMsg('otp-status', res.message, res.status === 'blocked' ? 'bad' : 'info');
+  if (res.status === 'allowed') {
+    $('otp-code')?.focus();
+  }
+}
+
+async function handleVerifyOtp() {
+  const normMobile = normalizeIndianMobile($('mobile')?.value || '');
+  if (!isValidIndianMobile(normMobile)) {
+    setMsg('otp-status', tr('errMobile'), 'bad');
+    return false;
+  }
+  const otp = String($('otp-code')?.value || '').trim();
+  const verifyBtn = $('otp-verify');
+  if (verifyBtn) verifyBtn.disabled = true;
+  try {
+    const res = await verifyOtpGuarded({
+      phone: normMobile,
+      purpose: 'token',
+      otp,
+      config: OTP_CONFIG,
+    });
+    if (res.status === 'verified') {
+      let uid = '';
+      if (res.customToken) {
+        const cred = await signInWithOtpToken(res.customToken);
+        uid = cred?.user?.uid || '';
+      }
+      verifiedOtpState = { phone: normMobile, uid };
+      setMsg('otp-status', tr('otpVerifiedMsg'), 'ok');
+      setMsg('msg', '', '');
+      return true;
+    }
+    if (res.waitSeconds > 0 && otpButtonGuard) {
+      otpButtonGuard.applyResult(res);
+    } else {
+      setMsg('otp-status', res.message, 'bad');
+    }
+    return false;
+  } catch {
+    setMsg('otp-status', tr('errIssue'), 'bad');
+    return false;
+  } finally {
+    if (verifyBtn) verifyBtn.disabled = false;
+  }
+}
+
 async function handleIssue(e) {
   e.preventDefault();
   const rawName = $('name').value;
@@ -323,18 +387,20 @@ async function handleIssue(e) {
     return;
   }
 
-  // Validate Indian mobile strictly for WhatsApp notification (10 digits, starts 6-9).
-  // Missing or invalid mobile NEVER blocks token creation — message is skipped with reason recorded.
+  // Indian mobile (10 digits starting with 6-9) is strictly required.
   const normMobile = normalizeIndianMobile(rawMobile);
-  const validWaMobile = isValidIndianMobile(normMobile) ? normMobile : '';
+  if (!isValidIndianMobile(normMobile)) {
+    setMsg('msg', tr('errMobile'), 'bad');
+    return;
+  }
 
   const check = validateTokenInput({
     name: rawName,
-    mobile: validWaMobile,
+    mobile: normMobile,
     serviceId: $('service').value,
     date: $('day').value,
     note: rawNote,
-    consent: consent && Boolean(validWaMobile),
+    consent,
   });
   if (!check.ok) {
     setMsg('msg', tr(check.errorKey), 'bad');
@@ -342,8 +408,28 @@ async function handleIssue(e) {
   }
 
   const data = check.value;
+  const otpLive = isOtpGateConfigured();
+
+  // Step B: require OTP verification once OTP endpoint is configured.
+  if (otpLive && verifiedOtpState.phone !== data.mobile) {
+    syncOtpBoxVisibility();
+    const typedOtp = String($('otp-code')?.value || '').trim();
+    if (/^[0-9]{6}$/.test(typedOtp)) {
+      const ok = await handleVerifyOtp();
+      if (!ok) return;
+    } else {
+      if (!otpButtonGuard || otpButtonGuard.getRemaining() === 0) {
+        await handleSendOtp();
+      } else {
+        setMsg('otp-status', tr('otpSentPrompt'), 'info');
+      }
+      setMsg('msg', tr('errOtpRequired'), 'bad');
+      return;
+    }
+  }
+
   const initialWa = evaluateInitialWhatsappState({
-    mobile: normMobile,
+    mobile: data.mobile,
     consent,
     config: WHATSAPP_CONFIG,
   });
@@ -354,23 +440,19 @@ async function handleIssue(e) {
 
   try {
     const { db } = await getFirebase();
-    const isSignedIn = Boolean(currentUser);
-    const tokenId = isSignedIn && data.mobile
-      ? makeTokenDocId(data.date, data.mobile)
-      : makeGuestTokenDocId(data.date);
+    // Always generate a unique token doc ID without reading private /tokens/{id}.
+    const tokenId = makeGuestTokenDocId(data.date);
     const tokenRef = doc(db, 'tokens', tokenId);
     const queueRef = doc(db, 'queue_status', data.date);
+    const otpVerified = otpLive && verifiedOtpState.phone === data.mobile;
 
     let outcome = null;
     try {
       outcome = await runTransaction(db, async (tx) => {
-        if (isSignedIn && data.mobile) {
-          const existingToken = await tx.get(tokenRef);
-          if (existingToken.exists()) {
-            return { existing: true, token: existingToken.data() };
-          }
-        }
         const qSnap = await tx.get(queueRef);
+        if (qSnap.exists() && qSnap.data()?.todayOpen === false) {
+          throw new Error('QUEUE_CLOSED');
+        }
         const curNext = qSnap.exists() ? qSnap.data().nextNumber : 1;
         const curWaiting = qSnap.exists() ? qSnap.data().waitingCount : 0;
 
@@ -388,8 +470,10 @@ async function handleIssue(e) {
           status: 'waiting',
           paid: false,
           source: 'web',
-          issuedByEmail: isSignedIn ? (currentUser.email || '') : '',
-          userId: isSignedIn ? currentUser.uid : 'guest',
+          issuedByEmail: '',
+          userId: otpVerified && verifiedOtpState.uid ? verifiedOtpState.uid : 'guest',
+          otpVerified,
+          verifiedMobile: otpVerified ? data.mobile : '',
           whatsappStatus: initialWa.record.whatsappStatus,
           whatsappTime: initialWa.record.whatsappTime,
           whatsappTemplate: initialWa.record.whatsappTemplate,
@@ -404,6 +488,7 @@ async function handleIssue(e) {
           tx.update(queueRef, {
             nextNumber: curNext + 1,
             waitingCount: curWaiting + 1,
+            lastTokenId: tokenId,
             updatedAt: serverTimestamp(),
           });
         } else {
@@ -413,12 +498,17 @@ async function handleIssue(e) {
             lastCalled: 0,
             waitingCount: 1,
             todayOpen: true,
+            lastTokenId: tokenId,
             updatedAt: serverTimestamp(),
           });
         }
         return { existing: false, token: tokenDoc };
       });
     } catch (err) {
+      if (err?.message === 'QUEUE_CLOSED') {
+        setMsg('msg', tr('errQueueClosed'), 'bad');
+        return;
+      }
       handleFirestoreError(err, OperationType.WRITE, `tokens/${tokenId}`);
     }
 
@@ -426,15 +516,15 @@ async function handleIssue(e) {
     setMsg('msg', '', '');
     $('token-panel').hidden = true;
     $('result-panel').hidden = false;
-    $('res-badge').textContent = outcome.existing ? tr('resExisting') : tr('resReady');
+    $('res-badge').textContent = tr('resReady');
     $('res-token').textContent = `#${outcome.token.tokenNumber}`;
     $('res-service').textContent = outcome.token.serviceName;
     $('res-meta').textContent = `${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`;
     const waLink = $('wa-slip');
     if (waLink) waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
 
-    if (!outcome.existing && initialWa.shouldSend) {
-      dispatchWhatsappAndRecord(db, tokenId, outcome.token.tokenNumber, normMobile, consent, getLang());
+    if (initialWa.shouldSend) {
+      dispatchWhatsappAndRecord(db, tokenId, outcome.token.tokenNumber, data.mobile, consent, getLang());
     }
   } catch {
     setMsg('msg', tr('errIssue'), 'bad');
@@ -445,18 +535,30 @@ async function handleIssue(e) {
 
 async function init() {
   mountLangToggle($('lang-toggle'), () => applyCopy());
-  const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
-    setMsg('auth-msg', '', '');
-    gsiBtn.disabled = true;
-    try {
-      await googleSignIn();
-    } catch {
-      setMsg('auth-msg', tr('errSignIn'), 'bad');
-    } finally {
-      gsiBtn.disabled = false;
+  syncOtpBoxVisibility();
+
+  const sendOtpBtn = $('otp-send');
+  const verifyOtpBtn = $('otp-verify');
+  const otpStatusEl = $('otp-status');
+  if (sendOtpBtn) {
+    otpButtonGuard = attachOtpButtonGuard({
+      buttonEl: sendOtpBtn,
+      statusEl: otpStatusEl,
+      cooldownLabelFn: (sec) => `${sec}s`,
+    });
+    sendOtpBtn.addEventListener('click', handleSendOtp);
+  }
+  if (verifyOtpBtn) {
+    verifyOtpBtn.addEventListener('click', handleVerifyOtp);
+  }
+  $('mobile')?.addEventListener('input', () => {
+    const clean = normalizeIndianMobile($('mobile').value);
+    if (verifiedOtpState.phone && verifiedOtpState.phone !== clean) {
+      verifiedOtpState = { phone: '', uid: '' };
+      if ($('otp-code')) $('otp-code').value = '';
+      setMsg('otp-status', '', '');
     }
   });
-  $('gsi-slot').appendChild(gsiBtn);
 
   $('service').addEventListener('change', updateFee);
   $('day').addEventListener('change', () => subscribeQueue($('day').value));
@@ -468,15 +570,10 @@ async function init() {
     $('note').value = '';
     setMsg('msg', '', '');
   });
-  $('sign-out').addEventListener('click', () => logout());
 
   applyCopy();
   $('loading-line').hidden = true;
   await loadPublicMeta();
-
-  await watchAuthState(({ user }) => {
-    updateAuthBars(user);
-  }).catch(() => {});
 }
 
 init();

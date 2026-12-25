@@ -129,8 +129,12 @@ Request JSON:
   "otp": "123456"
 }
 ```
-Returns `{ "status": "verified", "waitSeconds": 0, "requestId": "..." }` (`200`), or `{ "status": "blocked", "reason": "invalid_otp" | "phone_verify_blocked", "waitSeconds": <sec>, "requestId": "..." }` (`400` / `429`).
+Returns `{ "status": "verified", "waitSeconds": 0, "requestId": "...", "customToken": "<firebase_custom_jwt>" }` (`200`, `customToken` included when `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` secrets are set so Firestore rules can verify `request.auth.token.otpVerified == true` and `request.auth.token.verifiedMobile == mobile`), or `{ "status": "blocked", "reason": "invalid_otp" | "phone_verify_blocked", "waitSeconds": <sec>, "requestId": "..." }` (`400` / `429`).
 
 ### Production Note on Persistence
 Bind a Cloudflare KV namespace (`OTP_KV`) in `wrangler.toml` so counters persist across restarts and edge PoPs (in-memory storage is only for local tests). Note that KV is eventually consistent across PoPs; for strict single-writer atomic counts under heavy concurrent bursts, a Durable Object can replace the KV adapter later.
+
+To enforce server-verified OTP in Firestore Rules (`tokens` and `bookings`), also set these Cloudflare Worker secrets from a Firebase Service Account JSON (`netra-ai-jan`):
+- `FIREBASE_CLIENT_EMAIL`
+- `FIREBASE_PRIVATE_KEY` (PKCS#8 PEM)
 

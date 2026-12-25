@@ -1,21 +1,21 @@
 'use strict';
-// Token system inside the business website + staff panel — Firebase edition (migration of 25 Dec 2026).
-// The public token page and the staff panel now issue and read tokens through Firestore.
-// The Apps Script token backends are still in the tree (the /link/ page still points at the old
-// token app) and must keep parsing.
-// NOT covered here: a real signed-in customer taking a token, and a staff member issuing one —
-// both need a signed-in Google account, so they are not exercised by this test.
+// Token & booking intake rules inside the business website + staff panel:
+// - Customers never sign in with Google, email, or password on /token/ or /#booking.
+// - Indian mobile (10 digits starting 6-9) is strictly required for customers.
+// - Staff walk-ins may still omit mobile when issued from /staff/.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 const TOKEN_URL = 'https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxahVSJs0s4v6oVLP2T38z4sQnvH8WYz2VTFB2uq73oVxj298/exec';
 
 const home = fs.readFileSync('index.html', 'utf8');
+const bookingJs = fs.readFileSync('booking.js', 'utf8');
 const tokenJs = fs.readFileSync('token/token.js', 'utf8');
 const tokenHtml = fs.readFileSync('token/index.html', 'utf8');
 const siteCss = fs.readFileSync('assets/site-2026.css', 'utf8');
 const staffHtml = fs.readFileSync('staff/index.html', 'utf8');
 const staffJs = fs.readFileSync('staff/staff.js', 'utf8');
+const rules = fs.readFileSync('firestore.rules', 'utf8');
 const linkJs = fs.readFileSync('link/link.js', 'utf8');
 const linkCfg = JSON.parse(fs.readFileSync('link/link-config.json', 'utf8'));
 const codeGs = fs.readFileSync('apps-script/Code.gs', 'utf8');
@@ -28,14 +28,29 @@ assert.equal((home.match(/href="token\/"/g) || []).length, 2,
 assert(home.includes('<section class="token-panel" id="token">'), 'token panel section present');
 assert(/\.token-panel\b[^{]*\{/.test(siteCss), 'token panel styles present (assets/site-2026.css)');
 
-// --- token page: Firestore, behind a Google sign-in ---
+// --- token page: Firestore, NO Google sign-in, Indian mobile required, Step B OTP wired ---
 assert(/runTransaction\(/.test(tokenJs), 'token page issues tokens in a Firestore transaction');
 assert(/doc\(db, 'tokens'/.test(tokenJs), 'token page writes the tokens collection');
 assert(/doc\(db, 'queue_status'/.test(tokenJs), 'token page updates the live queue document');
 assert(!/script\.google\.com/.test(tokenJs), 'token page no longer posts to the Apps Script backend');
-assert(/googleSignIn/.test(tokenJs), 'token page asks for Google sign-in before issuing a token');
+assert(!/googleSignIn|watchAuthState/.test(tokenJs), 'token page requires no Google sign-in or login gate');
+assert(!/id="guest-bar"|id="gsi-slot"|id="user-bar"/.test(tokenHtml), 'token page removes login bars');
+assert(/<input[^>]*id="mobile"[^>]*required/.test(tokenHtml), 'token page requires mobile input');
+assert(/isValidIndianMobile/.test(tokenJs) && /lastTokenId:\s*tokenId/.test(tokenJs), 'token page enforces Indian mobile and atomic lastTokenId');
+assert(/signInWithOtpToken/.test(tokenJs) && /verifyOtpGuarded/.test(tokenJs), 'token page wires Step B OTP custom token verification');
 assert(/default-src 'none'/.test(tokenHtml) && /script-src[^;]*'self'/.test(tokenHtml), 'token page keeps its strict CSP');
 assert(!/script-src[^;]*'unsafe-inline'/.test(tokenHtml), 'token page CSP forbids inline scripts');
+
+// --- homepage booking: NO Google sign-in, Indian mobile required, Step B OTP wired ---
+assert(!/googleSignIn|watchAuthState/.test(bookingJs), 'homepage booking requires no Google sign-in gate');
+assert(/isValidMobile/.test(bookingJs), 'homepage booking strictly enforces Indian mobile');
+assert(/signInWithOtpToken/.test(bookingJs) && /verifyOtpGuarded/.test(bookingJs), 'homepage booking wires Step B OTP custom token verification');
+
+// --- firestore.rules security invariants ---
+assert(/function isOtpGateLive\(\)/.test(rules), 'firestore.rules defines Step A/B OTP gate switch');
+assert(/function isValidIndianMobile\(m\)[\s\S]*\^\[6-9\]\[0-9\]\{9\}\$/.test(rules), 'firestore.rules enforces 10-digit 6-9 mobile pattern');
+assert(/existsAfter\(\/databases\/\$\(database\)\/documents\/tokens\/\$\(tokenId\)\)/.test(rules), 'queue_status requires atomic token creation');
+assert(/resource\.data\.todayOpen == true/.test(rules), 'queue_status customer updates require open queue');
 
 // --- link-in-bio page: still the old token app, unchanged ---
 assert(linkCfg.token === TOKEN_URL + '?src=website', 'link-config carries the token URL with src=website');
@@ -48,12 +63,13 @@ assert(!/script-src[^;]*'unsafe-inline'/.test(staffHtml), 'staff panel CSP forbi
 assert(!/<script>/.test(staffHtml), 'staff panel keeps scripts external');
 assert(/href="\/token\/"/.test(staffHtml), 'staff panel links to the customer token page');
 assert(/runTransaction\(/.test(staffJs), 'staff panel issues tokens in a Firestore transaction');
+assert(/allowEmptyMobile:\s*true/.test(staffJs), 'staff walk-ins explicitly opt into optional mobile');
 assert(/tokens/.test(staffJs), 'staff panel works on the tokens collection');
 
 // --- no key or secret in any browser-side file ---
-assert(!/[?&]key=/.test(staffJs + staffHtml + home + tokenJs), 'no API key in any browser-side file');
+assert(!/[?&]key=/.test(staffJs + staffHtml + home + tokenJs + bookingJs), 'no API key in any browser-side file');
 assert(!/tok-a7f3q9m2zk/.test(staffJs + staffHtml + home + linkJs + JSON.stringify(linkCfg) + codeGs + tokensGs), 'token JSON key never committed');
-assert(!/AIza[0-9A-Za-z_-]{20,}/.test(home + tokenJs + staffJs + linkJs), 'no API key string in the browser files');
+assert(!/AIza[0-9A-Za-z_-]{20,}/.test(home + tokenJs + bookingJs + staffJs + linkJs), 'no API key string in the browser files');
 
 // --- the Apps Script backends still parse ---
 assert(/SpreadsheetApp\.openById/.test(tokensGs), 'staff backend reads the token sheet directly (no API key, no new OAuth scope)');
