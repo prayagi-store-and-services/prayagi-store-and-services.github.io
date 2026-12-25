@@ -105,17 +105,22 @@ test('empty endpoint, missing mobile, invalid mobile, and no consent skip gracef
   assert.match(noConsent.record.whatsappReason, /consent/i);
 });
 
-test('payload carries only token number, shop name, and counter line (no prices, promises, or links)', () => {
+test('payload carries only the four approved variables (no prices, promises, or links)', () => {
   const built = buildWhatsappTemplatePayload({
     tokenNumber: 12,
     mobile: '9876543210',
     consent: true,
     lang: 'en',
+    name: 'Ramesh Kumar',
+    service: 'Ujjwala connection',
+    when: '2026-12-26 10:30 IST',
   });
   assert.equal(built.ok, true);
-  assert.deepEqual(Object.keys(built.payload.variables), ['tokenNumber', 'shopName', 'counterLine']);
+  assert.deepEqual(Object.keys(built.payload.variables), ['name', 'service', 'when', 'tokenNumber']);
   assert.equal(built.payload.variables.tokenNumber, '#12');
-  assert.equal(built.payload.variables.shopName, 'Prayagi Store And Services');
+  assert.equal(built.payload.variables.name, 'Ramesh Kumar');
+  assert.equal(built.payload.variables.service, 'Ujjwala connection');
+  assert.equal(built.payload.variables.when, '2026-12-26 10:30 IST');
   const joined = Object.values(built.payload.variables).join(' ');
   assert.equal(/₹|rs\.?|http|guarantee/i.test(joined), false);
 });
