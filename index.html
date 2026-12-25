@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://accounts.google.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://tracker.metricool.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; media-src 'self'; connect-src 'self' https://accounts.google.com https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://clarity.ms https://*.clarity.ms https://tracker.metricool.com; frame-src https://docs.google.com https://www.google.com https://maps.google.com https://accounts.google.com; form-action https://docs.google.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://accounts.google.com https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://tracker.metricool.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; media-src 'self'; connect-src 'self' https://accounts.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://*.googleapis.com https://script.google.com https://script.googleusercontent.com https://*.google-analytics.com https://clarity.ms https://*.clarity.ms https://tracker.metricool.com; frame-src https://docs.google.com https://www.google.com https://maps.google.com https://accounts.google.com https://*.firebaseapp.com; form-action https://docs.google.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
@@ -24,6 +24,7 @@
 <meta name="twitter:image" content="https://prayagi-store-and-services.github.io/assets/editorial.png">
 <link rel="icon" href="assets/favicon.png">
 <link rel="stylesheet" href="assets/site-2026.css">
+<link rel="stylesheet" href="assets/chat-widget.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Prayagi Store & Services","alternateName":"प्रयागी जन सेवा केंद्र","url":"https://prayagi-store-and-services.github.io/","image":"https://prayagi-store-and-services.github.io/assets/editorial.png","logo":"https://prayagi-store-and-services.github.io/assets/logo.jpg","telephone":"+919235939809","email":"prayagijanseva@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Shop No 2, Vinod Mehra Market, Sangam Road, Near Arail Prathmik Vidyalaya, Naini","addressLocality":"Prayagraj","addressRegion":"Uttar Pradesh","postalCode":"211008","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":25.416621,"longitude":81.878152},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:30","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"16:30","closes":"20:00"}],"sameAs":["https://www.facebook.com/prayagidigital/","https://www.instagram.com/prayagidigital/","https://x.com/prayagidigital","https://www.youtube.com/@prayagidigital"]}
 </script>
@@ -62,6 +63,7 @@
       <li><a href="#gallery">गैलरी</a></li>
       <li><a href="#faq">सवाल</a></li>
       <li><a href="/app/">ऐप / App</a></li>
+      <li><a href="/customer/">मेरा खाता / टोकन</a></li>
       <li><a href="/staff/">स्टाफ लॉगिन</a></li>
     </ul></details></li>
   </ul></nav>
@@ -586,13 +588,15 @@
 <script src="assets/faq-data.js" defer></script>
 <script src="assets/newyear-2027.js" defer></script>
 <script src="assets/home.js" defer></script>
-<script src="board.js" defer></script>
+<script type="module" src="assets/cms-live.js"></script>
 <script src="assets/status-search.js" defer></script>
 <script src="assets/age-calc.js" defer></script>
 <script src="assets/age-calendar.js" defer></script>
-<script src="calendar.js?v=3" defer></script>
-<script src="booking.js?v=3" defer></script>
+<script type="module" src="calendar.js?v=4"></script>
+<script type="module" src="booking.js?v=4"></script>
 <script src="assets/metricool.js" defer></script>
+<script type="module" src="assets/site-lang.js"></script>
+<script type="module" src="assets/chat-widget.js"></script>
 <script src="analytics.js?v=20261221" defer></script>
 </body>
 </html>

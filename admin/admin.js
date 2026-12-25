@@ -1,275 +1,357 @@
-/* Admin panel for the Prayagi website.
- *
- * Backend contract (Apps Script, apps-script/Cms.gs):
- *   POST {action:'cms_otp',     email}                      -> {ok}
- *   POST {action:'cms_login',   email, password, otp}       -> {ok, token, expires}
- *   POST {action:'cms_get',     token}                      -> {ok, draft, published, audit}
- *   POST {action:'cms_save',    token, content}             -> {ok, saved}
- *   POST {action:'cms_publish', token}                      -> {ok, commit, published_at}
- *   POST {action:'cms_unpublish', token}                    -> {ok}
- * The password hash, the OTP and the GitHub token live in Apps Script properties;
- * nothing secret is ever in this page. Until the script is deployed, the panel runs
- * in demo mode against localStorage and says so.
- */
-(function () {
-  'use strict';
-  var ENDPOINT = '';                       // set to the deployed /exec URL in Phase 2
-  var OWNER = 'prayagijanseva@gmail.com';
-  var $ = function (s) { return document.querySelector(s); };
-  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import {
+  getFirebase,
+  googleSignIn,
+  handleFirestoreError,
+  logout,
+  OperationType,
+  watchAuthState,
+} from '../firebase/core.js';
+import {
+  DEFAULT_SITE_CONTENT,
+  validateCmsDraft,
+} from '../firebase/domain.js';
+import {
+  confirmAction,
+  createGoogleSignInButton,
+  el,
+  getLang,
+  mountLangToggle,
+} from '../firebase/ui.js';
 
-  var state = { token: null, draft: null, published: null, audit: [], demo: !ENDPOINT };
+const COPY = {
+  hi: {
+    brand: 'प्रयागी CMS एडमिन',
+    sub: 'लाइव वेबसाइट सामग्री प्रबंधन (Firestore)',
+    navStaff: 'स्टाफ',
+    viewSite: 'साइट देखें',
+    loading: 'मालिक अनुमति जाँची जा रही है…',
+    authTitle: 'मालिक (Owner) साइन इन',
+    authDesc: 'सिर्फ़ अधिकृत मालिक Google खाते से वेबसाइट की मुख्य सामग्री, समय और सूचनाएँ सीधे लाइव पब्लिश की जा सकती हैं।',
+    signInBtn: 'Google से साइन इन करें',
+    deniedTitle: 'केवल मालिक के लिए',
+    deniedDesc: 'यह CMS पैनल केवल अधिकृत मालिक ईमेल से खोला जा सकता है।',
+    logout: 'लॉग आउट',
+    btnDraft: 'ड्राफ़्ट सेव करें',
+    btnPublish: 'लाइव पब्लिश करें',
+    tabHero: 'होम हीरो',
+    tabHours: 'समय',
+    tabNews: 'सूचनाएँ',
+    tabContact: 'संपर्क और SEO',
+    tabAudit: 'इतिहास',
+    backHome: '← मुख्य वेबसाइट पर वापस जाएँ',
+    draftSaved: 'ड्राफ़्ट Firestore में सेव हुआ।',
+    published: 'मुख्य वेबसाइट पर लाइव पब्लिश हो गया।',
+    publishTitle: 'वेबसाइट पर लाइव पब्लिश करें?',
+    publishMsg: 'यह बदलाव तुरंत मुख्य वेबसाइट (/) पर सभी ग्राहकों को दिखने लगेगा।',
+  },
+  en: {
+    brand: 'Prayagi CMS Admin',
+    sub: 'Live Website Content Manager (Firestore)',
+    navStaff: 'Staff',
+    viewSite: 'View Site',
+    loading: 'Checking owner access…',
+    authTitle: 'Owner Sign In',
+    authDesc: 'Only authorized owner Google accounts can save drafts and publish live homepage content.',
+    signInBtn: 'Sign in with Google',
+    deniedTitle: 'Owner Only',
+    deniedDesc: 'This CMS panel is restricted to authorized owner emails.',
+    logout: 'Sign out',
+    btnDraft: 'Save Draft',
+    btnPublish: 'Publish Live',
+    tabHero: 'Home Hero',
+    tabHours: 'Hours',
+    tabNews: 'Announcements',
+    tabContact: 'Contact & SEO',
+    tabAudit: 'Audit Log',
+    backHome: '← Back to main website',
+    draftSaved: 'Draft saved to Firestore.',
+    published: 'Published live to the homepage.',
+    publishTitle: 'Publish live to website?',
+    publishMsg: 'Changes will immediately be visible on the public homepage (/).',
+  },
+};
 
-  function setMsg(el, text, kind) {
-    if (!el) return;
-    el.textContent = text || '';
-    el.className = 'admin-msg' + (kind ? ' is-' + kind : '');
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let draft = structuredClone(DEFAULT_SITE_CONTENT);
+
+function tr(k) {
+  return COPY[getLang()][k] || COPY.hi[k] || k;
+}
+
+function setMsg(text, kind = '') {
+  const n = $('cms-msg');
+  n.textContent = text || '';
+  n.className = 'p-msg' + (kind ? ` is-${kind}` : '');
+}
+
+function applyCopy() {
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const k = node.getAttribute('data-i18n');
+    if (COPY[getLang()][k]) node.textContent = tr(k);
+  });
+  const gsiBtn = $('gsi-slot')?.querySelector('.gsi-material-button-contents');
+  if (gsiBtn) gsiBtn.textContent = tr('signInBtn');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.p-tab').forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-panel]').forEach((p) => {
+    p.hidden = p.dataset.panel !== name;
+  });
+  if (name === 'audit') loadAudit();
+}
+
+function fillForm() {
+  $('h-eyebrow').value = draft.hero?.eyebrow || '';
+  $('h-heading').value = draft.hero?.heading || '';
+  $('h-highlight').value = draft.hero?.highlight || '';
+  $('h-lead').value = draft.hero?.lead || '';
+
+  const season = draft.season === 'summer' ? 'summer' : 'winter';
+  document.querySelectorAll('input[name="season"]').forEach((r) => { r.checked = r.value === season; });
+  const ws = draft.hours?.winter?.slots || DEFAULT_SITE_CONTENT.hours.winter.slots;
+  const ss = draft.hours?.summer?.slots || DEFAULT_SITE_CONTENT.hours.summer.slots;
+  $('w-s0-0').value = ws[0][0]; $('w-s0-1').value = ws[0][1];
+  $('w-s1-0').value = ws[1][0]; $('w-s1-1').value = ws[1][1];
+  $('s-s0-0').value = ss[0][0]; $('s-s0-1').value = ss[0][1];
+  $('s-s1-0').value = ss[1][0]; $('s-s1-1').value = ss[1][1];
+
+  $('c-phone-display').value = draft.contact?.phone_display || '';
+  $('c-phone').value = draft.contact?.phone || '';
+  $('c-email').value = draft.contact?.email || '';
+  $('c-maps').value = draft.contact?.maps || '';
+  $('c-address').value = draft.contact?.address || '';
+  $('seo-title').value = draft.seo?.title || '';
+  $('seo-desc').value = draft.seo?.description || '';
+  renderNews();
+}
+
+function readForm() {
+  const seasonEl = document.querySelector('input[name="season"]:checked');
+  return {
+    ...draft,
+    season: seasonEl ? seasonEl.value : 'winter',
+    hero: {
+      eyebrow: $('h-eyebrow').value,
+      heading: $('h-heading').value,
+      highlight: $('h-highlight').value,
+      lead: $('h-lead').value,
+    },
+    hours: {
+      winter: {
+        label: draft.hours?.winter?.label || 'शीतकालीन समय',
+        slots: [[$('w-s0-0').value, $('w-s0-1').value], [$('w-s1-0').value, $('w-s1-1').value]],
+      },
+      summer: {
+        label: draft.hours?.summer?.label || 'ग्रीष्मकालीन समय',
+        slots: [[$('s-s0-0').value, $('s-s0-1').value], [$('s-s1-0').value, $('s-s1-1').value]],
+      },
+      sunday_closed: true,
+    },
+    contact: {
+      phone_display: $('c-phone-display').value,
+      phone: $('c-phone').value,
+      email: $('c-email').value,
+      maps: $('c-maps').value,
+      address: $('c-address').value,
+    },
+    seo: {
+      title: $('seo-title').value,
+      description: $('seo-desc').value,
+    },
+  };
+}
+
+function renderNews() {
+  const box = $('news-list');
+  box.replaceChildren();
+  const list = Array.isArray(draft.announcements) ? draft.announcements : [];
+  if (!list.length) {
+    box.appendChild(el('div', 'No announcements configured.', 'p-empty'));
+    return;
   }
-
-  function pill(kind, text) {
-    var p = $('#state-pill');
-    p.setAttribute('data-state', kind);
-    p.textContent = text;
-  }
-
-  function api(action, payload) {
-    if (!ENDPOINT) return Promise.reject(new Error('demo'));
-    return fetch(ENDPOINT, {
-      method: 'POST',
-      body: JSON.stringify(Object.assign({ action: action }, payload || {})),
-      redirect: 'follow',
-      credentials: 'omit'
-    }).then(function (r) { return r.json(); });
-  }
-
-  /* ---------- demo storage ---------- */
-  function demoGet() {
-    try { return JSON.parse(localStorage.getItem('prayagi-cms-demo') || 'null'); } catch (e) { return null; }
-  }
-  function demoSet(v) { localStorage.setItem('prayagi-cms-demo', JSON.stringify(v)); }
-
-  /* ---------- content binding ---------- */
-  function getPath(obj, path) {
-    return path.split('.').reduce(function (o, k) { return (o == null ? undefined : o[k]); }, obj);
-  }
-  function setPath(obj, path, value) {
-    var keys = path.split('.');
-    var last = keys.pop();
-    var target = keys.reduce(function (o, k) { return (o[k] = o[k] || {}); }, obj);
-    target[last] = value;
-  }
-
-  function fillForm() {
-    $$('[data-bind]').forEach(function (el) {
-      var v = getPath(state.draft, el.getAttribute('data-bind'));
-      if (v === undefined || v === null) { el.value = ''; return; }
-      el.value = Array.isArray(v) ? v.join('–') : v;
+  list.forEach((item, idx) => {
+    const card = el('div', undefined, 'p-item');
+    card.innerHTML =
+      '<div class="p-form-grid">' +
+        '<div class="p-field"><label>Label</label><input data-k="label" maxlength="80"></div>' +
+        '<div class="p-field"><label>Link (optional)</label><input data-k="link" maxlength="240"></div>' +
+        '<div class="p-field"><label>From</label><input data-k="from" type="date"></div>' +
+        '<div class="p-field"><label>To</label><input data-k="to" type="date"></div>' +
+      '</div>' +
+      '<div class="p-field"><label>Message</label><textarea data-k="text" rows="2" maxlength="300"></textarea></div>' +
+      '<div class="p-row"><button type="button" class="p-btn p-btn-danger p-btn-sm" data-rm>Remove</button></div>';
+    card.querySelector('[data-k="label"]').value = item.label || '';
+    card.querySelector('[data-k="link"]').value = item.link || '';
+    card.querySelector('[data-k="from"]').value = item.from || '';
+    card.querySelector('[data-k="to"]').value = item.to || '';
+    card.querySelector('[data-k="text"]').value = item.text || '';
+    card.addEventListener('input', () => {
+      item.label = card.querySelector('[data-k="label"]').value;
+      item.link = card.querySelector('[data-k="link"]').value;
+      item.from = card.querySelector('[data-k="from"]').value;
+      item.to = card.querySelector('[data-k="to"]').value;
+      item.text = card.querySelector('[data-k="text"]').value;
     });
-    var season = state.draft.season || 'winter';
-    $$('input[name="season"]').forEach(function (r) { r.checked = r.value === season; });
-    renderNews();
-    renderSocial();
-  }
-
-  function readForm() {
-    $$('[data-bind]').forEach(function (el) {
-      var path = el.getAttribute('data-bind');
-      var parts = path.split('.');
-      var isSlot = parts[0] === 'hours' && parts[2] === 'slots';
-      setPath(state.draft, path, isSlot ? el.value : el.value);
+    card.querySelector('[data-rm]').addEventListener('click', () => {
+      draft.announcements.splice(idx, 1);
+      renderNews();
     });
-    var chosen = $('input[name="season"]:checked');
-    if (chosen) state.draft.season = chosen.value;
-  }
+    box.appendChild(card);
+  });
+}
 
-  function renderNews() {
-    var box = $('#news-list');
-    box.replaceChildren();
-    (state.draft.announcements || []).forEach(function (item, i) {
-      var row = document.createElement('div');
-      row.className = 'admin-item';
-      row.innerHTML =
-        '<div class="admin-item-row">' +
-          '<label>शीर्षक<input type="text" data-news="label" value=""></label>' +
-          '<label>लिंक<input type="text" data-news="link" value=""></label>' +
-        '</div>' +
-        '<label>संदेश<textarea rows="2" data-news="text"></textarea></label>' +
-        '<div class="admin-item-row">' +
-          '<label>से तारीख<input type="date" data-news="from"></label>' +
-          '<label>तक तारीख<input type="date" data-news="to"></label>' +
-        '</div>' +
-        '<div class="admin-item-actions"><button type="button" class="btn btn-ghost btn-sm" data-news-remove>हटाएँ</button></div>';
-      row.querySelector('[data-news="label"]').value = item.label || '';
-      row.querySelector('[data-news="link"]').value = item.link || '';
-      row.querySelector('[data-news="text"]').value = item.text || '';
-      row.querySelector('[data-news="from"]').value = item.from || '';
-      row.querySelector('[data-news="to"]').value = item.to || '';
-      row.querySelector('[data-news-remove]').addEventListener('click', function () {
-        state.draft.announcements.splice(i, 1);
-        renderNews();
-      });
-      row.addEventListener('input', function () {
-        item.label = row.querySelector('[data-news="label"]').value;
-        item.link = row.querySelector('[data-news="link"]').value;
-        item.text = row.querySelector('[data-news="text"]').value;
-        item.from = row.querySelector('[data-news="from"]').value;
-        item.to = row.querySelector('[data-news="to"]').value;
-      });
-      box.appendChild(row);
-    });
-  }
-
-  function renderSocial() {
-    var box = $('#social-list');
-    box.replaceChildren();
-    (state.draft.social || []).forEach(function (item, i) {
-      var row = document.createElement('div');
-      row.className = 'admin-item';
-      row.innerHTML =
-        '<div class="admin-item-row">' +
-          '<label>नाम<input type="text" data-social="name"></label>' +
-          '<label>हैंडल<input type="text" data-social="handle"></label>' +
-        '</div>' +
-        '<label>लिंक<input type="url" data-social="url"></label>';
-      row.querySelector('[data-social="name"]').value = item.name || '';
-      row.querySelector('[data-social="handle"]').value = item.handle || '';
-      row.querySelector('[data-social="url"]').value = item.url || '';
-      row.addEventListener('input', function () {
-        item.name = row.querySelector('[data-social="name"]').value;
-        item.handle = row.querySelector('[data-social="handle"]').value;
-        item.url = row.querySelector('[data-social="url"]').value;
-      });
-      box.appendChild(row);
-    });
-  }
-
-  function renderAudit() {
-    var body = $('#audit-rows');
-    body.replaceChildren();
-    state.audit.slice().reverse().forEach(function (row) {
-      var tr = document.createElement('tr');
-      [row.at, row.who, row.what].forEach(function (v) {
-        var td = document.createElement('td');
-        td.textContent = v || '';
-        tr.appendChild(td);
-      });
-      body.appendChild(tr);
-    });
-  }
-
-  function openApp(data) {
-    state.draft = data.draft || data.published || {};
-    state.published = data.published || null;
-    state.audit = data.audit || [];
-    $('#login-card').hidden = true;
-    $('#app').hidden = false;
-    $('#sign-out').hidden = false;
-    pill(state.published ? 'published' : 'draft', state.published ? 'पब्लिश्ड' : 'ड्राफ़्ट');
+async function loadCmsContent() {
+  try {
+    const { db } = await getFirebase();
+    const [dSnap, lSnap] = await Promise.all([
+      getDoc(doc(db, 'site_content', 'draft')),
+      getDoc(doc(db, 'site_content', 'live')),
+    ]);
+    if (dSnap.exists()) {
+      draft = { ...structuredClone(DEFAULT_SITE_CONTENT), ...dSnap.data() };
+      $('cms-state').textContent = 'Draft';
+      $('cms-state').className = 'p-badge is-warn';
+    } else if (lSnap.exists()) {
+      draft = { ...structuredClone(DEFAULT_SITE_CONTENT), ...lSnap.data() };
+      $('cms-state').textContent = 'Live';
+      $('cms-state').className = 'p-badge is-ok';
+    } else {
+      const localJson = await fetch('/content.json').then((r) => r.json()).catch(() => DEFAULT_SITE_CONTENT);
+      draft = { ...structuredClone(DEFAULT_SITE_CONTENT), ...localJson };
+      $('cms-state').textContent = 'Seeded';
+      $('cms-state').className = 'p-badge';
+    }
     fillForm();
-    renderAudit();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, 'site_content');
   }
+}
 
-  /* ---------- login ---------- */
-  $('#send-otp').addEventListener('click', function () {
-    var email = $('#login-email').value.trim();
-    if (state.demo) { setMsg($('#login-msg'), 'डेमो मोड: OTP की ज़रूरत नहीं, सीधे लॉगिन करें।', 'ok'); return; }
-    api('cms_otp', { email: email }).then(function (r) {
-      setMsg($('#login-msg'), r && r.ok ? 'OTP ईमेल पर भेज दिया।' : 'OTP नहीं भेजा जा सका।', r && r.ok ? 'ok' : 'error');
-    }).catch(function () { setMsg($('#login-msg'), 'बैकएंड से बात नहीं हुई।', 'error'); });
-  });
-
-  $('#login-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var email = $('#login-email').value.trim();
-    if (email !== OWNER) { setMsg($('#login-msg'), 'यह अकाउंट मालिक का नहीं है।', 'error'); return; }
-    if (state.demo) {
-      // Demo mode starts from the real content.json so the fields show live content.
-      fetch('../content.json', { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
-        .then(function (base) {
-          var saved = demoGet() || {};
-          openApp({ draft: saved.draft || base, published: saved.published || base, audit: saved.audit || [] });
-        })
-        .catch(function () { openApp(demoGet() || { draft: {}, published: null, audit: [] }); });
-      return;
-    }
-    api('cms_login', { email: email, password: $('#login-pass').value, otp: $('#login-otp').value })
-      .then(function (r) {
-        if (!r || !r.ok) { setMsg($('#login-msg'), (r && r.error) || 'लॉगिन नहीं हुआ।', 'error'); return; }
-        state.token = r.token;
-        return api('cms_get', { token: state.token }).then(openApp);
-      })
-      .catch(function () { setMsg($('#login-msg'), 'लॉगिन में दिक्कत आई।', 'error'); });
-  });
-
-  $('#sign-out').addEventListener('click', function () { location.reload(); });
-
-  /* ---------- tabs ---------- */
-  $$('.admin-tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      $$('.admin-tab').forEach(function (t) { t.classList.toggle('is-active', t === tab); });
-      $$('.admin-tabpanel').forEach(function (p) {
-        p.hidden = p.getAttribute('data-panel') !== tab.getAttribute('data-tab');
-      });
+async function saveContent(targetDoc) {
+  const checked = validateCmsDraft(readForm());
+  if (!checked.ok) {
+    setMsg(checked.error, 'bad');
+    return;
+  }
+  const { db } = await getFirebase();
+  const payload = {
+    ...checked.value,
+    updatedBy: currentUser.email,
+    updatedAt: serverTimestamp(),
+  };
+  try {
+    await setDoc(doc(db, 'site_content', targetDoc), payload);
+    const auditId = `aud_${Date.now()}`;
+    await setDoc(doc(db, 'cms_audit', auditId), {
+      action: targetDoc === 'live' ? 'publish' : 'save_draft',
+      by: currentUser.email,
+      summary: `${targetDoc === 'live' ? 'Published live' : 'Saved draft'} (season: ${payload.season}, notes: ${payload.announcements.length})`,
+      createdAt: serverTimestamp(),
     });
-  });
+    draft = checked.value;
+    $('cms-state').textContent = targetDoc === 'live' ? 'Live' : 'Draft';
+    $('cms-state').className = targetDoc === 'live' ? 'p-badge is-ok' : 'p-badge is-warn';
+    setMsg(targetDoc === 'live' ? tr('published') : tr('draftSaved'), 'ok');
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `site_content/${targetDoc}`);
+  }
+}
 
-  /* ---------- actions ---------- */
-  function persist(action) {
-    readForm();
-    if (state.demo) {
-      var store = demoGet() || { draft: null, published: null, audit: [] };
-      if (action === 'publish') {
-        store.published = JSON.parse(JSON.stringify(state.draft));
-        store.audit.push({ at: new Date().toISOString(), who: OWNER, what: 'publish (demo)' });
-        pill('published', 'पब्लिश्ड (डेमो)');
-      } else {
-        store.draft = JSON.parse(JSON.stringify(state.draft));
-        store.audit.push({ at: new Date().toISOString(), who: OWNER, what: action + ' (demo)' });
-        pill('draft', 'ड्राफ़्ट (डेमो)');
-      }
-      demoSet(store);
-      state.audit = store.audit;
-      renderAudit();
-      setMsg($('#save-msg'), 'डेमो: इस ब्राउज़र में सेव हो गया। साइट पर नहीं गया।', 'ok');
+async function loadAudit() {
+  const box = $('audit-list');
+  try {
+    const { db } = await getFirebase();
+    const snap = await getDocs(query(collection(db, 'cms_audit'), orderBy('createdAt', 'desc'), limit(25)));
+    box.replaceChildren();
+    if (snap.empty) {
+      box.appendChild(el('div', 'No audit entries yet.', 'p-empty'));
       return;
     }
-    api('cms_save', { token: state.token, content: state.draft }).then(function (r) {
-      if (!r || !r.ok) throw new Error((r && r.error) || 'save failed');
-      if (action !== 'publish') { pill('draft', 'ड्राफ़्ट सेव'); setMsg($('#save-msg'), 'ड्राफ़्ट सेव हो गया।', 'ok'); return null; }
-      return api('cms_publish', { token: state.token }).then(function (p) {
-        if (!p || !p.ok) throw new Error((p && p.error) || 'publish failed');
-        pill('published', 'पब्लिश्ड');
-        setMsg($('#save-msg'), 'पब्लिश हो गया — साइट पर लाइव।', 'ok');
-      });
-    }).catch(function (err) { setMsg($('#save-msg'), 'सेव नहीं हुआ: ' + err.message, 'error'); });
+    for (const d of snap.docs) {
+      const a = d.data();
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', a.action, 'p-badge'));
+      head.appendChild(el('span', a.by, 'p-item-meta'));
+      card.appendChild(head);
+      card.appendChild(el('div', a.summary || '', 'p-item-meta'));
+      box.appendChild(card);
+    }
+  } catch (err) {
+    box.replaceChildren(el('div', 'No audit entries yet.', 'p-empty'));
   }
+}
 
-  $('#btn-draft').addEventListener('click', function () { persist('draft'); });
-  $('#btn-publish').addEventListener('click', function () { persist('publish'); });
-  $('#btn-unpublish').addEventListener('click', function () {
-    if (state.demo) { setMsg($('#save-msg'), 'डेमो में अनपब्लिश उपलब्ध नहीं।', 'error'); return; }
-    api('cms_unpublish', { token: state.token }).then(function (r) {
-      if (!r || !r.ok) throw new Error((r && r.error) || 'unpublish failed');
-      pill('draft', 'अनपब्लिश्ड');
-      setMsg($('#save-msg'), 'साइट से हटा दिया।', 'ok');
-    }).catch(function (err) { setMsg($('#save-msg'), 'नहीं हटा: ' + err.message, 'error'); });
+async function init() {
+  mountLangToggle($('lang-toggle'), () => applyCopy());
+  const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
+    setMsg('');
+    try { await googleSignIn(); } catch (err) { setMsg(err.message, 'bad'); }
   });
-  $('#btn-preview').addEventListener('click', function () {
-    readForm();
-    localStorage.setItem('prayagi-cms-preview', JSON.stringify(state.draft));
-    window.open('../?preview=1', '_blank', 'noopener');
-  });
-  $('#news-add').addEventListener('click', function () {
-    state.draft.announcements = state.draft.announcements || [];
-    state.draft.announcements.push({ id: 'n' + Date.now(), label: '', text: '', from: '', to: '', link: '' });
+  $('gsi-slot').appendChild(gsiBtn);
+
+  document.querySelectorAll('.p-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('sign-out').addEventListener('click', () => logout());
+  $('denied-logout').addEventListener('click', () => logout());
+
+  $('news-add').addEventListener('click', () => {
+    if (!Array.isArray(draft.announcements)) draft.announcements = [];
+    draft.announcements.unshift({ id: `n_${Date.now()}`, label: '', text: '', from: '', to: '', link: '' });
     renderNews();
   });
 
-  /* ---------- start ---------- */
-  if (state.demo) {
-    $('#demo-banner').hidden = false;
-    pill('demo', 'डेमो');
-    $('#login-otp').value = '000000';
-  }
-})();
+  $('btn-save-draft').addEventListener('click', () => saveContent('draft'));
+  $('btn-publish').addEventListener('click', async () => {
+    const ok = await confirmAction({
+      title: tr('publishTitle'),
+      message: tr('publishMsg'),
+      confirmLabel: tr('btnPublish'),
+      cancelLabel: 'Cancel',
+    });
+    if (ok) saveContent('live');
+  });
+
+  applyCopy();
+
+  await watchAuthState(({ user, role }) => {
+    $('loading-line').hidden = true;
+    currentUser = user;
+    if (!user) {
+      $('auth-gate').hidden = false;
+      $('denied-gate').hidden = true;
+      $('cms-app').hidden = true;
+      return;
+    }
+    if (role !== 'owner') {
+      $('auth-gate').hidden = true;
+      $('denied-gate').hidden = false;
+      $('cms-app').hidden = true;
+      $('denied-email').textContent = user.email || '';
+      return;
+    }
+    $('auth-gate').hidden = true;
+    $('denied-gate').hidden = true;
+    $('cms-app').hidden = false;
+    $('owner-email').textContent = user.email || '';
+    loadCmsContent();
+  });
+}
+
+init();

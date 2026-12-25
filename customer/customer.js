@@ -1,165 +1,525 @@
-(function () {
-  'use strict';
-  // Same deployed Apps Script web app as the staff page.
-  var BACKEND = 'https://script.google.com/macros/s/AKfycbyAJG3ci-kniagsih7BXHpAPTk5h0-zKujN3Bu2VDyz5yh5fYNRor8GuVGedH1HdPmw/exec';
-  var $ = function (id) { return document.getElementById(id); };
-  var token = sessionStorage.getItem('ct') || '';   // session only: closing the tab logs out
+import {
+  collection,
+  doc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import {
+  getAccessToken,
+  getFirebase,
+  googleSignIn,
+  handleFirestoreError,
+  logout,
+  OperationType,
+  watchAuthState,
+} from '../firebase/core.js';
+import {
+  DEFAULT_SERVICES,
+  formatIstDate,
+  validateBookingInput,
+} from '../firebase/domain.js';
+import {
+  confirmAction,
+  createGoogleSignInButton,
+  el,
+  fmtBytes,
+  getLang,
+  mountLangToggle,
+} from '../firebase/ui.js';
+import {
+  createCalendarEvent,
+  deleteDriveFile,
+  findOrCreateAppFolder,
+  listDriveFiles,
+  openDrivePicker,
+  uploadDriveFile,
+} from '../firebase/workspace.js';
 
-  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+const COPY = {
+  hi: {
+    brand: 'प्रयागी स्टोर एंड सर्विसेज',
+    sub: 'ग्राहक खाता · टोकन, अपॉइंटमेंट और दस्तावेज़',
+    navToken: 'टोकन लें',
+    navTools: 'फ्री टूल्स',
+    loading: 'खाता जाँचा जा रहा है…',
+    authTitle: 'अपने खाते में साइन इन करें',
+    authDesc: 'Google से साइन इन करके अपना टोकन इतिहास, अपॉइंटमेंट और Drive दस्तावेज़ देखें।',
+    authB1: 'सभी टोकन और भुगतान स्थिति लाइव देखें',
+    authB2: 'अपॉइंटमेंट बुक करें और Google Calendar में जोड़ें',
+    authB3: 'अपने दस्तावेज़ Google Drive फ़ोल्डर में सुरक्षित रखें',
+    signInBtn: 'Google से साइन इन करें',
+    logout: 'लॉग आउट',
+    tabTokens: 'मेरे टोकन',
+    tabBookings: 'अपॉइंटमेंट और कैलेंडर',
+    tabDrive: 'मेरे दस्तावेज़ (Drive)',
+    refresh: 'ताज़ा करें',
+    newBooking: 'नया अपॉइंटमेंट अनुरोध',
+    lblName: 'नाम',
+    lblMobile: 'मोबाइल (10 अंक)',
+    lblService: 'सेवा',
+    lblDate: 'तारीख',
+    lblTime: 'समय',
+    lblNote: 'नोट (वैकल्पिक)',
+    btnBook: 'अपॉइंटमेंट भेजें',
+    calSync: 'Google Calendar में भी सेव करें',
+    myBookings: 'मेरे अपॉइंटमेंट',
+    driveTitle: 'मेरे Google Drive दस्तावेज़',
+    driveDesc: 'अपने दस्तावेज़ “Prayagi Customer Docs” फ़ोल्डर में सुरक्षित रखें।',
+    btnPicker: 'Google Picker खोलें',
+    lblUpload: 'नया दस्तावेज़ अपलोड करें (PDF / फ़ोटो)',
+    btnUpload: 'Drive में अपलोड करें',
+    reconnectGoogle: 'Google Drive / Calendar दोबारा जोड़ें',
+    backHome: '← मुख्य वेबसाइट पर वापस जाएँ',
+    noTokens: 'अभी कोई टोकन दर्ज नहीं है।',
+    noBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
+    noFiles: 'इस फ़ोल्डर में अभी कोई दस्तावेज़ नहीं है।',
+    cancelBtn: 'रद्द करें',
+    addCalBtn: 'कैलेंडर में जोड़ें',
+    openDrive: 'खोलें',
+    deleteBtn: 'हटाएँ',
+    paid: 'भुगतान हो गया',
+    unpaid: 'दुकान पर देय',
+    bookedOk: 'अपॉइंटमेंट अनुरोध सहेजा गया।',
+    calOk: 'Google Calendar में भी जोड़ दिया गया।',
+    calNeedAuth: 'Calendar जोड़ने के लिए कृपया Google दोबारा जोड़ें।',
+    uploadOk: 'फ़ाइल Google Drive में अपलोड हो गई।',
+    deleteConfirmTitle: 'दस्तावेज़ हटाएँ?',
+    cancelConfirmTitle: 'अपॉइंटमेंट रद्द करें?',
+    confirmCancel: 'वापस जाएँ',
+    confirmOk: 'पुष्टि करें',
+    errName: 'कृपया नाम लिखें।',
+    errMobile: '10 अंकों का सही मोबाइल नंबर लिखें।',
+    errService: 'सेवा चुनें।',
+    errDate: 'सही तारीख चुनें।',
+    errTime: 'सही समय चुनें।',
+  },
+  en: {
+    brand: 'Prayagi Store & Services',
+    sub: 'Customer Account · Tokens, Bookings & Docs',
+    navToken: 'Get Token',
+    navTools: 'Free Tools',
+    loading: 'Checking account…',
+    authTitle: 'Sign in to your account',
+    authDesc: 'Sign in with Google to view your token history, appointments, and Drive documents.',
+    authB1: 'Track live tokens and payment status',
+    authB2: 'Book appointments and save to Google Calendar',
+    authB3: 'Keep documents in your Google Drive folder',
+    signInBtn: 'Sign in with Google',
+    logout: 'Sign out',
+    tabTokens: 'My Tokens',
+    tabBookings: 'Bookings & Calendar',
+    tabDrive: 'My Docs (Drive)',
+    refresh: 'Refresh',
+    newBooking: 'New Appointment Request',
+    lblName: 'Name',
+    lblMobile: 'Mobile (10 digits)',
+    lblService: 'Service',
+    lblDate: 'Date',
+    lblTime: 'Time',
+    lblNote: 'Note (optional)',
+    btnBook: 'Submit Appointment',
+    calSync: 'Also save to Google Calendar',
+    myBookings: 'My Appointments',
+    driveTitle: 'My Google Drive Documents',
+    driveDesc: 'Store your documents in your “Prayagi Customer Docs” folder.',
+    btnPicker: 'Open Google Picker',
+    lblUpload: 'Upload document (PDF / Image)',
+    btnUpload: 'Upload to Drive',
+    reconnectGoogle: 'Reconnect Google Drive / Calendar',
+    backHome: '← Back to main website',
+    noTokens: 'No tokens recorded yet.',
+    noBookings: 'No appointments yet.',
+    noFiles: 'No documents in this folder yet.',
+    cancelBtn: 'Cancel',
+    addCalBtn: 'Add to Calendar',
+    openDrive: 'Open',
+    deleteBtn: 'Delete',
+    paid: 'Paid',
+    unpaid: 'Pay at shop',
+    bookedOk: 'Appointment request saved.',
+    calOk: 'Saved to Google Calendar as well.',
+    calNeedAuth: 'Reconnect Google to add events to Calendar.',
+    uploadOk: 'File uploaded to Google Drive.',
+    deleteConfirmTitle: 'Delete document?',
+    cancelConfirmTitle: 'Cancel appointment?',
+    confirmCancel: 'Go back',
+    confirmOk: 'Confirm',
+    errName: 'Please enter your name.',
+    errMobile: 'Enter a valid 10-digit mobile number.',
+    errService: 'Select a service.',
+    errDate: 'Select a valid date.',
+    errTime: 'Select a valid time.',
+  },
+};
 
-  function call(body) {
-    if (!BACKEND) return Promise.resolve({ ok: false, error: 'अभी जुड़ा नहीं है / not connected yet.' });
-    body.token = token;
-    return fetch(BACKEND, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', credentials: 'omit' })
-      .then(function (r) { return r.json(); })
-      .catch(function () { return { ok: false, error: 'नेटवर्क की दिक्कत। दोबारा कोशिश करें / Network problem. Try again.' }; });
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let appFolderId = null;
+
+function tr(k) {
+  return COPY[getLang()][k] || COPY.hi[k] || k;
+}
+
+function setMsg(id, text, kind = '') {
+  const n = $(id);
+  if (!n) return;
+  n.textContent = text || '';
+  n.className = 'p-msg' + (kind ? ` is-${kind}` : '');
+}
+
+function applyCopy() {
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const k = node.getAttribute('data-i18n');
+    if (COPY[getLang()][k]) node.textContent = tr(k);
+  });
+  const sel = $('b-service');
+  const prev = sel.value;
+  sel.replaceChildren();
+  for (const s of DEFAULT_SERVICES) {
+    const o = document.createElement('option');
+    o.value = getLang() === 'en' ? s.nameEn : s.name;
+    o.textContent = `${getLang() === 'en' ? s.nameEn : s.name} (${s.amount})`;
+    sel.appendChild(o);
   }
+  if (prev) sel.value = prev;
+  const gsiBtn = $('gsi-slot')?.querySelector('.gsi-material-button-contents');
+  if (gsiBtn) gsiBtn.textContent = tr('signInBtn');
+}
 
-  function busy(btn, label) {
-    if (!btn) return function () {};
-    var old = btn.textContent, was = btn.disabled;
-    btn.disabled = true;
-    btn.textContent = label || '…';
-    return function () { btn.disabled = was; btn.textContent = old; };
-  }
+function switchTab(name) {
+  document.querySelectorAll('.p-tab').forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-panel]').forEach((p) => {
+    p.hidden = p.dataset.panel !== name;
+  });
+  if (name === 'drive' && currentUser) loadDriveDocs();
+}
 
-  function say(msg, bad) {
-    var box = $('msg');
-    if (!box) return;
-    box.textContent = msg || '';
-    box.className = bad ? 'bad' : 'ok';
-  }
-
-  /* ---- open / closed state, straight from the server ---- */
-  function setOpen(open) {
-    $('login').hidden = !open;
-    $('closed').hidden = open;
-    $('state').textContent = '';   // the banner above already says it; no second copy
-  }
-
-  function checkOpen() {
-    call({ action: 'custOpen' }).then(function (r) {
-      if (r && r.ok && r.open === true) { setOpen(true); gInit(); }
-      else setOpen(false);                     // flag off, or the backend does not have this yet
-    });
-  }
-
-  /* ---- signed in ---- */
-  function showApp(email, mobile) {
-    $('login').hidden = true;
-    $('closed').hidden = true;
-    $('state').textContent = '';
-    $('app').hidden = false;
-    $('who').textContent = (email || '') + (mobile ? ' · ' + mobile : '');
-    loadHistory();
-  }
-  function showLogin(why) {
-    token = ''; sessionStorage.removeItem('ct');
-    $('app').hidden = true;
-    setOpen(true);
-    if (why) say(why, true);
-  }
-
-  function row(r) {
-    var card = el('div', undefined, 'card');
-    card.appendChild(el('b', (r.token ? 'टोकन ' + r.token : 'टोकन') + (r.service ? ' · ' + r.service : '')));
-    var line = el('span', [r.date, r.time].filter(Boolean).join(' '), 'when');
-    card.appendChild(line);
-    if (r.amount) card.appendChild(el('span', 'शुल्क: ₹' + r.amount, 'amt'));
-    card.appendChild(el('span', r.payment ? 'पैसा: ' + r.payment : 'पैसा: दर्ज नहीं', r.payment && /paid|दिया/i.test(r.payment) ? 'pay on' : 'pay'));
-    if (r.status) card.appendChild(el('span', 'हालत: ' + r.status, 'st'));
-    return card;
-  }
-
-  function loadHistory() {
-    call({ action: 'custHistory' }).then(function (r) {
-      if (r.relogin) return showLogin('सत्र खत्म हो गया, दोबारा लॉगिन करें / session ended, log in again.');
-      if (!r.ok) { $('list').textContent = ''; $('list').appendChild(el('p', r.error || 'हिसाब नहीं आया।', 'bad')); return; }
-      if (!$('who').textContent) $('who').textContent = r.mobile || '';
-      var box = $('list');
-      box.textContent = '';
-      if (!r.rows || !r.rows.length) {
-        box.appendChild(el('p', 'इस नंबर पर अभी कोई टोकन दर्ज नहीं है।', 'hint'));
-      } else {
-        var count = el('p', r.rows.length + ' टोकन / tokens', 'hint');
-        box.appendChild(count);
-        r.rows.forEach(function (x) { box.appendChild(row(x)); });
-      }
-      $('updated').textContent = 'अभी दिखाया गया / shown now';
-    });
-  }
-
-  /* ---- log in with email or mobile + password ---- */
-  function doLogin() {
-    var id = ($('l_id').value || '').trim(), pw = $('l_pw').value || '';
-    if (!id || !pw) { say('ईमेल/मोबाइल और पासवर्ड दोनों डालें।', true); return; }
-    var done = busy($('login_btn'), 'लॉगिन हो रहा है…');
-    var body = { action: 'custLogin', password: pw };
-    if (id.indexOf('@') >= 0) body.email = id; else body.mobile = id.replace(/\D/g, '');
-    call(body).then(function (r) {
-      done();
-      if (r.ok && r.token) {
-        token = r.token; sessionStorage.setItem('ct', token);
-        $('l_pw').value = '';
-        showApp(r.email, r.mobile);
-      } else say(r.error || 'लॉगिन नहीं हुआ।', true);
-    });
-  }
-
-  /* ---- first time: create the account ---- */
-  function doSignup() {
-    var name = ($('s_name').value || '').trim();
-    var mobile = ($('s_mobile').value || '').replace(/\D/g, '');
-    var email = ($('s_email').value || '').trim();
-    var pw = $('s_pw').value || '';
-    if (!/^[6-9]\d{9}$/.test(mobile)) { say('10 अंक का मोबाइल नंबर डालें।', true); return; }
-    if (!email || email.indexOf('@') < 0) { say('ईमेल ठीक से डालें।', true); return; }
-    if (pw.length < 10) { say('पासवर्ड कम से कम 10 अक्षर का रखें।', true); return; }
-    var done = busy($('signup_btn'), 'खाता बन रहा है…');
-    call({ action: 'custSignup', name: name, mobile: mobile, email: email, password: pw }).then(function (r) {
-      done();
-      if (r.ok && r.token) {
-        token = r.token; sessionStorage.setItem('ct', token);
-        $('s_pw').value = '';
-        showApp(r.email, r.mobile);
-      } else say(r.error || 'खाता नहीं बना।', true);
-    });
-  }
-
-  /* ---- Google ---- */
-  var GCLIENT = '101636656822-2a845qpmofd1jcu01n2sjgt3rdeni5g0.apps.googleusercontent.com';
-  var gDone = false;
-  function gInit() {
-    if ($('login').hidden) return;      // never build a Google button while the login is closed
-    if (gDone || !(window.google && google.accounts && google.accounts.id) || !$('gbtn')) return;
-    gDone = true;
-    google.accounts.id.initialize({
-      client_id: GCLIENT,
-      callback: function (resp) {
-        if (!resp || !resp.credential) { say('Google से जवाब नहीं आया। दोबारा कोशिश करें।', true); return; }
-        var body = { action: 'custLogin', idtoken: resp.credential };
-        var m = ($('g_mobile').value || '').replace(/\D/g, '');
-        if (m) body.mobile = m;
-        call(body).then(function (r) {
-          if (r.ok && r.token) {
-            token = r.token; sessionStorage.setItem('ct', token);
-            showApp(r.email, r.mobile);
-          } else if (r.needMobile) {
-            say('पहली बार के लिए मोबाइल नंबर डालें, फिर Google बटन दोबारा दबाएँ। / Enter your mobile once, then press Google again.', true);
-            $('g_mobile').focus();
-          } else say(r.error || 'Google लॉगिन नहीं हुआ।', true);
+async function loadTokens() {
+  if (!currentUser) return;
+  const box = $('token-list');
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const { db } = await getFirebase();
+    const q = query(collection(db, 'tokens'), where('userId', '==', currentUser.uid), limit(50));
+    const snap = await getDocs(q);
+    const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.tokenNumber || 0) - (a.tokenNumber || 0));
+    box.replaceChildren();
+    if (!rows.length) {
+      box.appendChild(el('div', tr('noTokens'), 'p-empty'));
+      return;
+    }
+    for (const r of rows) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', `#${r.tokenNumber} · ${r.serviceName}`, 'p-item-title'));
+      const badgeCls = r.status === 'completed' ? 'is-ok' : r.status === 'cancelled' ? 'is-bad' : r.status === 'called' ? 'is-warn' : '';
+      head.appendChild(el('span', r.status, `p-badge ${badgeCls}`));
+      card.appendChild(head);
+      card.appendChild(el('div', `${r.date} · ${r.name} · ${r.mobile}`, 'p-item-meta'));
+      const pay = el('span', `${r.amount ? r.amount + ' · ' : ''}${r.paid ? tr('paid') : tr('unpaid')}`, `p-badge ${r.paid ? 'is-ok' : 'is-warn'}`);
+      const actions = el('div', undefined, 'p-row');
+      actions.appendChild(pay);
+      if (r.status === 'waiting') {
+        const cancelBtn = el('button', tr('cancelBtn'), 'p-btn p-btn-ghost p-btn-sm');
+        cancelBtn.type = 'button';
+        cancelBtn.addEventListener('click', async () => {
+          const ok = await confirmAction({
+            title: tr('cancelBtn'),
+            message: `#${r.tokenNumber} (${r.serviceName})`,
+            confirmLabel: tr('confirmOk'),
+            cancelLabel: tr('confirmCancel'),
+            danger: true,
+          });
+          if (!ok) return;
+          try {
+            await updateDoc(doc(db, 'tokens', r.id), { status: 'cancelled', updatedAt: serverTimestamp() });
+            loadTokens();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `tokens/${r.id}`);
+          }
         });
+        actions.appendChild(cancelBtn);
       }
-    });
-    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'tokens');
   }
+}
 
-  $('login_btn').onclick = doLogin;
-  $('signup_btn').onclick = doSignup;
-  $('l_pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
-  $('refresh').onclick = loadHistory;
-  $('logout').onclick = function () { call({ action: 'custLogout' }).then(function () { showLogin(''); }); };
+async function loadBookings() {
+  if (!currentUser) return;
+  const box = $('booking-list');
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const { db } = await getFirebase();
+    const q = query(collection(db, 'bookings'), where('userId', '==', currentUser.uid), limit(50));
+    const snap = await getDocs(q);
+    const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    box.replaceChildren();
+    if (!rows.length) {
+      box.appendChild(el('div', tr('noBookings'), 'p-empty'));
+      return;
+    }
+    for (const b of rows) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', `${b.date} ${b.time} · ${b.service}`, 'p-item-title'));
+      head.appendChild(el('span', b.status, `p-badge ${b.status === 'confirmed' || b.status === 'completed' ? 'is-ok' : b.status === 'cancelled' ? 'is-bad' : 'is-warn'}`));
+      card.appendChild(head);
+      card.appendChild(el('div', `${b.name} · ${b.mobile}${b.note ? ' · ' + b.note : ''}`, 'p-item-meta'));
+      const actions = el('div', undefined, 'p-row');
+      if (!b.calendarEventId && b.status !== 'cancelled') {
+        const calBtn = el('button', tr('addCalBtn'), 'p-btn p-btn-ghost p-btn-sm');
+        calBtn.type = 'button';
+        calBtn.addEventListener('click', async () => {
+          const token = getAccessToken();
+          if (!token) {
+            setMsg('b-msg', tr('calNeedAuth'), 'bad');
+            return;
+          }
+          try {
+            const ev = await createCalendarEvent(token, b);
+            await updateDoc(doc(db, 'bookings', b.id), { calendarEventId: ev.id, updatedAt: serverTimestamp() });
+            setMsg('b-msg', tr('calOk'), 'ok');
+            loadBookings();
+          } catch (err) {
+            setMsg('b-msg', err.message, 'bad');
+          }
+        });
+        actions.appendChild(calBtn);
+      } else if (b.calendarEventId) {
+        actions.appendChild(el('span', 'Google Calendar ✓', 'p-badge is-ok'));
+      }
+      if (b.status === 'requested' || b.status === 'confirmed') {
+        const cBtn = el('button', tr('cancelBtn'), 'p-btn p-btn-ghost p-btn-sm');
+        cBtn.type = 'button';
+        cBtn.addEventListener('click', async () => {
+          const ok = await confirmAction({
+            title: tr('cancelConfirmTitle'),
+            message: `${b.service} — ${b.date} ${b.time}`,
+            confirmLabel: tr('confirmOk'),
+            cancelLabel: tr('confirmCancel'),
+            danger: true,
+          });
+          if (!ok) return;
+          try {
+            await updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled', updatedAt: serverTimestamp() });
+            loadBookings();
+          } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, `bookings/${b.id}`);
+          }
+        });
+        actions.appendChild(cBtn);
+      }
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'bookings');
+  }
+}
 
-  if (token) { showApp('', ''); } else { checkOpen(); }
-  if (document.readyState === 'complete') gInit(); else window.addEventListener('load', function () { setTimeout(gInit, 500); });
-})();
+async function handleBookingSubmit(e) {
+  e.preventDefault();
+  if (!currentUser) return;
+  const check = validateBookingInput({
+    name: $('b-name').value,
+    mobile: $('b-mobile').value,
+    service: $('b-service').value,
+    date: $('b-date').value,
+    time: $('b-time').value,
+    note: $('b-note').value,
+  });
+  if (!check.ok) {
+    setMsg('b-msg', tr(check.errorKey), 'bad');
+    return;
+  }
+  const btn = $('b-submit');
+  btn.disabled = true;
+  try {
+    const { db } = await getFirebase();
+    const id = `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    let calendarEventId = '';
+    if ($('b-cal-sync').checked && getAccessToken()) {
+      try {
+        const ev = await createCalendarEvent(getAccessToken(), check.value);
+        calendarEventId = ev.id || '';
+      } catch (err) {
+        setMsg('b-msg', tr('calNeedAuth'), 'info');
+      }
+    }
+    const payload = {
+      id,
+      name: check.value.name,
+      mobile: check.value.mobile,
+      service: check.value.service,
+      date: check.value.date,
+      time: check.value.time,
+      emergency: false,
+      note: check.value.note,
+      status: 'requested',
+      calendarEventId,
+      userId: currentUser.uid,
+      createdByEmail: currentUser.email || '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+    await setDoc(doc(db, 'bookings', id), payload);
+    setMsg('b-msg', calendarEventId ? `${tr('bookedOk')} ${tr('calOk')}` : tr('bookedOk'), 'ok');
+    $('b-note').value = '';
+    loadBookings();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'bookings');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadDriveDocs() {
+  const token = getAccessToken();
+  const box = $('drive-list');
+  if (!token) {
+    $('drive-reconnect').hidden = false;
+    box.replaceChildren(el('div', tr('calNeedAuth'), 'p-empty'));
+    return;
+  }
+  $('drive-reconnect').hidden = true;
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const folder = await findOrCreateAppFolder(token);
+    appFolderId = folder.id;
+    const files = await listDriveFiles(token, { folderId: folder.id, pageSize: 30 });
+    box.replaceChildren();
+    if (!files.length) {
+      box.appendChild(el('div', tr('noFiles'), 'p-empty'));
+      return;
+    }
+    for (const f of files) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', f.name, 'p-item-title'));
+      head.appendChild(el('span', f.size ? fmtBytes(f.size) : 'Drive', 'p-badge'));
+      card.appendChild(head);
+      const actions = el('div', undefined, 'p-row');
+      if (f.webViewLink) {
+        const a = el('a', tr('openDrive'), 'p-btn p-btn-ghost p-btn-sm');
+        a.href = f.webViewLink;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        actions.appendChild(a);
+      }
+      const delBtn = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+      delBtn.type = 'button';
+      delBtn.addEventListener('click', async () => {
+        const ok = await confirmAction({
+          title: tr('deleteConfirmTitle'),
+          message: f.name,
+          confirmLabel: tr('deleteBtn'),
+          cancelLabel: tr('confirmCancel'),
+          danger: true,
+        });
+        if (!ok) return;
+        try {
+          await deleteDriveFile(token, f.id);
+          loadDriveDocs();
+        } catch (err) {
+          setMsg('drive-msg', err.message, 'bad');
+        }
+      });
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    if (err.status === 401) $('drive-reconnect').hidden = false;
+    setMsg('drive-msg', err.message, 'bad');
+    box.replaceChildren();
+  }
+}
+
+async function init() {
+  mountLangToggle($('lang-toggle'), () => applyCopy());
+  const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
+    setMsg('auth-msg', '', '');
+    try {
+      await googleSignIn();
+    } catch (err) {
+      setMsg('auth-msg', err.message || 'Sign-in cancelled', 'bad');
+    }
+  });
+  $('gsi-slot').appendChild(gsiBtn);
+
+  document.querySelectorAll('.p-tab').forEach((b) => {
+    b.addEventListener('click', () => switchTab(b.dataset.tab));
+  });
+  $('refresh-tokens').addEventListener('click', loadTokens);
+  $('booking-form').addEventListener('submit', handleBookingSubmit);
+  $('b-date').value = formatIstDate();
+  $('sign-out').addEventListener('click', () => logout());
+
+  $('drive-refresh').addEventListener('click', loadDriveDocs);
+  $('drive-reauth').addEventListener('click', async () => {
+    await googleSignIn();
+    loadDriveDocs();
+  });
+  $('drive-upload').addEventListener('click', async () => {
+    const file = $('drive-file').files?.[0];
+    const token = getAccessToken();
+    if (!token) { $('drive-reconnect').hidden = false; return; }
+    if (!file) return;
+    $('drive-upload').disabled = true;
+    try {
+      await uploadDriveFile(token, file, { folderId: appFolderId });
+      $('drive-file').value = '';
+      setMsg('drive-msg', tr('uploadOk'), 'ok');
+      loadDriveDocs();
+    } catch (err) {
+      setMsg('drive-msg', err.message, 'bad');
+    } finally {
+      $('drive-upload').disabled = false;
+    }
+  });
+  $('drive-pick').addEventListener('click', async () => {
+    const token = getAccessToken();
+    if (!token) { $('drive-reconnect').hidden = false; return; }
+    try {
+      await openDrivePicker(token, (file) => {
+        setMsg('drive-msg', `Picked: ${file.name}`, 'ok');
+      });
+    } catch (err) {
+      setMsg('drive-msg', err.message, 'bad');
+    }
+  });
+
+  applyCopy();
+
+  await watchAuthState(({ user }) => {
+    $('loading-line').hidden = true;
+    currentUser = user;
+    if (!user) {
+      $('auth-gate').hidden = false;
+      $('portal-app').hidden = true;
+      return;
+    }
+    $('auth-gate').hidden = true;
+    $('portal-app').hidden = false;
+    $('user-name').textContent = user.displayName || 'Customer';
+    $('user-email').textContent = user.email || '';
+    if (!$('b-name').value && user.displayName) $('b-name').value = user.displayName.slice(0, 60);
+    loadTokens();
+    loadBookings();
+  });
+}
+
+init();

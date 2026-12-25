@@ -1,505 +1,887 @@
-(function () {
-  'use strict';
-  // Set to the deployed Apps Script web app URL (ends with /exec) after the owner deploys it. Empty = Unavailable.
-  var BACKEND = 'https://script.google.com/macros/s/AKfycbyAJG3ci-kniagsih7BXHpAPTk5h0-zKujN3Bu2VDyz5yh5fYNRor8GuVGedH1HdPmw/exec';
-  var $ = function (id) { return document.getElementById(id); };
-  var token = sessionStorage.getItem('pt') || '';   // session only: closing the tab logs out
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  onSnapshot,
+  query,
+  runTransaction,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import {
+  getAccessToken,
+  getFirebase,
+  googleSignIn,
+  handleFirestoreError,
+  logout,
+  OperationType,
+  watchAuthState,
+} from '../firebase/core.js';
+import {
+  buildWhatsAppSlipUrl,
+  canAccessStaff,
+  cleanMobile,
+  DEFAULT_SERVICES,
+  formatIstDate,
+  isValidMobile,
+  makeTokenDocId,
+  normalizeEmail,
+  summarizeTokens,
+  tokensToCsv,
+  validateBookingInput,
+  validateTokenInput,
+} from '../firebase/domain.js';
+import {
+  confirmAction,
+  createGoogleSignInButton,
+  el,
+  fmtBytes,
+  getLang,
+  mountLangToggle,
+} from '../firebase/ui.js';
+import {
+  createCalendarEvent,
+  deleteCalendarEvent,
+  deleteDriveFile,
+  findOrCreateAppFolder,
+  listCalendarEvents,
+  listDriveFiles,
+  openDrivePicker,
+  uploadDriveFile,
+} from '../firebase/workspace.js';
 
-  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+const COPY = {
+  hi: {
+    brand: 'प्रयागी स्टाफ डैशबोर्ड',
+    sub: 'लाइव टोकन, अपॉइंटमेंट, Drive और Calendar',
+    navAdmin: 'CMS एडमिन',
+    navToken: 'ग्राहक टोकन',
+    loading: 'अनुमति जाँची जा रही है…',
+    authTitle: 'स्टाफ और मालिक साइन इन',
+    authDesc: 'केवल मालिक (owner) और Firestore allowlist में सक्रिय स्टाफ ईमेल ही यह डैशबोर्ड खोल सकते हैं।',
+    authB1: 'लाइव टोकन कॉल, पूर्ण और भुगतान मार्किंग',
+    authB2: 'अपॉइंटमेंट प्रबंधन और Google Calendar सिंक',
+    authB3: 'ग्राहक दस्तावेज़ (Google Drive और Picker)',
+    signInBtn: 'Google से साइन इन करें',
+    deniedTitle: 'एक्सेस प्रतिबंधित है',
+    deniedDesc: 'यह ईमेल अभी स्टाफ allowlist में सक्रिय नहीं है। कृपया मालिक से अपना Google ईमेल जुड़वाएँ।',
+    goCustomer: 'ग्राहक खाता खोलें',
+    logout: 'लॉग आउट',
+    openAnnounce: 'आवाज़ स्क्रीन',
+    tabTokens: 'लाइव टोकन',
+    tabBookings: 'अपॉइंटमेंट और कैलेंडर',
+    tabDrive: 'ग्राहक दस्तावेज़ (Drive)',
+    tabAdmin: 'स्टाफ और बंद दिन',
+    statNext: 'अगला टोकन',
+    statCalled: 'अभी कॉल किया',
+    statWaiting: 'इंतज़ार में',
+    statTotal: 'कुल टोकन',
+    issueTitle: 'नया टोकन जारी करें (वॉक-इन)',
+    lblDate: 'तारीख',
+    lblName: 'नाम',
+    lblMobile: 'मोबाइल (10 अंक)',
+    lblService: 'सेवा',
+    lblTime: 'समय',
+    lblNote: 'नोट',
+    lblCategory: 'श्रेणी',
+    lblReason: 'कारण',
+    lblSearch: 'फ़ाइल खोजें',
+    lblUpload: 'नई फ़ाइल अपलोड करें',
+    btnIssue: 'टोकन जारी करें',
+    queueList: 'आज की टोकन सूची',
+    newBooking: 'नई बुकिंग जोड़ें',
+    emergLbl: 'इमरजेंसी बुकिंग (₹50)',
+    calSync: 'Google Calendar में जोड़ें',
+    btnSaveBooking: 'बुकिंग सहेजें',
+    bookingsTitle: 'सभी अपॉइंटमेंट',
+    loadCal: 'Google Calendar देखें',
+    upcomingCal: 'आगामी Google Calendar इवेंट',
+    reconnectGoogle: 'Google दोबारा जोड़ें',
+    driveTitle: 'ग्राहक दस्तावेज़ (Google Drive)',
+    driveDesc: '“Prayagi Customer Docs” फ़ोल्डर से दस्तावेज़ ब्राउज़, अपलोड या Pick करें।',
+    btnPicker: 'Google Picker',
+    refresh: 'ताज़ा करें',
+    btnUpload: 'Drive में अपलोड',
+    staffAllowlistTitle: 'स्टाफ Allowlist (केवल मालिक)',
+    btnAddStaff: 'स्टाफ जोड़ें',
+    closuresTitle: 'दुकान बंद रहने के दिन (Closures)',
+    btnAddClosure: 'बंद दिन जोड़ें',
+    custTitle: 'ग्राहक रिकॉर्ड',
+    btnAddCust: 'ग्राहक जोड़ें',
+    backHome: '← मुख्य वेबसाइट पर वापस जाएँ',
+    emptyTokens: 'इस दिन अभी कोई टोकन नहीं है।',
+    emptyBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
+    emptyFiles: 'कोई फ़ाइल नहीं मिली।',
+    emptyCal: 'कोई आगामी इवेंट नहीं मिला।',
+    call: 'कॉल करें',
+    complete: 'पूर्ण',
+    paidBtn: 'Paid मार्क',
+    unpaidBtn: 'Unpaid',
+    cancel: 'रद्द',
+    confirm: 'पुष्टि',
+    deleteBtn: 'हटाएँ',
+    btnCsv: 'CSV डाउनलोड',
+    waSlip: 'WhatsApp',
+    summaryFmt: (s) => `पूर्ण: ${s.completed} · रद्द: ${s.cancelled} · Paid: ${s.paidCount} (अनुमानित ₹${s.paidEstimate})`,
+  },
+  en: {
+    brand: 'Prayagi Staff Dashboard',
+    sub: 'Live Tokens, Bookings, Drive & Calendar',
+    navAdmin: 'CMS Admin',
+    navToken: 'Customer Token',
+    loading: 'Checking permissions…',
+    authTitle: 'Staff & Owner Sign In',
+    authDesc: 'Only owner emails and active staff emails in the Firestore allowlist can access this dashboard.',
+    authB1: 'Live token calling, completion, and payment tracking',
+    authB2: 'Appointment management & Google Calendar sync',
+    authB3: 'Customer documents via Google Drive & Picker',
+    signInBtn: 'Sign in with Google',
+    deniedTitle: 'Access Restricted',
+    deniedDesc: 'This email is not active in the staff allowlist yet. Ask the owner to add your Google email.',
+    goCustomer: 'Open Customer Account',
+    logout: 'Sign out',
+    openAnnounce: 'Announcement Screen',
+    tabTokens: 'Live Tokens',
+    tabBookings: 'Bookings & Calendar',
+    tabDrive: 'Customer Docs (Drive)',
+    tabAdmin: 'Staff & Closures',
+    statNext: 'Next Token',
+    statCalled: 'Now Calling',
+    statWaiting: 'Waiting',
+    statTotal: 'Total Tokens',
+    issueTitle: 'Issue Walk-In Token',
+    lblDate: 'Date',
+    lblName: 'Name',
+    lblMobile: 'Mobile (10 digits)',
+    lblService: 'Service',
+    lblTime: 'Time',
+    lblNote: 'Note',
+    lblCategory: 'Category',
+    lblReason: 'Reason',
+    lblSearch: 'Search files',
+    lblUpload: 'Upload new file',
+    btnIssue: 'Issue Token',
+    queueList: 'Token Queue',
+    newBooking: 'Add New Booking',
+    emergLbl: 'Emergency booking (Rs 50)',
+    calSync: 'Save to Google Calendar',
+    btnSaveBooking: 'Save Booking',
+    bookingsTitle: 'All Appointments',
+    loadCal: 'Refresh Calendar',
+    upcomingCal: 'Upcoming Google Calendar Events',
+    reconnectGoogle: 'Reconnect Google',
+    driveTitle: 'Customer Documents (Google Drive)',
+    driveDesc: 'Browse, upload, or pick files in “Prayagi Customer Docs”.',
+    btnPicker: 'Google Picker',
+    refresh: 'Refresh',
+    btnUpload: 'Upload to Drive',
+    staffAllowlistTitle: 'Staff Allowlist (Owner Only)',
+    btnAddStaff: 'Add Staff',
+    closuresTitle: 'Shop Closed Days (Closures)',
+    btnAddClosure: 'Add Closed Day',
+    custTitle: 'Customer Records',
+    btnAddCust: 'Save Customer',
+    backHome: '← Back to main website',
+    emptyTokens: 'No tokens for this day yet.',
+    emptyBookings: 'No appointments yet.',
+    emptyFiles: 'No files found.',
+    emptyCal: 'No upcoming events found.',
+    call: 'Call',
+    complete: 'Complete',
+    paidBtn: 'Mark Paid',
+    unpaidBtn: 'Mark Unpaid',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    deleteBtn: 'Delete',
+    btnCsv: 'Export CSV',
+    waSlip: 'WhatsApp',
+    summaryFmt: (s) => `Completed: ${s.completed} · Cancelled: ${s.cancelled} · Paid: ${s.paidCount} (est. ₹${s.paidEstimate})`,
+  },
+};
 
-  function call(body) {
-    if (!BACKEND) return Promise.resolve({ ok: false, error: 'Unavailable: staff login is not connected yet.' });
-    body.token = token;
-    return fetch(BACKEND, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', credentials: 'omit' })
-      .then(function (r) { return r.json(); })
-      .catch(function () { return { ok: false, error: 'Network problem. Try again.' }; });
+const $ = (id) => document.getElementById(id);
+let currentUser = null;
+let currentRole = 'guest';
+let tokenUnsub = null;
+let allTokens = [];
+let appFolderId = null;
+
+function tr(k) {
+  return COPY[getLang()][k] || COPY.hi[k] || k;
+}
+
+function setMsg(id, text, kind = '') {
+  const n = $(id);
+  if (!n) return;
+  n.textContent = text || '';
+  n.className = 'p-msg' + (kind ? ` is-${kind}` : '');
+}
+
+function applyCopy() {
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const k = node.getAttribute('data-i18n');
+    if (COPY[getLang()][k]) node.textContent = tr(k);
+  });
+  const sel = $('t-service');
+  const prev = sel.value;
+  sel.replaceChildren();
+  for (const s of DEFAULT_SERVICES) {
+    const o = document.createElement('option');
+    o.value = s.id;
+    o.textContent = `${getLang() === 'en' ? s.nameEn : s.name} — ${s.amount}`;
+    sel.appendChild(o);
+  }
+  if (prev) sel.value = prev;
+  const gsiBtn = $('gsi-slot')?.querySelector('.gsi-material-button-contents');
+  if (gsiBtn) gsiBtn.textContent = tr('signInBtn');
+  paintTokens();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.p-tab').forEach((b) => {
+    const active = b.dataset.tab === name;
+    b.classList.toggle('is-active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-panel]').forEach((p) => {
+    p.hidden = p.dataset.panel !== name;
+  });
+  if (name === 'bookings') {
+    loadBookings();
+    loadCalendarEvents();
+  }
+  if (name === 'drive') loadDriveDocs();
+  if (name === 'admin' && currentRole === 'owner') {
+    loadStaff();
+    loadClosures();
+    loadCustomers();
+  }
+}
+
+async function syncQueueCounter(dateKey, tokens) {
+  const { db } = await getFirebase();
+  const maxNum = tokens.reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const calledNum = tokens.filter((t) => t.status === 'called').reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const waitingCount = tokens.filter((t) => t.status === 'waiting').length;
+  await setDoc(doc(db, 'queue_status', dateKey), {
+    date: dateKey,
+    nextNumber: maxNum + 1,
+    lastCalled: calledNum,
+    waitingCount,
+    todayOpen: true,
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+}
+
+function paintTokens() {
+  const qStr = ($('tok-search')?.value || '').trim().toLowerCase();
+  const box = $('tok-list');
+  if (!box) return;
+  const filtered = qStr
+    ? allTokens.filter((t) => `${t.name} ${t.mobile} ${t.serviceName} ${t.tokenNumber}`.toLowerCase().includes(qStr))
+    : allTokens;
+
+  const maxNum = allTokens.reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const called = allTokens.filter((t) => t.status === 'called').reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const waiting = allTokens.filter((t) => t.status === 'waiting').length;
+  $('tok-next').textContent = `#${maxNum + 1}`;
+  $('tok-called').textContent = called > 0 ? `#${called}` : '—';
+  $('tok-waiting').textContent = String(waiting);
+  $('tok-total').textContent = String(allTokens.length);
+  const sumEl = $('tok-summary');
+  if (sumEl) sumEl.textContent = tr('summaryFmt')(summarizeTokens(allTokens));
+
+  box.replaceChildren();
+  if (!filtered.length) {
+    box.appendChild(el('div', tr('emptyTokens'), 'p-empty'));
+    return;
   }
 
-  /* A button that starts a server round trip goes busy the moment it is pressed,
-     so the screen answers the click even before the reply arrives. */
-  function busy(btn, label) {
-    if (!btn) return function () {};
-    var old = btn.innerHTML, was = btn.disabled;
-    btn.disabled = true;
-    btn.className = (btn.className ? btn.className + ' ' : '') + 'busy';
-    btn.textContent = label || '\u2026';
-    return function () {
-      btn.disabled = was;
-      btn.className = String(btn.className || '').replace(/\s*busy\b/, '');
-      btn.innerHTML = old;
+  for (const t of filtered) {
+    const card = el('div', undefined, 'p-item');
+    const head = el('div', undefined, 'p-item-head');
+    head.appendChild(el('span', `#${t.tokenNumber} · ${t.name} (${t.mobile})`, 'p-item-title'));
+    const badges = el('div', undefined, 'p-row');
+    badges.appendChild(el('span', t.status, `p-badge ${t.status === 'completed' ? 'is-ok' : t.status === 'cancelled' ? 'is-bad' : t.status === 'called' ? 'is-warn' : ''}`));
+    badges.appendChild(el('span', t.paid ? 'Paid' : 'Unpaid', `p-badge ${t.paid ? 'is-ok' : 'is-warn'}`));
+    head.appendChild(badges);
+    card.appendChild(head);
+    card.appendChild(el('div', `${t.serviceName}${t.amount ? ' · ' + t.amount : ''}${t.note ? ' · ' + t.note : ''}`, 'p-item-meta'));
+
+    const actions = el('div', undefined, 'p-row');
+    const update = async (patch) => {
+      try {
+        const { db } = await getFirebase();
+        await updateDoc(doc(db, 'tokens', t.id), { ...patch, updatedAt: serverTimestamp() });
+        const nextList = allTokens.map((x) => (x.id === t.id ? { ...x, ...patch } : x));
+        await syncQueueCounter(t.date, nextList);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `tokens/${t.id}`);
+      }
     };
-  }
-  /* One visible line for the result of a token action. */
-  function flash(msg, bad) {
-    var box = $('tokflash');
-    if (!box) {
-      box = document.createElement('div');
-      box.id = 'tokflash';
-      var list = $('toklist');
-      if (list && list.parentNode) list.parentNode.insertBefore(box, list); else document.body.appendChild(box);
+
+    if (t.status === 'waiting') {
+      const bCall = el('button', tr('call'), 'p-btn p-btn-primary p-btn-sm');
+      bCall.onclick = () => update({ status: 'called' });
+      actions.appendChild(bCall);
     }
-    box.textContent = msg || '';
-    box.className = 'tokflash' + (bad ? ' bad' : '');
-    clearTimeout(flash._t);
-    flash._t = setTimeout(function () { box.textContent = ''; box.className = 'tokflash'; }, 7000);
-  }
-
-  var role = 'staff';
-  function showApp(r, email) {
-    role = r;
-    $('login').hidden = true; $('app').hidden = false;
-    $('who').textContent = email + ' (' + r + ')';
-    $('admin').hidden = r !== 'admin';
-    refresh();
-    tokStart();
-  }
-  function showLogin() { token = ''; sessionStorage.removeItem('pt'); tokStop(); $('app').hidden = true; $('login').hidden = false; }
-
-  function refresh() {
-    call({ action: 'listAppointments' }).then(function (r) {
-      if (r.relogin) return showLogin();
-      var box = $('list'); box.textContent = '';
-      if (!r.ok) { box.appendChild(el('p', r.error)); return; }
-      if (!r.appointments.length) box.appendChild(el('p', 'No appointments yet.'));
-      r.appointments.forEach(function (a) {
-        var c = el('div', '', 'card');
-        c.appendChild(el('b', a.date + ' ' + a.time + (a.emergency ? ' (emergency)' : '') + ' - ' + a.status));
-        c.appendChild(el('span', a.name + ', ' + a.mobile + ' - ' + a.service + (a.note ? ' - ' + a.note : '')));
-        if (a.status !== 'Cancelled') {
-          var x = el('button', 'Cancel', 'sec');
-          x.onclick = function () { call({ action: 'setStatus', id: a.id, status: 'Cancelled' }).then(refresh); };
-          c.appendChild(x);
-        }
-        box.appendChild(c);
-      });
-    });
-    if (!$('admin').hidden) {
-      call({ action: 'listStaff' }).then(function (r) {
-        var box = $('stafflist'); box.textContent = '';
-        (r.staff || []).forEach(function (s) {
-          var c = el('div', '', 'card');
-          c.appendChild(el('span', s.email + ' - ' + s.status));
-          var t = el('button', s.status === 'active' ? 'Disable' : 'Enable', 'sec');
-          t.onclick = function () { call({ action: 'setStaffActive', email: s.email, active: s.status !== 'active' }).then(refresh); };
-          var iv = el('button', 'Invite', 'sec');
-          iv.onclick = function () { call({ action: 'createInvite', email: s.email }).then(function (r) { $('invmsg').textContent = r.ok ? 'Invite for ' + s.email + ': ' + r.invite + ' (' + r.note + ')' : r.error; }); };
-          c.appendChild(t);
-          if (s.email) c.appendChild(iv);   // invited staff have no email until they sign in with Google
-          box.appendChild(c);
+    if (t.status !== 'completed' && t.status !== 'cancelled') {
+      const bDone = el('button', tr('complete'), 'p-btn p-btn-teal p-btn-sm');
+      bDone.onclick = () => update({ status: 'completed' });
+      actions.appendChild(bDone);
+    }
+    const bPaid = el('button', t.paid ? tr('unpaidBtn') : tr('paidBtn'), 'p-btn p-btn-ghost p-btn-sm');
+    bPaid.onclick = () => update({ paid: !t.paid });
+    actions.appendChild(bPaid);
+    const bWa = el('a', tr('waSlip'), 'p-btn p-btn-ghost p-btn-sm');
+    bWa.href = buildWhatsAppSlipUrl(t, getLang());
+    bWa.target = '_blank';
+    bWa.rel = 'noopener noreferrer';
+    actions.appendChild(bWa);
+    if (t.status !== 'cancelled') {
+      const bCancel = el('button', tr('cancel'), 'p-btn p-btn-ghost p-btn-sm');
+      bCancel.onclick = async () => {
+        const ok = await confirmAction({
+          title: tr('cancel'),
+          message: `#${t.tokenNumber} — ${t.name}`,
+          confirmLabel: tr('confirm'),
+          cancelLabel: 'Back',
+          danger: true,
         });
-      });
-      call({ action: 'listLocks' }).then(function (r) {
-        var box = $('locklist'); box.textContent = '';
-        if (!r.ok) return;
-        if (!r.locked.length && !r.requests.length) box.appendChild(el('p', 'No locked accounts.'));
-        r.locked.forEach(function (x) {
-          var c = el('div', '', 'card');
-          c.appendChild(el('span', x.email + ' locked until ' + new Date(x.until).toLocaleString()));
-          var u = el('button', 'Unlock now', 'sec');
-          u.onclick = function () { call({ action: 'unlock', email: x.email }).then(refresh); };
-          c.appendChild(u); box.appendChild(c);
-        });
-        r.requests.forEach(function (x) { box.appendChild(el('p', 'Request: ' + x.by + ' asks to unlock ' + x.target)); });
-      });
-      call({ action: 'listClosures' }).then(function (r) {
-        var box = $('closelist'); box.textContent = '';
-        (r.closures || []).forEach(function (x) { box.appendChild(el('p', x.date + (x.reason ? ' - ' + x.reason : ''))); });
-      });
-    }
-  }
-
-  if (!BACKEND) $('unavail').hidden = false;
-
-  $('send').onclick = function () {
-    $('loginmsg').textContent = 'Sending...';
-    var done = busy(this, 'भेज रहे हैं…');
-    call({ action: 'requestOtp', email: $('email').value }).then(function (r) {
-      done();
-      $('loginmsg').textContent = r.ok ? r.message : r.error;
-      if (r.ok) { $('codebox').hidden = false; setTimeout(function () { $('nocode').hidden = false; }, 120000); }
-    });
-  };
-  $('verify').onclick = function () {
-    var done = busy(this, 'लॉगिन हो रहा है…');
-    call({ action: 'verifyOtp', email: $('email').value, code: $('code').value }).then(function (r) {
-      done();
-      if (!r.ok) { $('loginmsg').textContent = r.error; if (r.masterAvailable) $('masterbox').hidden = false; return; }
-      token = r.token; sessionStorage.setItem('pt', token); $('code').value = '';
-      showApp(r.role, r.email);
-    });
-  };
-  $('pwlogin').onclick = function () {
-    call({ action: 'loginPassword', email: $('p_email').value, password: $('p_pw').value }).then(function (r) {
-      if (!r.ok) { $('pwmsg').textContent = r.error; return; }
-      token = r.token; sessionStorage.setItem('pt', token); $('p_pw').value = '';
-      showApp(r.role, r.email);
-    });
-  };
-  $('setpw').onclick = function () {
-    call({ action: 'setPassword', email: $('i_email').value, invite: $('i_code').value, password: $('i_pw').value }).then(function (r) {
-      $('pwmsg').textContent = r.ok ? 'Password set. You can log in now.' : r.error; if (r.ok) { $('i_pw').value = ''; $('i_code').value = ''; }
-    });
-  };
-  $('u_req').onclick = function () { call({ action: 'requestUnlock', email: $('u_email').value }).then(function (r) { $('u_msg').textContent = r.ok ? r.message : r.error; }); };
-  $('nocode_btn').onclick = function () { call({ action: 'masterOption' }).then(function (r) { if (r.masterAvailable) $('masterbox').hidden = false; else $('loginmsg').textContent = 'Wait a little longer for the email, then try again.'; }); };
-  $('m_login').onclick = function () {
-    call({ action: 'loginMaster', password: $('m_pw').value }).then(function (r) {
-      $('m_pw').value = '';
-      if (!r.ok) { $('loginmsg').textContent = r.error; return; }
-      token = r.token; sessionStorage.setItem('pt', token); showApp(r.role, r.email);
-    });
-  };
-  $('m_set').onclick = function () {
-    call({ action: 'setMaster', password: $('m_new').value }).then(function (r) { $('m_new').value = ''; $('m_msg').textContent = r.ok ? 'Master password saved.' : r.error; });
-  };
-  $('custform').onsubmit = function (e) {
-    e.preventDefault();
-    call({ action: 'createCustomer', mobile: $('cu_mobile').value, name: $('cu_name').value }).then(function (r) { $('cu_msg').textContent = r.ok ? 'Customer saved.' : r.error; if (r.ok) $('custform').reset(); });
-  };
-  $('logout').onclick = function () { call({ action: 'logout' }).then(showLogin); };
-
-  // ---- Google staff sign-in (see apps-script/GoogleLogin.gs on the backend) ----
-  var GCLIENT = '101636656822-2a845qpmofd1jcu01n2sjgt3rdeni5g0.apps.googleusercontent.com';
-  function gReady() { return !!(window.google && google.accounts && google.accounts.id); }
-  function gInit() {
-    if (!gReady() || !$('gbtn')) return;
-    google.accounts.id.initialize({
-      client_id: GCLIENT,
-      callback: function (resp) {
-        if (!resp || !resp.credential) { $('gmsg').textContent = 'Google se jawab nahi aaya. Dobara try karein.'; return; }
-        call({ action: 'googleLogin', invite: ($('g_code') || {}).value || '', idtoken: resp.credential }).then(function (r) {
-          if (r.ok) {
-            token = r.token; sessionStorage.setItem('pt', token);
-            $('g_code').value = ''; $('gmsg').textContent = '';
-            showApp(r.role, r.email);
-          }
-          else { $('gmsg').textContent = r.error || 'Login nahi hua.'; }
-        });
-      }
-    });
-    google.accounts.id.renderButton($('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
-  }
-  if (document.readyState === 'complete') gInit(); else window.addEventListener('load', function () { setTimeout(gInit, 500); });
-
-  $('tokform').onsubmit = tokIssue;
-  $('t_service').onchange = tokAmount;
-  if ($('announce_btn')) $('announce_btn').onclick = function () {
-    var url = 'announce.html#t=' + encodeURIComponent(token);
-    var w = null;
-    try { w = window.open(url, 'announce'); } catch (e) { w = null; }
-    if (!w) {                                   // popup blocked: give a plain link instead
-      var box = $('announce_msg');
-      if (box) {
-        box.textContent = 'Popup band hai - is link par click karein / popup blocked, use this link: ';
-        var a = document.createElement('a');
-        a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = 'आवाज़ स्क्रीन / announcement screen';
-        box.appendChild(a);
-      }
-    }
-  };
-  $('tok_search').oninput = tokRender;
-  if ($('day_today')) $('day_today').onclick = function () { tokView = 'today'; tokLoad(); };
-  if ($('day_next')) $('day_next').onclick = function () { tokView = 'next'; tokLoad(); };
-  if ($('day_toggle')) $('day_toggle').onclick = function () { tokDaySet(!(tokDay && tokDay.day_open)); };
-  $('bookform').onsubmit = function (e) {
-    e.preventDefault();
-    call({ action: 'addAppointment', name: $('b_name').value, mobile: $('b_mobile').value, service: $('b_service').value, date: $('b_date').value, time: $('b_time').value, emergency: $('b_emerg').checked, note: $('b_note').value }).then(function (r) {
-      $('bookmsg').textContent = r.ok ? 'Booked. ID ' + r.id + (r.fee ? ' (Rs ' + r.fee + ' emergency fee)' : '') : r.error;
-      if (r.ok) { $('bookform').reset(); refresh(); }
-    });
-  };
-  $('staffform').onsubmit = function (e) {
-    e.preventDefault();
-    call({ action: 'addStaffInvite', name: $('s_name').value, category: $('s_cat').value }).then(function (r) {
-      if (r.ok) {
-        $('staffform').reset();
-        $('invmsg').textContent = 'Staff code: ' + r.invite + '  (' + r.note + ')';
-        refresh();
-      } else alert(r.error);
-    });
-  };
-  $('closeform').onsubmit = function (e) { e.preventDefault(); call({ action: 'addClosure', date: $('c_date').value, reason: $('c_reason').value }).then(function (r) { if (r.ok) { $('closeform').reset(); refresh(); } else alert(r.error); }); };
-
-
-  // ---- Tokens: today's counter queue. The token web app owns the Sheet; this panel only asks the backend. ----
-  var tokRows = [], tokTimer = null, tokMeta = {}, tokView = 'today', tokDay = {};
-  function tokStart() { tokStop(); tokLoad(); tokTimer = setInterval(tokLoad, 20000); }
-  function tokStop() { if (tokTimer) { clearInterval(tokTimer); tokTimer = null; } }
-  function tokLoad() {
-    call({ action: 'listTokens', day: tokView }).then(function (r) {
-      if (r.relogin) return showLogin();
-      var box = $('toklist');
-      if (!r.ok) { box.textContent = r.error || 'Tokens load nahi hue.'; return; }
-      tokRows = r.entries || [];
-      tokMeta = { next: r.next, updated: r.updated_ist, cap: r.cap };
-      tokDay = r;
-      tokServices(r.services || []);
-      tokRenderDay();
-      tokRender();
-    });
-  }
-  function tokRenderDay() {
-    var d = tokDay || {};
-    var isNext = !!d.is_next;
-    if ($('day_today')) $('day_today').className = 'daybtn' + (isNext ? '' : ' on');
-    if ($('day_next')) {
-      $('day_next').className = 'daybtn' + (isNext ? ' on' : '');
-      $('day_next').textContent = d.next_open ? ('\u0905\u0917\u0932\u093e \u0926\u093f\u0928 \u2014 ' + d.next_open_label) : '\u0905\u0917\u0932\u093e \u0926\u093f\u0928';
-    }
-    if ($('day_label')) $('day_label').textContent = d.day_label || '';
-    if ($('day_state')) {
-      $('day_state').textContent = d.day_open ? '\u0916\u0941\u0932\u093e / Open' : '\u092c\u0902\u0926 / Closed';
-      $('day_state').className = 'daystate' + (d.day_open ? ' open' : ' closed');
-    }
-    if ($('tok_head')) $('tok_head').textContent = isNext ? '\u0905\u0917\u0932\u0947 \u0926\u093f\u0928 \u0915\u0947 \u091f\u094b\u0915\u0928' : '\u0906\u091c \u0915\u0947 \u091f\u094b\u0915\u0928';
-    if ($('t_day')) $('t_day').value = isNext ? 'next' : 'today';
-    var sw = $('dayswitch');
-    if (sw) {
-      sw.hidden = !d.can_switch;
-      if (d.can_switch && $('day_toggle')) {
-        $('day_toggle').textContent = d.day_open
-          ? '\u0907\u0938 \u0926\u093f\u0928 \u0926\u0941\u0915\u093e\u0928 \u092c\u0902\u0926 \u0915\u0930\u0947\u0902 / Close shop'
-          : '\u0907\u0938 \u0926\u093f\u0928 \u0926\u0941\u0915\u093e\u0928 \u0916\u094b\u0932\u0947\u0902 / Open shop';
-      }
-      var lg = $('day_log');
-      if (lg) {
-        lg.textContent = '';
-        (d.day_log || []).forEach(function (x) {
-          lg.appendChild(el('p', x.label + ' \u2014 ' + (x.status === 'open' ? '\u0916\u0941\u0932\u093e' : '\u092c\u0902\u0926') + ' \u00b7 ' + x.by + ' \u00b7 ' + x.at, 'hint'));
-        });
-      }
-    }
-  }
-  function tokDaySet(open) {
-    var d = tokDay || {};
-    if (!d.day) return;
-    if (!open && !confirm(d.day_label + ' ko band mark karna hai? Us din ke jo token abhi baaki hain wo agle khule din par chale jayenge.')) return;
-    var btn = $('day_toggle');
-    var done = busy(btn, '\u2026');
-    call({ action: 'daySet', date: d.day, open: open }).then(function (r) {
-      done();
-      if (r.relogin) return showLogin();
-      if (!r.ok) { flash(r.error || 'Day save nahi hua.', true); return; }
-      flash(d.day_label + (open ? ' khul gaya' : ' band ho gaya') + (r.carried ? (' \u00b7 ' + r.carried + ' token ' + (r.carried_to_label || '') + ' par bheje') : ''));
-      tokLoad();
-    });
-  }
-  var tokSvc = [];
-  function tokServices(list) {
-    if (!list.length) return;
-    tokSvc = list;
-    var sel = $('t_service');
-    if (sel.options.length > 1) return;   // already filled
-    list.forEach(function (x) {
-      var o = document.createElement('option');
-      o.value = x.id; o.textContent = x.name + ' — ' + x.amount;
-      sel.appendChild(o);
-    });
-  }
-  function tokSvcById(id) {
-    for (var i = 0; i < tokSvc.length; i++) if (tokSvc[i].id === id) return tokSvc[i];
-    return null;
-  }
-  function tokAmount() {
-    var x = tokSvcById($('t_service').value), box = $('t_amount');
-    if (!x) { box.hidden = true; box.textContent = ''; return; }
-    box.hidden = false;
-    box.textContent = 'सेवा: ' + x.name + ' · शुल्क: ' + x.amount + ' · भुगतान दुकान पर';
-  }
-  function tokStatusLabel(v) {
-    if (v === 'done') return 'हो गया / Done';
-    if (v === 'progress') return 'चल रहा / In progress';
-    if (v === 'cancelled') return 'रद्द / Cancelled';
-    if (v === 'noshow') return 'नहीं आया / No-show';
-    if (v === 'paused') return 'रुका / Pending';
-    return 'इंतज़ार / Waiting';
-  }
-  /* Paint the new state on the row the moment the click lands, then let the
-     server reply confirm it. No reload and no mouse move needed. */
-  function applyRowState(row, status) {
-    if (!row) return;
-    var chip = row.querySelector('.st');
-    if (chip) { chip.className = 'st ' + status; chip.textContent = tokStatusLabel(status); }
-    var paid = !!row.querySelector('.pay.on');
-    row.className = String(row.className || '').replace(/\s*(final|done-paid|paid-only)\b/g, '');
-    if (status === 'done') { row.className += paid ? ' done-paid' : ''; }
-    else if (status === 'noshow' || status === 'cancelled') { row.className += ' final'; }
-    else if (paid) { row.className += ' paid-only'; }
-    if (status === 'done' || status === 'noshow' || status === 'cancelled') {
-      var bs = row.querySelectorAll('.act button');
-      for (var i = 0; i < bs.length; i++) bs[i].disabled = true;
-    }
-  }
-  function tokMark(e, status, ask, btn) {
-    if (ask && !confirm(ask)) return;
-    var row = btn && btn.closest ? btn.closest('.tokrow') : null;
-    var done = busy(btn, '\u2026');
-    applyRowState(row, status);
-    call({ action: 'setStatus', tokenNo: e.token, status: status }).then(function (r) {
-      done();
-      if (r.relogin) return showLogin();
-      if (!r.ok) { flash(r.error || 'Status save nahi hua. Dobara try karein.', true); tokLoad(); return; }
-      flash('Token ' + e.token + ' \u2192 ' + tokStatusLabel(status));
-      tokLoad();
-    });
-  }
-  function tokType(t) {
-    if (t === 'staff') return 'काउंटर';
-    if (t === 'website') return 'वेबसाइट';
-    if (t === 'self') return 'खुद (QR)';
-    return '';
-  }
-  function tokLine(e) {
-    var t = String(e.time_ist || '');
-    var i = t.indexOf(', ');
-    if (i > 0) t = t.slice(i + 2);
-    var ty = tokType(e.type);
-    return (e.mobile || '') + ' · ' + t + (ty ? ' · ' + ty : '');
-  }
-  function tokRender() {
-    var q = ($('tok_search').value || '').trim().toLowerCase();
-    $('tok_next').textContent = tokMeta.next ? tokMeta.next : '-';
-    $('tok_count').textContent = tokRows.length;
-    $('tok_updated').textContent = tokMeta.updated ? ('Updated ' + tokMeta.updated + ' IST' + (tokMeta.cap ? ' · aaj ki limit ' + tokMeta.cap : '')) : '';
-    var box = $('toklist'); box.textContent = '';
-    var shown = tokRows.filter(function (e) {
-      return !q || String(e.name || '').toLowerCase().indexOf(q) >= 0 || String(e.mobile || '').indexOf(q) >= 0;
-    });
-    if (!shown.length) { box.appendChild(el('p', tokRows.length ? 'Koi match nahi.' : 'Aaj abhi koi token nahi.')); return; }
-    shown.forEach(function (e) {
-      var cx = /cancelled/i.test(String(e.by || ''));   // owner cancels a token by writing CANCELLED in the sheet's note column
-      var row = el('div', '', 'tokrow' + (cx ? ' cxrow' : ''));   // class, not text: the row styles hang off .tokrow
-      row.appendChild(el('div', String(e.token), 'n'));
-      var m = el('div', '', 'm');
-      m.appendChild(el('div', e.name || '', 'nm'));
-      if (cx) m.appendChild(el('span', 'रद्द / Cancelled', 'cxbadge'));
-      if (e.carried) m.appendChild(el('span', 'पिछले दिन से — ' + e.carried, 'cxbadge'));
-      row.appendChild(m);
-      row.appendChild(el('div', tokLine(e), 'mo'));
-      var sv = el('div', '', 'sv');
-      if (e.service) {
-        sv.appendChild(document.createTextNode(e.service + ' · ' + (e.amount || '')));
-        var pay = el('span', ' · ' + (e.payment || 'Pending'), 'pay' + (e.payment === 'Paid' ? ' on' : ''));
-        sv.appendChild(pay);
-        m.appendChild(sv);
-      }
-      var st = el('div', '', 'st ' + (e.status || 'waiting'));
-      st.textContent = tokStatusLabel(e.status);
-      m.appendChild(st);
-      // Colour the row by what is done: work finished and paid = green,
-      // money taken but work not finished = golden, no-show/cancelled = grey.
-      if (e.status === 'done' && e.payment === 'Paid') row.className += ' done-paid';
-      else if (e.payment === 'Paid' && e.status !== 'done' && e.status !== 'cancelled' && e.status !== 'noshow') row.className += ' paid-only';
-      if (e.status === 'noshow' || e.status === 'cancelled') row.className += ' final';
-      var act = el('div', '', 'act');
-      if (e.status !== 'done') {
-        var db = el('button', 'पूरा / Complete', 'dn');
-        db.onclick = function () { tokMark(e, 'done', null, this); };
-        act.appendChild(db);
-        var nb = el('button', 'नहीं आया / No-show', 'ns');
-        nb.onclick = function () { tokMark(e, 'noshow', 'Token ' + e.token + ' ko no-show mark karna hai? Is token par kaam khatam - customer ko dobara aana ho to naya token lena padega.', this); };
-        act.appendChild(nb);
-        if (e.status === 'paused') {
-          // already parked: offer the way back so the button always does something visible
-          var rb = el('button', 'फिर बुलाओ / Resume', 'pz');
-          rb.onclick = function () { tokMark(e, 'waiting', null, this); };
-          act.appendChild(rb);
-        } else {
-          var pb2 = el('button', 'रुका / Pending', 'pz');
-          pb2.onclick = function () { tokMark(e, 'paused', null, this); };
-          act.appendChild(pb2);
-        }
-      }
-      if (e.service) {
-        var pb = el('button', e.payment === 'Paid' ? 'Paid ✓' : 'Paid?', 'pd' + (e.payment === 'Paid' ? ' on' : ''));
-        pb.onclick = function () {
-          var next = e.payment === 'Paid' ? 'Pending' : 'Paid';
-          var done = busy(this, '\u2026');
-          call({ action: 'setPayment', tokenNo: e.token, payment: next }).then(function (r) {
-            done();
-            if (r.relogin) return showLogin();
-            if (!r.ok) { flash(r.error || 'Payment save nahi hua. Dobara try karein.', true); return; }
-            flash('Token ' + e.token + ' payment: ' + next);
-            tokLoad();
-          });
-        };
-        act.appendChild(pb);
-      }
-      if (tokDay && tokDay.can_service !== false) {
-        var ss = document.createElement('select');
-        ss.className = 'svcsel';
-        var o0 = document.createElement('option');
-        o0.value = ''; o0.textContent = '\u0938\u0947\u0935\u093e \u092c\u0926\u0932\u094b\u2026';
-        ss.appendChild(o0);
-        (tokSvc || []).forEach(function (x) {
-          var o = document.createElement('option');
-          o.value = x.id; o.textContent = x.name + ' \u2014 ' + x.amount;
-          ss.appendChild(o);
-        });
-        ss.onchange = function () {
-          var sid = this.value, self = this;
-          if (!sid) return;
-          self.disabled = true;
-          call({ action: 'setService', tokenNo: e.token, serviceId: sid, day: tokDay.day }).then(function (r) {
-            self.disabled = false;
-            if (r.relogin) return showLogin();
-            if (!r.ok) { self.value = ''; flash(r.error || 'Seva save nahi hui. Dobara try karein.', true); return; }
-            flash('Token ' + e.token + ': ' + r.service);
-            tokLoad();
-          });
-        };
-        act.appendChild(ss);
-      }
-      var canDel = (tokDay && tokDay.can_delete !== false);
-      var x = el('button', 'हटाओ / Delete', 'cx');
-      x.onclick = function () {
-        if (!confirm('Token ' + e.token + ' (' + e.name + ') register se hata dena hai? Ye wapas nahi aayega.')) return;
-        var done = busy(this, '\u2026');
-        call({ action: 'deleteToken', tokenNo: e.token }).then(function (r) {
-          done();
-          if (r.relogin) return showLogin();
-          if (!r.ok) { flash(r.error || 'Delete nahi hua. Dobara try karein.', true); return; }
-          flash('Token ' + e.token + ' delete ho gaya');
-          tokLoad();
-        });
+        if (ok) update({ status: 'cancelled' });
       };
-      if (canDel) act.appendChild(x);
-      if (act.childNodes.length) row.appendChild(act);
-      box.appendChild(row);
-    });
+      actions.appendChild(bCancel);
+    }
+    card.appendChild(actions);
+    box.appendChild(card);
   }
-  function tokIssue(e) {
+}
+
+async function subscribeTokensForDate(dateKey) {
+  if (tokenUnsub) {
+    tokenUnsub();
+    tokenUnsub = null;
+  }
+  const { db } = await getFirebase();
+  const q = query(collection(db, 'tokens'), where('date', '==', dateKey), limit(150));
+  tokenUnsub = onSnapshot(
+    q,
+    (snap) => {
+      allTokens = snap.docs.map((d) => d.data()).sort((a, b) => (a.tokenNumber || 0) - (b.tokenNumber || 0));
+      paintTokens();
+    },
+    (err) => handleFirestoreError(err, OperationType.LIST, 'tokens')
+  );
+}
+
+async function handleIssueWalkIn(e) {
+  e.preventDefault();
+  const dateKey = $('tok-date').value || formatIstDate();
+  const check = validateTokenInput({
+    name: $('t-name').value,
+    mobile: $('t-mobile').value,
+    serviceId: $('t-service').value,
+    date: dateKey,
+    note: $('t-note').value,
+  });
+  if (!check.ok) {
+    setMsg('tok-msg', 'कृपया नाम, 10 अंकों का मोबाइल और सेवा सही भरें।', 'bad');
+    return;
+  }
+  const d = check.value;
+  const btn = $('t-submit');
+  btn.disabled = true;
+  try {
+    const { db } = await getFirebase();
+    const tokenId = makeTokenDocId(d.date, d.mobile);
+    const tokenRef = doc(db, 'tokens', tokenId);
+    const queueRef = doc(db, 'queue_status', d.date);
+
+    const res = await runTransaction(db, async (tx) => {
+      const existing = await tx.get(tokenRef);
+      if (existing.exists()) return { existing: true, token: existing.data() };
+      const qSnap = await tx.get(queueRef);
+      const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
+      const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
+      const docData = {
+        id: tokenId,
+        tokenNumber: nextNum,
+        name: d.name,
+        mobile: d.mobile,
+        serviceId: d.serviceId,
+        serviceName: d.serviceName,
+        amount: d.amount,
+        date: d.date,
+        note: d.note,
+        consent: false,
+        status: 'waiting',
+        paid: false,
+        source: 'staff',
+        issuedByEmail: currentUser.email || '',
+        userId: currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      tx.set(tokenRef, docData);
+      tx.set(queueRef, {
+        date: d.date,
+        nextNumber: nextNum + 1,
+        lastCalled: qSnap.exists() ? qSnap.data().lastCalled : 0,
+        waitingCount: waitCnt + 1,
+        todayOpen: true,
+        updatedAt: serverTimestamp(),
+      });
+      return { existing: false, token: docData };
+    });
+
+    setMsg('tok-msg', res.existing ? `Existing token #${res.token.tokenNumber}` : `Issued token #${res.token.tokenNumber}`, 'ok');
+    $('t-name').value = '';
+    $('t-mobile').value = '';
+    $('t-note').value = '';
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, 'tokens');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadBookings() {
+  const box = $('book-list');
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const { db } = await getFirebase();
+    const snap = await getDocs(query(collection(db, 'bookings'), limit(80)));
+    const rows = snap.docs.map((d) => d.data()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    box.replaceChildren();
+    if (!rows.length) {
+      box.appendChild(el('div', tr('emptyBookings'), 'p-empty'));
+      return;
+    }
+    for (const b of rows) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', `${b.date} ${b.time} · ${b.service}`, 'p-item-title'));
+      head.appendChild(el('span', b.status, `p-badge ${b.status === 'confirmed' || b.status === 'completed' ? 'is-ok' : b.status === 'cancelled' ? 'is-bad' : 'is-warn'}`));
+      card.appendChild(head);
+      card.appendChild(el('div', `${b.name} · ${b.mobile}${b.emergency ? ' · Emergency' : ''}${b.note ? ' · ' + b.note : ''}`, 'p-item-meta'));
+
+      const actions = el('div', undefined, 'p-row');
+      if (b.status === 'requested') {
+        const cf = el('button', tr('confirm'), 'p-btn p-btn-teal p-btn-sm');
+        cf.onclick = async () => {
+          await updateDoc(doc(db, 'bookings', b.id), { status: 'confirmed', updatedAt: serverTimestamp() });
+          loadBookings();
+        };
+        actions.appendChild(cf);
+      }
+      if (!b.calendarEventId && b.status !== 'cancelled') {
+        const cal = el('button', 'Calendar +', 'p-btn p-btn-ghost p-btn-sm');
+        cal.onclick = async () => {
+          const tok = getAccessToken();
+          if (!tok) { $('cal-reconnect').hidden = false; setMsg('b-msg', tr('reconnectGoogle'), 'bad'); return; }
+          try {
+            const ev = await createCalendarEvent(tok, b);
+            await updateDoc(doc(db, 'bookings', b.id), { calendarEventId: ev.id, updatedAt: serverTimestamp() });
+            loadBookings();
+            loadCalendarEvents();
+          } catch (err) {
+            setMsg('b-msg', err.message, 'bad');
+          }
+        };
+        actions.appendChild(cal);
+      } else if (b.calendarEventId) {
+        actions.appendChild(el('span', 'Calendar ✓', 'p-badge is-ok'));
+      }
+      if (b.status !== 'cancelled') {
+        const cx = el('button', tr('cancel'), 'p-btn p-btn-danger p-btn-sm');
+        cx.onclick = async () => {
+          const ok = await confirmAction({
+            title: tr('cancel'),
+            message: `${b.name} — ${b.service} (${b.date} ${b.time})`,
+            confirmLabel: tr('confirm'),
+            cancelLabel: 'Back',
+            danger: true,
+          });
+          if (!ok) return;
+          if (b.calendarEventId && getAccessToken()) {
+            try { await deleteCalendarEvent(getAccessToken(), b.calendarEventId); } catch {}
+          }
+          await updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled', updatedAt: serverTimestamp() });
+          loadBookings();
+          loadCalendarEvents();
+        };
+        actions.appendChild(cx);
+      }
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, 'bookings');
+  }
+}
+
+async function handleBookingSubmit(e) {
+  e.preventDefault();
+  const check = validateBookingInput({
+    name: $('b-name').value,
+    mobile: $('b-mobile').value,
+    service: $('b-service').value,
+    date: $('b-date').value,
+    time: $('b-time').value,
+    emergency: $('b-emerg').checked,
+    note: $('b-note').value,
+  });
+  if (!check.ok) {
+    setMsg('b-msg', 'Fill all booking fields correctly.', 'bad');
+    return;
+  }
+  const btn = $('b-submit');
+  btn.disabled = true;
+  try {
+    const { db } = await getFirebase();
+    const id = `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    let calendarEventId = '';
+    if ($('b-cal-sync').checked && getAccessToken()) {
+      try {
+        const ev = await createCalendarEvent(getAccessToken(), check.value);
+        calendarEventId = ev.id || '';
+      } catch (err) {
+        setMsg('b-msg', err.message, 'info');
+      }
+    }
+    await setDoc(doc(db, 'bookings', id), {
+      id,
+      ...check.value,
+      status: 'confirmed',
+      calendarEventId,
+      userId: currentUser.uid,
+      createdByEmail: currentUser.email || '',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    setMsg('b-msg', calendarEventId ? 'Booking saved & synced to Calendar.' : 'Booking saved.', 'ok');
+    $('b-name').value = '';
+    $('b-mobile').value = '';
+    $('b-service').value = '';
+    $('b-note').value = '';
+    loadBookings();
+    loadCalendarEvents();
+  } catch (err) {
+    handleFirestoreError(err, OperationType.CREATE, 'bookings');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadCalendarEvents() {
+  const tok = getAccessToken();
+  const box = $('cal-list');
+  if (!tok) {
+    $('cal-reconnect').hidden = false;
+    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    return;
+  }
+  $('cal-reconnect').hidden = true;
+  try {
+    const events = await listCalendarEvents(tok, { maxResults: 15 });
+    box.replaceChildren();
+    if (!events.length) {
+      box.appendChild(el('div', tr('emptyCal'), 'p-empty'));
+      return;
+    }
+    for (const ev of events) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', ev.summary || '(Untitled)', 'p-item-title'));
+      if (ev.htmlLink) {
+        const a = el('a', 'Open', 'p-btn p-btn-ghost p-btn-sm');
+        a.href = ev.htmlLink; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        head.appendChild(a);
+      }
+      card.appendChild(head);
+      const when = ev.start?.dateTime ? new Date(ev.start.dateTime).toLocaleString('en-IN') : ev.start?.date || '';
+      card.appendChild(el('div', when, 'p-item-meta'));
+      box.appendChild(card);
+    }
+  } catch (err) {
+    if (err.status === 401) $('cal-reconnect').hidden = false;
+    box.replaceChildren(el('div', err.message, 'p-empty'));
+  }
+}
+
+async function loadDriveDocs() {
+  const tok = getAccessToken();
+  const box = $('drive-list');
+  if (!tok) {
+    $('drive-reauth').hidden = false;
+    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    return;
+  }
+  $('drive-reauth').hidden = true;
+  try {
+    const folder = await findOrCreateAppFolder(tok);
+    appFolderId = folder.id;
+    const files = await listDriveFiles(tok, {
+      folderId: $('drive-search').value ? undefined : folder.id,
+      query: $('drive-search').value,
+      pageSize: 40,
+    });
+    box.replaceChildren();
+    if (!files.length) {
+      box.appendChild(el('div', tr('emptyFiles'), 'p-empty'));
+      return;
+    }
+    for (const f of files) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', f.name, 'p-item-title'));
+      head.appendChild(el('span', f.size ? fmtBytes(f.size) : 'Drive', 'p-badge'));
+      card.appendChild(head);
+      const actions = el('div', undefined, 'p-row');
+      if (f.webViewLink) {
+        const a = el('a', 'Open', 'p-btn p-btn-ghost p-btn-sm');
+        a.href = f.webViewLink; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        actions.appendChild(a);
+      }
+      const del = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+      del.onclick = async () => {
+        const ok = await confirmAction({
+          title: tr('deleteBtn'),
+          message: f.name,
+          confirmLabel: tr('deleteBtn'),
+          cancelLabel: 'Back',
+          danger: true,
+        });
+        if (!ok) return;
+        await deleteDriveFile(tok, f.id);
+        loadDriveDocs();
+      };
+      actions.appendChild(del);
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    if (err.status === 401) $('drive-reauth').hidden = false;
+    setMsg('drive-msg', err.message, 'bad');
+  }
+}
+
+async function loadStaff() {
+  const { db } = await getFirebase();
+  const snap = await getDocs(collection(db, 'staff_allowlist'));
+  const box = $('staff-list');
+  box.replaceChildren();
+  const rows = snap.docs.map((d) => d.data());
+  if (!rows.length) { box.appendChild(el('div', 'No staff added yet.', 'p-empty')); return; }
+  for (const s of rows) {
+    const card = el('div', undefined, 'p-item');
+    const head = el('div', undefined, 'p-item-head');
+    head.appendChild(el('span', `${s.name} (${s.email})`, 'p-item-title'));
+    head.appendChild(el('span', `${s.category} · ${s.active ? 'active' : 'disabled'}`, `p-badge ${s.active ? 'is-ok' : 'is-bad'}`));
+    card.appendChild(head);
+    const actions = el('div', undefined, 'p-row');
+    const toggle = el('button', s.active ? 'Disable' : 'Enable', 'p-btn p-btn-ghost p-btn-sm');
+    toggle.onclick = async () => {
+      await updateDoc(doc(db, 'staff_allowlist', s.email), { active: !s.active, updatedAt: serverTimestamp() });
+      loadStaff();
+    };
+    const rm = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+    rm.onclick = async () => {
+      const ok = await confirmAction({ title: tr('deleteBtn'), message: s.email, confirmLabel: tr('deleteBtn'), cancelLabel: 'Back', danger: true });
+      if (!ok) return;
+      await deleteDoc(doc(db, 'staff_allowlist', s.email));
+      loadStaff();
+    };
+    actions.append(toggle, rm);
+    card.appendChild(actions);
+    box.appendChild(card);
+  }
+}
+
+async function loadClosures() {
+  const { db } = await getFirebase();
+  const snap = await getDocs(collection(db, 'closures'));
+  const box = $('close-list');
+  box.replaceChildren();
+  const rows = snap.docs.map((d) => d.data()).sort((a, b) => a.date.localeCompare(b.date));
+  if (!rows.length) { box.appendChild(el('div', 'No closed days added.', 'p-empty')); return; }
+  for (const c of rows) {
+    const card = el('div', undefined, 'p-item');
+    const head = el('div', undefined, 'p-item-head');
+    head.appendChild(el('span', `${c.date} — ${c.reason}`, 'p-item-title'));
+    const rm = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+    rm.onclick = async () => {
+      const ok = await confirmAction({ title: tr('deleteBtn'), message: `${c.date} (${c.reason})`, confirmLabel: tr('deleteBtn'), cancelLabel: 'Back', danger: true });
+      if (!ok) return;
+      await deleteDoc(doc(db, 'closures', c.date));
+      loadClosures();
+    };
+    head.appendChild(rm);
+    card.appendChild(head);
+    box.appendChild(card);
+  }
+}
+
+async function loadCustomers() {
+  const { db } = await getFirebase();
+  const snap = await getDocs(query(collection(db, 'customers'), limit(50)));
+  const box = $('cust-list');
+  box.replaceChildren();
+  const rows = snap.docs.map((d) => d.data());
+  if (!rows.length) { box.appendChild(el('div', 'No customer records yet.', 'p-empty')); return; }
+  for (const c of rows) {
+    const card = el('div', undefined, 'p-item');
+    card.appendChild(el('span', `${c.name} · ${c.mobile}`, 'p-item-title'));
+    if (c.notes) card.appendChild(el('div', c.notes, 'p-item-meta'));
+    box.appendChild(card);
+  }
+}
+
+async function init() {
+  mountLangToggle($('lang-toggle'), () => applyCopy());
+  const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
+    setMsg('auth-msg', '', '');
+    try { await googleSignIn(); } catch (err) { setMsg('auth-msg', err.message, 'bad'); }
+  });
+  $('gsi-slot').appendChild(gsiBtn);
+
+  document.querySelectorAll('.p-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  $('sign-out').addEventListener('click', () => logout());
+  $('denied-logout').addEventListener('click', () => logout());
+
+  $('tok-date').value = formatIstDate();
+  $('b-date').value = formatIstDate();
+  $('c-date').value = formatIstDate();
+
+  $('tok-date').addEventListener('change', () => subscribeTokensForDate($('tok-date').value));
+  $('tok-search').addEventListener('input', paintTokens);
+  $('tok-form').addEventListener('submit', handleIssueWalkIn);
+  $('book-form').addEventListener('submit', handleBookingSubmit);
+  $('cal-refresh').addEventListener('click', loadCalendarEvents);
+  $('cal-reauth').addEventListener('click', async () => { await googleSignIn(); loadCalendarEvents(); });
+
+  $('drive-refresh').addEventListener('click', loadDriveDocs);
+  $('drive-search').addEventListener('input', () => { clearTimeout(window._dsT); window._dsT = setTimeout(loadDriveDocs, 300); });
+  $('drive-reauth').addEventListener('click', async () => { await googleSignIn(); loadDriveDocs(); });
+  $('drive-upload').addEventListener('click', async () => {
+    const file = $('drive-file').files?.[0];
+    const tok = getAccessToken();
+    if (!tok) { $('drive-reauth').hidden = false; return; }
+    if (!file) return;
+    await uploadDriveFile(tok, file, { folderId: appFolderId });
+    $('drive-file').value = '';
+    setMsg('drive-msg', 'Uploaded to Drive.', 'ok');
+    loadDriveDocs();
+  });
+  $('drive-pick').addEventListener('click', async () => {
+    const tok = getAccessToken();
+    if (!tok) { $('drive-reauth').hidden = false; return; }
+    await openDrivePicker(tok, (f) => setMsg('drive-msg', `Picked: ${f.name}`, 'ok'));
+  });
+
+  $('staff-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    var name = ($('t_name').value || '').trim(), mobile = ($('t_mobile').value || '').replace(/\D/g, '');
-    $('tokmsg').textContent = '';
-    if (!name) { $('tokmsg').textContent = 'Naam likho.'; return; }
-    if (!/^\d{10}$/.test(mobile)) { $('tokmsg').textContent = '10 ank ka mobile number likho.'; return; }
-    var sid = $('t_service').value;
-    if (!sid || !tokSvcById(sid)) { $('tokmsg').textContent = 'Sewa chuno (service choose karo).'; return; }
-    var issueBtn = e.submitter || $('tokform').querySelector('button[type=submit]');
-    var issueDone = busy(issueBtn, 'बन रहा है…');
-    call({ action: 'issueToken', name: name, mobile: mobile, serviceId: sid, note: ($('t_note').value || '').trim(), day: (($('t_day') || {}).value || 'today') }).then(function (r) {
-      issueDone();
-      if (!r || typeof r !== 'object') r = { ok: false, error: 'Server se jawab nahi aaya. Dobara try karein.' };
-      if (r.relogin) return showLogin();
-      if (!r.ok) { $('tokmsg').textContent = r.error || 'Token nahi mila. Dobara try karo.'; flash(r.error || 'Token nahi bana. Dobara try karein.', true); return; }
-      flash('Token ban gaya: ' + r.token);
-      $('tokdone').hidden = false;
-      $('tok_done_num').textContent = r.token;
-      $('tok_done_txt').textContent = (r.dup ? 'Yeh mobile pehle se hai - wahi purana token. ' : '') + (r.for_day_label ? (r.for_day_label + ' · ') : '') + r.name + ' · ' + r.mobile + ' · ' + (r.time_ist || '')
-        + (r.service ? ' · ' + r.service + ' · ' + (r.amount || '') + ' · ' + (r.payment || 'Pending') : '');
-      $('tokform').reset();
-      $('t_amount').hidden = true;
-      tokLoad();
-    }).catch(function () {
-      issueDone();
-      $('tokmsg').textContent = 'Server se jawab nahi aaya. Internet check karke dobara try karein.';
-      flash('Server se jawab nahi aaya. Dobara try karein.', true);
+    const email = normalizeEmail($('s-email').value);
+    const name = $('s-name').value.trim();
+    if (!email || !email.includes('@') || !name) { setMsg('staff-msg', 'Valid email and name required.', 'bad'); return; }
+    const { db } = await getFirebase();
+    await setDoc(doc(db, 'staff_allowlist', email), {
+      email,
+      name: name.slice(0, 60),
+      category: $('s-cat').value,
+      mobile: cleanMobile($('s-mobile').value),
+      active: true,
+      addedBy: currentUser.email,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
-  }
+    $('s-email').value = ''; $('s-name').value = ''; $('s-mobile').value = '';
+    setMsg('staff-msg', `Added ${email}`, 'ok');
+    loadStaff();
+  });
 
-  if (token) call({ action: 'me' }).then(function (r) { if (r.ok) showApp(r.role, r.email); else showLogin(); });
-})();
+  $('close-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const date = $('c-date').value;
+    const reason = $('c-reason').value.trim();
+    if (!date || !reason) { setMsg('close-msg', 'Date and reason required.', 'bad'); return; }
+    const { db } = await getFirebase();
+    await setDoc(doc(db, 'closures', date), {
+      date,
+      reason: reason.slice(0, 120),
+      createdBy: currentUser.email,
+      createdAt: serverTimestamp(),
+    });
+    $('c-reason').value = '';
+    setMsg('close-msg', `Closed day saved: ${date}`, 'ok');
+    loadClosures();
+  });
 
-;(function () { function o() { var d = document.getElementById('firsttime'); if (d && location.hash === '#first-time') { d.open = true; d.scrollIntoView(); } } o(); window.addEventListener('hashchange', o); })();
+  $('cust-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mobile = cleanMobile($('cu-mobile').value);
+    const name = $('cu-name').value.trim();
+    if (!isValidMobile(mobile) || !name) { setMsg('cust-msg', 'Valid 10-digit mobile and name required.', 'bad'); return; }
+    const { db } = await getFirebase();
+    await setDoc(doc(db, 'customers', mobile), {
+      id: mobile,
+      mobile,
+      name: name.slice(0, 60),
+      notes: $('cu-notes').value.trim().slice(0, 200),
+      userId: currentUser.uid,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    $('cu-mobile').value = ''; $('cu-name').value = ''; $('cu-notes').value = '';
+    setMsg('cust-msg', `Saved customer ${mobile}`, 'ok');
+    loadCustomers();
+  });
+
+  $('tok-csv')?.addEventListener('click', () => {
+    const csv = tokensToCsv(allTokens);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `prayagi-tokens-${$('tok-date').value || formatIstDate()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  applyCopy();
+
+  await watchAuthState(({ user, role }) => {
+    $('loading-line').hidden = true;
+    currentUser = user;
+    currentRole = role;
+    if (!user) {
+      $('auth-gate').hidden = false;
+      $('denied-gate').hidden = true;
+      $('staff-app').hidden = true;
+      return;
+    }
+    if (!canAccessStaff(role)) {
+      $('auth-gate').hidden = true;
+      $('denied-gate').hidden = false;
+      $('staff-app').hidden = true;
+      $('denied-email').textContent = user.email || '';
+      return;
+    }
+    $('auth-gate').hidden = true;
+    $('denied-gate').hidden = true;
+    $('staff-app').hidden = false;
+    $('who-name').textContent = user.displayName || 'Staff';
+    $('who-email').textContent = user.email || '';
+    $('who-role').textContent = role.toUpperCase();
+    $('tab-admin').hidden = role !== 'owner';
+    subscribeTokensForDate($('tok-date').value);
+  });
+}
+
+init();

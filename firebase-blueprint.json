@@ -1,0 +1,174 @@
+{
+  "entities": {
+    "Token": {
+      "title": "Token",
+      "description": "Daily queue token for CSC services",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tokenNumber": { "type": "integer" },
+        "name": { "type": "string", "maxLength": 60 },
+        "mobile": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{10}$" },
+        "serviceId": { "type": "string", "maxLength": 24 },
+        "serviceName": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "note": { "type": "string", "maxLength": 120 },
+        "consent": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["waiting", "called", "completed", "cancelled"] },
+        "paid": { "type": "boolean" },
+        "source": { "type": "string", "enum": ["web", "staff", "app"] },
+        "issuedByEmail": { "type": "string", "maxLength": 120 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tokenNumber", "name", "mobile", "serviceId", "serviceName", "date", "status", "paid", "userId", "createdAt", "updatedAt"]
+    },
+    "QueueStatus": {
+      "title": "QueueStatus",
+      "description": "Public non-PII daily queue counter summary",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "nextNumber": { "type": "integer" },
+        "lastCalled": { "type": "integer" },
+        "waitingCount": { "type": "integer" },
+        "todayOpen": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "nextNumber", "lastCalled", "waitingCount", "todayOpen", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Appointment booking for CSC services",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 60 },
+        "mobile": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{10}$" },
+        "service": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "time": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "emergency": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "completed", "cancelled"] },
+        "calendarEventId": { "type": "string", "maxLength": 160 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdByEmail": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "mobile", "service", "date", "time", "status", "userId", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer directory record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mobile": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{10}$" },
+        "name": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mobile", "name", "userId", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Owner-managed staff allowlist entry keyed by lowercase email",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "enum": ["general", "manager", "printing"] },
+        "mobile": { "type": "string", "maxLength": 10 },
+        "active": { "type": "boolean" },
+        "addedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "category", "active", "addedBy", "createdAt", "updatedAt"]
+    },
+    "Closure": {
+      "title": "Closure",
+      "description": "Shop closed date keyed by YYYY-MM-DD",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "reason": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "reason", "createdBy", "createdAt"]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Homepage CMS draft or live document",
+      "type": "object",
+      "properties": {
+        "version": { "type": "integer" },
+        "season": { "type": "string", "enum": ["winter", "summer"] },
+        "hero": { "type": "object" },
+        "hours": { "type": "object" },
+        "announcements": { "type": "array" },
+        "social": { "type": "array" },
+        "contact": { "type": "object" },
+        "seo": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["season", "hero", "hours", "contact", "updatedBy", "updatedAt"]
+    },
+    "CmsAudit": {
+      "title": "CmsAudit",
+      "description": "Audit log entry for CMS saves and publishes",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 40 },
+        "by": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "by", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/tokens/{tokenId}": {
+      "schema": "Token",
+      "description": "Daily service queue tokens with strict owner/staff isolation"
+    },
+    "/queue_status/{dateKey}": {
+      "schema": "QueueStatus",
+      "description": "Public non-PII daily queue counter summary"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Customer appointments synced optionally to Google Calendar"
+    },
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Customer profiles and records"
+    },
+    "/staff_allowlist/{staffEmail}": {
+      "schema": "StaffMember",
+      "description": "Owner-only managed staff allowlist"
+    },
+    "/closures/{dateKey}": {
+      "schema": "Closure",
+      "description": "Shop closed dates shown publicly across portals"
+    },
+    "/site_content/{docId}": {
+      "schema": "SiteContent",
+      "description": "CMS documents: live (public read) and draft (owner only)"
+    },
+    "/cms_audit/{auditId}": {
+      "schema": "CmsAudit",
+      "description": "Owner-only CMS change history"
+    }
+  }
+}

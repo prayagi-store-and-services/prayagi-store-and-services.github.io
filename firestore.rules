@@ -1,0 +1,224 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function isOwner() {
+      return isVerified() && (
+        request.auth.token.email.lower() == 'prayagideepak@gmail.com'
+        || request.auth.token.email.lower() == 'prayagijanseva@gmail.com'
+      );
+    }
+
+    function isStaff() {
+      return isOwner() || (
+        isVerified()
+        && exists(/databases/$(database)/documents/staff_allowlist/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/staff_allowlist/$(request.auth.token.email)).data.active == true
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidDateKey(d) {
+      return d is string && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // ---------- Collections with strict field allowlists ----------
+    match /queue_status/{dateKey} {
+      allow get: if isValidDateKey(dateKey);
+      allow list: if true;
+      allow create: if isSignedIn()
+        && isValidDateKey(dateKey)
+        && request.resource.data.keys().hasAll(['date', 'nextNumber', 'lastCalled', 'waitingCount', 'todayOpen', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['date', 'nextNumber', 'lastCalled', 'waitingCount', 'todayOpen', 'note', 'updatedAt'])
+        && request.resource.data.date == dateKey
+        && request.resource.data.nextNumber is int && request.resource.data.nextNumber >= 1
+        && request.resource.data.lastCalled is int && request.resource.data.lastCalled >= 0
+        && request.resource.data.waitingCount is int && request.resource.data.waitingCount >= 0
+        && request.resource.data.todayOpen is bool
+        && isOptString(request.resource.data, 'note', 160)
+        && request.resource.data.updatedAt == request.time
+        && (isStaff() || (request.resource.data.nextNumber == 2 && request.resource.data.lastCalled == 0 && request.resource.data.waitingCount == 1));
+      allow update: if isSignedIn()
+        && isValidDateKey(dateKey)
+        && request.resource.data.keys().hasAll(['date', 'nextNumber', 'lastCalled', 'waitingCount', 'todayOpen', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['date', 'nextNumber', 'lastCalled', 'waitingCount', 'todayOpen', 'note', 'updatedAt'])
+        && request.resource.data.date == dateKey
+        && request.resource.data.nextNumber is int && request.resource.data.nextNumber >= 1
+        && request.resource.data.lastCalled is int && request.resource.data.lastCalled >= 0
+        && request.resource.data.waitingCount is int && request.resource.data.waitingCount >= 0
+        && request.resource.data.todayOpen is bool
+        && isOptString(request.resource.data, 'note', 160)
+        && request.resource.data.updatedAt == request.time
+        && (
+          isStaff()
+          || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextNumber', 'waitingCount', 'updatedAt'])
+            && request.resource.data.nextNumber == resource.data.nextNumber + 1
+            && request.resource.data.waitingCount == resource.data.waitingCount + 1
+          )
+        );
+      allow delete: if isOwner() && isValidDateKey(dateKey);
+    }
+
+    match /tokens/{tokenId} {
+      allow get: if isSignedIn() && isValidId(tokenId) && (resource.data.userId == request.auth.uid || isStaff());
+      allow list: if isSignedIn() && (isStaff() || resource.data.userId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(tokenId)
+        && request.resource.data.keys().hasAll(['id', 'tokenNumber', 'name', 'mobile', 'serviceId', 'serviceName', 'date', 'status', 'paid', 'userId', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'tokenNumber', 'name', 'mobile', 'serviceId', 'serviceName', 'amount', 'date', 'note', 'consent', 'status', 'paid', 'source', 'issuedByEmail', 'userId', 'createdAt', 'updatedAt'])
+        && request.resource.data.id == tokenId
+        && request.resource.data.tokenNumber is int && request.resource.data.tokenNumber >= 1 && request.resource.data.tokenNumber <= 9999
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.mobile is string && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data.serviceId is string && request.resource.data.serviceId.size() <= 24
+        && request.resource.data.serviceName is string && request.resource.data.serviceName.size() <= 80
+        && isValidDateKey(request.resource.data.date)
+        && request.resource.data.status in ['waiting', 'called', 'completed', 'cancelled']
+        && request.resource.data.paid is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.userId == request.auth.uid && request.resource.data.status == 'waiting' && request.resource.data.paid == false) || isStaff());
+      allow update: if isVerified()
+        && isValidId(tokenId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paid', 'note', 'updatedAt']))
+          || (resource.data.userId == request.auth.uid && resource.data.status == 'waiting' && request.resource.data.status == 'cancelled' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isOwner() && isValidId(tokenId);
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (resource.data.userId == request.auth.uid || isStaff());
+      allow list: if isSignedIn() && (isStaff() || resource.data.userId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(bookingId)
+        && request.resource.data.keys().hasAll(['id', 'name', 'mobile', 'service', 'date', 'time', 'status', 'userId', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'name', 'mobile', 'service', 'date', 'time', 'emergency', 'note', 'status', 'calendarEventId', 'userId', 'createdByEmail', 'createdAt', 'updatedAt'])
+        && request.resource.data.id == bookingId
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.mobile is string && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data['service'] is string && request.resource.data['service'].size() <= 80
+        && isValidDateKey(request.resource.data.date)
+        && request.resource.data.time is string && request.resource.data.time.matches('^[0-9]{2}:[0-9]{2}$')
+        && request.resource.data.status in ['requested', 'confirmed', 'completed', 'cancelled']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.userId == request.auth.uid && request.resource.data.status == 'requested') || isStaff());
+      allow update: if isVerified()
+        && isValidId(bookingId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (
+          (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'calendarEventId', 'date', 'time', 'updatedAt']))
+          || (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'calendarEventId', 'updatedAt']) && (request.resource.data.status == resource.data.status || request.resource.data.status == 'cancelled'))
+        );
+      allow delete: if isOwner() && isValidId(bookingId);
+    }
+
+    match /customers/{customerId} {
+      allow get: if isSignedIn() && isValidId(customerId) && (resource.data.userId == request.auth.uid || isStaff());
+      allow list: if isSignedIn() && (isStaff() || resource.data.userId == request.auth.uid);
+      allow create: if isVerified()
+        && isValidId(customerId)
+        && request.resource.data.keys().hasAll(['id', 'mobile', 'name', 'userId', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['id', 'mobile', 'name', 'email', 'notes', 'userId', 'createdAt', 'updatedAt'])
+        && request.resource.data.id == customerId
+        && request.resource.data.mobile is string && request.resource.data.mobile.matches('^[0-9]{10}$')
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && (request.resource.data.userId == request.auth.uid || isStaff());
+      allow update: if isVerified()
+        && isValidId(customerId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && (isStaff() || (resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'email', 'updatedAt'])));
+      allow delete: if isOwner() && isValidId(customerId);
+    }
+
+    match /staff_allowlist/{staffEmail} {
+      allow get: if isOwner() || (isVerified() && staffEmail == request.auth.token.email.lower());
+      allow list: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasAll(['email', 'name', 'category', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'category', 'mobile', 'active', 'addedBy', 'createdAt', 'updatedAt'])
+        && request.resource.data.email == staffEmail
+        && request.resource.data.category in ['general', 'manager', 'printing']
+        && request.resource.data.active is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner()
+        && request.resource.data.email == resource.data.email
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'category', 'mobile', 'active', 'updatedAt']);
+      allow delete: if isOwner();
+    }
+
+    match /closures/{dateKey} {
+      allow get, list: if true;
+      allow create: if isOwner()
+        && isValidDateKey(dateKey)
+        && request.resource.data.keys().hasAll(['date', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['date', 'reason', 'createdBy', 'createdAt'])
+        && request.resource.data.date == dateKey
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isOwner() && isValidDateKey(dateKey);
+    }
+
+    match /site_content/{docId} {
+      allow get: if docId == 'live' || isOwner();
+      allow list: if isOwner();
+      allow create, update: if isOwner()
+        && docId in ['live', 'draft']
+        && request.resource.data.keys().hasAll(['season', 'hero', 'hours', 'contact', 'updatedBy', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['version', 'season', 'hero', 'hours', 'announcements', 'social', 'contact', 'seo', 'updatedBy', 'updatedAt'])
+        && request.resource.data.season in ['winter', 'summer']
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner() && docId == 'draft';
+    }
+
+    match /cms_audit/{auditId} {
+      allow get, list: if isOwner();
+      allow create: if isOwner()
+        && isValidId(auditId)
+        && request.resource.data.keys().hasAll(['action', 'by', 'summary', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['action', 'by', 'summary', 'createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /test/connection {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,76 +1,142 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>टोकन लें / Get Token — Prayagi Store &amp; Services</title>
-<meta name="theme-color" content="#12365c">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#12365c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; form-action 'none'">
+<title>टोकन लें / Get Token — Prayagi Store &amp; Services</title>
 <link rel="icon" href="../assets/favicon.png">
-<style>
-  :root{--ink:#16212b;--muted:#5b6b7a;--line:#dfe6ec;--brand:#12365c;--brand2:#1c4f80;--ok:#245c2c;--okbg:#eaf4ea;--bad:#8b3227;--badbg:#fff1e8}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:var(--ink);background:#f4f7fa;line-height:1.65}
-  .wrap{max-width:560px;margin:0 auto;padding:18px 16px 48px}
-  header{background:var(--brand);color:#fff;padding:18px 16px}
-  header .wrap{padding:0}
-  header h1{font-size:1.15rem;margin:0 0 4px}
-  header p{margin:0;opacity:.85;font-size:.9rem}
-  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
-  h2{font-size:1.05rem;margin:0 0 10px}
-  label{display:block;font-weight:600;font-size:.95rem;margin:14px 0 6px}
-  input,select{width:100%;font-size:1rem;padding:12px;border:1px solid #c9d5df;border-radius:10px;background:#fff;font-family:inherit}
-  input:focus,select:focus{outline:2px solid var(--brand2);outline-offset:1px}
-  button{font-family:inherit;font-size:1rem;font-weight:700;padding:13px 18px;border-radius:10px;border:0;background:var(--brand);color:#fff;cursor:pointer}
-  button:disabled{opacity:.55;cursor:default}
-  .ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
-  .hint{color:var(--muted);font-size:.86rem;margin:8px 0 0}
-  .msg{margin:14px 0 0;padding:11px 13px;border-radius:10px;font-weight:600;display:none}
-  .msg.ok{display:block;background:var(--okbg);color:var(--ok);border:1px solid #9dc79a}
-  .msg.bad{display:block;background:var(--badbg);color:var(--bad);border:1px solid #d9a696}
-  .tok{font-size:2.6rem;font-weight:800;color:var(--brand);text-align:center;margin:10px 0}
-  .consent{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600}
-  .consent input{width:auto;margin-top:5px}
-  .hidden{display:none!important}
-</style>
+<link rel="stylesheet" href="../firebase/portal.css">
+<link rel="stylesheet" href="../assets/chat-widget.css">
 </head>
-<body>
-<header><div class="wrap"><h1>प्रयागी स्टोर एंड सर्विसेज</h1><p>टोकन लें / Get your token</p></div></header>
-<div class="wrap">
+<body class="p-body">
+<header class="p-topbar">
+  <div class="p-topbar-inner">
+    <a class="p-brand" href="/">
+      <img src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="40" height="40">
+      <span>
+        <span class="p-brand-title" data-i18n="brand">प्रयागी स्टोर एंड सर्विसेज</span>
+        <span class="p-brand-sub" data-i18n="sub">लाइव टोकन क्यू · नैनी, प्रयागराज</span>
+      </span>
+    </a>
+    <div class="p-topbar-actions">
+      <a class="p-nav-link" href="/customer/" data-i18n="navCustomer">मेरा खाता</a>
+      <a class="p-nav-link" href="/staff/" data-i18n="navStaff">स्टाफ</a>
+      <div id="lang-toggle"></div>
+    </div>
+  </div>
+</header>
 
-  <section class="card" id="panel">
-    <p class="hint" style="margin-top:0">नाम और मोबाइल डालकर टोकन नंबर लें। यही नंबर काउंटर पर बताना है।</p>
-
-    <label for="day">किस दिन का टोकन? / Which day?</label>
-    <select id="day"></select>
-    <p class="hint" id="day-note"></p>
-
-    <label for="service">सेवा चुनें / Service</label>
-    <select id="service"></select>
-    <p class="hint" id="fee"></p>
-
-    <label for="name">पूरा नाम / Full name</label>
-    <input id="name" maxlength="60" autocomplete="name">
-
-    <label for="mobile">मोबाइल नंबर / Mobile number</label>
-    <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंक">
-
-    <label class="consent"><input type="checkbox" id="consent"> WhatsApp पर बुकिंग की जानकारी भेजें (वैकल्पिक)</label>
-
-    <div style="margin-top:16px"><button id="go" type="button">टोकन लें / Get Token</button></div>
-    <p class="msg" id="msg"></p>
+<main class="p-wrap p-wrap-narrow">
+  <section class="p-stats" aria-label="Live queue summary">
+    <div class="p-stat">
+      <span class="p-stat-label" data-i18n="statNext">अगला टोकन</span>
+      <span class="p-stat-value" id="stat-next">—</span>
+    </div>
+    <div class="p-stat">
+      <span class="p-stat-label" data-i18n="statCalled">अभी चल रहा</span>
+      <span class="p-stat-value is-teal" id="stat-called">—</span>
+    </div>
+    <div class="p-stat">
+      <span class="p-stat-label" data-i18n="statWaiting">इंतज़ार में</span>
+      <span class="p-stat-value" id="stat-waiting">—</span>
+    </div>
+    <div class="p-stat">
+      <span class="p-stat-label" data-i18n="statShop">दुकान स्थिति</span>
+      <span class="p-stat-value" id="stat-shop" style="font-size:1.1rem">—</span>
+    </div>
   </section>
 
-  <section class="card hidden" id="result">
-    <h2 id="res-title">आपका टोकन तैयार है</h2>
-    <div class="tok" id="res-token">—</div>
-    <p class="hint" id="res-line"></p>
-    <p class="hint">काउंटर पर यही नंबर बताएँ। सेवा का शुल्क दुकान पर दें — ऑनलाइन कुछ नहीं।</p>
-    <button class="ghost" id="again" type="button" style="margin-top:12px">दूसरा टोकन लें</button>
+  <section class="p-card p-auth-card" id="auth-gate" hidden>
+    <h1 data-i18n="authTitle">टोकन लेने के लिए Google से साइन इन करें</h1>
+    <p class="p-hint" data-i18n="authDesc">साइन इन करने से आपका टोकन सुरक्षित रूप से Firestore में दर्ज होता है और आप कभी भी अपना टोकन इतिहास देख सकते हैं।</p>
+    <ul class="p-auth-list">
+      <li data-i18n="authB1">तुरंत लाइव टोकन नंबर और प्रतीक्षा स्थिति</li>
+      <li data-i18n="authB2">मेरे खाते में पुराने और आज के सभी टोकन</li>
+      <li data-i18n="authB3">शुल्क केवल दुकान पर — ऑनलाइन कोई भुगतान नहीं</li>
+    </ul>
+    <div id="gsi-slot"></div>
+    <p class="p-msg" id="auth-msg" role="status"></p>
   </section>
 
-  <p class="hint" style="margin-top:18px"><a href="../">← मुख्य पेज / Main page</a></p>
-</div>
-<script src="token.js?v=3" defer></script>
+  <section class="p-card" id="token-panel" hidden>
+    <div class="p-user-bar">
+      <span id="user-label" class="p-item-meta"></span>
+      <div class="p-row">
+        <a class="p-btn p-btn-ghost p-btn-sm" href="/customer/" data-i18n="viewHistory">मेरा इतिहास</a>
+        <button class="p-btn p-btn-ghost p-btn-sm" id="sign-out" type="button" data-i18n="logout">लॉग आउट</button>
+      </div>
+    </div>
+
+    <h1 data-i18n="formTitle">आज का टोकन लें</h1>
+    <p class="p-hint" data-i18n="formDesc">नाम और मोबाइल नंबर भरें। यही टोकन नंबर काउंटर पर दिखाना है।</p>
+
+    <form id="token-form" class="p-form" novalidate style="margin-top:14px">
+      <div class="p-field">
+        <label for="day" data-i18n="lblDay">किस दिन का टोकन?</label>
+        <select id="day" required></select>
+        <p class="p-hint" id="day-note"></p>
+      </div>
+
+      <div class="p-field">
+        <label for="service" data-i18n="lblService">सेवा चुनें</label>
+        <select id="service" required></select>
+        <p class="p-hint" id="fee"></p>
+      </div>
+
+      <div class="p-form-grid">
+        <div class="p-field">
+          <label for="name" data-i18n="lblName">पूरा नाम</label>
+          <input id="name" maxlength="60" autocomplete="name" required>
+        </div>
+        <div class="p-field">
+          <label for="mobile" data-i18n="lblMobile">मोबाइल नंबर (10 अंक)</label>
+          <input id="mobile" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="98XXXXXXXX" required>
+        </div>
+      </div>
+
+      <div class="p-field">
+        <label for="note" data-i18n="lblNote">छोटा नोट (वैकल्पिक)</label>
+        <input id="note" maxlength="120" autocomplete="off">
+      </div>
+
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:0.9rem;font-weight:600">
+        <input type="checkbox" id="consent" style="margin-top:4px">
+        <span data-i18n="lblConsent">WhatsApp पर टोकन अपडेट पाने की सहमति (वैकल्पिक)</span>
+      </label>
+
+      <div class="p-row">
+        <button class="p-btn p-btn-teal" id="go" type="submit" data-i18n="btnIssue">टोकन लें</button>
+      </div>
+      <p class="p-msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="p-card p-token-slip" id="result-panel" hidden>
+    <p class="p-badge is-ok" id="res-badge" data-i18n="resReady">आपका टोकन तैयार है</p>
+    <div class="p-token-num" id="res-token">#—</div>
+    <p class="p-item-title" id="res-service"></p>
+    <p class="p-item-meta" id="res-meta"></p>
+    <p class="p-hint" data-i18n="resPayNote">सेवा शुल्क केवल काउंटर पर जमा करें — ऑनलाइन कुछ नहीं।</p>
+    <div class="p-row p-no-print" style="justify-content:center;margin-top:14px">
+      <a class="p-btn p-btn-teal" id="wa-slip" href="#" target="_blank" rel="noopener noreferrer" data-i18n="btnWhatsApp">WhatsApp पर शेयर</a>
+      <button class="p-btn p-btn-primary" id="print-slip" type="button" data-i18n="btnPrint">प्रिंट / PDF सेव</button>
+      <a class="p-btn p-btn-ghost" href="/customer/" data-i18n="viewHistory">मेरा इतिहास</a>
+      <button class="p-btn p-btn-ghost" id="again" type="button" data-i18n="btnAgain">दूसरा टोकन</button>
+    </div>
+  </section>
+
+  <p class="p-hint p-no-print" id="loading-line" data-i18n="loading">लाइव स्थिति लोड हो रही है…</p>
+</main>
+
+<footer class="p-footer">
+  <a href="/" data-i18n="backHome">← मुख्य वेबसाइट पर वापस जाएँ</a> · नैनी, प्रयागराज
+</footer>
+
+<script type="module" src="token.js"></script>
+<script type="module" src="../assets/chat-widget.js"></script>
 </body>
 </html>

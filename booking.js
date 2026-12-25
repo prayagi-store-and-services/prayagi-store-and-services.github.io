@@ -1,93 +1,134 @@
-(function () {
-  'use strict';
+/* Homepage appointment request form powered by Firestore /bookings + Google Sign-In.
+ * Replaces legacy Google Apps Script submission endpoint.
+ */
+import { doc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import { getFirebase, googleSignIn, watchAuthState } from './firebase/core.js';
+import { formatIstDate, validateBookingInput } from './firebase/domain.js';
 
-  var EP = 'https://script.google.com/macros/s/AKfycbyEcEWhTMLudmrjb3xrxahVSJs0s4v6oVLP2T38z4sQnvH8WYz2VTFB2uq73oVxj298/exec';
+function mapPreferredTime(slotText) {
+  const s = String(slotText || '');
+  const m = s.match(/(\d{1,2}):(\d{2})/);
+  if (m) return `${String(m[1]).padStart(2, '0')}:${m[2]}`;
+  if (/morning|सुबह/i.test(s)) return '10:30';
+  if (/evening|शाम/i.test(s)) return '17:30';
+  return '10:30';
+}
 
-  var form = document.getElementById('booking-form');
+function init() {
+  const form = document.getElementById('booking-form');
   if (!form) return;
 
-  var nameInput = form.querySelector('input[name="entry.1730561124"]');
-  var emailInput = form.querySelector('input[name="entry.1726033934"]');
-  var mobileInput = form.querySelector('input[name="entry.1074528770"]');
-  var svcSel = document.getElementById('booking-service');
-  var purposeSel = form.querySelector('select[name="entry.778207140"]');
-  var timesSel = form.querySelector('select[name="entry.1681235766"]');
-  var dateInput = document.getElementById('pref-date');
-  var pinInput = document.getElementById('book-pin');
-  var statusEl = document.getElementById('book-status');
-  var doneBox = document.getElementById('booking-done');
-  var submitBtn = form.querySelector('button[type="submit"]');
+  const nameInput = form.querySelector('input[name="entry.1730561124"]');
+  const emailInput = form.querySelector('input[name="entry.1726033934"]');
+  const mobileInput = form.querySelector('input[name="entry.1074528770"]');
+  const svcSel = document.getElementById('booking-service');
+  const purposeSel = form.querySelector('select[name="entry.778207140"]');
+  const timesSel = form.querySelector('select[name="entry.1681235766"]');
+  const dateInput = document.getElementById('pref-date');
+  const pinInput = document.getElementById('book-pin');
+  const statusEl = document.getElementById('book-status');
+  const doneBox = document.getElementById('booking-done');
+  const submitBtn = form.querySelector('button[type="submit"]');
 
-  function say(text, bad) {
+  let currentUser = null;
+
+  watchAuthState(({ user }) => {
+    currentUser = user;
+    if (user) {
+      if (nameInput && !nameInput.value && user.displayName) nameInput.value = user.displayName.slice(0, 60);
+      if (emailInput && !emailInput.value && user.email) emailInput.value = user.email;
+    }
+  }).catch(() => {});
+
+  function say(text, bad = false, includeCustomerLink = false) {
     if (!statusEl) return;
-    statusEl.textContent = text;
+    statusEl.replaceChildren();
     statusEl.setAttribute('role', bad ? 'alert' : 'status');
-    statusEl.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:8px;line-height:1.6;font-weight:600;' +
-      (bad ? 'background:#fff1e8;border:1px solid #8b3227;color:#562015' : 'background:#eef5ec;border:1px solid #3c6b3a;color:#24401f');
+    statusEl.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:8px;line-height:1.6;font-weight:600;'
+      + (bad ? 'background:#fff1e8;border:1px solid #8b3227;color:#562015' : 'background:#eef5ec;border:1px solid #3c6b3a;color:#24401f');
+    statusEl.appendChild(document.createTextNode(text));
+    if (includeCustomerLink) {
+      statusEl.appendChild(document.createTextNode(' '));
+      const a = document.createElement('a');
+      a.href = '/customer/';
+      a.textContent = 'मेरे खाते में देखें →';
+      a.style.fontWeight = '700';
+      statusEl.appendChild(a);
+    }
   }
 
-  function restoreForm() {
-    form.hidden = false;
-    if (doneBox) doneBox.hidden = true;
-  }
-
-  function geo() {
-    return new Promise(function (resolve) {
-      if (!navigator.geolocation) return resolve(null);
-      var done = false;
-      var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, 8000);
-      navigator.geolocation.getCurrentPosition(
-        function (p) { if (!done) { done = true; clearTimeout(timer); resolve({ lat: p.coords.latitude, lon: p.coords.longitude }); } },
-        function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
-      );
-    });
-  }
-
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (submitBtn) submitBtn.disabled = true;
-    say('Location check kar rahe hain…', false);
 
-    var pin = pinInput ? String(pinInput.value).replace(/[^0-9]/g, '') : '';
-    if (pin.length !== 6) {
-      if (submitBtn) submitBtn.disabled = false;
-      say('6 ank ka pincode likhiye.', true);
-      restoreForm();
-      return;
-    }
-
-    geo().then(function (loc) {
-      var body = {
-        action: 'bookRequest',
-        name: nameInput ? nameInput.value.trim() : '',
-        email: emailInput ? emailInput.value.trim() : '',
-        mobile: mobileInput ? mobileInput.value.trim() : '',
-        service: svcSel ? svcSel.value : '',
-        purpose: purposeSel ? purposeSel.value : '',
-        times: timesSel ? timesSel.value : '',
-        date: dateInput ? dateInput.value : '',
-        pincode: pin,
-        message: ''
-      };
-      if (loc) { body.lat = loc.lat; body.lon = loc.lon; }
-      return fetch(EP, { method: 'POST', body: JSON.stringify(body), redirect: 'follow' })
-        .then(function (r) { return r.json(); });
-    }).then(function (res) {
-      if (submitBtn) submitBtn.disabled = false;
-      if (res && res.ok) {
-        HTMLFormElement.prototype.submit.call(form);
-        form.hidden = true;
-        if (doneBox) doneBox.hidden = false;
-        say('Request bhej di gayi. Email par jawab aayega.', false);
+    try {
+      const pin = pinInput ? String(pinInput.value).replace(/\D/g, '') : '';
+      if (pinInput && pin.length !== 6) {
+        say('कृपया 6 अंकों का पिनकोड लिखें।', true);
         return;
       }
-      say((res && res.error) ? res.error : 'Request nahi bhej paye. Dukaan par phone karein: 92359 39809.', true);
-      restoreForm();
-    }).catch(function () {
+
+      const rawDate = (dateInput && dateInput.value) ? dateInput.value : formatIstDate();
+      const rawTime = mapPreferredTime(timesSel ? timesSel.value : '');
+      const serviceText = (svcSel && svcSel.value) ? svcSel.value : 'General CSC Inquiry';
+      const noteParts = [
+        purposeSel && purposeSel.value ? `उद्देश्य: ${purposeSel.value}` : '',
+        pin ? `PIN: ${pin}` : '',
+      ].filter(Boolean).join(' · ');
+
+      const check = validateBookingInput({
+        name: nameInput ? nameInput.value : '',
+        mobile: mobileInput ? mobileInput.value : '',
+        service: serviceText,
+        date: rawDate,
+        time: rawTime,
+        note: noteParts,
+      });
+
+      if (!check.ok) {
+        say('कृपया नाम, 10 अंकों का मोबाइल नंबर, सेवा और तारीख सही भरें।', true);
+        return;
+      }
+
+      if (!currentUser) {
+        say('अपॉइंटमेंट सुरक्षित करने के लिए Google साइन इन खुल रहा है…', false);
+        try {
+          const authRes = await googleSignIn();
+          currentUser = authRes.user;
+        } catch {
+          say('साइन इन रद्द हुआ — कृपया दोबारा कोशिश करें या सीधे /customer/ से बुक करें।', true, true);
+          return;
+        }
+      }
+
+      const { db } = await getFirebase();
+      const id = `bk_${check.value.date}_${Date.now()}`;
+      await setDoc(doc(db, 'bookings', id), {
+        id,
+        name: check.value.name,
+        mobile: check.value.mobile,
+        service: check.value.service,
+        date: check.value.date,
+        time: check.value.time,
+        emergency: false,
+        note: check.value.note,
+        status: 'requested',
+        calendarEventId: '',
+        userId: currentUser.uid,
+        createdByEmail: currentUser.email || '',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      form.hidden = true;
+      if (doneBox) doneBox.hidden = false;
+      say(`अपॉइंटमेंट अनुरोध सहेजा गया (${check.value.date} · ${check.value.time})।`, false, true);
+    } catch (err) {
+      say('अपॉइंटमेंट सहेजने में दिक्कत आई। कृपया 92359 39809 पर कॉल करें या /customer/ से प्रयास करें।', true, true);
+    } finally {
       if (submitBtn) submitBtn.disabled = false;
-      say('Request nahi bhej paye. Dukaan par phone karein: 92359 39809.', true);
-      restoreForm();
-    });
+    }
   });
-})();
+}
+
+init();

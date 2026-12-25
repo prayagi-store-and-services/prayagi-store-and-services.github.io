@@ -2,129 +2,134 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Admin — Prayagi Store &amp; Services</title>
+<meta name="theme-color" content="#12365c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://*.firebaseapp.com; form-action 'none'">
+<title>CMS एडमिन / Admin — Prayagi Store &amp; Services</title>
 <link rel="icon" href="../assets/favicon.png">
-<link rel="stylesheet" href="../assets/site-2026.css">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="../firebase/portal.css">
 </head>
-<body class="admin-body">
-<header class="admin-head">
-  <div class="admin-wrap">
-    <a class="brand" href="../"><img src="../assets/logo.jpg" alt="" width="38" height="38"><span><span class="brand-name">Prayagi Admin</span><span class="brand-sub">वेबसाइट सामग्री</span></span></a>
-    <span class="admin-state" id="state-pill" data-state="unknown">जाँच…</span>
-    <div class="admin-head-actions">
-      <a class="btn btn-ghost btn-sm" href="../" target="_blank" rel="noopener">साइट देखें</a>
-      <button class="btn btn-ghost btn-sm" type="button" id="sign-out" hidden>साइन आउट</button>
+<body class="p-body">
+<header class="p-topbar">
+  <div class="p-topbar-inner">
+    <a class="p-brand" href="/">
+      <img src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="40" height="40">
+      <span>
+        <span class="p-brand-title" data-i18n="brand">प्रयागी CMS एडमिन</span>
+        <span class="p-brand-sub" data-i18n="sub">लाइव वेबसाइट सामग्री प्रबंधन (Firestore)</span>
+      </span>
+    </a>
+    <div class="p-topbar-actions">
+      <a class="p-nav-link" href="/staff/" data-i18n="navStaff">स्टाफ</a>
+      <a class="p-nav-link" href="/" target="_blank" rel="noopener" data-i18n="viewSite">साइट देखें</a>
+      <div id="lang-toggle"></div>
     </div>
   </div>
 </header>
 
-<main class="admin-wrap admin-main">
-  <p class="admin-banner" id="demo-banner" hidden>डेमो मोड: CMS बैकएंड अभी deploy नहीं हुआ है। यहाँ किया बदलाव सिर्फ़ इस ब्राउज़र में रहेगा, साइट पर नहीं जाएगा।</p>
+<main class="p-wrap">
+  <p class="p-hint" id="loading-line" data-i18n="loading">मालिक अनुमति जाँची जा रही है…</p>
 
-  <section class="panel" id="login-card" aria-labelledby="login-h">
-    <h1 id="login-h" class="admin-h1">मालिक लॉगिन</h1>
-    <p class="file-caption">सिर्फ़ मालिक (prayagijanseva@gmail.com) के लिए। पासवर्ड और ईमेल पर आया OTP दोनों चाहिए।</p>
-    <form id="login-form" class="admin-form">
-      <label>ईमेल<input type="email" id="login-email" value="prayagijanseva@gmail.com" autocomplete="username" required></label>
-      <label>पासवर्ड<input type="password" id="login-pass" autocomplete="current-password" required minlength="8"></label>
-      <label>OTP (ईमेल पर)<input type="text" id="login-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" placeholder="6 अंक" required></label>
-      <div class="admin-form-actions">
-        <button class="btn btn-primary" type="submit">लॉगिन</button>
-        <button class="btn btn-ghost" type="button" id="send-otp">OTP भेजें</button>
-      </div>
-      <p class="admin-msg" id="login-msg" role="status"></p>
-    </form>
+  <section class="p-card p-auth-card" id="auth-gate" hidden>
+    <h1 data-i18n="authTitle">मालिक (Owner) साइन इन</h1>
+    <p class="p-hint" data-i18n="authDesc">सिर्फ़ अधिकृत मालिक Google खाते से वेबसाइट की मुख्य सामग्री, समय और सूचनाएँ सीधे लाइव पब्लिश की जा सकती हैं।</p>
+    <div id="gsi-slot" style="margin-top:14px"></div>
+    <p class="p-msg" id="auth-msg" role="status"></p>
   </section>
 
-  <div id="app" hidden>
-    <nav class="admin-tabs" aria-label="सेक्शन">
-      <button type="button" class="admin-tab is-active" data-tab="hero">होम</button>
-      <button type="button" class="admin-tab" data-tab="hours">समय</button>
-      <button type="button" class="admin-tab" data-tab="news">सूचनाएँ</button>
-      <button type="button" class="admin-tab" data-tab="social">सोशल</button>
-      <button type="button" class="admin-tab" data-tab="contact">संपर्क</button>
-      <button type="button" class="admin-tab" data-tab="seo">SEO</button>
-      <button type="button" class="admin-tab" data-tab="audit">इतिहास</button>
+  <section class="p-card p-auth-card" id="denied-gate" hidden>
+    <h1 data-i18n="deniedTitle">केवल मालिक के लिए</h1>
+    <p class="p-hint" id="denied-email"></p>
+    <p data-i18n="deniedDesc">यह CMS पैनल केवल अधिकृत मालिक ईमेल से खोला जा सकता है।</p>
+    <button type="button" class="p-btn p-btn-primary p-btn-sm" id="denied-logout" data-i18n="logout">लॉग आउट</button>
+  </section>
+
+  <div id="cms-app" hidden>
+    <div class="p-user-bar">
+      <div>
+        <strong id="owner-email"></strong>
+        <span class="p-badge is-ok" id="cms-state" style="margin-left:6px">Live</span>
+      </div>
+      <div class="p-row">
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="btn-save-draft" data-i18n="btnDraft">ड्राफ़्ट सेव करें</button>
+        <button type="button" class="p-btn p-btn-teal p-btn-sm" id="btn-publish" data-i18n="btnPublish">लाइव पब्लिश करें</button>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="sign-out" data-i18n="logout">लॉग आउट</button>
+      </div>
+    </div>
+    <p class="p-msg" id="cms-msg" role="status"></p>
+
+    <nav class="p-tabs" role="tablist" aria-label="CMS sections">
+      <button type="button" class="p-tab is-active" role="tab" aria-selected="true" data-tab="hero" data-i18n="tabHero">होम हीरो</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="hours" data-i18n="tabHours">समय</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="news" data-i18n="tabNews">सूचनाएँ</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="contact" data-i18n="tabContact">संपर्क और SEO</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="audit" data-i18n="tabAudit">इतिहास</button>
     </nav>
 
-    <section class="panel admin-tabpanel" data-panel="hero">
-      <h2>होम स्क्रीन</h2>
-      <div class="admin-form">
-        <label>छोटी लाइन (eyebrow)<input type="text" data-bind="hero.eyebrow"></label>
-        <label>मुख्य शीर्षक<input type="text" data-bind="hero.heading"></label>
-        <label>नारंगी लाइन<input type="text" data-bind="hero.highlight"></label>
-        <label>विवरण<textarea rows="4" data-bind="hero.lead"></textarea></label>
+    <section class="p-card" data-panel="hero">
+      <h2 data-i18n="tabHero">होम हीरो</h2>
+      <div class="p-form" style="margin-top:10px">
+        <div class="p-field"><label for="h-eyebrow">Eyebrow</label><input id="h-eyebrow" maxlength="120"></div>
+        <div class="p-field"><label for="h-heading">मुख्य शीर्षक / Heading</label><input id="h-heading" maxlength="120"></div>
+        <div class="p-field"><label for="h-highlight">हाइलाइट लाइन / Highlight</label><input id="h-highlight" maxlength="80"></div>
+        <div class="p-field"><label for="h-lead">विवरण / Lead</label><textarea id="h-lead" rows="3" maxlength="400"></textarea></div>
       </div>
     </section>
 
-    <section class="panel admin-tabpanel" data-panel="hours" hidden>
-      <h2>दुकान का समय</h2>
-      <p class="file-caption">गर्मी और सर्दी दोनों सेट रहेंगे। कौन सा दिखेगा यह नीचे के स्विच से तय होता है — कोई अपने आप बदलाव नहीं।</p>
-      <div class="admin-season">
-        <label class="admin-radio"><input type="radio" name="season" value="winter"> सर्दी (Winter)</label>
-        <label class="admin-radio"><input type="radio" name="season" value="summer"> गर्मी (Summer)</label>
+    <section class="p-card" data-panel="hours" hidden>
+      <h2 data-i18n="tabHours">दुकान का समय</h2>
+      <div class="p-row" style="margin:10px 0 14px">
+        <label><input type="radio" name="season" value="winter"> सर्दी (Winter)</label>
+        <label><input type="radio" name="season" value="summer"> गर्मी (Summer)</label>
       </div>
-      <div class="admin-grid2">
-        <fieldset class="admin-fieldset"><legend>सर्दी</legend>
-          <label>सुबह <input type="time" data-bind="hours.winter.slots.0.0"> – <input type="time" data-bind="hours.winter.slots.0.1"></label>
-          <label>शाम <input type="time" data-bind="hours.winter.slots.1.0"> – <input type="time" data-bind="hours.winter.slots.1.1"></label>
-        </fieldset>
-        <fieldset class="admin-fieldset"><legend>गर्मी</legend>
-          <label>सुबह <input type="time" data-bind="hours.summer.slots.0.0"> – <input type="time" data-bind="hours.summer.slots.0.1"></label>
-          <label>शाम <input type="time" data-bind="hours.summer.slots.1.0"> – <input type="time" data-bind="hours.summer.slots.1.1"></label>
-        </fieldset>
-      </div>
-    </section>
-
-    <section class="panel admin-tabpanel" data-panel="news" hidden>
-      <h2>सूचनाएँ</h2>
-      <p class="file-caption">तारीख खत्म होते ही सूचना अपने आप हट जाती है।</p>
-      <div id="news-list" class="admin-list"></div>
-      <button class="btn btn-ghost btn-sm" type="button" id="news-add">+ नई सूचना</button>
-    </section>
-
-    <section class="panel admin-tabpanel" data-panel="social" hidden>
-      <h2>सोशल लिंक</h2>
-      <div id="social-list" class="admin-list"></div>
-    </section>
-
-    <section class="panel admin-tabpanel" data-panel="contact" hidden>
-      <h2>संपर्क</h2>
-      <div class="admin-form">
-        <label>फ़ोन (दिखने वाला)<input type="text" data-bind="contact.phone_display"></label>
-        <label>फ़ोन (tel:)<input type="text" data-bind="contact.phone"></label>
-        <label>ईमेल<input type="email" data-bind="contact.email"></label>
-        <label>पता<textarea rows="3" data-bind="contact.address"></textarea></label>
+      <div class="p-form-grid">
+        <div class="p-item">
+          <strong class="p-item-title">सर्दी (Winter)</strong>
+          <div class="p-field"><label>सुबह खुलना / बंद</label><div class="p-row"><input id="w-s0-0" type="time"> <input id="w-s0-1" type="time"></div></div>
+          <div class="p-field"><label>शाम खुलना / बंद</label><div class="p-row"><input id="w-s1-0" type="time"> <input id="w-s1-1" type="time"></div></div>
+        </div>
+        <div class="p-item">
+          <strong class="p-item-title">गर्मी (Summer)</strong>
+          <div class="p-field"><label>सुबह खुलना / बंद</label><div class="p-row"><input id="s-s0-0" type="time"> <input id="s-s0-1" type="time"></div></div>
+          <div class="p-field"><label>शाम खुलना / बंद</label><div class="p-row"><input id="s-s1-0" type="time"> <input id="s-s1-1" type="time"></div></div>
+        </div>
       </div>
     </section>
 
-    <section class="panel admin-tabpanel" data-panel="seo" hidden>
-      <h2>SEO</h2>
-      <div class="admin-form">
-        <label>पेज शीर्षक<input type="text" data-bind="seo.title" maxlength="70"></label>
-        <label>विवरण<textarea rows="3" data-bind="seo.description" maxlength="180"></textarea></label>
+    <section class="p-card" data-panel="news" hidden>
+      <div class="p-between">
+        <h2 data-i18n="tabNews">सूचनाएँ (Date-Gated Announcements)</h2>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="news-add">+ नई सूचना</button>
       </div>
+      <div id="news-list" class="p-list"></div>
     </section>
 
-    <section class="panel admin-tabpanel" data-panel="audit" hidden>
-      <h2>इतिहास (audit log)</h2>
-      <table class="admin-table"><thead><tr><th>समय</th><th>किसने</th><th>क्या</th></tr></thead><tbody id="audit-rows"></tbody></table>
+    <section class="p-card" data-panel="contact" hidden>
+      <h2 data-i18n="tabContact">संपर्क और SEO</h2>
+      <div class="p-form-grid" style="margin-top:10px">
+        <div class="p-field"><label for="c-phone-display">फ़ोन (दिखने वाला)</label><input id="c-phone-display" maxlength="24"></div>
+        <div class="p-field"><label for="c-phone">फ़ोन (tel:)</label><input id="c-phone" maxlength="20"></div>
+        <div class="p-field"><label for="c-email">ईमेल</label><input id="c-email" type="email" maxlength="120"></div>
+        <div class="p-field"><label for="c-maps">Google Maps URL</label><input id="c-maps" maxlength="240"></div>
+      </div>
+      <div class="p-field" style="margin-top:10px"><label for="c-address">पता</label><textarea id="c-address" rows="2" maxlength="300"></textarea></div>
+      <div class="p-field" style="margin-top:10px"><label for="seo-title">SEO Title</label><input id="seo-title" maxlength="80"></div>
+      <div class="p-field" style="margin-top:10px"><label for="seo-desc">SEO Description</label><textarea id="seo-desc" rows="2" maxlength="200"></textarea></div>
     </section>
 
-    <div class="admin-savebar">
-      <span class="admin-msg" id="save-msg" role="status"></span>
-      <button class="btn btn-ghost btn-sm" type="button" id="btn-preview">प्रीव्यू</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="btn-draft">ड्राफ़्ट सेव</button>
-      <button class="btn btn-primary btn-sm" type="button" id="btn-publish">पब्लिश करें</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="btn-unpublish">अनपब्लिश</button>
-    </div>
+    <section class="p-card" data-panel="audit" hidden>
+      <h2 data-i18n="tabAudit">बदलाव इतिहास (Audit Log)</h2>
+      <div id="audit-list" class="p-list"></div>
+    </section>
   </div>
 </main>
-<script src="admin.js" defer></script>
+
+<footer class="p-footer">
+  <a href="/" data-i18n="backHome">← मुख्य वेबसाइट पर वापस जाएँ</a>
+</footer>
+
+<script type="module" src="admin.js"></script>
 </body>
 </html>

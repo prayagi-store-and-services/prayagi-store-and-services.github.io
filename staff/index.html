@@ -4,157 +4,251 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Prayagi staff login</title>
-<link rel="stylesheet" href="staff.css?v=8">
+<meta name="theme-color" content="#12365c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; form-action 'none'">
+<title>स्टाफ डैशबोर्ड / Staff Dashboard — Prayagi Store &amp; Services</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../firebase/portal.css">
 </head>
-<body>
-<main>
-<h1>Prayagi Store &amp; Services - Staff</h1>
-<p id="unavail" class="warn" hidden>Unavailable: staff login is not connected yet.</p>
-
-<section id="login">
-  <h2>Login / लॉगिन</h2>
-  <label>Email <input id="email" type="email" autocomplete="username" inputmode="email"></label>
-  <button id="send">Send code / कोड भेजें</button>
-  <div id="codebox" hidden>
-    <label>6-digit code / 6 अंकों का कोड <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
-    <button id="verify">Log in / लॉगिन</button>
-    <p class="hint">The code is emailed, works once and expires in 10 minutes. You can ask for a new one after 3 minutes; the new code replaces the old one.</p>
-  </div>
-  <p id="loginmsg" role="status"></p>
-  <p id="nocode" hidden><button id="nocode_btn" class="sec">Did not get the code?</button></p>
-  <details id="masterbox" hidden open><summary>Admin: master password</summary>
-    <label>Master password (12 digits) <input id="m_pw" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></label>
-    <button id="m_login">Admin log in</button>
-    <p class="hint">Every try sends an alert email to the admin address. After a wrong try you must wait 30 seconds, then 1 minute, 5, 15 and up to 1 hour. The admin is never locked out.</p>
-  </details>
-  <h2>Staff login / स्टाफ लॉगिन</h2>
-  <div id="gblock">
-    <p class="hint"><strong>Staff login ab Google se hai.</strong> Apna invite code daalein, phir apne Google account se sign in karein.</p>
-    <label>Staff code (naye staff ke liye) <input id="g_code" inputmode="numeric" maxlength="8" autocomplete="off"></label>
-    <p class="hint">Naye staff: admin se 8-digit code lein. Purane staff: code khaali chhod dein.</p>
-    <div id="gbtn"></div>
-    <p id="gmsg" role="status"></p>
-  </div>
-  <details id="pwold">
-    <summary>Purana tarika (email + password)</summary>
-  <label>Staff email <input id="p_email" type="email" autocomplete="username"></label>
-  <label>Password <input id="p_pw" type="password" autocomplete="current-password"></label>
-  <button id="pwlogin">Log in</button>
-  <details id="firsttime"><summary>First time? Set your password with the invite from the admin</summary>
-    <label>Email <input id="i_email" type="email"></label>
-    <label>Invite code (8 digits) <input id="i_code" inputmode="numeric" maxlength="8"></label>
-    <label>New password (10+ characters) <input id="i_pw" type="password" autocomplete="new-password"></label>
-    <button id="setpw">Set password</button>
-  </details>
-  <p id="pwmsg" role="status"></p>
-  </details>
-  <p class="hint">Admin: use the email box above (code is emailed). Staff WhatsApp code login is not available yet.</p>
-</section>
-
-<section id="app" hidden>
-  <p class="topline"><span id="who"></span> <button id="logout">Log out</button></p>
-
-  <section id="tok">
-    <h2>आज का टोकन / Tokens <span class="tag">नया</span></h2>
-    <div id="daybar" class="daybar">
-      <button type="button" id="day_today" class="daybtn on">आज</button>
-      <button type="button" id="day_next" class="daybtn">अगला दिन</button>
-      <span id="day_label" class="daylabel"></span>
-      <span id="day_state" class="daystate"></span>
+<body class="p-body">
+<header class="p-topbar">
+  <div class="p-topbar-inner">
+    <a class="p-brand" href="/">
+      <img src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="40" height="40">
+      <span>
+        <span class="p-brand-title" data-i18n="brand">प्रयागी स्टाफ डैशबोर्ड</span>
+        <span class="p-brand-sub" data-i18n="sub">लाइव टोकन, अपॉइंटमेंट, Drive और Calendar</span>
+      </span>
+    </a>
+    <div class="p-topbar-actions">
+      <a class="p-nav-link" href="/admin/" data-i18n="navAdmin">CMS एडमिन</a>
+      <a class="p-nav-link" href="/token/" data-i18n="navToken">ग्राहक टोकन</a>
+      <div id="lang-toggle"></div>
     </div>
-    <div id="dayswitch" hidden>
-      <p><button type="button" id="day_toggle" class="file-button">इस दिन दुकान बंद करें / Close shop</button></p>
-      <div id="day_log"></div>
-    </div>
-    <div class="tok-banner"><span>अगला टोकन / Next token</span><b id="tok_next">-</b></div>
-    <form id="tokform">
-      <label>नाम / Name <input id="t_name" maxlength="60" autocomplete="off" required></label>
-      <label>मोबाइल / Mobile <input id="t_mobile" inputmode="numeric" maxlength="10" autocomplete="off" required></label>
-      <label>सेवा / Service <select id="t_service" required><option value="">सेवा चुनें / Choose service</option></select></label>
-      <p id="t_amount" class="hint" hidden></p>
-      <label>किस दिन का टोकन / Token for <select id="t_day"><option value="today">आज</option><option value="next">अगला खुला दिन</option></select></label>
-      <label>काम / Note (optional) <input id="t_note" maxlength="60" autocomplete="off"></label>
-      <button type="submit">टोकन दो / Issue token</button>
-    </form>
-    <p id="tokmsg" role="status"></p>
-    <div id="tokdone" class="tok-done" hidden>टोकन <b id="tok_done_num"></b><span id="tok_done_txt"></span></div>
-    <p class="hint">सेवा चुनते ही उसका शुल्क नीचे दिखेगा। शुल्क ग्राहक से दुकान पर ही लिया जाता है; टोकन देने के बाद यहाँ Paid का निशान लगाएँ।</p>
-    <p class="hint">नंबर अपने आप मिलता है। आज जो मोबाइल पहले आ चुका है उसे वही पुराना टोकन दिखेगा, नया नहीं बनेगा। कौन सा स्टाफ टोकन दे रहा है, वह शीट में दर्ज होता है।</p>
-    <h2><span id="tok_head">आज के टोकन</span> — <span id="tok_count">0</span></h2>
-    <label>खोजो / Search <input id="tok_search" placeholder="नाम या मोबाइल" autocomplete="off"></label>
-    <div id="toklist"></div>
-    <p class="hint" id="tok_updated"></p>
-    <p><a class="file-button" id="tok_page" href="../token/" target="_blank" rel="noopener">आज का टोकन पेज (ग्राहक वाला)</a></p>
-    <p><button id="announce_btn" class="file-button" type="button">आवाज़ स्क्रीन खोलें / Open announcement screen</button></p>
-    <p id="announce_msg" class="hint"></p>
+  </div>
+</header>
+
+<main class="p-wrap">
+  <p class="p-hint" id="loading-line" data-i18n="loading">अनुमति जाँची जा रही है…</p>
+
+  <section class="p-card p-auth-card" id="auth-gate" hidden>
+    <h1 data-i18n="authTitle">स्टाफ और मालिक साइन इन</h1>
+    <p class="p-hint" data-i18n="authDesc">केवल मालिक (owner) और Firestore allowlist में सक्रिय स्टाफ ईमेल ही यह डैशबोर्ड खोल सकते हैं।</p>
+    <ul class="p-auth-list">
+      <li data-i18n="authB1">लाइव टोकन कॉल, पूर्ण और भुगतान मार्किंग</li>
+      <li data-i18n="authB2">अपॉइंटमेंट प्रबंधन और Google Calendar सिंक</li>
+      <li data-i18n="authB3">ग्राहक दस्तावेज़ (Google Drive और Picker)</li>
+    </ul>
+    <div id="gsi-slot"></div>
+    <p class="p-msg" id="auth-msg" role="status"></p>
   </section>
 
-  <h2>New booking / नई बुकिंग</h2>
-  <form id="bookform">
-    <label>Name <input id="b_name" maxlength="60" required></label>
-    <label>Mobile <input id="b_mobile" inputmode="numeric" maxlength="10" required></label>
-    <label>Service <input id="b_service" maxlength="80" required></label>
-    <label>Date <input id="b_date" type="date" required></label>
-    <label>Time <input id="b_time" type="time" required></label>
-    <label class="row"><input id="b_emerg" type="checkbox"> Emergency booking (Rs 50)</label>
-    <label>Note <input id="b_note" maxlength="200"></label>
-    <button type="submit">Confirm booking</button>
-  </form>
-  <p id="bookmsg" role="status"></p>
-  <p class="hint">Limits: 1-hour gap between appointments and closed days are enforced. The Google Calendar BOOKING hold is not updated by this page: add it there by hand. WhatsApp confirmation is not connected: tell the customer yourself.</p>
-
-  <h2>New customer record / नया ग्राहक</h2>
-  <form id="custform">
-    <label>Mobile <input id="cu_mobile" inputmode="numeric" maxlength="10" required></label>
-    <label>Name <input id="cu_name" maxlength="60"></label>
-    <button type="submit">Create customer</button>
-  </form>
-  <p id="cu_msg" role="status"></p>
-  <p class="hint">Customer login and WhatsApp password reset are not open yet. This only saves the customer record.</p>
-  <h2>Appointments</h2>
-  <details><summary>Ask the admin to unlock someone</summary>
-    <label>Email of the locked account <input id="u_email" type="email"></label>
-    <button id="u_req">Send unlock request</button>
-    <p id="u_msg" role="status"></p>
-    <p class="hint">Only the admin can unlock. Locks also end by themselves 24 hours after they start.</p>
-  </details>
-  <div id="list"></div>
-
-  <section id="admin" hidden>
-    <h2>Staff (admin) / स्टाफ</h2>
-    <form id="staffform">
-      <label>Staff name <input id="s_name" maxlength="60" required></label>
-      <label>Category <select id="s_cat" required>
-        <option value="general">General — token issue + status</option>
-        <option value="manager">Manager — sab kuch (staff add/remove chhod kar)</option>
-        <option value="printing">Printing — sirf print queue</option>
-      </select></label>
-      <label>Mobile (for later WhatsApp login) <input id="s_mobile" inputmode="numeric" maxlength="10"></label>
-      <button type="submit">Add staff</button>
-    </form>
-    <p class="hint">After adding, press Invite on the staff row and hand the 8-digit code to them in person.</p>
-    <p id="invmsg" role="status"></p>
-    <div id="stafflist"></div>
-    <h2>Master password (admin only)</h2>
-    <label>New 12-digit master password <input id="m_new" type="password" inputmode="numeric" maxlength="12" autocomplete="new-password"></label>
-    <button id="m_set">Save master password</button>
-    <p id="m_msg" role="status"></p>
-    <p class="hint">Digits only. It is stored as a salted hash and cannot be read back. Use a number that is not a phone number, date or pattern.</p>
-    <h2>Locked accounts and unlock requests</h2>
-    <div id="locklist"></div>
-    <h2>Closed days / बंद दिन</h2>
-    <form id="closeform">
-      <label>Date <input id="c_date" type="date" required></label>
-      <label>Reason <input id="c_reason" maxlength="80"></label>
-      <button type="submit">Add closed day</button>
-    </form>
-    <div id="closelist"></div>
+  <section class="p-card p-auth-card" id="denied-gate" hidden>
+    <h1 data-i18n="deniedTitle">एक्सेस प्रतिबंधित है</h1>
+    <p class="p-hint" id="denied-email"></p>
+    <p data-i18n="deniedDesc">यह ईमेल अभी स्टाफ सूची (allowlist) में सक्रिय नहीं है। कृपया मालिक से अपना Google ईमेल जुड़वाएँ।</p>
+    <div class="p-row">
+      <a class="p-btn p-btn-ghost p-btn-sm" href="/customer/" data-i18n="goCustomer">ग्राहक खाता खोलें</a>
+      <button type="button" class="p-btn p-btn-primary p-btn-sm" id="denied-logout" data-i18n="logout">लॉग आउट</button>
+    </div>
   </section>
-</section>
+
+  <div id="staff-app" hidden>
+    <div class="p-user-bar">
+      <div>
+        <strong id="who-name"></strong>
+        <span class="p-badge is-ok" id="who-role" style="margin-left:6px"></span>
+        <div class="p-item-meta" id="who-email"></div>
+      </div>
+      <div class="p-row">
+        <a class="p-btn p-btn-ghost p-btn-sm" href="/staff/announce.html" target="_blank" rel="noopener" data-i18n="openAnnounce">आवाज़ स्क्रीन</a>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="sign-out" data-i18n="logout">लॉग आउट</button>
+      </div>
+    </div>
+
+    <nav class="p-tabs" role="tablist" aria-label="Staff dashboard tabs">
+      <button type="button" class="p-tab is-active" role="tab" aria-selected="true" data-tab="tokens" data-i18n="tabTokens">लाइव टोकन</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="bookings" data-i18n="tabBookings">अपॉइंटमेंट और कैलेंडर</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="drive" data-i18n="tabDrive">ग्राहक दस्तावेज़ (Drive)</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="admin" id="tab-admin" hidden data-i18n="tabAdmin">स्टाफ और बंद दिन</button>
+    </nav>
+
+    <!-- TOKENS TAB -->
+    <section data-panel="tokens">
+      <div class="p-stats">
+        <div class="p-stat"><span class="p-stat-label" data-i18n="statNext">अगला टोकन</span><span class="p-stat-value" id="tok-next">#1</span></div>
+        <div class="p-stat"><span class="p-stat-label" data-i18n="statCalled">अभी कॉल किया</span><span class="p-stat-value is-teal" id="tok-called">—</span></div>
+        <div class="p-stat"><span class="p-stat-label" data-i18n="statWaiting">इंतज़ार में</span><span class="p-stat-value" id="tok-waiting">0</span></div>
+        <div class="p-stat"><span class="p-stat-label" data-i18n="statTotal">कुल टोकन</span><span class="p-stat-value" id="tok-total">0</span></div>
+      </div>
+
+      <div class="p-card">
+        <div class="p-between">
+          <h2 data-i18n="issueTitle">नया टोकन जारी करें (वॉक-इन)</h2>
+          <div class="p-row">
+            <label for="tok-date" class="p-item-meta" data-i18n="lblDate">तारीख</label>
+            <input id="tok-date" type="date" style="padding:7px 10px;border:1px solid #c5d4e2;border-radius:8px;font:inherit">
+          </div>
+        </div>
+        <form id="tok-form" class="p-form" novalidate style="margin-top:12px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="t-name" data-i18n="lblName">नाम</label><input id="t-name" maxlength="60" required></div>
+            <div class="p-field"><label for="t-mobile" data-i18n="lblMobile">मोबाइल (10 अंक)</label><input id="t-mobile" inputmode="numeric" maxlength="10" required></div>
+            <div class="p-field"><label for="t-service" data-i18n="lblService">सेवा</label><select id="t-service" required></select></div>
+            <div class="p-field"><label for="t-note" data-i18n="lblNote">नोट (वैकल्पिक)</label><input id="t-note" maxlength="120"></div>
+          </div>
+          <div class="p-row">
+            <button type="submit" class="p-btn p-btn-teal" id="t-submit" data-i18n="btnIssue">टोकन जारी करें</button>
+          </div>
+          <p class="p-msg" id="tok-msg" role="status"></p>
+        </form>
+      </div>
+
+      <div class="p-card">
+        <div class="p-between">
+          <div>
+            <h2 data-i18n="queueList">आज की टोकन सूची</h2>
+            <p class="p-hint" id="tok-summary"></p>
+          </div>
+          <div class="p-row">
+            <input id="tok-search" type="search" placeholder="नाम / मोबाइल खोजें…" style="padding:8px 12px;border:1px solid #c5d4e2;border-radius:8px;font:inherit;max-width:210px">
+            <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="tok-csv" data-i18n="btnCsv">CSV डाउनलोड</button>
+          </div>
+        </div>
+        <div id="tok-list" class="p-list"></div>
+      </div>
+    </section>
+
+    <!-- BOOKINGS & CALENDAR TAB -->
+    <section data-panel="bookings" hidden>
+      <div class="p-card">
+        <h2 data-i18n="newBooking">नई बुकिंग जोड़ें</h2>
+        <form id="book-form" class="p-form" novalidate style="margin-top:10px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="b-name" data-i18n="lblName">नाम</label><input id="b-name" maxlength="60" required></div>
+            <div class="p-field"><label for="b-mobile" data-i18n="lblMobile">मोबाइल (10 अंक)</label><input id="b-mobile" inputmode="numeric" maxlength="10" required></div>
+            <div class="p-field"><label for="b-service" data-i18n="lblService">सेवा</label><input id="b-service" maxlength="80" required></div>
+            <div class="p-field"><label for="b-date" data-i18n="lblDate">तारीख</label><input id="b-date" type="date" required></div>
+            <div class="p-field"><label for="b-time" data-i18n="lblTime">समय</label><input id="b-time" type="time" value="10:30" required></div>
+            <div class="p-field"><label for="b-note" data-i18n="lblNote">नोट</label><input id="b-note" maxlength="200"></div>
+          </div>
+          <div class="p-row">
+            <label style="display:flex;gap:6px;align-items:center;font-size:0.9rem"><input id="b-emerg" type="checkbox"> <span data-i18n="emergLbl">इमरजेंसी बुकिंग (₹50)</span></label>
+            <label style="display:flex;gap:6px;align-items:center;font-size:0.9rem"><input id="b-cal-sync" type="checkbox" checked> <span data-i18n="calSync">Google Calendar में जोड़ें</span></label>
+            <button type="submit" class="p-btn p-btn-primary" id="b-submit" data-i18n="btnSaveBooking">बुकिंग सहेजें</button>
+          </div>
+          <p class="p-msg" id="b-msg" role="status"></p>
+        </form>
+      </div>
+
+      <div class="p-card">
+        <div class="p-between">
+          <h2 data-i18n="bookingsTitle">सभी अपॉइंटमेंट</h2>
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="cal-refresh" data-i18n="loadCal">Google Calendar देखें</button>
+        </div>
+        <div id="book-list" class="p-list"></div>
+      </div>
+
+      <div class="p-card">
+        <h2 data-i18n="upcomingCal">आगामी Google Calendar इवेंट</h2>
+        <div id="cal-reconnect" hidden style="margin-bottom:8px">
+          <button type="button" class="p-btn p-btn-primary p-btn-sm" id="cal-reauth" data-i18n="reconnectGoogle">Google दोबारा जोड़ें</button>
+        </div>
+        <div id="cal-list" class="p-list"></div>
+      </div>
+    </section>
+
+    <!-- DRIVE TAB -->
+    <section data-panel="drive" hidden>
+      <div class="p-card">
+        <div class="p-between">
+          <div>
+            <h2 data-i18n="driveTitle">ग्राहक दस्तावेज़ (Google Drive)</h2>
+            <p class="p-hint" data-i18n="driveDesc">“Prayagi Customer Docs” फ़ोल्डर से दस्तावेज़ ब्राउज़, अपलोड या Pick करें।</p>
+          </div>
+          <div class="p-row">
+            <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="drive-pick" data-i18n="btnPicker">Google Picker</button>
+            <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="drive-refresh" data-i18n="refresh">ताज़ा करें</button>
+          </div>
+        </div>
+        <div class="p-form-grid" style="margin-top:12px">
+          <div class="p-field"><label for="drive-search" data-i18n="lblSearch">फ़ाइल खोजें</label><input id="drive-search" type="search" placeholder="PAN / Aadhaar / name…"></div>
+          <div class="p-field"><label for="drive-file" data-i18n="lblUpload">नई फ़ाइल अपलोड करें</label><input id="drive-file" type="file" accept=".pdf,image/*,.doc,.docx"></div>
+        </div>
+        <div class="p-row" style="margin-top:10px">
+          <button type="button" class="p-btn p-btn-teal p-btn-sm" id="drive-upload" data-i18n="btnUpload">Drive में अपलोड</button>
+          <button type="button" class="p-btn p-btn-primary p-btn-sm" id="drive-reauth" hidden data-i18n="reconnectGoogle">Google दोबारा जोड़ें</button>
+        </div>
+        <p class="p-msg" id="drive-msg" role="status"></p>
+        <div id="drive-list" class="p-list"></div>
+      </div>
+    </section>
+
+    <!-- OWNER ADMIN TAB -->
+    <section data-panel="admin" hidden>
+      <div class="p-card">
+        <h2 data-i18n="staffAllowlistTitle">स्टाफ Allowlist (केवल मालिक)</h2>
+        <form id="staff-form" class="p-form" novalidate style="margin-top:10px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="s-email">Google Email</label><input id="s-email" type="email" required placeholder="staff@gmail.com"></div>
+            <div class="p-field"><label for="s-name" data-i18n="lblName">नाम</label><input id="s-name" maxlength="60" required></div>
+            <div class="p-field">
+              <label for="s-cat" data-i18n="lblCategory">श्रेणी</label>
+              <select id="s-cat">
+                <option value="general">General</option>
+                <option value="manager">Manager</option>
+                <option value="printing">Printing</option>
+              </select>
+            </div>
+            <div class="p-field"><label for="s-mobile" data-i18n="lblMobile">मोबाइल</label><input id="s-mobile" inputmode="numeric" maxlength="10"></div>
+          </div>
+          <div class="p-row">
+            <button type="submit" class="p-btn p-btn-primary" data-i18n="btnAddStaff">स्टाफ जोड़ें</button>
+          </div>
+          <p class="p-msg" id="staff-msg" role="status"></p>
+        </form>
+        <div id="staff-list" class="p-list"></div>
+      </div>
+
+      <div class="p-card">
+        <h2 data-i18n="closuresTitle">दुकान बंद रहने के दिन (Closures)</h2>
+        <form id="close-form" class="p-form" novalidate style="margin-top:10px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="c-date" data-i18n="lblDate">तारीख</label><input id="c-date" type="date" required></div>
+            <div class="p-field"><label for="c-reason" data-i18n="lblReason">कारण</label><input id="c-reason" maxlength="120" required></div>
+          </div>
+          <div class="p-row">
+            <button type="submit" class="p-btn p-btn-primary" data-i18n="btnAddClosure">बंद दिन जोड़ें</button>
+          </div>
+          <p class="p-msg" id="close-msg" role="status"></p>
+        </form>
+        <div id="close-list" class="p-list"></div>
+      </div>
+
+      <div class="p-card">
+        <h2 data-i18n="custTitle">ग्राहक रिकॉर्ड</h2>
+        <form id="cust-form" class="p-form" novalidate style="margin-top:10px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="cu-mobile" data-i18n="lblMobile">मोबाइल (10 अंक)</label><input id="cu-mobile" inputmode="numeric" maxlength="10" required></div>
+            <div class="p-field"><label for="cu-name" data-i18n="lblName">नाम</label><input id="cu-name" maxlength="60" required></div>
+            <div class="p-field"><label for="cu-notes" data-i18n="lblNote">नोट</label><input id="cu-notes" maxlength="200"></div>
+          </div>
+          <div class="p-row">
+            <button type="submit" class="p-btn p-btn-teal" data-i18n="btnAddCust">ग्राहक जोड़ें</button>
+          </div>
+          <p class="p-msg" id="cust-msg" role="status"></p>
+        </form>
+        <div id="cust-list" class="p-list"></div>
+      </div>
+    </section>
+  </div>
 </main>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="staff.js?v=10"></script>
+
+<footer class="p-footer">
+  <a href="/" data-i18n="backHome">← मुख्य वेबसाइट पर वापस जाएँ</a>
+</footer>
+
+<script type="module" src="staff.js"></script>
 </body>
 </html>

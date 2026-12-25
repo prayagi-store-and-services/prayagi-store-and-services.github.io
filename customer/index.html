@@ -1,65 +1,136 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com; style-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com https://accounts.google.com; frame-src https://accounts.google.com; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>ग्राहक लॉगिन / Customer login — Prayagi Store &amp; Services</title>
-<link rel="stylesheet" href="customer.css?v=1">
+<meta name="theme-color" content="#12365c">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; form-action 'none'">
+<title>मेरा खाता / My Account — Prayagi Store &amp; Services</title>
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../firebase/portal.css">
+<link rel="stylesheet" href="../assets/chat-widget.css">
 </head>
-<body>
-<main>
-<p class="back"><a href="/">← होम / Home</a></p>
-<h1>ग्राहक लॉगिन / Customer login</h1>
-<p class="hint">लॉगिन करने पर आपको अपना हिसाब दिखेगा — कौन सा टोकन, कौन सी सेवा, कब, कितना, और पैसा मिला या नहीं।</p>
-
-<p id="state" class="hint">जाँच हो रही है… / checking…</p>
-<p id="closed" class="warn" hidden><strong>ग्राहक लॉगिन अभी खुला नहीं है।</strong> अभी टोकन दुकान पर ही मिलता है। खुलते ही यही पेज काम करेगा।</p>
-
-<section id="login" hidden>
-  <h2>लॉगिन / Log in</h2>
-
-  <div class="block">
-    <p class="blockh">Google से लॉगिन</p>
-    <div id="gbtn"></div>
-    <p class="hint" id="ghint">पहली बार Google से आ रहे हैं तो नीचे मोबाइल नंबर भी डालें — खाता उसी नंबर पर बनेगा।</p>
-    <label>मोबाइल / Mobile (पहली बार के लिए) <input id="g_mobile" inputmode="numeric" maxlength="10" autocomplete="tel"></label>
+<body class="p-body">
+<header class="p-topbar">
+  <div class="p-topbar-inner">
+    <a class="p-brand" href="/">
+      <img src="../assets/logo.jpg" alt="Prayagi Store and Services logo" width="40" height="40">
+      <span>
+        <span class="p-brand-title" data-i18n="brand">प्रयागी स्टोर एंड सर्विसेज</span>
+        <span class="p-brand-sub" data-i18n="sub">ग्राहक खाता · टोकन, अपॉइंटमेंट और दस्तावेज़</span>
+      </span>
+    </a>
+    <div class="p-topbar-actions">
+      <a class="p-nav-link" href="/token/" data-i18n="navToken">टोकन लें</a>
+      <a class="p-nav-link" href="/tools/" data-i18n="navTools">फ्री टूल्स</a>
+      <div id="lang-toggle"></div>
+    </div>
   </div>
+</header>
 
-  <div class="block">
-    <p class="blockh">ईमेल या मोबाइल + पासवर्ड</p>
-    <label>ईमेल या मोबाइल / Email or mobile <input id="l_id" autocomplete="username" inputmode="email"></label>
-    <label>पासवर्ड / Password <input id="l_pw" type="password" autocomplete="current-password"></label>
-    <button id="login_btn" type="button">लॉगिन / Log in</button>
+<main class="p-wrap">
+  <p class="p-hint" id="loading-line" data-i18n="loading">खाता जाँचा जा रहा है…</p>
+
+  <section class="p-card p-auth-card" id="auth-gate" hidden>
+    <h1 data-i18n="authTitle">अपने खाते में साइन इन करें</h1>
+    <p class="p-hint" data-i18n="authDesc">Google से साइन इन करके अपना पूरा टोकन इतिहास, अपॉइंटमेंट और Google Drive दस्तावेज़ एक ही जगह देखें।</p>
+    <ul class="p-auth-list">
+      <li data-i18n="authB1">सभी टोकन और भुगतान स्थिति लाइव देखें</li>
+      <li data-i18n="authB2">अपॉइंटमेंट बुक करें और Google Calendar में जोड़ें</li>
+      <li data-i18n="authB3">अपने दस्तावेज़ Google Drive फ़ोल्डर में सुरक्षित रखें</li>
+    </ul>
+    <div id="gsi-slot"></div>
+    <p class="p-msg" id="auth-msg" role="status"></p>
+  </section>
+
+  <div id="portal-app" hidden>
+    <div class="p-user-bar">
+      <div>
+        <strong id="user-name"></strong>
+        <div class="p-item-meta" id="user-email"></div>
+      </div>
+      <div class="p-row">
+        <a class="p-btn p-btn-teal p-btn-sm" href="/token/" data-i18n="navToken">नया टोकन लें</a>
+        <button class="p-btn p-btn-ghost p-btn-sm" id="sign-out" type="button" data-i18n="logout">लॉग आउट</button>
+      </div>
+    </div>
+
+    <nav class="p-tabs" role="tablist" aria-label="Account sections">
+      <button type="button" class="p-tab is-active" role="tab" aria-selected="true" data-tab="tokens" data-i18n="tabTokens">मेरे टोकन</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="bookings" data-i18n="tabBookings">अपॉइंटमेंट और कैलेंडर</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="drive" data-i18n="tabDrive">मेरे दस्तावेज़ (Drive)</button>
+    </nav>
+
+    <section class="p-card" data-panel="tokens">
+      <div class="p-between">
+        <h2 data-i18n="tabTokens">मेरे टोकन</h2>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="refresh-tokens" data-i18n="refresh">ताज़ा करें</button>
+      </div>
+      <div id="token-list" class="p-list"></div>
+    </section>
+
+    <section class="p-card" data-panel="bookings" hidden>
+      <h2 data-i18n="newBooking">नया अपॉइंटमेंट अनुरोध</h2>
+      <form id="booking-form" class="p-form" novalidate style="margin-top:10px">
+        <div class="p-form-grid">
+          <div class="p-field"><label for="b-name" data-i18n="lblName">नाम</label><input id="b-name" maxlength="60" required></div>
+          <div class="p-field"><label for="b-mobile" data-i18n="lblMobile">मोबाइल (10 अंक)</label><input id="b-mobile" inputmode="numeric" maxlength="10" required></div>
+          <div class="p-field"><label for="b-service" data-i18n="lblService">सेवा</label><select id="b-service" required></select></div>
+          <div class="p-field"><label for="b-date" data-i18n="lblDate">तारीख</label><input id="b-date" type="date" required></div>
+          <div class="p-field"><label for="b-time" data-i18n="lblTime">समय</label><input id="b-time" type="time" value="10:30" required></div>
+        </div>
+        <div class="p-field"><label for="b-note" data-i18n="lblNote">नोट (वैकल्पिक)</label><input id="b-note" maxlength="200"></div>
+        <div class="p-row">
+          <button type="submit" class="p-btn p-btn-primary" id="b-submit" data-i18n="btnBook">अपॉइंटमेंट भेजें</button>
+          <label style="display:flex;gap:6px;align-items:center;font-size:0.88rem">
+            <input type="checkbox" id="b-cal-sync" checked>
+            <span data-i18n="calSync">Google Calendar में भी सेव करें</span>
+          </label>
+        </div>
+        <p class="p-msg" id="b-msg" role="status"></p>
+      </form>
+
+      <h3 style="margin-top:20px" data-i18n="myBookings">मेरे अपॉइंटमेंट</h3>
+      <div id="booking-list" class="p-list"></div>
+    </section>
+
+    <section class="p-card" data-panel="drive" hidden>
+      <div class="p-between">
+        <div>
+          <h2 data-i18n="driveTitle">मेरे Google Drive दस्तावेज़</h2>
+          <p class="p-hint" data-i18n="driveDesc">दुकान के काम के दस्तावेज़ सीधे अपने Google Drive के “Prayagi Customer Docs” फ़ोल्डर में सहेजें।</p>
+        </div>
+        <div class="p-row">
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="drive-pick" data-i18n="btnPicker">Google Picker खोलें</button>
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="drive-refresh" data-i18n="refresh">ताज़ा करें</button>
+        </div>
+      </div>
+
+      <div class="p-form-grid" style="margin-top:12px">
+        <div class="p-field">
+          <label for="drive-file" data-i18n="lblUpload">नया दस्तावेज़ अपलोड करें (PDF / फ़ोटो)</label>
+          <input id="drive-file" type="file" accept=".pdf,image/*,.doc,.docx">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button type="button" class="p-btn p-btn-teal" id="drive-upload" data-i18n="btnUpload">Drive में अपलोड करें</button>
+        </div>
+      </div>
+      <p class="p-msg" id="drive-msg" role="status"></p>
+      <div id="drive-reconnect" hidden style="margin-top:8px">
+        <button type="button" class="p-btn p-btn-primary p-btn-sm" id="drive-reauth" data-i18n="reconnectGoogle">Google Drive / Calendar दोबारा जोड़ें</button>
+      </div>
+      <div id="drive-list" class="p-list"></div>
+    </section>
   </div>
-
-  <p id="msg" role="status"></p>
-
-  <details id="signup">
-    <summary>पहली बार आए हैं? नया खाता बनाएँ / First time? Create your account</summary>
-    <label>नाम / Name <input id="s_name" maxlength="60" autocomplete="name"></label>
-    <label>मोबाइल / Mobile <input id="s_mobile" inputmode="numeric" maxlength="10" autocomplete="tel"></label>
-    <label>ईमेल / Email <input id="s_email" type="email" autocomplete="email"></label>
-    <label>पासवर्ड / Password (10+ अक्षर) <input id="s_pw" type="password" autocomplete="new-password"></label>
-    <button id="signup_btn" type="button">खाता बनाएँ / Create account</button>
-    <p class="hint">नाम, मोबाइल और ईमेल वही डालें जो टोकन लेते समय दुकान पर दिया था — तभी पुराने टोकन हिसाब में दिखेंगे।</p>
-  </details>
-
-  <p class="hint"><strong>WhatsApp कोड से लॉगिन अभी उपलब्ध नहीं है।</strong> अभी Google या ईमेल+पासवर्ड से लॉगिन करें।</p>
-  <p class="hint">पासवर्ड भूल गए? दुकान पर आकर बताएँ — अभी अपने आप पासवर्ड बदलने की सुविधा नहीं है।</p>
-</section>
-
-<section id="app" hidden>
-  <p class="topline"><span id="who"></span> <button id="logout" type="button">लॉग आउट / Log out</button></p>
-  <h2>मेरा हिसाब / My record</h2>
-  <p class="hint">आपके नंबर पर जो टोकन बने हैं, वही नीचे दिखते हैं। पैसा दुकान पर ही लिया जाता है; यहाँ सिर्फ़ दर्ज हालत दिखती है।</p>
-  <div id="list"></div>
-  <p class="hint" id="updated"></p>
-  <p><button id="refresh" type="button">ताज़ा करें / Refresh</button></p>
-</section>
 </main>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="customer.js?v=1"></script>
+
+<footer class="p-footer">
+  <a href="/" data-i18n="backHome">← मुख्य वेबसाइट पर वापस जाएँ</a>
+</footer>
+
+<script type="module" src="customer.js"></script>
+<script type="module" src="../assets/chat-widget.js"></script>
 </body>
 </html>
