@@ -149,7 +149,10 @@ service cloud.firestore {
         && request.resource.data.id == tokenId
         && request.resource.data.tokenNumber is int && request.resource.data.tokenNumber >= 1 && request.resource.data.tokenNumber <= 9999
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
-        && request.resource.data.mobile is string && (request.resource.data.mobile == '' || isValidIndianMobile(request.resource.data.mobile))
+        // Owner rule 25 Dec 2026: a token must carry a real Indian mobile (6-9).
+        // Staff may still issue a counter walk-in token without a number.
+        && request.resource.data.mobile is string
+        && (isValidIndianMobile(request.resource.data.mobile) || (isStaff() && request.resource.data.mobile == ''))
         && request.resource.data.serviceId is string && request.resource.data.serviceId.size() >= 1 && request.resource.data.serviceId.size() <= 24
         && request.resource.data.serviceName is string && request.resource.data.serviceName.size() >= 1 && request.resource.data.serviceName.size() <= 80
         && isOptString(request.resource.data, 'amount', 40)
