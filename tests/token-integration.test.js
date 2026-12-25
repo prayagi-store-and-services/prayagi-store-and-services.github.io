@@ -78,3 +78,10 @@ for (const [name, src] of [['Code.gs', codeGs], ['Tokens.gs', tokensGs], ['token
   new Function(src);
   assert(src.length > 200, name + ' looks empty');
 }
+
+// --- 25 Dec 2026: no ghost token without a mobile number ---
+assert(!/mobile == '' \|\| isValidIndianMobile/.test(rules), 'rules no longer accept an empty mobile for everyone');
+assert(/isValidIndianMobile\(request\.resource\.data\.mobile\) \|\| \(isStaff\(\) && request\.resource\.data\.mobile == ''\)/.test(rules),
+  'a token needs a real mobile; only staff walk-ins may omit it');
+assert(/export function isValidMobile\(raw\) \{\s*return \/\^\[6-9\]\[0-9\]\{9\}\$\//.test(fs.readFileSync('firebase/domain.js', 'utf8')),
+  'client mobile validation matches the rules (10 digits, starts 6-9)');
