@@ -7,6 +7,7 @@ import { doc, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com
 import { getFirebase, signInWithOtpToken } from './firebase/core.js';
 import { formatIstDate, isValidMobile, validateBookingInput } from './firebase/domain.js';
 import { OTP_CONFIG } from './firebase/otp-config.js';
+import { enhanceOtpInput } from './firebase/otp-input.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -131,6 +132,7 @@ function init() {
   let verifiedOtpState = { phone: '', uid: '' };
   let otpGuard = null;
   const otpUi = otpLive ? buildBookingOtpControls(form, statusEl) : null;
+  const otpAnim = otpUi ? enhanceOtpInput(otpUi.codeIn, { length: 6 }) : null;
 
   function say(text, bad = false) {
     if (!statusEl) return;
@@ -166,6 +168,7 @@ function init() {
       return false;
     }
     otpUi.verifyBtn.disabled = true;
+    if (otpAnim && /^[0-9]{4,6}$/.test(String(otpUi.codeIn.value || '').trim())) otpAnim.setState('checking');
     try {
       const res = await verifyOtpGuarded({
         phone: cleanedMobile,
@@ -180,10 +183,12 @@ function init() {
           uid = cred?.user?.uid || '';
         }
         verifiedOtpState = { phone: cleanedMobile, uid };
+        if (otpAnim) otpAnim.setState('success');
         otpUi.otpMsg.textContent = 'मोबाइल सत्यापित हो गया — अब Request भेजें।';
         otpUi.otpMsg.style.color = '#24401f';
         return true;
       }
+      if (otpAnim) otpAnim.setState('error');
       if (res.waitSeconds > 0 && otpGuard) {
         otpGuard.applyResult(res);
       } else {
