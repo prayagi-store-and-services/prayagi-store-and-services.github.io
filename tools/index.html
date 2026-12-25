@@ -6,7 +6,7 @@
 <title>फ्री CSC टूल्स — फ़ोटो, सिग्नेचर, PDF, कैलकुलेटर | Prayagi Store &amp; Services</title>
 <meta name="description" content="फ़ोटो और सिग्नेचर रीसाइज़र (KB सहित), ID कार्ड और पासपोर्ट फोटो शीट, मुहर मेकर, JPG से PDF, PDF मर्ज और स्प्लिट, QR कोड, उम्र, GST, मार्क्स और EMI कैलकुलेटर। सब कुछ आपके ब्राउज़र में चलता है, कोई फ़ाइल कहीं अपलोड नहीं होती।">
 <link rel="canonical" href="https://prayagi-store-and-services.github.io/tools/">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://www.gstatic.com; font-src 'self'; connect-src 'self' https://www.googleapis.com https://*.googleapis.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://content.googleapis.com; worker-src 'self'; form-action 'none'; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
 <meta property="og:title" content="फ्री CSC टूल्स — Prayagi Store &amp; Services">
@@ -139,6 +139,25 @@
   .lf-verify { margin-top: 16px; font-size: 13px; }
   .lf-note { margin-top: 18px; font-size: 11.5px; color: #6b7280; border-top: 1px dashed #ccc; padding-top: 6px; }
   .lf-blank { color: #9aa4b2; }
+  /* ---------- Drive Picker bridge ---------- */
+  .drive-bridge { margin-top: 12px; background: #fff; border: 1px solid var(--hairline); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-s); display: grid; gap: 10px; }
+  .db-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .db-copy strong { display: block; color: var(--navy); font-size: 14.5px; }
+  .db-copy p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: 66ch; }
+  .db-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .db-label { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .db-select { font: inherit; font-size: 13.5px; padding: 8px 10px; border: 1px solid #c6d5e3; border-radius: 10px; background: #fff; color: var(--ink); max-width: 100%; }
+  .db-status { font-size: 12.5px; color: var(--ink-2); min-height: 18px; }
+  .db-status.ok { color: var(--teal); font-weight: 700; }
+  .db-status.err { color: #a12a1c; font-weight: 700; }
+  .lang-toggle { display: inline-flex; border: 1px solid #c6d5e3; border-radius: 999px; overflow: hidden; background: #f4f8fc; flex: none; }
+  .lang-pill { border: 0; background: transparent; color: var(--navy); font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; cursor: pointer; }
+  .lang-pill.is-on { background: var(--navy); color: #fff; }
+  .gsi-material-button { -moz-user-select: none; -webkit-user-select: none; -ms-user-select: none; background-color: #fff; border: 1px solid #747775; border-radius: 20px; box-sizing: border-box; color: #1f1f1f; cursor: pointer; font-family: 'Roboto', system-ui, sans-serif; font-size: 14px; font-weight: 500; height: 40px; letter-spacing: 0.25px; outline: none; overflow: hidden; padding: 0 12px; position: relative; text-align: center; transition: background-color .218s, border-color .218s, box-shadow .218s; vertical-align: middle; white-space: nowrap; }
+  .gsi-material-button:hover { box-shadow: 0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15); }
+  .gsi-material-button .gsi-material-button-content-wrapper { align-items: center; display: flex; flex-direction: row; flex-wrap: nowrap; height: 100%; justify-content: center; width: 100%; }
+  .gsi-material-button .gsi-material-button-icon { height: 18px; margin-right: 10px; min-width: 18px; width: 18px; }
+  .gsi-material-button .gsi-material-button-contents { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -187,6 +206,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
     <span>आपकी फ़ाइल कहीं अपलोड नहीं होती। हर टूल सीधे आपके फ़ोन या कंप्यूटर के ब्राउज़र में चलता है, इंटरनेट पर कुछ नहीं भेजा जाता।</span>
   </div>
+  <div class="drive-bridge" id="drive-bridge" aria-label="Google Drive Picker"></div>
 </section>
 
 <section class="wrap section" style="padding-top:6px">
@@ -847,6 +867,7 @@
 <script src="custom-form.js" defer></script>
 <script src="legal-forms.js" defer></script>
 <script type="module" src="krutidev-tool.js"></script>
+<script type="module" src="drive-bridge.js"></script>
 <div id="print-area" aria-hidden="true"></div>
 <style id="print-style"></style>
 </body>
