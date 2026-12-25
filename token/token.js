@@ -21,7 +21,6 @@ import {
   formatIstDate,
   isShopOpenNow,
   makeGuestTokenDocId,
-  nextOpenDays,
   upcomingDays,
   validateTokenInput,
 } from '../firebase/domain.js';
