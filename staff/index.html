@@ -98,6 +98,12 @@
             <div class="p-field"><label for="t-service" data-i18n="lblService">सेवा</label><select id="t-service" required></select></div>
             <div class="p-field"><label for="t-note" data-i18n="lblNote">नोट (वैकल्पिक)</label><input id="t-note" maxlength="120"></div>
           </div>
+          <div class="p-row" style="margin-top:10px">
+            <label for="t-consent" class="p-item-meta" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer">
+              <input id="t-consent" type="checkbox" style="margin-top:3px">
+              <span>मोबाइल नंबर भरा है तो इस टोकन की जानकारी WhatsApp पर भेजने की अनुमति है।</span>
+            </label>
+          </div>
           <div class="p-row">
             <button type="submit" class="p-btn p-btn-teal" id="t-submit" data-i18n="btnIssue">टोकन जारी करें</button>
           </div>
