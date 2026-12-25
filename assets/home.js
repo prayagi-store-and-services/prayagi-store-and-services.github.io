@@ -211,7 +211,7 @@
     'वाहन प्रदूषण / PUC': 'Printed price के अलावा ₹10 अतिरिक्त।',
     'ड्राइविंग लाइसेंस व RTO': 'शुल्क: ₹50 से ₹200 तक (government fees अलग) — काम की जटिलता के अनुसार।',
     'अन्य': 'Online form भरने का शुल्क: ₹100 से ₹200 तक (form के अनुसार; government fees अलग)।',
-    'Print out': 'Black & White ₹10 प्रति page; Front+Back ₹7 प्रति sheet (2 sheet = ₹14, 3 sheet = ₹21); एक तरफा print ₹10 प्रति page। Print करवाने के लिए document/PDF/photo दुकान पर लाएँ या email से भेजने की जानकारी 92359 39809 पर पूछें।',
+    'Print out': 'Black & White ₹10 प्रति page; Front+Back ₹12 प्रति sheet (2 sheet = ₹24, 3 sheet = ₹36); एक तरफा print ₹10 प्रति page। Print करवाने के लिए document/PDF/photo दुकान पर लाएँ या email से भेजने की जानकारी 92359 39809 पर पूछें।',
     'Police Verification Application (UP)': 'शुल्क: ₹100।',
     'Caste Certificate': 'शुल्क: ₹100।',
     'Income Certificate': 'शुल्क: ₹100।',

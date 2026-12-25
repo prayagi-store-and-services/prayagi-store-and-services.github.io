@@ -16,7 +16,7 @@ export const DEFAULT_SERVICES = Object.freeze([
   { id: '06', name: 'वाहन प्रदूषण / PUC', nameEn: 'Vehicle PUC', amount: 'MRP + ₹10' },
   { id: '07', name: 'ड्राइविंग लाइसेंस व RTO', nameEn: 'Driving License & RTO', amount: '₹50–₹200' },
   { id: '08', name: 'Voter ID सेवा', nameEn: 'Voter ID Service', amount: '₹50' },
-  { id: '09', name: 'Print out', nameEn: 'Print & Scan', amount: '₹10/पेज (F+B ₹7)' },
+  { id: '09', name: 'Print out', nameEn: 'Print & Scan', amount: '₹10/पेज (F+B ₹12)' },
   { id: '10', name: 'Consulting', nameEn: 'Consulting (30 min)', amount: '₹200 (₹50 advance)' },
   { id: '11', name: 'Police Verification (UP)', nameEn: 'Police Verification (UP)', amount: '₹100' },
   { id: '12', name: 'Caste Certificate', nameEn: 'Caste Certificate', amount: '₹100' },
