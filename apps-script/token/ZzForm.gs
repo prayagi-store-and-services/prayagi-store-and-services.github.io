@@ -73,7 +73,7 @@ var ZZ_BLOCK_HTML = '<style>\n'
   + '  {id:"idprint-plain",name:"ID print (कोई भी ID) — plain",amount:"₹10"},\n'
   + '  {id:"idprint-lam",name:"ID print — laminated",amount:"₹50"},\n'
   + '  {id:"idprint-pvc",name:"ID print — PVC",amount:"₹100"},\n'
-  + '  {id:"kamal",name:"CM कमल योजना",amount:"₹0 (निःशुल्क)",kamal:true},\n'
+  + '  {id:"kamal",name:"CM कमल योजना",amount:"₹50 (केंद्र शुल्क)",kamal:true},\n'
   + '  {id:"rail",name:"रेल टिकट बुकिंग",amount:"MRP + ₹20"},\n'
   + '  {id:"insurance",name:"बीमा सेवा",amount:"कोई extra charge नहीं"},\n'
   + '  {id:"ayushman",name:"आयुष्मान सहायता",amount:"दुकान पर पूछें"},\n'
@@ -93,7 +93,6 @@ var ZZ_BLOCK_HTML = '<style>\n'
   + '/* CM KAMAL free window ends 23 Dec 2026 00:00 IST; the server list decides, this\n'
   + '   filter only keeps the offline fallback from showing a closed service. */\n'
   + 'var ZZ_KAMAL_UNTIL=Date.parse("2026-12-23T00:00:00+05:30");\n'
-  + 'ZZ_SERVICES=ZZ_SERVICES.filter(function(s){return !(s.kamal&&Date.now()>=ZZ_KAMAL_UNTIL);});\n'
   + '\n'
   + 'function zzWarn(){\n'
   + '  if(document.getElementById("zzwarn"))return;\n'
@@ -647,7 +646,7 @@ var ZZ_SERVICES = [
   { id: 'idprint-plain', name: 'ID print (कोई भी ID) — plain', amount: '₹10' },
   { id: 'idprint-lam', name: 'ID print — laminated', amount: '₹50' },
   { id: 'idprint-pvc', name: 'ID print — PVC', amount: '₹100' },
-  { id: 'kamal', name: 'CM कमल योजना', amount: '₹0 (निःशुल्क)', kamal: true },
+  { id: 'kamal', name: 'CM कमल योजना', amount: '₹50 (केंद्र शुल्क)', kamal: true },
   { id: 'rail', name: 'रेल टिकट बुकिंग', amount: 'MRP + ₹20' },
   { id: 'insurance', name: 'बीमा सेवा', amount: 'कोई extra charge नहीं' },
   { id: 'ayushman', name: 'आयुष्मान सहायता', amount: 'दुकान पर पूछें' },
@@ -668,14 +667,14 @@ var ZZ_SERVICES = [
 /* CM KAMAL free window (owner, 21 Dec 2026): no charge, and the service must
    disappear from the portal by itself once 22 Dec 2026 ends. The check uses the
    server clock (Apps Script), never the visitor's device. */
-var ZZ_KAMAL_UNTIL_MS = Date.parse('2026-12-23T00:00:00+05:30');
-function zzKamalOpen_() { return new Date().getTime() < ZZ_KAMAL_UNTIL_MS; }
+// Owner rule 25 Dec 2026: CM Kamal is no longer free - the centre charges Rs 50 for form
+// filling, so the service stays listed. No date cut-off any more.
+function zzKamalOpen_() { return true; }
 
 function getServices() {
   var out = [];
   for (var i = 0; i < ZZ_SERVICES.length; i++) {
     var s = ZZ_SERVICES[i];
-    if (s.id === 'kamal' && !zzKamalOpen_()) continue;   // auto-expired, server-side
     out.push({ id: s.id, name: s.name, amount: s.amount, kamal: !!s.kamal });
   }
   return { ok: true, services: out };
@@ -683,7 +682,6 @@ function getServices() {
 
 function zzService_(id) {
   var want = String(id || '');
-  if (want === 'kamal' && !zzKamalOpen_()) return null;   // closed after 22 Dec 2026
   for (var i = 0; i < ZZ_SERVICES.length; i++) {
     if (ZZ_SERVICES[i].id === want) return ZZ_SERVICES[i];
   }
