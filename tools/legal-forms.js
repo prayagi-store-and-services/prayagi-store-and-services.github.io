@@ -156,46 +156,11 @@
     return h;
   }
 
-  /* ---------- maintenance (bharan-poshan) ---------- */
-  function maintenanceHTML(fill) {
-    var p = fill ? {
-      court: val('#mt-court'), caseNo: val('#mt-case'), cnr: val('#mt-cnr'),
-      applicant: val('#mt-applicant'), opposite: val('#mt-opposite'),
-      place: val('#mt-place'), date: val('#mt-date'), counsel: val('#mt-counsel'), enrol: val('#mt-enrol')
-    } : {};
-    var rel = fill ? val('#mt-relation') : '';
-    var mdate = fill ? val('#mt-marriage') : '';
-    var kids = fill ? val('#mt-children') : '';
-    var income = fill ? val('#mt-income') : '';
-    var amount = fill ? val('#mt-amount') : '';
-    var grounds = fill ? val('#mt-grounds') : '';
-    var h = causeTitle(p);
-    h += '<h1 class="lf-head">आवेदन पत्र — भरण-पोषण हेतु</h1>';
-    h += '<p class="lf-ref">(धारा 144 BNSS, पूर्व में धारा 125 CrPC)</p>';
-    h += '<table class="lf-table">' +
-      '<tr><th>आवेदक का संबंध</th><td>' + blank(rel, '________________') + '</td></tr>' +
-      '<tr><th>विवाह की तिथि</th><td>' + blank(mdate, '________________') + '</td></tr>' +
-      '<tr><th>बच्चों की संख्या</th><td>' + blank(kids, '________________') + '</td></tr>' +
-      '<tr><th>विपक्षी की आय</th><td>' + blank(income, '________________') + '</td></tr>' +
-      '</table>';
-    h += '<p>महोदय,</p>';
-    h += '<p>सविनय निवेदन है कि आवेदक विपक्षी का/की ' + blank(rel, '__________') + ' है और अपना तथा आश्रित बच्चों का खर्च उठाने में स्वयं असमर्थ है। विपक्षी पर्याप्त साधन रखते हुए भी भरण-पोषण नहीं दे रहे हैं:</p>';
-    h += fill
-      ? '<ol class="lf-list">' + (grounds ? grounds.split('\n').filter(Boolean).map(function (l) { return '<li>' + nl2br(l) + '</li>'; }).join('') : '<li><span class="lf-blank">आधार लिखें</span></li>') + '</ol>'
-      : '<ol class="lf-list"><li><span class="lf-blank">आधार 1</span></li><li><span class="lf-blank">आधार 2</span></li><li><span class="lf-blank">आधार 3</span></li></ol>';
-    h += '<p>अतः श्रीमान जी से प्रार्थना है कि विपक्षी से आवेदक एवं आश्रित बच्चों के लिए प्रतिमाह ' + blank(amount, '__________') + ' रुपये भरण-पोषण के रूप में देने का आदेश पारित करने की कृपा करें।</p>';
-    h += signBlock(p);
-    h += '<p class="lf-verify">सत्यापन: मैं घोषित करता/करती हूँ कि उपरोक्त तथ्य मेरी जानकारी एवं विश्वास के अनुसार सत्य हैं।</p>';
-    h += disclaimer();
-    return h;
-  }
-
   function wire() {
     var forms = [
       { pre: 'hz', build: hajirmafiHTML, need: '#lf-applicant' },
       { pre: 'lb', build: bailHTML, need: '#lb-accused' },
-      { pre: 'ab', build: anticipatoryHTML, need: '#ab-accused' },
-      { pre: 'mt', build: maintenanceHTML, need: '#mt-applicant' }
+      { pre: 'ab', build: anticipatoryHTML, need: '#ab-accused' }
     ];
     forms.forEach(function (f) {
       var go = $('#lf-' + f.pre + '-go');
@@ -215,7 +180,7 @@
       var pb = $('#lf-' + f.pre + '-print');
       if (pb) pb.addEventListener('click', function () { if (lastDoc) printDoc(lastDoc); });
     });
-    ['#lf-date', '#lb-date', '#ab-date', '#mt-date'].forEach(function (sel) {
+    ['#lf-date', '#lb-date', '#ab-date'].forEach(function (sel) {
       var dt = $(sel);
       if (dt && !dt.value) dt.value = today();
     });
