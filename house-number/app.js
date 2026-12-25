@@ -277,6 +277,7 @@
       return '<div class="acts">' +
         '<button type="button" class="open"' + d + '>नगर निगम पर बिल खोलें ↗</button>' +
         '<button type="button" class="sec2 idp"' + d + '>Know Your Property ID खोलें</button>' +
+        '<button type="button" class="sec2 prn"' + d + '>प्रिंट करें</button>' +
         '</div><p class="copymsg" hidden></p>';
     }
 
@@ -486,7 +487,42 @@
 
 
     // buttons inside the result cards
+    // Print ek record, A4 par. Screen par jo address dikh raha hai wahi print hota hai;
+    // jo record me nahi hai wahan "उपलब्ध नहीं" chhapta hai, apne se kuch nahi bharti.
+    var PRINT_DISC = "यह जानकारी प्रयागराज की आधिकारिक वेबसाइट से ली गई है, लेकिन यह जानकारी आपने यहाँ से डाउनलोड की है। कृपया इसकी जाँच अवश्य कर लें — यह गलत हो सकती है।";
+
+    function printRecord(b) {
+      var host = document.getElementById("hn-print");
+      if (!host) return;
+      var owner = (b.getAttribute("data-owner") || "").trim();
+      var father = (b.getAttribute("data-father") || "").trim();
+      var house = (b.getAttribute("data-house") || "").trim();
+      var pn = (b.getAttribute("data-pn") || "").trim();
+      var moh = (b.getAttribute("data-moh") || "").trim();
+      var agyat = b.getAttribute("data-agyat") === "1";
+      var NA = "उपलब्ध नहीं";
+      var rows = [
+        ["मालिक का नाम", (!agyat && owner) ? owner : NA],
+        ["रिश्तेदार का नाम", father ? father : NA],
+        ["मकान नंबर", house ? house : NA],
+        ["पूरा पता", house ? ("मकान " + house + (moh ? ", " + moh : "")) : (moh || NA)],
+        ["संपत्ति नंबर", pn ? pn : NA]
+      ];
+      var h = '<h1 class="pf-title">प्रयागराज नगर निगम — मकान रिकॉर्ड</h1>';
+      for (var i = 0; i < rows.length; i++) {
+        h += '<div class="pf-row"><div class="pf-l">' + esc(rows[i][0]) + '</div><div class="pf-v">' + esc(rows[i][1]) + '</div></div>';
+      }
+      if (agyat) {
+        h += '<p class="pf-note">नगर निगम के रिकॉर्ड में इस मकान पर मालिक का नाम दर्ज नहीं है (अज्ञात)।</p>';
+      }
+      h += '<p class="pf-disc">' + esc(PRINT_DISC) + '</p>';
+      host.innerHTML = h;
+      window.print();
+    }
+
     resEl.addEventListener("click", function (ev) {
+      var pb = ev.target.closest ? ev.target.closest("button.prn") : null;
+      if (pb) { printRecord(pb); return; }
       var rb = ev.target.closest ? ev.target.closest("button.retry") : null;
       if (rb) {
         var val = rb.getAttribute("data-copy") || "";

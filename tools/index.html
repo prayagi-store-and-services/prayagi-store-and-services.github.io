@@ -235,6 +235,8 @@
     <a class="tool-card" href="#custom-form"><span class="tc-ic">📝</span><span><strong>कस्टम फॉर्म (अपना मैटर)</strong><span>अपना टेक्स्ट e-stamp लेयर पर, प्रिंट-रेडी</span></span></a>
     <a class="tool-card" href="#krutidev"><span class="tc-ic">🔁</span><span><strong>यूनिकोड ⇄ कृतिदेव</strong><span>हिंदी टेक्स्ट कृतिदेव में और वापस</span></span></a>
     <a class="tool-card" href="#legal-hajirmafi"><span class="tc-ic">⚖️</span><span><strong>हाजिरमाफी (स्थगन)</strong><span>कानूनी फॉर्म · खाली या भरकर प्रिंट</span></span></a>
+    <a class="tool-card" href="#legal-bail"><span class="tc-ic">🔐</span><span><strong>जमानत आवेदन</strong><span>कानूनी फॉर्म · धारा 480 BNSS</span></span></a>
+    <a class="tool-card" href="#legal-anticipatory"><span class="tc-ic">🛡️</span><span><strong>अग्रिम जमानत</strong><span>कानूनी फॉर्म · धारा 482 BNSS</span></span></a>
   </div>
 </section>
 
@@ -762,6 +764,67 @@
       </div>
       <p class="file-caption">“ऑनलाइन भरें” में नीचे अपनी जानकारी भरें, प्रिंट निकालें — फॉर्म हाथ से भरने की ज़रूरत नहीं। “खाली फॉर्म” में पूरा फॉर्म खाली मिलता है — प्रिंट लेकर हाथ से भरें।</p>
       <div class="doc-preview" id="lf-hz-preview"></div>
+    </div>
+  </article>
+
+  <!-- 27. legal: bail -->
+  <article class="tool" id="legal-bail" data-tool>
+    <div class="tool-head"><h2>🔐 कानूनी फॉर्म — जमानत आवेदन</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <p class="foot-note" style="margin-top:0">धारा 480 BNSS (पूर्व में धारा 437 CrPC) के अंतर्गत साधारण प्लेन-पेपर प्रारूप — कोई सरकारी फॉर्म नहीं। भरने से पहले अपने वकील से जाँच कराएँ।</p>
+      <div class="grid-2">
+        <div class="field"><label for="lb-court">न्यायालय का नाम</label><input type="text" id="lb-court"></div>
+        <div class="field"><label for="lb-case">मुकदमा संख्या</label><input type="text" id="lb-case"></div>
+        <div class="field"><label for="lb-cnr">CNR नंबर</label><input type="text" id="lb-cnr"></div>
+        <div class="field"><label for="lb-accused">अभियुक्त का नाम</label><input type="text" id="lb-accused"></div>
+        <div class="field"><label for="lb-opposite">विपक्षी / थाना संबंधी नाम</label><input type="text" id="lb-opposite" placeholder="राज्य"></div>
+        <div class="field"><label for="lb-fir">प्राथमिकी संख्या</label><input type="text" id="lb-fir"></div>
+        <div class="field"><label for="lb-ps">थाना</label><input type="text" id="lb-ps"></div>
+        <div class="field"><label for="lb-sections">धाराएँ</label><input type="text" id="lb-sections" placeholder="BNS 303, 317"></div>
+        <div class="field"><label for="lb-arrest">गिरफ़्तारी की तिथि</label><input type="date" id="lb-arrest"></div>
+        <div class="field"><label for="lb-place">स्थान</label><input type="text" id="lb-place"></div>
+        <div class="field"><label for="lb-date">दिनांक</label><input type="date" id="lb-date"></div>
+        <div class="field"><label for="lb-counsel">अधिवक्ता</label><input type="text" id="lb-counsel"></div>
+        <div class="field"><label for="lb-enrol">नामांकन संख्या</label><input type="text" id="lb-enrol"></div>
+      </div>
+      <div class="field"><label for="lb-grounds">जमानत के आधार <span class="hint">(एक लाइन में एक आधार)</span></label><textarea id="lb-grounds" placeholder="अभियुक्त का कोई आपराधिक इतिहास नहीं है।"></textarea></div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="lf-lb-go">ऑनलाइन भरें और प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-lb-blank">खाली फॉर्म देखें / प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-lb-print" disabled>प्रिंट / PDF सेव करें</button>
+        <span class="status" id="lf-lb-status"></span>
+      </div>
+      <div class="doc-preview" id="lf-lb-preview"></div>
+    </div>
+  </article>
+
+  <!-- 28. legal: anticipatory bail -->
+  <article class="tool" id="legal-anticipatory" data-tool>
+    <div class="tool-head"><h2>🛡️ कानूनी फॉर्म — अग्रिम जमानत आवेदन</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <p class="foot-note" style="margin-top:0">धारा 482 BNSS (पूर्व में धारा 438 CrPC) के अंतर्गत साधारण प्लेन-पेपर प्रारूप — कोई सरकारी फॉर्म नहीं। भरने से पहले अपने वकील से जाँच कराएँ।</p>
+      <div class="grid-2">
+        <div class="field"><label for="ab-court">न्यायालय का नाम</label><input type="text" id="ab-court"></div>
+        <div class="field"><label for="ab-case">मुकदमा संख्या <span class="hint">(अगर हो)</span></label><input type="text" id="ab-case"></div>
+        <div class="field"><label for="ab-cnr">CNR नंबर</label><input type="text" id="ab-cnr"></div>
+        <div class="field"><label for="ab-accused">आवेदक का नाम</label><input type="text" id="ab-accused"></div>
+        <div class="field"><label for="ab-opposite">विपक्षी</label><input type="text" id="ab-opposite" placeholder="राज्य"></div>
+        <div class="field"><label for="ab-fir">प्राथमिकी संख्या</label><input type="text" id="ab-fir"></div>
+        <div class="field"><label for="ab-ps">थाना</label><input type="text" id="ab-ps"></div>
+        <div class="field"><label for="ab-sections">धाराएँ</label><input type="text" id="ab-sections"></div>
+        <div class="field"><label for="ab-place">स्थान</label><input type="text" id="ab-place"></div>
+        <div class="field"><label for="ab-date">दिनांक</label><input type="date" id="ab-date"></div>
+        <div class="field"><label for="ab-counsel">अधिवक्ता</label><input type="text" id="ab-counsel"></div>
+        <div class="field"><label for="ab-enrol">नामांकन संख्या</label><input type="text" id="ab-enrol"></div>
+      </div>
+      <div class="field"><label for="ab-grounds">अग्रिम जमानत के आधार <span class="hint">(एक लाइन में एक आधार)</span></label><textarea id="ab-grounds"></textarea></div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="lf-ab-go">ऑनलाइन भरें और प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-ab-blank">खाली फॉर्म देखें / प्रिंट करें</button>
+        <button class="btn btn-ghost" type="button" id="lf-ab-print" disabled>प्रिंट / PDF सेव करें</button>
+        <span class="status" id="lf-ab-status"></span>
+      </div>
+      <div class="doc-preview" id="lf-ab-preview"></div>
     </div>
   </article>
 
