@@ -39,7 +39,9 @@
 
   function show(previewSel, html, statusSel) {
     var host = $(previewSel);
-    if (host) host.innerHTML = '<div class="lf-page" style="background:#fff;color:#111;max-width:780px;margin:0 auto;padding:26px;border-radius:6px;box-shadow:var(--shadow-s);font-size:13.5px;line-height:1.6">' + html + '</div>';
+    /* Online preview par branding patti dikhti hai; print/PDF me nahi (printDoc). */
+    var foot = '<div class="lf-foot" style="max-width:780px;margin:8px auto 0;text-align:center;font-family:system-ui,Arial,sans-serif;font-size:10px;letter-spacing:.06em;color:#6b7280;border-top:1px solid #d1d5db;padding-top:6px">' + FOOT + '</div>';
+    if (host) host.innerHTML = '<div class="lf-page" style="background:#fff;color:#111;max-width:780px;margin:0 auto;padding:26px;border-radius:6px;box-shadow:var(--shadow-s);font-size:13.5px;line-height:1.6">' + html + '</div>' + foot;
     lastDoc = html;
     var st = $(statusSel);
     if (st) { st.textContent = 'तैयार — नीचे प्रिंट या PDF सेव करें'; st.className = 'status ok'; }
