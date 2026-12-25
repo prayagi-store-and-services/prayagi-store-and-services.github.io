@@ -23,6 +23,7 @@ export const DEFAULT_SERVICES = Object.freeze([
   { id: '13', name: 'Income Certificate', nameEn: 'Income Certificate', amount: '₹100' },
   { id: '14', name: 'Domicile Certificate', nameEn: 'Domicile Certificate', amount: '₹100' },
   { id: '15', name: 'PM उज्ज्वला 3.0 (फॉर्म भरना)', nameEn: 'PM Ujjwala 3.0 (form help)', amount: '₹100 (फॉर्म भरने का शुल्क)' },
+  { id: '16', name: 'CM कमल योजना (फॉर्म भरना)', nameEn: 'CM Kamal Yojana (form help)', amount: '₹50 (केंद्र शुल्क)' },
 ]);
 
 /* Emergency (same-day, less than 1.5 h) booking charge.
