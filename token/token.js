@@ -14,6 +14,7 @@ import {
   handleFirestoreError,
   OperationType,
 } from '../firebase/core.js';
+import { enhanceOtpInput } from '../firebase/otp-input.js';
 import {
   buildWhatsAppSlipUrl,
   DEFAULT_SERVICES,
@@ -153,6 +154,7 @@ let closures = [];
 let siteContent = DEFAULT_SITE_CONTENT;
 let queueSnapUnsub = null;
 let selectedDayQueue = null;
+let otpAnim = null;
 let verifiedOtpState = { phone: '', uid: '' };
 let otpButtonGuard = null;
 
@@ -342,6 +344,7 @@ async function handleVerifyOtp() {
   const otp = String($('otp-code')?.value || '').trim();
   const verifyBtn = $('otp-verify');
   if (verifyBtn) verifyBtn.disabled = true;
+  if (otpAnim && /^[0-9]{4,6}$/.test(otp)) otpAnim.setState('checking');
   try {
     const res = await verifyOtpGuarded({
       phone: normMobile,
@@ -356,10 +359,12 @@ async function handleVerifyOtp() {
         uid = cred?.user?.uid || '';
       }
       verifiedOtpState = { phone: normMobile, uid };
+      if (otpAnim) otpAnim.setState('success');
       setMsg('otp-status', tr('otpVerifiedMsg'), 'ok');
       setMsg('msg', '', '');
       return true;
     }
+    if (otpAnim) otpAnim.setState('error');
     if (res.waitSeconds > 0 && otpButtonGuard) {
       otpButtonGuard.applyResult(res);
     } else {
@@ -537,6 +542,9 @@ async function init() {
   mountLangToggle($('lang-toggle'), () => applyCopy());
   syncOtpBoxVisibility();
 
+  // Animated 6-digit OTP entry (visual layer over #otp-code).
+  otpAnim = enhanceOtpInput($('otp-code'), { length: 6 });
+
   const sendOtpBtn = $('otp-send');
   const verifyOtpBtn = $('otp-verify');
   const otpStatusEl = $('otp-status');
@@ -556,6 +564,7 @@ async function init() {
     if (verifiedOtpState.phone && verifiedOtpState.phone !== clean) {
       verifiedOtpState = { phone: '', uid: '' };
       if ($('otp-code')) $('otp-code').value = '';
+      if (otpAnim) otpAnim.setState('idle');
       setMsg('otp-status', '', '');
     }
   });
