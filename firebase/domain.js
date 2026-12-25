@@ -22,6 +22,7 @@ export const DEFAULT_SERVICES = Object.freeze([
   { id: '12', name: 'Caste Certificate', nameEn: 'Caste Certificate', amount: '₹100' },
   { id: '13', name: 'Income Certificate', nameEn: 'Income Certificate', amount: '₹100' },
   { id: '14', name: 'Domicile Certificate', nameEn: 'Domicile Certificate', amount: '₹100' },
+  { id: '15', name: 'PM उज्ज्वला 3.0 (फॉर्म भरना)', nameEn: 'PM Ujjwala 3.0 (form help)', amount: '₹100 (फॉर्म भरने का शुल्क)' },
 ]);
 
 export const DEFAULT_SITE_CONTENT = Object.freeze({
