@@ -369,8 +369,16 @@ function paintTokens() {
     card.appendChild(el('div', `${t.serviceName}${t.amount ? ' · ' + t.amount : ''}${t.note ? ' · ' + t.note : ''}`, 'p-item-meta'));
 
     const actions = el('div', undefined, 'p-row');
+    /* Sirf wahi fields jo rules ki allowlist me hain. UI ka naya key chup-chaap
+       write fail karne ke bajaye saaf error de (mass assignment se bachav). */
+    const TOKEN_PATCH_KEYS = [
+      'status', 'paid', 'amount', 'note', 'consent',
+      'whatsappStatus', 'whatsappTime', 'whatsappTemplate', 'whatsappMessageId', 'whatsappReason'
+    ];
     const update = async (patch) => {
       try {
+        const bad = Object.keys(patch).filter((k) => !TOKEN_PATCH_KEYS.includes(k));
+        if (bad.length) throw new Error(`Token update: ye field allowed nahi hai — ${bad.join(', ')}`);
         const { db } = await getFirebase();
         await updateDoc(doc(db, 'tokens', t.id), { ...patch, updatedAt: serverTimestamp() });
         const nextList = allTokens.map((x) => (x.id === t.id ? { ...x, ...patch } : x));
