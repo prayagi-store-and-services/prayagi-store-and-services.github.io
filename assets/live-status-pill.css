@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Prayagi Store & Services — live status island (top-center pill)
+   Dynamic-Island style: chhoti pill, click/hover par expand.
+   Time sirf Asia/Kolkata me, visitor ke device timezone par bharosa nahi.
+   ========================================================================== */
+
+/* Island ke liye top band reserve — page ka content dhakta nahi.
+   Khulte hi band badh jata hai (pill ke saath animate), header bhi neeche. */
+html.ps-island-on { --ps-band: 56px; }
+html.ps-island-on.ps-island-open { --ps-band: 174px; }
+html.ps-island-on body {
+  padding-top: var(--ps-band);
+  transition: padding-top .28s cubic-bezier(.34, 1.5, .64, 1);
+}
+html.ps-island-on .site-head {
+  top: var(--ps-band);
+  transition: top .28s cubic-bezier(.34, 1.5, .64, 1);
+}
+
+.ps-island {
+  position: fixed;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  display: block;
+  width: 170px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #163d63 0%, #0d2a45 100%);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(13, 42, 69, .28), 0 1px 0 rgba(255, 255, 255, .08) inset;
+  transition: width .28s cubic-bezier(.34, 1.5, .64, 1),
+              height .28s cubic-bezier(.34, 1.5, .64, 1),
+              border-radius .28s cubic-bezier(.34, 1.5, .64, 1),
+              box-shadow .28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ps-island:focus-visible {
+  outline: 2px solid #7cc4ff;
+  outline-offset: 3px;
+}
+
+.ps-island[aria-expanded="true"] {
+  width: 336px;
+  height: 148px;
+  border-radius: 26px;
+  box-shadow: 0 16px 38px rgba(13, 42, 69, .34), 0 1px 0 rgba(255, 255, 255, .1) inset;
+}
+
+/* --- collapsed row ------------------------------------------------------- */
+.ps-island__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 15px;
+  white-space: nowrap;
+}
+
+.ps-island__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: #2fbf71;
+  box-shadow: 0 0 0 3px rgba(47, 191, 113, .18);
+}
+
+.ps-island--closed .ps-island__dot {
+  background: #ef6b6b;
+  box-shadow: 0 0 0 3px rgba(239, 107, 107, .18);
+}
+
+.ps-island--break .ps-island__dot {
+  background: #f0a83c;
+  box-shadow: 0 0 0 3px rgba(240, 168, 60, .18);
+}
+
+.ps-island__label {
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* --- expanded body ------------------------------------------------------- */
+.ps-island[aria-expanded="true"] .ps-island__label {
+  font-size: 15px;
+}
+
+.ps-island__body {
+  padding: 10px 16px 14px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .18s ease .04s, transform .22s ease .04s;
+  pointer-events: none;
+}
+
+.ps-island[aria-expanded="true"] .ps-island__body {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: .08s;
+}
+
+.ps-island__status {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ps-island__meta {
+  font-size: 12.5px;
+  color: #b9cfe2;
+  display: grid;
+  gap: 3px;
+}
+
+.ps-island__meta b {
+  color: #e8f2fb;
+  font-weight: 600;
+}
+
+.ps-island__hint {
+  display: block;
+  margin-top: 9px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #8fabc4;
+}
+
+@media (max-width: 420px) {
+  html.ps-island-on { --ps-band: 52px; }
+  html.ps-island-on.ps-island-open { --ps-band: 178px; }
+  .ps-island { width: 158px; }
+  .ps-island[aria-expanded="true"] {
+    width: calc(100vw - 28px);
+    max-width: 336px;
+    height: 152px;
+  }
+}
+
+.ps-island--instant,
+.ps-island--instant .ps-island__body {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-island,
+  .ps-island__body,
+  html.ps-island-on body,
+  html.ps-island-on .site-head {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .ps-island { display: none; }
+}
