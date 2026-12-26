@@ -14,6 +14,7 @@ import {
   where,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import { getFirebase, googleSignIn, logout, watchAuthState } from '../firebase/core.js';
+import { recordLogin } from '../firebase/login-log.js';
 import {
   buildWhatsAppSlipUrl,
   DEFAULT_SERVICES,
@@ -514,8 +515,10 @@ async function init() {
     // Offline fallback stays rendered cleanly
   }
 
-  watchAuthState(({ user }) => {
+  watchAuthState(({ user, role }) => {
     currentUser = user;
+    /* Login audit: ek session me ek record, stamp login ke waqt banta hai */
+    if (user && db) recordLogin(db, user, role, 'app');
     if (activeTab === 'token' || activeTab === 'account') render();
   }).catch(() => {});
 }
