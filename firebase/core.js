@@ -1,5 +1,11 @@
 /* Shared Firebase Web Modular SDK (Zero-Build CDN ESM) + Workspace OAuth Token Cache.
  *
+ * Sign-in rule (26 Dec 2026): customer and staff sign-in asks for BASIC scopes only
+ * (openid / email / profile, which Firebase adds by itself). Google shows the
+ * "Google hasn't verified this app" screen for any unverified app that asks for
+ * sensitive scopes, so Drive / Calendar / Tasks are requested separately, and only
+ * when the user actually opens one of those features (requestWorkspaceAccess()).
+ *
  * Security notes:
  * - Access tokens are cached STRICTLY in memory (never localStorage/sessionStorage).
  * - Uses explicit firebaseConfig.firestoreDatabaseId (never relies on '(default)').
@@ -9,7 +15,9 @@ import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebase
 import {
   getAuth,
   GoogleAuthProvider,
+  linkWithPopup,
   onAuthStateChanged,
+  reauthenticateWithPopup,
   signInWithCustomToken,
   signInWithPopup,
   signOut,
@@ -22,6 +30,13 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import { isOwnerEmail, normalizeEmail } from './domain.js';
 
+/* Scopes every sign-in gets: Firebase's GoogleAuthProvider already asks Google for
+ * openid/email/profile. Listed here so the rule is visible and testable. */
+export const BASIC_SCOPES = Object.freeze(['openid', 'email', 'profile']);
+
+/* Sensitive scopes (Drive, Calendar, Tasks). An unverified app that asks for these
+ * shows Google's "hasn't verified this app" warning, so they are never part of
+ * sign-in. requestWorkspaceAccess() asks for them only when a feature needs them. */
 export const WORKSPACE_SCOPES = Object.freeze([
   'https://www.googleapis.com/auth/drive.file',
   'https://www.googleapis.com/auth/drive.metadata.readonly',
@@ -46,9 +61,29 @@ let initPromise = null;
 let appInstance = null;
 let authInstance = null;
 let dbInstance = null;
-let providerInstance = null;
+let signInProviderInstance = null;
+let workspaceProviderInstance = null;
 let cachedAccessToken = null;
+let workspaceAccessGranted = false;
 let isSigningIn = false;
+
+/* Sign-in provider: basic scopes only, so Google never shows the unverified-app warning. */
+function createSignInProvider() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return provider;
+}
+
+/* Workspace provider: used only by requestWorkspaceAccess(), never by googleSignIn().
+ * No forced account prompt: when the user already allowed these scopes, Google
+ * returns the token without another consent screen. */
+function createWorkspaceProvider() {
+  const provider = new GoogleAuthProvider();
+  for (const scope of WORKSPACE_SCOPES) {
+    provider.addScope(scope);
+  }
+  return provider;
+}
 
 export async function getFirebase() {
   if (initPromise) return initPromise;
@@ -59,11 +94,8 @@ export async function getFirebase() {
     appInstance = getApps().length ? getApp() : initializeApp(cfg);
     authInstance = getAuth(appInstance);
     dbInstance = getFirestore(appInstance, cfg.firestoreDatabaseId);
-    providerInstance = new GoogleAuthProvider();
-    for (const scope of WORKSPACE_SCOPES) {
-      providerInstance.addScope(scope);
-    }
-    providerInstance.setCustomParameters({ prompt: 'select_account' });
+    signInProviderInstance = createSignInProvider();
+    workspaceProviderInstance = createWorkspaceProvider();
 
     // Optional Firebase App Check (free tier up to 10,000 reCAPTCHA assessments/month).
     // Activates ONLY when recaptchaSiteKey is set in firebase-applet-config.json; stays
@@ -147,6 +179,7 @@ export async function watchAuthState(onReady) {
   return onAuthStateChanged(auth, async (user) => {
     if (!user) {
       cachedAccessToken = null;
+      workspaceAccessGranted = false;
       if (!isSigningIn) {
         onReady({ user: null, role: 'guest', staffDoc: null, accessToken: null });
       }
@@ -157,36 +190,102 @@ export async function watchAuthState(onReady) {
       user,
       role,
       staffDoc,
-      accessToken: cachedAccessToken,
+      accessToken: workspaceAccessGranted ? cachedAccessToken : null,
     });
   });
 }
 
+/* Normal sign-in for customers and staff: basic scopes only. No Google verification
+ * warning, and no Drive / Calendar / Tasks permission is asked for here. */
 export async function googleSignIn() {
   const { auth } = await getFirebase();
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, providerInstance);
+    const result = await signInWithPopup(auth, signInProviderInstance);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     cachedAccessToken = credential?.accessToken || null;
+    workspaceAccessGranted = false;
     const { role, staffDoc } = await resolveUserRole(result.user);
     return {
       user: result.user,
       role,
       staffDoc,
-      accessToken: cachedAccessToken,
+      accessToken: null,
     };
   } finally {
     isSigningIn = false;
   }
 }
 
-export function getAccessToken() {
+function workspaceAuthMessage(err) {
+  const code = err && err.code;
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'Google access was cancelled. Drive, Calendar and Tasks stay off until you allow them.';
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Your browser blocked the Google window. Allow pop-ups for this site and try again.';
+  }
+  if (code === 'auth/unauthorized-domain') {
+    return 'This site is not allowed to open Google sign-in. Please tell the shop.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Google access is turned off for this project. Please tell the shop.';
+  }
+  return (err && err.message) || 'Google access could not be granted. Please try again.';
+}
+
+/* Ask for Drive / Calendar / Tasks access — only when a feature needs it.
+ * Google-signed-in users get the extra consent through a re-authentication popup;
+ * users signed in another way (e.g. OTP) link the Google account on the same step.
+ * Returns the access token, or throws a readable error (never fails silently). */
+export async function requestWorkspaceAccess() {
+  const { auth } = await getFirebase();
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in first, then allow Google Drive / Calendar / Tasks access.');
+  const hasGoogle = (user.providerData || []).some((p) => p.providerId === 'google.com');
+  let result = null;
+  try {
+    result = hasGoogle
+      ? await reauthenticateWithPopup(user, workspaceProviderInstance)
+      : await linkWithPopup(user, workspaceProviderInstance);
+  } catch (err) {
+    const code = err && err.code;
+    if (!hasGoogle && (code === 'auth/provider-already-linked' || code === 'auth/credential-already-in-use')) {
+      try {
+        result = await reauthenticateWithPopup(user, workspaceProviderInstance);
+      } catch (retryErr) {
+        throw new Error(workspaceAuthMessage(retryErr));
+      }
+    } else {
+      throw new Error(workspaceAuthMessage(err));
+    }
+  }
+  const credential = GoogleAuthProvider.credentialFromResult(result);
+  cachedAccessToken = credential?.accessToken || null;
+  workspaceAccessGranted = Boolean(cachedAccessToken);
+  if (!workspaceAccessGranted) {
+    throw new Error('Google did not return an access token. Please try again.');
+  }
   return cachedAccessToken;
+}
+
+/* Kept for callers that only need "is there any Google token": the workspace token. */
+export function getAccessToken() {
+  return workspaceAccessGranted ? cachedAccessToken : null;
+}
+
+/* The token to use for Drive / Calendar / Tasks calls; null until the user allows it. */
+export function getWorkspaceToken() {
+  return workspaceAccessGranted ? cachedAccessToken : null;
+}
+
+export function hasWorkspaceAccess() {
+  return workspaceAccessGranted && Boolean(cachedAccessToken);
 }
 
 export function clearAccessToken() {
   cachedAccessToken = null;
+  workspaceAccessGranted = false;
 }
 
 export async function signInWithOtpToken(customToken) {
@@ -194,11 +293,13 @@ export async function signInWithOtpToken(customToken) {
   if (!token) throw new Error('Missing OTP auth token');
   const { auth } = await getFirebase();
   cachedAccessToken = null;
+  workspaceAccessGranted = false;
   return signInWithCustomToken(auth, token);
 }
 
 export async function logout() {
   const { auth } = await getFirebase();
   cachedAccessToken = null;
+  workspaceAccessGranted = false;
   await signOut(auth);
 }
