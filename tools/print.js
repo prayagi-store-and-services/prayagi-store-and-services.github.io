@@ -656,7 +656,7 @@
   }
 
   function boot() {
-    initIdCard();
+    // ID card now lives in id-card.js (crop, margin, gap, brightness)
     initPhotoSheet();
     initPhoto4x6();
     initStamp();

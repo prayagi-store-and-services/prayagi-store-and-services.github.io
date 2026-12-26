@@ -158,6 +158,17 @@
   .gsi-material-button .gsi-material-button-content-wrapper { align-items: center; display: flex; flex-direction: row; flex-wrap: nowrap; height: 100%; justify-content: center; width: 100%; }
   .gsi-material-button .gsi-material-button-icon { height: 18px; margin-right: 10px; min-width: 18px; width: 18px; }
   .gsi-material-button .gsi-material-button-contents { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .ic-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 6px 0 14px; }
+  @media (max-width: 640px) { .ic-sides { grid-template-columns: 1fr; } }
+  .ic-side { border: 1px solid #dbe6f0; border-radius: 12px; padding: 10px; background: #fbfdff; }
+  .ic-side h3 { font-size: 14px; margin: 0 0 8px; color: var(--navy); }
+  .ic-canvas { display: block; width: 100%; aspect-ratio: 85.6 / 54; border-radius: 8px; background: #fff; touch-action: none; cursor: grab; margin-top: 8px; }
+  .ic-canvas:active { cursor: grabbing; }
+  .ic-tools { display: grid; gap: 6px; margin-top: 8px; }
+  .ic-tools label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--navy); }
+  .ic-tools input[type=range] { width: 100%; }
+  .ic-btns { display: flex; gap: 8px; }
+  .ic-mini { font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; border: 1px solid #c6d5e3; background: #fff; color: var(--navy); cursor: pointer; }
 </style>
 </head>
 <body>
@@ -486,25 +497,61 @@
   <article class="tool" id="id-card" data-tool>
     <div class="tool-head"><h2>🪪 ID कार्ड प्रिंट</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
     <div class="tool-box">
-      <div class="grid-2">
-        <div class="field"><label for="ic-front">कार्ड का सामने वाला हिस्सा</label><input type="file" id="ic-front" accept="image/*"></div>
-        <div class="field"><label for="ic-back">पीछे वाला हिस्सा <span class="hint">(चाहें तो)</span></label><input type="file" id="ic-back" accept="image/*"></div>
+      <p class="tool-lead">आधार / PAN / वोटर कार्ड की दोनों तरफ की फोटो डालिए, खींचकर सीधा कीजिए (ज़ूम, चमक, कंट्रास्ट), और A4 पर सही नाप में शीट बनाइए। सब कुछ आपके ब्राउज़र में चलता है।</p>
+      <div class="ic-sides">
+        <section class="ic-side">
+          <h3>सामने वाला हिस्सा <span class="hint">(ज़रूरी)</span></h3>
+          <input type="file" id="ic-front-file" accept="image/*">
+          <canvas id="ic-cv-front" class="ic-canvas" hidden aria-label="सामने वाले हिस्से का क्रॉप"></canvas>
+          <div class="ic-tools" id="ic-front-tools" hidden>
+            <label>ज़ूम<input type="range" id="ic-zoom-front" min="1" max="3" step="0.02" value="1"></label>
+            <label>चमक<input type="range" id="ic-bright-front" min="50" max="200" step="1" value="100"></label>
+            <label>कंट्रास्ट<input type="range" id="ic-contrast-front" min="50" max="200" step="1" value="100"></label>
+            <div class="ic-btns"><button type="button" class="ic-mini" id="ic-front-reset">रीसेट</button><button type="button" class="ic-mini" id="ic-front-clear">हटाइए</button></div>
+          </div>
+        </section>
+        <section class="ic-side">
+          <h3>पीछे वाला हिस्सा <span class="hint">(चाहें तो)</span></h3>
+          <input type="file" id="ic-back-file" accept="image/*">
+          <canvas id="ic-cv-back" class="ic-canvas" hidden aria-label="पीछे वाले हिस्से का क्रॉप"></canvas>
+          <div class="ic-tools" id="ic-back-tools" hidden>
+            <label>ज़ूम<input type="range" id="ic-zoom-back" min="1" max="3" step="0.02" value="1"></label>
+            <label>चमक<input type="range" id="ic-bright-back" min="50" max="200" step="1" value="100"></label>
+            <label>कंट्रास्ट<input type="range" id="ic-contrast-back" min="50" max="200" step="1" value="100"></label>
+            <div class="ic-btns"><button type="button" class="ic-mini" id="ic-back-reset">रीसेट</button><button type="button" class="ic-mini" id="ic-back-clear">हटाइए</button></div>
+          </div>
+        </section>
       </div>
       <div class="grid-2">
         <div class="field"><label for="ic-size">कार्ड साइज़</label><select id="ic-size">
-          <option value="85.6x54">आम ID कार्ड 85.6 × 54 mm</option>
-          <option value="85x55">आधार / PAN 85 × 55 mm</option>
+          <option value="85.6x54">आधार / आम ID 85.6 × 54 mm</option>
+          <option value="85x55">PAN 85 × 55 mm</option>
           <option value="78x48">छोटा कार्ड 78 × 48 mm</option>
         </select></div>
-        <div class="field"><label for="ic-paper">पेपर</label><select id="ic-paper"><option value="a4">A4 (210 × 297 mm)</option><option value="p4x6">4 × 6 इंच (101.6 × 152.4 mm)</option></select></div>
-        <div class="field"><label for="ic-copies">कितने कार्ड</label><select id="ic-copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>10</option></select></div>
-        <div class="field"><label for="ic-cut">काटने के निशान</label><select id="ic-cut"><option value="1">हाँ</option><option value="0">नहीं</option></select></div>
+        <div class="field"><label for="ic-paper">पेपर</label><select id="ic-paper">
+          <option value="a4">A4 (210 × 297 mm)</option>
+          <option value="a3">A3 (297 × 420 mm)</option>
+          <option value="letter">Letter (215.9 × 279.4 mm)</option>
+          <option value="p4x6">4 × 6 इंच</option>
+        </select></div>
+        <div class="field"><label for="ic-sets">कितने सेट <span class="hint">(1 सेट = सामने + पीछे)</span></label><select id="ic-sets">
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>10</option>
+        </select></div>
+        <div class="field"><label for="ic-margin">किनारे से जगह (mm)</label><input type="number" id="ic-margin" min="0" max="30" step="1" value="6"></div>
+        <div class="field"><label for="ic-gap">कार्डों के बीच जगह (mm)</label><input type="number" id="ic-gap" min="0" max="20" step="1" value="4"></div>
+        <div class="field"><label for="ic-marks">काटने के निशान</label><select id="ic-marks"><option value="1">हाँ</option><option value="0">नहीं</option></select></div>
+        <div class="field"><label for="ic-color">रंग</label><select id="ic-color"><option value="color">रंगीन</option><option value="gray">ग्रे (काले-सफ़ेद)</option></select></div>
       </div>
-      <div class="row-actions"><button class="btn btn-primary" type="button" id="ic-go">शीट बनाएँ</button><button class="btn btn-ghost" type="button" id="ic-print" disabled>प्रिंट करें</button><span class="status" id="ic-status"></span></div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="ic-go">शीट बनाएँ</button>
+        <button class="btn btn-ghost" type="button" id="ic-png" disabled>JPG डाउनलोड</button>
+        <button class="btn btn-ghost" type="button" id="ic-pdf" disabled>PDF</button>
+        <button class="btn btn-ghost" type="button" id="ic-print" disabled>प्रिंट करें</button>
+        <span class="status" id="ic-status"></span>
+      </div>
       <div class="preview" id="ic-preview"></div>
-      <ul class="result-list" id="ic-results"></ul>
       <p class="sheet-note">प्रिंट डायलॉग में “Fit to page” बंद रखें और “Actual size / 100%” चुनें, वरना कार्ड का नाप बदल जाएगा। प्रिंटर का margin 0 रखें।</p>
-      <p class="foot-note">काट कर इस्तेमाल करने के लिए यह शीट है। PVC ट्रे पर प्रिंट करने के लिए भी यही नाप इस्तेमाल होता है।</p>
+      <p class="foot-note">काट कर इस्तेमाल के लिए यह शीट है। PVC ट्रे पर प्रिंट के लिए भी यही नाप चलता है।</p>
     </div>
   </article>
 
@@ -842,6 +889,7 @@
 <script src="lib/qrcode.min.js" defer></script>
 <script src="tools.js" defer></script>
 <script src="print.js" defer></script>
+<script src="id-card.js" defer></script>
 <script src="doc-tools.js" defer></script>
 <script src="custom-form.js" defer></script>
 <script src="legal-forms.js" defer></script>
