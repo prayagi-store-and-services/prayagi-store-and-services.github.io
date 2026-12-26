@@ -21,6 +21,7 @@ import {
   DEFAULT_SITE_CONTENT,
   validateCmsDraft,
 } from '../firebase/domain.js';
+import { fetchLogins, recordLogin } from '../firebase/login-log.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -274,6 +275,32 @@ async function saveContent(targetDoc) {
   }
 }
 
+async function renderLoginHistory() {
+  const box = $('login-log-list');
+  if (!box) return;
+  try {
+    const { db } = await getFirebase();
+    const rows = await fetchLogins(db, 50);
+    box.replaceChildren();
+    if (!rows.length) {
+      box.appendChild(el('div', 'No logins recorded yet.', 'p-empty'));
+      return;
+    }
+    for (const r of rows) {
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', r.role || 'user', 'p-badge'));
+      head.appendChild(el('span', r.email || r.uid || '', 'p-item-meta'));
+      card.appendChild(head);
+      card.appendChild(el('div', (r.zone || '') + ' · ' + (r.stamp || r.at || ''), 'p-item-meta'));
+      if (r.page) card.appendChild(el('div', 'page: ' + r.page, 'p-item-meta'));
+      box.appendChild(card);
+    }
+  } catch (err) {
+    box.replaceChildren(el('div', 'Login history load nahi hui (rules check karein).', 'p-empty'));
+  }
+}
+
 async function loadAudit() {
   const box = $('audit-list');
   try {
@@ -350,7 +377,9 @@ async function init() {
     $('denied-gate').hidden = true;
     $('cms-app').hidden = false;
     $('owner-email').textContent = user.email || '';
+    if (db) recordLogin(db, user, role, 'admin');
     loadCmsContent();
+    renderLoginHistory();
   });
 }
 
