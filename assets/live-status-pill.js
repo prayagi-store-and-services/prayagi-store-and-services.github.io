@@ -146,6 +146,22 @@
   }
 
   function loadShopStatus() {
+    /* Pehle gate: shop-status config. Rules deploy hone tak false rehta hai —
+       tab Firestore ko call hi nahi karte (403 ka console error bhi nahi). */
+    fetch('/firebase/shop-status-config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (gate) {
+        if (!gate || gate.enabled !== true) {
+          shop = { state: 'unknown', at: 0, by: '', autoClosed: false };
+          paint();
+          return null;
+        }
+        return loadShopDoc();
+      })
+      .catch(function () {});
+  }
+
+  function loadShopDoc() {
     fetch('/firebase-applet-config.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (cfg) {
