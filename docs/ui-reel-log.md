@@ -45,3 +45,25 @@ Deepak jo UI reels bhejte hain, unka ek jagah record. Har entry: reel ID, ek lin
 - **Lena (sirf idea):** aakhri digit bharte hi auto-submit — ek tap bachta hai. Hamare 6-digit box par yahi lagayenge (galat hone par turant red state + tries counter kam).
 - **Nahi lena:** liquid glass blur/reflection, dark theme, 4-digit length (hamara OTP 6 digit hai).
 - **Status:** `sirf-idea`
+
+## 6. DhaTahls4KC — @koustubh.ai
+**Ek line:** OTP API rate limiting ka system-design reel — "2 second me 200 requests kaise nikal jaati hain", fixed window counter ka bug, aur fix (sliding window, token bucket, shared Redis, 429 + Retry-After).
+- **Lena:** kuch nahi — humara worker pehle se sliding-window + 429 + Retry-After karta hai (5 galat / 10 min, IP cap 20). Reel ne bas confirm kiya ki hamara tarika sahi hai.
+- **Nahi lena:** kuch nahi.
+- **Status:** `reference` (UI reel nahi hai)
+
+---
+
+# Netra Train
+
+Netra Train ka apna hissa: Telegram bot @NetraTrainBot, site `/netra-tracking/` (PNR, train status, running status, flight, trains-between-stations), aur planned Android app (station board 10m, destination alarm, TTS announcement, flight pre-landing alarm; F-Droid only, no Play Services, free only).
+
+## 7. DhHobiqM7M_ — @technolobe (TrainRadar, trainradar.co.in)
+**Ek line:** Poora Indian railway network ek interactive map par — live trains dots, station lookup + live station board, train follow karna, aur 3D scenic routes browser me (web-based, koi app nahi).
+- **Lena (kaam ke, teen):**
+  1. **Map view** — trains ka live dot map par. Hamare paas map hai hi nahi.
+  2. **"Trains near me"** — location se aas-paas guzarti trains.
+  3. **Station board web par** — TrainRadar me browser me live arrivals/departures hai; hamare paas ye sirf app plan me hai.
+- **Nahi lena:** 3D scenic routes (WebGL + bade assets, F-Droid build bhaari, customer ke kaam ka nahi).
+- **Free tier + F-Droid:** haan — map ke liye Leaflet (~150KB, open source) + OSM tiles, station lat/long free dataset se. Train ki position **anumanit** hogi (last reported station + schedule), GPS nahi — map par "अनुमानित" likhna zaroori. Dhyan: OSM tile policy heavy use allow nahi karti, isliye apne worker se proxy + proper User-Agent + cache, aur app me map ke bina list fallback.
+- **Status:** `sirf-idea` (map + nearby trains + station board)
