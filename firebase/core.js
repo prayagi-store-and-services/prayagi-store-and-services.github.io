@@ -29,6 +29,8 @@ export const WORKSPACE_SCOPES = Object.freeze([
   'https://www.googleapis.com/auth/calendar.events',
   'https://www.googleapis.com/auth/calendar.readonly',
   'https://www.googleapis.com/auth/calendar',
+  'https://www.googleapis.com/auth/tasks',
+  'https://www.googleapis.com/auth/tasks.readonly',
 ]);
 
 export const OperationType = Object.freeze({

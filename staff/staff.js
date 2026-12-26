@@ -45,12 +45,17 @@ import {
 } from '../firebase/ui.js';
 import {
   createCalendarEvent,
+  createTask,
   deleteCalendarEvent,
   deleteDriveFile,
+  deleteTask,
   findOrCreateAppFolder,
   listCalendarEvents,
   listDriveFiles,
+  listTaskLists,
+  listTasks,
   openDrivePicker,
+  updateTaskStatus,
   uploadDriveFile,
 } from '../firebase/workspace.js';
 
@@ -66,6 +71,7 @@ const COPY = {
     authB1: 'लाइव टोकन कॉल, पूर्ण और भुगतान मार्किंग',
     authB2: 'अपॉइंटमेंट प्रबंधन और Google Calendar सिंक',
     authB3: 'ग्राहक दस्तावेज़ (Google Drive और Picker)',
+    authB4: 'दैनिक कार्य सूची (Google Tasks)',
     signInBtn: 'Google से साइन इन करें',
     deniedTitle: 'एक्सेस प्रतिबंधित है',
     deniedDesc: 'यह ईमेल अभी स्टाफ allowlist में सक्रिय नहीं है। कृपया मालिक से अपना Google ईमेल जुड़वाएँ।',
@@ -75,6 +81,7 @@ const COPY = {
     tabTokens: 'लाइव टोकन',
     tabBookings: 'अपॉइंटमेंट और कैलेंडर',
     tabDrive: 'ग्राहक दस्तावेज़ (Drive)',
+    tabTasks: 'कार्य सूची (Tasks)',
     tabAdmin: 'स्टाफ और बंद दिन',
     statNext: 'अगला टोकन',
     statCalled: 'अभी कॉल किया',
@@ -118,6 +125,19 @@ const COPY = {
     emptyBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
     emptyFiles: 'कोई फ़ाइल नहीं मिली।',
     emptyCal: 'कोई आगामी इवेंट नहीं मिला।',
+    tasksTitle: 'Google Tasks (कार्य सूची)',
+    tasksDesc: 'दुकान के फॉलो-अप और दस्तावेज़ जाँच कार्यों को Google Tasks में देखें व प्रबंधित करें।',
+    lblTaskTitle: 'कार्य *',
+    lblDue: 'अंतिम तिथि',
+    btnAddTask: 'कार्य जोड़ें',
+    emptyTasks: 'इस सूची में अभी कोई कार्य नहीं है।',
+    markDone: 'पूर्ण करें',
+    reopenTask: 'फिर खोलें',
+    taskDoneBadge: 'पूर्ण',
+    taskOpenBadge: 'लंबित',
+    taskAdded: 'Google Task जोड़ा गया।',
+    taskToggleConfirm: 'Google Task की स्थिति बदलें?',
+    taskDeleteConfirm: 'यह Google Task हटाएँ?',
     call: 'कॉल करें',
     complete: 'पूर्ण',
     paidBtn: 'Paid मार्क',
@@ -140,6 +160,7 @@ const COPY = {
     authB1: 'Live token calling, completion, and payment tracking',
     authB2: 'Appointment management & Google Calendar sync',
     authB3: 'Customer documents via Google Drive & Picker',
+    authB4: 'Daily checklist via Google Tasks',
     signInBtn: 'Sign in with Google',
     deniedTitle: 'Access Restricted',
     deniedDesc: 'This email is not active in the staff allowlist yet. Ask the owner to add your Google email.',
@@ -149,6 +170,7 @@ const COPY = {
     tabTokens: 'Live Tokens',
     tabBookings: 'Bookings & Calendar',
     tabDrive: 'Customer Docs (Drive)',
+    tabTasks: 'Tasks (Google Tasks)',
     tabAdmin: 'Staff & Closures',
     statNext: 'Next Token',
     statCalled: 'Now Calling',
@@ -192,6 +214,19 @@ const COPY = {
     emptyBookings: 'No appointments yet.',
     emptyFiles: 'No files found.',
     emptyCal: 'No upcoming events found.',
+    tasksTitle: 'Google Tasks',
+    tasksDesc: 'View and manage shop follow-ups and document checklists in Google Tasks.',
+    lblTaskTitle: 'Task *',
+    lblDue: 'Due date',
+    btnAddTask: 'Add Task',
+    emptyTasks: 'No tasks in this list yet.',
+    markDone: 'Mark Completed',
+    reopenTask: 'Reopen',
+    taskDoneBadge: 'Completed',
+    taskOpenBadge: 'Needs Action',
+    taskAdded: 'Added to Google Tasks.',
+    taskToggleConfirm: 'Update Google Task status?',
+    taskDeleteConfirm: 'Delete this Google Task?',
     call: 'Call',
     complete: 'Complete',
     paidBtn: 'Mark Paid',
@@ -257,6 +292,7 @@ function switchTab(name) {
     loadCalendarEvents();
   }
   if (name === 'drive') loadDriveDocs();
+  if (name === 'tasks') loadGoogleTasks();
   if (name === 'admin' && currentRole === 'owner') {
     loadStaff();
     loadClosures();
@@ -698,6 +734,102 @@ async function loadDriveDocs() {
   }
 }
 
+async function loadGoogleTasks(listOverride = '') {
+  const tok = getAccessToken();
+  const box = $('tasks-list');
+  const sel = $('task-list-sel');
+  if (!tok) {
+    $('tasks-reauth').hidden = false;
+    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    return;
+  }
+  $('tasks-reauth').hidden = true;
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const lists = await listTaskLists(tok);
+    const chosen = listOverride || sel.value || lists[0]?.id || '@default';
+    sel.replaceChildren();
+    for (const l of lists) {
+      const o = document.createElement('option');
+      o.value = l.id;
+      o.textContent = l.title || 'Tasks';
+      sel.appendChild(o);
+    }
+    if (!lists.length) {
+      const o = document.createElement('option');
+      o.value = '@default';
+      o.textContent = 'My Tasks';
+      sel.appendChild(o);
+    }
+    sel.value = chosen;
+
+    const tasks = await listTasks(tok, chosen, { maxResults: 50, showCompleted: true });
+    box.replaceChildren();
+    if (!tasks.length) {
+      box.appendChild(el('div', tr('emptyTasks'), 'p-empty'));
+      return;
+    }
+    for (const t of tasks) {
+      const isDone = t.status === 'completed';
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', t.title || '(Untitled)', 'p-item-title'));
+      head.appendChild(el('span', isDone ? tr('taskDoneBadge') : tr('taskOpenBadge'), `p-badge ${isDone ? 'is-ok' : 'is-warn'}`));
+      card.appendChild(head);
+      const dueStr = t.due ? String(t.due).slice(0, 10) : '';
+      const meta = [dueStr ? `Due: ${dueStr}` : '', t.notes || ''].filter(Boolean).join(' · ');
+      if (meta) card.appendChild(el('div', meta, 'p-item-meta'));
+
+      const actions = el('div', undefined, 'p-row');
+      const toggleBtn = el('button', isDone ? tr('reopenTask') : tr('markDone'), 'p-btn p-btn-ghost p-btn-sm');
+      toggleBtn.type = 'button';
+      toggleBtn.onclick = async () => {
+        const nextDone = !isDone;
+        const ok = await confirmAction({
+          title: tr('taskToggleConfirm'),
+          message: `${t.title || ''} (${nextDone ? tr('taskDoneBadge') : tr('taskOpenBadge')})`,
+          confirmLabel: tr('confirm'),
+          cancelLabel: 'Back',
+        });
+        if (!ok) return;
+        try {
+          await updateTaskStatus(tok, chosen, t.id, nextDone);
+          loadGoogleTasks(chosen);
+        } catch (err) {
+          if (err.status === 401) $('tasks-reauth').hidden = false;
+          setMsg('tasks-msg', err.message, 'bad');
+        }
+      };
+      const delBtn = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+      delBtn.type = 'button';
+      delBtn.onclick = async () => {
+        const ok = await confirmAction({
+          title: tr('taskDeleteConfirm'),
+          message: t.title || '(Untitled)',
+          confirmLabel: tr('deleteBtn'),
+          cancelLabel: 'Back',
+          danger: true,
+        });
+        if (!ok) return;
+        try {
+          await deleteTask(tok, chosen, t.id);
+          loadGoogleTasks(chosen);
+        } catch (err) {
+          if (err.status === 401) $('tasks-reauth').hidden = false;
+          setMsg('tasks-msg', err.message, 'bad');
+        }
+      };
+      actions.append(toggleBtn, delBtn);
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    if (err.status === 401) $('tasks-reauth').hidden = false;
+    setMsg('tasks-msg', err.message, 'bad');
+    box.replaceChildren();
+  }
+}
+
 async function loadStaff() {
   const { db } = await getFirebase();
   const snap = await getDocs(collection(db, 'staff_allowlist'));
@@ -809,6 +941,33 @@ async function init() {
     const tok = getAccessToken();
     if (!tok) { $('drive-reauth').hidden = false; return; }
     await openDrivePicker(tok, (f) => setMsg('drive-msg', `Picked: ${f.name}`, 'ok'));
+  });
+
+  $('tasks-refresh')?.addEventListener('click', () => loadGoogleTasks());
+  $('task-list-sel')?.addEventListener('change', () => loadGoogleTasks($('task-list-sel').value));
+  $('tasks-reauth')?.addEventListener('click', async () => { await googleSignIn(); loadGoogleTasks(); });
+  $('task-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tok = getAccessToken();
+    if (!tok) { $('tasks-reauth').hidden = false; setMsg('tasks-msg', tr('reconnectGoogle'), 'bad'); return; }
+    const title = $('tk-title').value.trim();
+    if (!title) { setMsg('tasks-msg', tr('lblTaskTitle'), 'bad'); return; }
+    const btn = $('tk-submit');
+    btn.disabled = true;
+    try {
+      const listId = $('task-list-sel')?.value || '@default';
+      await createTask(tok, { title, due: $('tk-due').value, notes: $('tk-notes').value }, listId);
+      $('tk-title').value = '';
+      $('tk-due').value = '';
+      $('tk-notes').value = '';
+      setMsg('tasks-msg', tr('taskAdded'), 'ok');
+      loadGoogleTasks(listId);
+    } catch (err) {
+      if (err.status === 401) $('tasks-reauth').hidden = false;
+      setMsg('tasks-msg', err.message, 'bad');
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $('staff-form').addEventListener('submit', async (e) => {

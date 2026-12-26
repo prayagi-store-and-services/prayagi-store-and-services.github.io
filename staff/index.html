@@ -39,6 +39,7 @@
       <li data-i18n="authB1">लाइव टोकन कॉल, पूर्ण और भुगतान मार्किंग</li>
       <li data-i18n="authB2">अपॉइंटमेंट प्रबंधन और Google Calendar सिंक</li>
       <li data-i18n="authB3">ग्राहक दस्तावेज़ (Google Drive और Picker)</li>
+      <li data-i18n="authB4">दैनिक कार्य सूची (Google Tasks)</li>
     </ul>
     <div id="gsi-slot"></div>
     <p class="p-msg" id="auth-msg" role="status"></p>
@@ -71,6 +72,7 @@
       <button type="button" class="p-tab is-active" role="tab" aria-selected="true" data-tab="tokens" data-i18n="tabTokens">लाइव टोकन</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="bookings" data-i18n="tabBookings">अपॉइंटमेंट और कैलेंडर</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="drive" data-i18n="tabDrive">ग्राहक दस्तावेज़ (Drive)</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="tasks" data-i18n="tabTasks">कार्य सूची (Tasks)</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="admin" id="tab-admin" hidden data-i18n="tabAdmin">स्टाफ और बंद दिन</button>
     </nav>
 
@@ -182,6 +184,35 @@
         </div>
         <p class="p-msg" id="drive-msg" role="status"></p>
         <div id="drive-list" class="p-list"></div>
+      </div>
+    </section>
+
+    <!-- TASKS TAB -->
+    <section data-panel="tasks" hidden>
+      <div class="p-card">
+        <div class="p-between">
+          <div>
+            <h2 data-i18n="tasksTitle">Google Tasks (कार्य सूची)</h2>
+            <p class="p-hint" data-i18n="tasksDesc">दुकान के फॉलो-अप और दस्तावेज़ जाँच कार्यों को Google Tasks में देखें व प्रबंधित करें।</p>
+          </div>
+          <div class="p-row">
+            <select id="task-list-sel" aria-label="Task list" style="padding:7px 10px;border:1px solid #c5d4e2;border-radius:8px;font:inherit"></select>
+            <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="tasks-refresh" data-i18n="refresh">ताज़ा करें</button>
+          </div>
+        </div>
+        <form id="task-form" class="p-form" novalidate style="margin-top:12px">
+          <div class="p-form-grid">
+            <div class="p-field"><label for="tk-title" data-i18n="lblTaskTitle">कार्य *</label><input id="tk-title" maxlength="120" required></div>
+            <div class="p-field"><label for="tk-due" data-i18n="lblDue">अंतिम तिथि</label><input id="tk-due" type="date"></div>
+            <div class="p-field"><label for="tk-notes" data-i18n="lblNote">नोट</label><input id="tk-notes" maxlength="300"></div>
+          </div>
+          <div class="p-row" style="margin-top:8px">
+            <button type="submit" class="p-btn p-btn-teal p-btn-sm" id="tk-submit" data-i18n="btnAddTask">कार्य जोड़ें</button>
+            <button type="button" class="p-btn p-btn-primary p-btn-sm" id="tasks-reauth" hidden data-i18n="reconnectGoogle">Google दोबारा जोड़ें</button>
+          </div>
+          <p class="p-msg" id="tasks-msg" role="status"></p>
+        </form>
+        <div id="tasks-list" class="p-list"></div>
       </div>
     </section>
 

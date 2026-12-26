@@ -33,10 +33,15 @@ import {
 } from '../firebase/ui.js';
 import {
   createCalendarEvent,
+  createTask,
   deleteDriveFile,
+  deleteTask,
   findOrCreateAppFolder,
   listDriveFiles,
+  listTaskLists,
+  listTasks,
   openDrivePicker,
+  updateTaskStatus,
   uploadDriveFile,
 } from '../firebase/workspace.js';
 
@@ -52,11 +57,13 @@ const COPY = {
     authB1: 'सभी टोकन और भुगतान स्थिति लाइव देखें',
     authB2: 'अपॉइंटमेंट बुक करें और Google Calendar में जोड़ें',
     authB3: 'अपने दस्तावेज़ Google Drive फ़ोल्डर में सुरक्षित रखें',
+    authB4: 'अपनी दस्तावेज़ कार्य सूची Google Tasks में सहेजें',
     signInBtn: 'Google से साइन इन करें',
     logout: 'लॉग आउट',
     tabTokens: 'मेरे टोकन',
     tabBookings: 'अपॉइंटमेंट और कैलेंडर',
     tabDrive: 'मेरे दस्तावेज़ (Drive)',
+    tabTasks: 'मेरे कार्य (Tasks)',
     refresh: 'ताज़ा करें',
     newBooking: 'नया अपॉइंटमेंट अनुरोध',
     lblName: 'नाम',
@@ -97,6 +104,19 @@ const COPY = {
     errService: 'सेवा चुनें।',
     errDate: 'सही तारीख चुनें।',
     errTime: 'सही समय चुनें।',
+    tasksTitle: 'मेरे Google Tasks',
+    tasksDesc: 'अपने दस्तावेज़ तैयार करने और विज़िट के कार्य Google Tasks में देखें व जोड़ें।',
+    lblTaskTitle: 'कार्य *',
+    lblDue: 'अंतिम तिथि',
+    btnAddTask: 'कार्य जोड़ें',
+    noTasks: 'इस सूची में अभी कोई कार्य नहीं है।',
+    markDone: 'पूर्ण करें',
+    reopenTask: 'फिर खोलें',
+    taskDoneBadge: 'पूर्ण',
+    taskOpenBadge: 'लंबित',
+    taskAdded: 'Google Task में जोड़ा गया।',
+    taskToggleConfirm: 'Google Task की स्थिति बदलें?',
+    taskDeleteConfirm: 'यह Google Task हटाएँ?',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -109,11 +129,13 @@ const COPY = {
     authB1: 'Track live tokens and payment status',
     authB2: 'Book appointments and save to Google Calendar',
     authB3: 'Keep documents in your Google Drive folder',
+    authB4: 'Manage document checklists in Google Tasks',
     signInBtn: 'Sign in with Google',
     logout: 'Sign out',
     tabTokens: 'My Tokens',
     tabBookings: 'Bookings & Calendar',
     tabDrive: 'My Docs (Drive)',
+    tabTasks: 'My Tasks',
     refresh: 'Refresh',
     newBooking: 'New Appointment Request',
     lblName: 'Name',
@@ -154,6 +176,19 @@ const COPY = {
     errService: 'Select a service.',
     errDate: 'Select a valid date.',
     errTime: 'Select a valid time.',
+    tasksTitle: 'My Google Tasks',
+    tasksDesc: 'Track your document preparation and visit checklist in Google Tasks.',
+    lblTaskTitle: 'Task *',
+    lblDue: 'Due date',
+    btnAddTask: 'Add Task',
+    noTasks: 'No tasks in this list yet.',
+    markDone: 'Mark Completed',
+    reopenTask: 'Reopen',
+    taskDoneBadge: 'Completed',
+    taskOpenBadge: 'Needs Action',
+    taskAdded: 'Added to Google Tasks.',
+    taskToggleConfirm: 'Update Google Task status?',
+    taskDeleteConfirm: 'Delete this Google Task?',
   },
 };
 
@@ -201,6 +236,7 @@ function switchTab(name) {
     p.hidden = p.dataset.panel !== name;
   });
   if (name === 'drive' && currentUser) loadDriveDocs();
+  if (name === 'tasks' && currentUser) loadGoogleTasks();
 }
 
 async function loadTokens() {
@@ -448,6 +484,102 @@ async function loadDriveDocs() {
   }
 }
 
+async function loadGoogleTasks(listOverride = '') {
+  const token = getAccessToken();
+  const box = $('tasks-list');
+  const sel = $('task-list-sel');
+  if (!token) {
+    $('tasks-reauth').hidden = false;
+    box.replaceChildren(el('div', tr('calNeedAuth'), 'p-empty'));
+    return;
+  }
+  $('tasks-reauth').hidden = true;
+  box.replaceChildren(el('p', '…', 'p-hint'));
+  try {
+    const lists = await listTaskLists(token);
+    const chosen = listOverride || sel.value || lists[0]?.id || '@default';
+    sel.replaceChildren();
+    for (const l of lists) {
+      const o = document.createElement('option');
+      o.value = l.id;
+      o.textContent = l.title || 'My Tasks';
+      sel.appendChild(o);
+    }
+    if (!lists.length) {
+      const o = document.createElement('option');
+      o.value = '@default';
+      o.textContent = 'My Tasks';
+      sel.appendChild(o);
+    }
+    sel.value = chosen;
+
+    const tasks = await listTasks(token, chosen, { maxResults: 50, showCompleted: true });
+    box.replaceChildren();
+    if (!tasks.length) {
+      box.appendChild(el('div', tr('noTasks'), 'p-empty'));
+      return;
+    }
+    for (const t of tasks) {
+      const isDone = t.status === 'completed';
+      const card = el('div', undefined, 'p-item');
+      const head = el('div', undefined, 'p-item-head');
+      head.appendChild(el('span', t.title || '(Untitled)', 'p-item-title'));
+      head.appendChild(el('span', isDone ? tr('taskDoneBadge') : tr('taskOpenBadge'), `p-badge ${isDone ? 'is-ok' : 'is-warn'}`));
+      card.appendChild(head);
+      const dueStr = t.due ? String(t.due).slice(0, 10) : '';
+      const meta = [dueStr ? `Due: ${dueStr}` : '', t.notes || ''].filter(Boolean).join(' · ');
+      if (meta) card.appendChild(el('div', meta, 'p-item-meta'));
+
+      const actions = el('div', undefined, 'p-row');
+      const toggleBtn = el('button', isDone ? tr('reopenTask') : tr('markDone'), 'p-btn p-btn-ghost p-btn-sm');
+      toggleBtn.type = 'button';
+      toggleBtn.addEventListener('click', async () => {
+        const nextDone = !isDone;
+        const ok = await confirmAction({
+          title: tr('taskToggleConfirm'),
+          message: `${t.title || ''} (${nextDone ? tr('taskDoneBadge') : tr('taskOpenBadge')})`,
+          confirmLabel: tr('confirmOk'),
+          cancelLabel: tr('confirmCancel'),
+        });
+        if (!ok) return;
+        try {
+          await updateTaskStatus(token, chosen, t.id, nextDone);
+          loadGoogleTasks(chosen);
+        } catch (err) {
+          if (err.status === 401) $('tasks-reauth').hidden = false;
+          setMsg('tasks-msg', err.message, 'bad');
+        }
+      });
+      const delBtn = el('button', tr('deleteBtn'), 'p-btn p-btn-danger p-btn-sm');
+      delBtn.type = 'button';
+      delBtn.addEventListener('click', async () => {
+        const ok = await confirmAction({
+          title: tr('taskDeleteConfirm'),
+          message: t.title || '(Untitled)',
+          confirmLabel: tr('deleteBtn'),
+          cancelLabel: tr('confirmCancel'),
+          danger: true,
+        });
+        if (!ok) return;
+        try {
+          await deleteTask(token, chosen, t.id);
+          loadGoogleTasks(chosen);
+        } catch (err) {
+          if (err.status === 401) $('tasks-reauth').hidden = false;
+          setMsg('tasks-msg', err.message, 'bad');
+        }
+      });
+      actions.append(toggleBtn, delBtn);
+      card.appendChild(actions);
+      box.appendChild(card);
+    }
+  } catch (err) {
+    if (err.status === 401) $('tasks-reauth').hidden = false;
+    setMsg('tasks-msg', err.message, 'bad');
+    box.replaceChildren();
+  }
+}
+
 async function init() {
   mountLangToggle($('lang-toggle'), () => applyCopy());
   const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
@@ -499,6 +631,36 @@ async function init() {
       });
     } catch (err) {
       setMsg('drive-msg', err.message, 'bad');
+    }
+  });
+
+  $('tasks-refresh')?.addEventListener('click', () => loadGoogleTasks());
+  $('task-list-sel')?.addEventListener('change', () => loadGoogleTasks($('task-list-sel').value));
+  $('tasks-reauth')?.addEventListener('click', async () => {
+    await googleSignIn();
+    loadGoogleTasks();
+  });
+  $('task-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const token = getAccessToken();
+    if (!token) { $('tasks-reauth').hidden = false; setMsg('tasks-msg', tr('calNeedAuth'), 'bad'); return; }
+    const title = $('tk-title').value.trim();
+    if (!title) { setMsg('tasks-msg', tr('lblTaskTitle'), 'bad'); return; }
+    const btn = $('tk-submit');
+    btn.disabled = true;
+    try {
+      const listId = $('task-list-sel')?.value || '@default';
+      await createTask(token, { title, due: $('tk-due').value, notes: $('tk-notes').value }, listId);
+      $('tk-title').value = '';
+      $('tk-due').value = '';
+      $('tk-notes').value = '';
+      setMsg('tasks-msg', tr('taskAdded'), 'ok');
+      loadGoogleTasks(listId);
+    } catch (err) {
+      if (err.status === 401) $('tasks-reauth').hidden = false;
+      setMsg('tasks-msg', err.message, 'bad');
+    } finally {
+      btn.disabled = false;
     }
   });
 

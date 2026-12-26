@@ -164,6 +164,81 @@ export async function deleteCalendarEvent(accessToken, eventId) {
   return true;
 }
 
+/* ---------- Google Tasks ---------- */
+
+export async function listTaskLists(accessToken) {
+  if (!accessToken) throw Object.assign(new Error('No Google access token.'), { status: 401 });
+  const res = await fetch('https://tasks.googleapis.com/tasks/v1/users/@me/lists?maxResults=50', {
+    headers: authHeaders(accessToken),
+  });
+  if (!res.ok) handleApiError(res, 'Could not load Google Task lists.');
+  const data = await res.json();
+  return data.items || [];
+}
+
+export async function listTasks(accessToken, taskListId = '@default', options = {}) {
+  if (!accessToken) throw Object.assign(new Error('No Google access token.'), { status: 401 });
+  const listId = encodeURIComponent(String(taskListId || '@default'));
+  const maxResults = Math.min(Math.max(Number(options.maxResults) || 50, 1), 100);
+  const showCompleted = options.showCompleted !== false ? 'true' : 'false';
+  const url = `https://tasks.googleapis.com/tasks/v1/lists/${listId}/tasks?maxResults=${maxResults}&showCompleted=${showCompleted}&showHidden=false`;
+  const res = await fetch(url, { headers: authHeaders(accessToken) });
+  if (!res.ok) handleApiError(res, 'Could not load Google Tasks.');
+  const data = await res.json();
+  return data.items || [];
+}
+
+export async function createTask(accessToken, task, taskListId = '@default') {
+  if (!accessToken) throw Object.assign(new Error('No Google access token.'), { status: 401 });
+  const listId = encodeURIComponent(String(taskListId || '@default'));
+  const title = String(task?.title || '').trim().slice(0, 120);
+  if (!title) throw new Error('Task title is required.');
+  const payload = { title };
+  const notes = String(task?.notes || '').trim().slice(0, 500);
+  if (notes) payload.notes = notes;
+  const dueDate = String(task?.due || '').trim();
+  if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(dueDate)) {
+    payload.due = `${dueDate}T00:00:00.000Z`;
+  }
+  const res = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${listId}/tasks`, {
+    method: 'POST',
+    headers: authHeaders(accessToken, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) handleApiError(res, 'Could not create Google Task.');
+  return res.json();
+}
+
+export async function updateTaskStatus(accessToken, taskListId = '@default', taskId, completed = true) {
+  if (!accessToken) throw Object.assign(new Error('No Google access token.'), { status: 401 });
+  const listId = encodeURIComponent(String(taskListId || '@default'));
+  const id = encodeURIComponent(String(taskId || ''));
+  if (!id) throw new Error('Task ID is required.');
+  const payload = completed
+    ? { status: 'completed', completed: new Date().toISOString() }
+    : { status: 'needsAction', completed: null };
+  const res = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${listId}/tasks/${id}`, {
+    method: 'PATCH',
+    headers: authHeaders(accessToken, { 'Content-Type': 'application/json' }),
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) handleApiError(res, 'Could not update Google Task.');
+  return res.json();
+}
+
+export async function deleteTask(accessToken, taskListId = '@default', taskId) {
+  if (!accessToken) throw Object.assign(new Error('No Google access token.'), { status: 401 });
+  const listId = encodeURIComponent(String(taskListId || '@default'));
+  const id = encodeURIComponent(String(taskId || ''));
+  if (!id) throw new Error('Task ID is required.');
+  const res = await fetch(`https://tasks.googleapis.com/tasks/v1/lists/${listId}/tasks/${id}`, {
+    method: 'DELETE',
+    headers: authHeaders(accessToken),
+  });
+  if (!res.ok && res.status !== 204) handleApiError(res, 'Could not delete Google Task.');
+  return true;
+}
+
 /* ---------- Google Picker (No Developer Key) ---------- */
 
 function loadPickerLibrary() {
