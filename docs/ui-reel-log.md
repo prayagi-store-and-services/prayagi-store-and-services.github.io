@@ -1,0 +1,47 @@
+# UI reel log — Prayagi site
+
+Deepak jo UI reels bhejte hain, unka ek jagah record. Har entry: reel ID, ek line, kya lena hai, kya nahi lena hai, status.
+
+**Status ka matlab**
+- `accepted` — design me jaa raha hai (jo "lena" likha hai wahi).
+- `sirf-idea` — poora look nahi, sirf ek chhoti cheez idea ke taur par.
+- `rejected` — kuch nahi le rahe.
+- `reference` — UI reel nahi hai, sirf technical reference.
+
+**Ghar ke rules (har reel par lagu)**
+- Login ka final look ek hi rahega: white card, lavender gradient, 6 digit boxes, neutral/galat/sahi states, "N tries left" counter. Login par roz naya style nahi.
+- Koi heavy asset nahi: extra page weight 60KB se kam, koi external font ya CDN nahi (system font stack).
+- Mobile-first 390px; desktop 1280px par bhi theek.
+- Sirf wahi cheez lete hain jo customer ka asli kaam aasan kare — dikhawa nahi.
+
+---
+
+## 1. Df6AutYhxTC — nileshblog
+**Ek line:** Password hashing ka explainer reel, koi UI nahi.
+- **Lena:** kuch nahi (UI me). Idea kaam aaya: password kabhi plaintext store nahi, isi liye PBKDF2 client-side + pepper HMAC wala rasta chuna.
+- **Nahi lena:** kuch nahi.
+- **Status:** `reference`
+
+## 2. DhR5VlCRg0o — @uixalamin75 ("OTP Slingshot in React")
+**Ek line:** Lavender gradient par white rounded card, 6 alag digit boxes, neutral/galat/sahi states aur "N tries left" counter.
+- **Lena:** white card ~24px radius lavender gradient par; 6 alag digit boxes 48px (radius 12), focus par active box highlight; teen states neutral/galat/sahi; "N tries left" counter jo hamare rate limit (5 galat / 10 min) se seedha map ho; title + chhota subtitle jisme masked number (+91 92•• •••09).
+- **Nahi lena:** 3D lock/key, GSAP, React, Tailwind. Source React me hai, humein plain CSS/JS chahiye.
+- **Status:** `accepted` — yahi staff login ka base look hai.
+
+## 3. DgubazbT97G — @u_uzzal4620 ("Catch the Button")
+**Ek line:** Login form jisme Sign in button cursor se bhaagta hai jab tak dono fields bhar na jayein, phir card neon-green glow ke saath "You're in!" ho jata hai (pure HTML/CSS/JS).
+- **Lena (sirf idea):** field valid hote hi tick; neeche chhoti hint line jo state batati hai ("Fill both fields"); success par card par halka glow (green, ~3KB CSS).
+- **Nahi lena:** bhaagta button (mobile par cursor nahi hota, keyboard user ke liye focus trap, conversion girta hai); dark neon-green theme (dhoop me / kam brightness par readability kharab).
+- **Status:** `sirf-idea`
+
+## 4. DdWWd8OTBoO — code.xr ("Glassy OTP Animation")
+**Ek line:** Dark glassmorphism card me 4 digit OTP, resend countdown ("Resend in 00:39"), gold "Verify & Proceed" button, phir green "Verified Successfully / Verified & Secured" state (React + CSS + Framer Motion).
+- **Lena (sirf idea):** resend countdown ko plain text me dikhana ("Resend in 00:39") — user ko pata rahe kitna intezaar hai; verified state me bada tick + do line ka confirmation.
+- **Nahi lena:** glassmorphism blur + dark theme (hamara card white/lavender hai, dark me readability aur battery dono kharab), gold CTA (hamara teal/primary hi rahega), Framer Motion (React dependency).
+- **Status:** `sirf-idea`
+
+## 5. DhaLojJPwEP — @_code_and_chill_ ("OTP Animation — Liquid Glass")
+**Ek line:** Liquid-glass card me 4 boxes, "It checks itself once you finish" — aakhri digit bharte hi khud verify ho jata hai, koi Verify button nahi; phir green tick "Verified — You're all set."
+- **Lena (sirf idea):** aakhri digit bharte hi auto-submit — ek tap bachta hai. Hamare 6-digit box par yahi lagayenge (galat hone par turant red state + tries counter kam).
+- **Nahi lena:** liquid glass blur/reflection, dark theme, 4-digit length (hamara OTP 6 digit hai).
+- **Status:** `sirf-idea`
