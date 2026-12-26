@@ -31,8 +31,8 @@ test('lists split on commas and new lines, blanks dropped', () => {
 });
 
 test('dates and periods read the Indian way', () => {
-  assert.equal(M.dateShort('1995-04-17'), '17/04/1995');
-  assert.equal(M.dateShort('17/04/1995'), '17/04/1995');
+  assert.equal(M.dateShort('2000-01-01'), '01/01/2000');
+  assert.equal(M.dateShort('01/01/2000'), '01/01/2000');
   assert.equal(M.dateShort(''), '');
   assert.equal(M.period('2021', '2023'), '2021 – 2023');
   assert.equal(M.period('2021', '', 'अब तक'), '2021 – अब तक');
@@ -51,14 +51,14 @@ test('only a real image data URL may become the photo', () => {
 
 test('a filled resume builds the blocks in print order', () => {
   const blocks = M.buildUnits({
-    name: 'DEEPAK KUSHWAHA',
+    name: 'RAM KUMAR',
     role: 'Computer Operator',
-    phone: '92359 39809',
-    email: 'a@b.com',
+    phone: '98765 43210',
+    email: 'ram@example.com',
     city: 'नैनी, प्रयागराज',
-    father: 'श्री राम',
-    dob: '1995-04-17',
-    address: '52A/2, चक हीरानंद',
+    father: 'श्री मोहन लाल',
+    dob: '2000-01-01',
+    address: '12, नेहरू नगर, प्रयागराज',
     objective: 'मैं मेहनती हूँ।',
     education: [{ exam: 'हाई स्कूल', board: 'UP बोर्ड', year: '2012', marks: '78%' }],
     experience: [{ role: 'कंप्यूटर ऑपरेटर', org: 'ABC', from: '2021', to: '', details: 'डेटा एंट्री\nग्राहक सेवा' }],
@@ -71,9 +71,9 @@ test('a filled resume builds the blocks in print order', () => {
 
   const html = blocks.map((b) => b.html).join('\n');
   assert.ok(blocks[0].cls.includes('b-head'));
-  assert.ok(html.includes('DEEPAK KUSHWAHA'));
-  assert.ok(html.includes('92359 39809'));
-  assert.ok(html.includes('17/04/1995'));
+  assert.ok(html.includes('RAM KUMAR'));
+  assert.ok(html.includes('98765 43210'));
+  assert.ok(html.includes('01/01/2000'));
   assert.ok(html.includes('78%'));
   assert.ok(html.includes('डेटा एंट्री'));
   assert.ok(html.includes('Excel'));
