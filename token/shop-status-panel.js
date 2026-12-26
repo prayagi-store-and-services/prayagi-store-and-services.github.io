@@ -8,11 +8,8 @@ import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
-  AUTO_CLOSE_MINUTES_IST,
-  STAFF_MOBILES,
   maskMobile,
   normalizeShopStatus,
-  staffLabel,
   watchShopStatus,
   writeShopStatus,
 } from '../firebase/shop-status.js';
@@ -81,15 +78,40 @@ function buildShell() {
 
 function renderChoose(body) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', T.choose));
-  STAFF_MOBILES.forEach((staff) => {
-    const btn = el('button', 'ssp-staff-btn');
-    btn.type = 'button';
-    btn.append(el('span', 'ssp-staff-name', staff.label), el('span', 'ssp-staff-num', maskMobile(staff.phone)));
-    btn.addEventListener('click', () => sendOtp(body, staff));
-    body.append(btn);
+  body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर डालें'));
+  body.append(el('p', 'ssp-note', 'OTP WhatsApp par aayega. Sirf registered staff numbers par.'));
+
+  const input = el('input', 'ssp-otp');
+  input.type = 'tel';
+  input.inputMode = 'numeric';
+  input.autocomplete = 'tel';
+  input.maxLength = 10;
+  input.setAttribute('aria-label', 'स्टाफ का मोबाइल नंबर');
+  input.placeholder = '10 अंकों का नंबर';
+
+  const submit = el('button', 'ssp-primary', T.send);
+  submit.type = 'button';
+  const error = el('p', 'ssp-error');
+  error.hidden = true;
+
+  const go = () => {
+    const phone = String(input.value || '').replace(/\D/g, '').slice(-10);
+    if (!/^[6-9][0-9]{9}$/.test(phone)) {
+      error.textContent = '10 अंकों का सही मोबाइल नंबर डालें।';
+      error.hidden = false;
+      return;
+    }
+    error.hidden = true;
+    sendOtp(body, { phone });
+  };
+
+  submit.addEventListener('click', go);
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') go();
   });
-  body.append(el('p', 'ssp-note', 'OTP WhatsApp par aayega. Sirf registered staff numbers chalte hain.'));
+
+  body.append(input, submit, error);
+  setTimeout(() => input.focus(), 50);
 }
 
 async function sendOtp(body, staff) {
@@ -116,7 +138,7 @@ function renderError(body, result) {
 
 function renderOtp(body, staff) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', `${staff.label} · ${maskMobile(staff.phone)}`));
+  body.append(el('p', 'ssp-lead', maskMobile(staff.phone)));
   body.append(el('p', 'ssp-note', T.otpHint));
 
   const input = el('input', 'ssp-otp');
