@@ -481,7 +481,7 @@
 
       var foot = document.createElement('div');
       foot.className = 'page-foot';
-      var brand = data.brand ? 'तैयार: Prayagi Store &amp; Services · 92359 39809' : '';
+      var brand = window.PrintBrand ? window.PrintBrand.text : 'प्रयागी स्टोर एंड सर्विसेज · 9235939809';
       foot.innerHTML = '<span class="brand">' + brand + '</span><span>' +
         (pi + 1) + ' / ' + pages.length + '</span>';
 
