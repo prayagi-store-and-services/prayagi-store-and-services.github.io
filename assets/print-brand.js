@@ -42,13 +42,13 @@
     return STAMP_KINDS.indexOf(String(kind || '')) !== -1;
   }
 
-  /* DD-MM-YYYY HH:MM:SS:mmm — print ke waqt ka asli time, user badal nahi sakta.
+  /* DD MM YYYY HH:MM:SS:ms — print ke waqt ka asli time, user badal nahi sakta.
      Milliseconds isliye ki do print kabhi ek jaise na lagein. */
   function stampText(d) {
     var t = d || new Date();
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     var ms = t.getMilliseconds();
-    return p(t.getDate()) + '-' + p(t.getMonth() + 1) + '-' + t.getFullYear() +
+    return p(t.getDate()) + ' ' + p(t.getMonth() + 1) + ' ' + t.getFullYear() +
       ' ' + p(t.getHours()) + ':' + p(t.getMinutes()) + ':' + p(t.getSeconds()) +
       ':' + (ms < 100 ? (ms < 10 ? '00' : '0') : '') + ms;
   }
