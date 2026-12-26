@@ -19,5 +19,6 @@ jobs:
       - run: node tests/basic-scopes-signin.test.js
       - run: node tests/upload-guard.test.mjs
       - run: node tests/resume-builder.test.js
+      - run: node tests/voter-roll.test.js
       - run: node -e "const fs=require('fs');new Function(fs.readFileSync('apps-script/Code.gs','utf8')+fs.readFileSync('apps-script/Availability.gs','utf8'))"
       - run: node --input-type=module --check < calendar.js
