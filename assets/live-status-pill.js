@@ -66,8 +66,106 @@
     return h12 + ':' + (m < 10 ? '0' : '') + m;
   }
 
+  /* ---- us din ka scheduled closing time (link-config.json se) -------
+     link/link-config.json hi site ka schedule source hai: days + slots,
+     aur per-day override ke liye dayOverrides. Kuch bhi hardcode nahi. */
+  var schedule = { days: [1, 2, 3, 4, 5, 6], slots: SLOTS.map(function (s) { return [hm24(s.open), hm24(s.close)]; }), dayOverrides: {} };
+
+  function hm24(minutes) {
+    var h = Math.floor(minutes / 60), m = minutes % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function toMin(text) {
+    var parts = String(text || '').split(':');
+    return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+  }
+
+  function loadSchedule() {
+    fetch('/link/link-config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || typeof cfg !== 'object') return;
+        if (Array.isArray(cfg.schedule && cfg.schedule.days)) schedule.days = cfg.schedule.days;
+        if (Array.isArray(cfg.schedule && cfg.schedule.slots) && cfg.schedule.slots.length) schedule.slots = cfg.schedule.slots;
+        if (cfg.dayOverrides && typeof cfg.dayOverrides === 'object') schedule.dayOverrides = cfg.dayOverrides;
+        paint();
+      })
+      .catch(function () {});
+  }
+
+  /* Aaj ke slots: per-day override pehle, warna normal schedule. */
+  function todaySlots(istDay, dateKey) {
+    var ov = schedule.dayOverrides && schedule.dayOverrides[dateKey];
+    if (ov && Array.isArray(ov.slots)) return ov.slots;
+    if (schedule.days.indexOf(istDay) === -1) return [];
+    return schedule.slots;
+  }
+
+  /* Aaj ka closing minute (aakhri slot ka close). Band din par null. */
+  function closingForToday(nowMs) {
+    var ist = new Date(nowMs + 330 * 60000);
+    var day = ist.getUTCDay();
+    var key = ist.getUTCFullYear() + '-' +
+      String(ist.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(ist.getUTCDate()).padStart(2, '0');
+    var slots = todaySlots(day, key);
+    if (!slots.length) return null;
+    var last = slots[slots.length - 1];
+    return toMin(last[1]);
+  }
+
+  /* ---- staff ka live status (Firestore, public read) ---------------- */
+  /* Doc: shop_status/current { open, sessionStart, updatedBy, updatedAt }
+     Doc na mile / 12 ghante se purana ho to purane fixed-hours logic par. */
+  var shop = { state: 'unknown', at: 0, by: '', autoClosed: false };
+
+  function parseShopDoc(doc) {
+    var blank = { state: 'unknown', at: 0, by: '', autoClosed: false };
+    if (!doc || !doc.fields) return blank;
+    var f = doc.fields;
+    var isOpen = !!(f.open && f.open.booleanValue === true);
+    var updatedAt = Date.parse((f.updatedAt && f.updatedAt.timestampValue) || '') || 0;
+    var by = (f.updatedBy && f.updatedBy.stringValue) || '';
+    if (!updatedAt || Date.now() - updatedAt > 12 * 3600 * 1000) {
+      return { state: 'stale', at: updatedAt, by: by, autoClosed: false };
+    }
+    if (!isOpen) return { state: 'closed', at: updatedAt, by: by, autoClosed: false };
+    var ist = new Date(Date.now() + 330 * 60000);
+    var minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+    var closesAt = closingForToday(Date.now());
+    /* Band din (Sunday / closure / override) par manual open: safety net 21:00. */
+    var autoAt = closesAt == null ? 21 * 60 : closesAt + 60;
+    if (minutes >= autoAt) return { state: 'closed', at: updatedAt, by: by, autoClosed: true };
+    /* Scheduled closing nikal gayi par staff ne band nahi kiya: grace ke andar
+       amber warning — status "khuli" hi rehta hai, par jhootha bharosa nahi. */
+    if (closesAt != null && minutes >= closesAt) {
+      return { state: 'open', at: updatedAt, by: by, autoClosed: false, warning: true, closesAt: closesAt };
+    }
+    return { state: 'open', at: updatedAt, by: by, autoClosed: false, warning: false, closesAt: closesAt };
+  }
+
+  function loadShopStatus() {
+    fetch('/firebase-applet-config.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || !cfg.projectId || !cfg.apiKey) return null;
+        var url =
+          'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(cfg.projectId) +
+          '/databases/(default)/documents/shop_status/current?key=' + encodeURIComponent(cfg.apiKey);
+        return fetch(url, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; });
+      })
+      .then(function (doc) {
+        shop = parseShopDoc(doc);
+        paint();
+      })
+      .catch(function () {
+        shop = { state: 'unknown', at: 0, by: '', autoClosed: false };
+      });
+  }
+
   /* ---- abhi ka status ---------------------------------------------- */
-  function state() {
+  function fixedState() {
     var now = istNow();
     var day = now.day;
     var m = now.minutes;
@@ -96,6 +194,32 @@
     /* Saturday raat ke baad seedha Somwar */
     var tomorrow = day === 6 ? 'सोमवार' : 'कल';
     return { mode: 'closed', label: 'अभी बंद है', next: tomorrow + ' 9:30 बजे खुलेगी', clock: now.clock };
+  }
+
+  function state() {
+    var fixed = fixedState();
+    if (shop.state === 'open' && shop.warning) {
+      return {
+        mode: 'warn',
+        label: 'समय बीत गया',
+        next: 'समय ' + hm(shop.closesAt) + ' बजे तक का है · स्टाफ ने बंद नहीं किया · दुकान बंद हो सकती है',
+        clock: fixed.clock,
+        src: 'staff'
+      };
+    }
+    if (shop.state === 'open') {
+      return { mode: 'open', label: 'अभी खुली है', next: 'स्टाफ ने खोला', clock: fixed.clock, src: 'staff' };
+    }
+    if (shop.state === 'closed') {
+      return {
+        mode: 'closed',
+        label: 'अभी बंद है',
+        next: (shop.autoClosed ? '9 बजे खुद बंद हुई' : 'स्टाफ ने बंद किया') + ' · ' + fixed.next,
+        clock: fixed.clock,
+        src: 'staff'
+      };
+    }
+    return fixed;
   }
 
   /* ---- DOM ---------------------------------------------------------- */
@@ -168,6 +292,11 @@
     document.addEventListener('click', function (ev) {
       if (!pill.contains(ev.target)) close();
     });
+
+    /* Scroll par khula panel band ho jaye — content ke upar tairta na rahe. */
+    window.addEventListener('scroll', function () {
+      if (pill.getAttribute('aria-expanded') === 'true' && !pinned) close();
+    }, { passive: true });
   }
 
   var pinned = false;
@@ -206,6 +335,7 @@
 
     pill.classList.toggle('ps-island--closed', s.mode === 'closed');
     pill.classList.toggle('ps-island--break', s.mode === 'break');
+    pill.classList.toggle('ps-island--warn', s.mode === 'warn');
 
     labelEl.textContent = s.label;
     clockEl.textContent = 'अभी: ' + s.clock + ' IST';
@@ -229,6 +359,9 @@
   function start() {
     build();
     paint();
+    loadSchedule();
+    loadShopStatus();
+    window.setInterval(loadShopStatus, 60000);
     if (location.hash === '#island-open') {
       /* Deep-link: seedha khula hua dikhao, bina animation ke */
       pill.classList.add('ps-island--instant');

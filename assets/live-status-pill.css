@@ -12,6 +12,22 @@ html.ps-island-on body {
   padding-top: var(--ps-band);
   transition: padding-top .28s cubic-bezier(.34, 1.5, .64, 1);
 }
+
+/* Band ke peeche solid parda — scroll hone par content pill ke neeche se
+   nahi dikhta (pehle transparent tha, isliye text pill ke aar-paar dikhta tha). */
+html.ps-island-on body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--ps-band);
+  background: var(--page, #f7fafd);
+  border-bottom: 1px solid var(--hairline, #dce5ec);
+  z-index: 899;
+  transition: height .28s cubic-bezier(.34, 1.5, .64, 1);
+  pointer-events: none;
+}
 html.ps-island-on .site-head {
   top: var(--ps-band);
   transition: top .28s cubic-bezier(.34, 1.5, .64, 1);
@@ -79,6 +95,11 @@ html.ps-island-on .site-head {
 .ps-island--closed .ps-island__dot {
   background: #ef6b6b;
   box-shadow: 0 0 0 3px rgba(239, 107, 107, .18);
+}
+
+.ps-island--warn .ps-island__dot {
+  background: #f0a83c;
+  box-shadow: 0 0 0 3px rgba(240, 168, 60, .2);
 }
 
 .ps-island--break .ps-island__dot {

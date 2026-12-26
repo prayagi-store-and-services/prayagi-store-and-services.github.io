@@ -1,0 +1,162 @@
+/* ==========================================================================
+   Shop status — staff panel (QR page) aur pill ke liye
+   ========================================================================== */
+
+.ssp-trigger {
+  border: 1px solid rgba(18, 54, 92, .18);
+  background: #fff;
+  color: #12365c;
+  font: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ssp-trigger:hover { background: #eef5fb; }
+.ssp-trigger:focus-visible { outline: 2px solid #1976d2; outline-offset: 2px; }
+
+.ssp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(9, 24, 39, .55);
+  backdrop-filter: blur(2px);
+}
+
+.ssp-card {
+  width: min(420px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(9, 24, 39, .35);
+  font-family: var(--sans, system-ui, sans-serif);
+  color: #20354a;
+}
+
+.ssp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 8px;
+}
+
+.ssp-title { margin: 0; font-size: 16px; color: #12365c; }
+
+.ssp-x {
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  color: #526477;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+}
+.ssp-x:hover { background: #f1f5f9; }
+
+.ssp-body { padding: 4px 18px 20px; display: grid; gap: 10px; }
+
+.ssp-lead { margin: 0; font-size: 14px; font-weight: 600; color: #12365c; }
+.ssp-note { margin: 0; font-size: 12px; color: #526477; line-height: 1.45; }
+.ssp-error { margin: 0; font-size: 12.5px; color: #b3261e; }
+.ssp-ok { margin: 0; font-size: 12.5px; color: #187a4c; font-weight: 600; }
+
+.ssp-staff-btn {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #dce5ec;
+  background: #f7fafd;
+  cursor: pointer;
+  font: inherit;
+}
+.ssp-staff-btn:hover { border-color: #1976d2; background: #eef5fb; }
+.ssp-staff-name { font-weight: 700; font-size: 14px; color: #12365c; }
+.ssp-staff-num { font-size: 12.5px; color: #526477; letter-spacing: .04em; }
+
+.ssp-otp {
+  font: inherit;
+  font-size: 22px;
+  letter-spacing: .4em;
+  text-align: center;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #dce5ec;
+  background: #fff;
+  color: #12365c;
+}
+.ssp-otp:focus { outline: 2px solid #1976d2; outline-offset: 1px; }
+
+.ssp-primary,
+.ssp-secondary,
+.ssp-big {
+  font: inherit;
+  border-radius: 14px;
+  cursor: pointer;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+}
+
+.ssp-primary { background: #1976d2; color: #fff; font-weight: 700; }
+.ssp-primary:hover { background: #1565c0; }
+.ssp-secondary { background: #fff; border-color: #dce5ec; color: #12365c; font-weight: 600; }
+.ssp-secondary:hover { background: #f1f5f9; }
+
+.ssp-state {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 15px;
+  color: #12365c;
+}
+
+.ssp-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef6b6b;
+  box-shadow: 0 0 0 4px rgba(239, 107, 107, .16);
+}
+.ssp-dot.is-open {
+  background: #2fbf71;
+  box-shadow: 0 0 0 4px rgba(47, 191, 113, .18);
+}
+
+.ssp-big {
+  font-size: 18px;
+  font-weight: 800;
+  padding: 20px 16px;
+  background: #e1f5ed;
+  color: #0f5132;
+  border-color: #b7e2cd;
+  letter-spacing: .01em;
+}
+.ssp-big:hover { background: #d3efe1; }
+.ssp-big.is-close {
+  background: #fdeaea;
+  color: #8f1d1d;
+  border-color: #f3c9c9;
+}
+.ssp-big.is-close:hover { background: #fadcdc; }
+.ssp-big:disabled { opacity: .6; cursor: progress; }
+
+.ssp-big:focus-visible,
+.ssp-primary:focus-visible,
+.ssp-secondary:focus-visible,
+.ssp-staff-btn:focus-visible { outline: 2px solid #1976d2; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ssp-card { animation: ssp-in .18s ease-out; }
+  @keyframes ssp-in {
+    from { transform: translateY(8px) scale(.98); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
