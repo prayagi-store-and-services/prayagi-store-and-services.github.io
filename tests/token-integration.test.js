@@ -85,3 +85,11 @@ assert(/isValidIndianMobile\(request\.resource\.data\.mobile\) \|\| \(isStaff\(\
   'a token needs a real mobile; only staff walk-ins may omit it');
 assert(/export function isValidMobile\(raw\) \{\s*return \/\^\[6-9\]\[0-9\]\{9\}\$\//.test(fs.readFileSync('firebase/domain.js', 'utf8')),
   'client mobile validation matches the rules (10 digits, starts 6-9)');
+
+// OTP verification cannot advance to Firestore without a Firebase session.
+assert(/if \(!res\.customToken\)[\s\S]*errOtpTokenMissing/.test(tokenJs),
+  'token page rejects verified OTP responses without a Firebase custom token');
+assert(/signInWithOtpToken\(res\.customToken\)[\s\S]*if \(!uid\)/.test(tokenJs),
+  'token page requires a successful Firebase custom-token sign-in');
+assert(/userId: otpLive \? verifiedOtpState\.uid : 'guest'/.test(tokenJs),
+  'token page never uses guest identity when OTP is configured');
