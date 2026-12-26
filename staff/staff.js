@@ -13,12 +13,13 @@ import {
   where,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
-  getAccessToken,
   getFirebase,
+  getWorkspaceToken,
   googleSignIn,
   handleFirestoreError,
   logout,
   OperationType,
+  requestWorkspaceAccess,
   watchAuthState,
 } from '../firebase/core.js';
 import {
@@ -109,6 +110,9 @@ const COPY = {
     loadCal: 'Google Calendar देखें',
     upcomingCal: 'आगामी Google Calendar इवेंट',
     reconnectGoogle: 'Google दोबारा जोड़ें',
+    calNeedAccess: 'Calendar के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
+    driveNeedAccess: 'Drive दस्तावेज़ों के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
+    tasksNeedAccess: 'Google Tasks के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
     driveTitle: 'ग्राहक दस्तावेज़ (Google Drive)',
     driveDesc: '“Prayagi Customer Docs” फ़ोल्डर से दस्तावेज़ ब्राउज़, अपलोड या Pick करें।',
     btnPicker: 'Google Picker',
@@ -198,6 +202,9 @@ const COPY = {
     loadCal: 'Refresh Calendar',
     upcomingCal: 'Upcoming Google Calendar Events',
     reconnectGoogle: 'Reconnect Google',
+    calNeedAccess: 'Calendar needs Google permission — tap the button below.',
+    driveNeedAccess: 'Drive documents need Google permission — tap the button below.',
+    tasksNeedAccess: 'Google Tasks need Google permission — tap the button below.',
     driveTitle: 'Customer Documents (Google Drive)',
     driveDesc: 'Browse, upload, or pick files in “Prayagi Customer Docs”.',
     btnPicker: 'Google Picker',
@@ -545,8 +552,8 @@ async function loadBookings() {
       if (!b.calendarEventId && b.status !== 'cancelled') {
         const cal = el('button', 'Calendar +', 'p-btn p-btn-ghost p-btn-sm');
         cal.onclick = async () => {
-          const tok = getAccessToken();
-          if (!tok) { $('cal-reconnect').hidden = false; setMsg('b-msg', tr('reconnectGoogle'), 'bad'); return; }
+          const tok = getWorkspaceToken();
+          if (!tok) { $('cal-reconnect').hidden = false; setMsg('b-msg', tr('calNeedAccess'), 'bad'); return; }
           try {
             const ev = await createCalendarEvent(tok, b);
             await updateDoc(doc(db, 'bookings', b.id), { calendarEventId: ev.id, updatedAt: serverTimestamp() });
@@ -571,8 +578,8 @@ async function loadBookings() {
             danger: true,
           });
           if (!ok) return;
-          if (b.calendarEventId && getAccessToken()) {
-            try { await deleteCalendarEvent(getAccessToken(), b.calendarEventId); } catch {}
+          if (b.calendarEventId && getWorkspaceToken()) {
+            try { await deleteCalendarEvent(getWorkspaceToken(), b.calendarEventId); } catch {}
           }
           await updateDoc(doc(db, 'bookings', b.id), { status: 'cancelled', updatedAt: serverTimestamp() });
           loadBookings();
@@ -609,13 +616,17 @@ async function handleBookingSubmit(e) {
     const { db } = await getFirebase();
     const id = `bk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     let calendarEventId = '';
-    if ($('b-cal-sync').checked && getAccessToken()) {
+    const calToken = getWorkspaceToken();
+    const wantsCalendar = $('b-cal-sync').checked;
+    if (wantsCalendar && calToken) {
       try {
-        const ev = await createCalendarEvent(getAccessToken(), check.value);
+        const ev = await createCalendarEvent(calToken, check.value);
         calendarEventId = ev.id || '';
       } catch (err) {
         setMsg('b-msg', err.message, 'info');
       }
+    } else if (wantsCalendar) {
+      $('cal-reconnect').hidden = false;
     }
     await setDoc(doc(db, 'bookings', id), {
       id,
@@ -627,7 +638,11 @@ async function handleBookingSubmit(e) {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
-    setMsg('b-msg', calendarEventId ? 'Booking saved & synced to Calendar.' : 'Booking saved.', 'ok');
+    if (wantsCalendar && !calToken) {
+      setMsg('b-msg', `Booking saved. ${tr('calNeedAccess')}`, 'info');
+    } else {
+      setMsg('b-msg', calendarEventId ? 'Booking saved & synced to Calendar.' : 'Booking saved.', 'ok');
+    }
     $('b-name').value = '';
     $('b-mobile').value = '';
     $('b-service').value = '';
@@ -642,11 +657,11 @@ async function handleBookingSubmit(e) {
 }
 
 async function loadCalendarEvents() {
-  const tok = getAccessToken();
+  const tok = getWorkspaceToken();
   const box = $('cal-list');
   if (!tok) {
     $('cal-reconnect').hidden = false;
-    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    box.replaceChildren(el('div', tr('calNeedAccess'), 'p-empty'));
     return;
   }
   $('cal-reconnect').hidden = true;
@@ -678,11 +693,11 @@ async function loadCalendarEvents() {
 }
 
 async function loadDriveDocs() {
-  const tok = getAccessToken();
+  const tok = getWorkspaceToken();
   const box = $('drive-list');
   if (!tok) {
     $('drive-reauth').hidden = false;
-    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    box.replaceChildren(el('div', tr('driveNeedAccess'), 'p-empty'));
     return;
   }
   $('drive-reauth').hidden = true;
@@ -735,12 +750,12 @@ async function loadDriveDocs() {
 }
 
 async function loadGoogleTasks(listOverride = '') {
-  const tok = getAccessToken();
+  const tok = getWorkspaceToken();
   const box = $('tasks-list');
   const sel = $('task-list-sel');
   if (!tok) {
     $('tasks-reauth').hidden = false;
-    box.replaceChildren(el('div', tr('reconnectGoogle'), 'p-empty'));
+    box.replaceChildren(el('div', tr('tasksNeedAccess'), 'p-empty'));
     return;
   }
   $('tasks-reauth').hidden = true;
@@ -901,6 +916,16 @@ async function loadCustomers() {
   }
 }
 
+async function grantWorkspaceAccess(msgId, after) {
+  try {
+    await requestWorkspaceAccess();
+    if (msgId) setMsg(msgId, '', '');
+    if (after) await after();
+  } catch (err) {
+    if (msgId) setMsg(msgId, err.message || 'Google access not granted', 'bad');
+  }
+}
+
 async function init() {
   mountLangToggle($('lang-toggle'), () => applyCopy());
   const gsiBtn = createGoogleSignInButton(tr('signInBtn'), async () => {
@@ -922,14 +947,14 @@ async function init() {
   $('tok-form').addEventListener('submit', handleIssueWalkIn);
   $('book-form').addEventListener('submit', handleBookingSubmit);
   $('cal-refresh').addEventListener('click', loadCalendarEvents);
-  $('cal-reauth').addEventListener('click', async () => { await googleSignIn(); loadCalendarEvents(); });
+  $('cal-reauth').addEventListener('click', () => grantWorkspaceAccess('b-msg', loadCalendarEvents));
 
   $('drive-refresh').addEventListener('click', loadDriveDocs);
   $('drive-search').addEventListener('input', () => { clearTimeout(window._dsT); window._dsT = setTimeout(loadDriveDocs, 300); });
-  $('drive-reauth').addEventListener('click', async () => { await googleSignIn(); loadDriveDocs(); });
+  $('drive-reauth').addEventListener('click', () => grantWorkspaceAccess('drive-msg', loadDriveDocs));
   $('drive-upload').addEventListener('click', async () => {
     const file = $('drive-file').files?.[0];
-    const tok = getAccessToken();
+    const tok = getWorkspaceToken();
     if (!tok) { $('drive-reauth').hidden = false; return; }
     if (!file) return;
     await uploadDriveFile(tok, file, { folderId: appFolderId });
@@ -938,18 +963,18 @@ async function init() {
     loadDriveDocs();
   });
   $('drive-pick').addEventListener('click', async () => {
-    const tok = getAccessToken();
+    const tok = getWorkspaceToken();
     if (!tok) { $('drive-reauth').hidden = false; return; }
     await openDrivePicker(tok, (f) => setMsg('drive-msg', `Picked: ${f.name}`, 'ok'));
   });
 
   $('tasks-refresh')?.addEventListener('click', () => loadGoogleTasks());
   $('task-list-sel')?.addEventListener('change', () => loadGoogleTasks($('task-list-sel').value));
-  $('tasks-reauth')?.addEventListener('click', async () => { await googleSignIn(); loadGoogleTasks(); });
+  $('tasks-reauth')?.addEventListener('click', () => grantWorkspaceAccess('tasks-msg', () => loadGoogleTasks()));
   $('task-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const tok = getAccessToken();
-    if (!tok) { $('tasks-reauth').hidden = false; setMsg('tasks-msg', tr('reconnectGoogle'), 'bad'); return; }
+    const tok = getWorkspaceToken();
+    if (!tok) { $('tasks-reauth').hidden = false; setMsg('tasks-msg', tr('tasksNeedAccess'), 'bad'); return; }
     const title = $('tk-title').value.trim();
     if (!title) { setMsg('tasks-msg', tr('lblTaskTitle'), 'bad'); return; }
     const btn = $('tk-submit');

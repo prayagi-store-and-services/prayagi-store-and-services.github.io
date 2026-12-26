@@ -3,7 +3,7 @@
  * DataTransfer, and saves processed tool outputs directly into the
  * "Prayagi Customer Docs" folder in Drive. Access token stays strictly in memory.
  */
-import { googleSignIn, getAccessToken, watchAuthState, clearAccessToken } from '../firebase/core.js';
+import { googleSignIn, getWorkspaceToken, requestWorkspaceAccess, watchAuthState, clearAccessToken } from '../firebase/core.js';
 import { openDrivePicker, downloadDriveFileBlob, uploadDriveFile } from '../firebase/workspace.js';
 import { getLang, mountLangToggle, createGoogleSignInButton, el, fmtBytes } from '../firebase/ui.js';
 
@@ -32,7 +32,7 @@ const COPY = {
     targetLabel: 'किस टूल में भेजें:',
     statusSignedOut: 'Drive से फ़ाइल लेने/सेव करने के लिए Google कनेक्ट करें (या सीधे डिवाइस से चुनें)।',
     statusReady: 'Google Drive तैयार है। “Prayagi Customer Docs” फ़ोल्डर से जुड़ चुका है।',
-    statusNeedToken: 'सत्र समाप्त हो गया — कृपया Google Drive दोबारा कनेक्ट करें।',
+    statusNeedToken: 'Drive के लिए Google की अनुमति चाहिए — नीचे “Google Drive कनेक्ट करें” दबाएँ।',
     statusLoading: 'फ़ाइल डाउनलोड होकर टूल में लग रही है…',
     statusSaving: '“Prayagi Customer Docs” फ़ोल्डर में सेव हो रही है…',
     statusSaved: (name) => `Drive में सेव हो गई: ${name} (Prayagi Customer Docs)`,
@@ -52,7 +52,7 @@ const COPY = {
     targetLabel: 'Attach to tool:',
     statusSignedOut: 'Connect Google to pick or save Drive files (or use files from your device).',
     statusReady: 'Google Drive ready — saving directly to “Prayagi Customer Docs”.',
-    statusNeedToken: 'Session expired — please reconnect Google Drive.',
+    statusNeedToken: 'Drive needs Google permission — tap “Connect Google Drive” below.',
     statusLoading: 'Downloading file and attaching to tool…',
     statusSaving: 'Saving output to “Prayagi Customer Docs”…',
     statusSaved: (name) => `Saved to Drive: ${name} (Prayagi Customer Docs)`,
@@ -131,7 +131,7 @@ function findLatestOutputFile() {
 }
 
 async function handleSaveOutput() {
-  const token = getAccessToken();
+  const token = getWorkspaceToken();
   if (!token) {
     setStatus(t().statusNeedToken, 'err');
     await handleConnect();
@@ -168,7 +168,7 @@ async function handleSaveOutput() {
 }
 
 async function handlePick() {
-  const token = getAccessToken();
+  const token = getWorkspaceToken();
   if (!token) {
     setStatus(t().statusNeedToken, 'err');
     await handleConnect();
@@ -224,10 +224,13 @@ async function handlePick() {
 
 async function handleConnect() {
   try {
-    const res = await googleSignIn();
-    currentUser = res.user;
+    if (!currentUser) {
+      const res = await googleSignIn();
+      currentUser = res.user;
+    }
+    await requestWorkspaceAccess();
     render();
-    if (res.accessToken) setStatus(t().statusReady, 'ok');
+    setStatus(t().statusReady, 'ok');
   } catch (err) {
     if (err && err.code === 'auth/popup-closed-by-user') return;
     setStatus(t().statusErr(err?.message || 'Sign-in cancelled'), 'err');
@@ -239,7 +242,7 @@ function render() {
   if (!root) return;
   const lang = getLang();
   const c = t();
-  const token = getAccessToken();
+  const token = getWorkspaceToken();
 
   root.replaceChildren();
 
