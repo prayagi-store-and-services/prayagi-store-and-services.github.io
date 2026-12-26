@@ -29,6 +29,22 @@
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"Prayagi Store & Services","alternateName":"प्रयागी जन सेवा केंद्र","url":"https://prayagi-store-and-services.github.io/","image":"https://prayagi-store-and-services.github.io/assets/editorial.png","logo":"https://prayagi-store-and-services.github.io/assets/logo.jpg","telephone":"+919235939809","email":"prayagijanseva@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Shop No 2, Vinod Mehra Market, Sangam Road, Near Arail Prathmik Vidyalaya, Naini","addressLocality":"Prayagraj","addressRegion":"Uttar Pradesh","postalCode":"211008","addressCountry":"IN"},"geo":{"@type":"GeoCoordinates","latitude":25.416621,"longitude":81.878152},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:30","closes":"14:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"16:30","closes":"20:00"}],"sameAs":["https://www.facebook.com/prayagidigital/","https://www.instagram.com/prayagidigital/","https://x.com/prayagidigital","https://www.youtube.com/@prayagidigital"]}
 </script>
 <script src="assets/fetch-timeout.js" defer></script>
+<style>
+  .voter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; margin: 4px 0 10px; }
+  .voter-form label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+  .voter-form input {
+    font: inherit; font-size: 14.5px; padding: 9px 11px; width: 100%;
+    border: 1px solid #c6d5e3; border-radius: 10px; background: #fff; color: var(--ink);
+  }
+  .voter-form input:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: var(--blue); }
+  .voter-hint { font-size: 13px; color: var(--ink-2); background: #f4f8fc; border: 1px dashed #c6d5e3; border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; }
+  .voter-hint b { color: var(--navy); }
+  .voter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .file-button.is-soft { background: #fff; color: var(--navy); border: 1px solid #cfdcea; }
+  .file-button.is-soft:hover { background: #f4f8fd; color: var(--navy); }
+  .voter-steps { margin: 0 0 10px; padding-left: 20px; font-size: 13.5px; color: var(--ink); }
+  .voter-steps li { margin: 5px 0; }
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">सीधे मुख्य सामग्री पर जाएँ</a>
@@ -235,7 +251,7 @@
 </div></section>
 <section class="section" id="tools"><div class="wrap">
   <div class="section-head"><span class="eyebrow">अरैल के लिए मुफ़्त खोज</span><h2>अपने दस्तावेज़ खोजें</h2>
-    <p>दो खोज पेज — मकान नंबर और मतदाता सूची। दोनों सरकारी रिकॉर्ड से बनाए गए हैं और दोनों में गलती हो सकती है; पक्का करने के लिए सरकारी दफ़्तर से जाँचें।</p></div>
+    <p>तीन खोज — मकान नंबर, नाम कटे मतदाता, और चालू मतदाता सूची। पहले दो सरकारी रिकॉर्ड से बनाए गए हैं और उनमें गलती हो सकती है; पक्का करने के लिए सरकारी दफ़्तर से जाँचें। तीसरी खोज सीधे चुनाव आयोग के पोर्टल पर होती है — वहाँ का डेटा हमारे पास नहीं आता।</p></div>
   <div class="contact-grid">
     <div class="card"><section class="file-group" aria-labelledby="tools-house-h">
       <h2 class="file-group-label" id="tools-house-h">अपना मकान नंबर खोजें</h2>
@@ -247,7 +263,30 @@
       <h2 class="file-group-label" id="tools-sir-h">नाम कटे मतदाताओं की सूची</h2>
       <p class="file-p">SIR-2026 में विधानसभा क्षेत्र 260 करछना के भाग 1–10 के वे मतदाता जिनका नाम सूची में नहीं आ सका। EPIC संख्या या नाम से देखें और कारण पढ़ें।</p>
       <p class="file-caption">कुल 5,894 प्रविष्टियाँ · जिला निर्वाचन कार्यालय की रिपोर्ट से।</p>
-      <a class="file-button is-compact" href="sir-list/">मतदाता सूची खोजें →</a>
+      <a class="file-button is-compact" href="sir-list/">कटे नाम खोजें →</a>
+    </section></div>
+    <div class="card"><section class="file-group" aria-labelledby="tools-roll-h" id="voter-roll">
+      <h2 class="file-group-label" id="tools-roll-h">चालू मतदाता सूची में नाम खोजें</h2>
+      <p class="file-p">नाम, EPIC नंबर या मोबाइल नंबर से <b>चालू</b> मतदाता सूची में अपना नाम देखें। खोज <b>चुनाव आयोग (ECI) के official पोर्टल</b> पर होती है — यहाँ कोई मतदाता डेटा नहीं रखा जाता और आपकी जानकारी कहीं सेव नहीं होती।</p>
+      <div class="voter-form">
+        <div><label for="vr-name">नाम</label><input id="vr-name" type="text" autocomplete="off" placeholder="जैसे: राम कुमार"></div>
+        <div><label for="vr-dist">जिला</label><input id="vr-dist" type="text" autocomplete="off" placeholder="जैसे: प्रयागराज"></div>
+        <div><label for="vr-ac">विधान सभा</label><input id="vr-ac" type="text" autocomplete="off" placeholder="जैसे: 260 करछना"></div>
+      </div>
+      <p class="voter-hint" id="vr-hint" role="status">पोर्टल पर <b>Search by Details</b> चुनिए, फिर State: उत्तर प्रदेश → District → Assembly Constituency चुनकर अपना नाम भरिए।</p>
+      <div class="voter-actions">
+        <a class="file-button is-compact" id="vr-go" href="https://electoralsearch.eci.gov.in/" target="_blank" rel="noopener noreferrer">ECI पर नाम खोजें ↗</a>
+        <a class="file-button is-compact is-soft" href="https://voters.eci.gov.in/" target="_blank" rel="noopener noreferrer">मतदाता सेवा पोर्टल ↗</a>
+      </div>
+      <ol class="voter-steps">
+        <li>ऊपर नाम, जिला और विधान सभा लिखें — नीचे लाइन में याद रहेगा कि पोर्टल पर क्या-क्या चुनना है।</li>
+        <li>“ECI पर नाम खोजें” दबाइए — चुनाव आयोग का पोर्टल नए टैब में खुलेगा।</li>
+        <li>वहाँ <b>Search by Details</b> चुनिए और State, District, Assembly Constituency वही चुनिए जो आपने यहाँ भरे।</li>
+        <li>नाम, पिता/पति का नाम और उम्र (या जन्म तिथि) भरकर Captcha डालिए और Search दबाइए।</li>
+        <li>सूची में अपना नाम, EPIC नंबर और भाग (part) देख लीजिए — नाम न दिखे तो दुकान पर आइए, आवेदन की जाँच कर देंगे।</li>
+      </ol>
+      <p class="file-caption">तैयार रखें: EPIC नंबर या आधार, पूरा नाम, पिता/पति का नाम, उम्र या जन्म तिथि, जिला और विधान सभा। Captcha भरना पड़ेगा।</p>
+      <p class="file-caption">दुकान पर भी नाम खोज करवा सकते हैं — <a href="https://wa.me/919235939809">WhatsApp कीजिए</a> या <a href="tel:+919235939809">कॉल कीजिए</a>।</p>
     </section></div>
     <div class="card"><section class="file-group" aria-labelledby="tools-csc-h">
       <h2 class="file-group-label" id="tools-csc-h">फ़ोटो, सिग्नेचर और PDF के टूल्स</h2>
@@ -635,6 +674,7 @@
 <script src="assets/home.js" defer></script>
 <script type="module" src="assets/cms-live.js"></script>
 <script src="assets/status-search.js" defer></script>
+<script src="assets/voter-roll.js" defer></script>
 <script src="assets/age-calc.js" defer></script>
 <script src="assets/age-calendar.js" defer></script>
 <script type="module" src="calendar.js?v=4"></script>
