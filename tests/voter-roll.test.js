@@ -66,6 +66,26 @@ test('EPIC is exact and says when nothing matches', () => {
   assert.equal(miss.epicMiss, true);
 });
 
+test('EPIC formats from the roll are accepted, junk is not', () => {
+  // the roll has exactly two shapes: AFF7491624 (7687) and UP/56/276/0405630 (1059)
+  assert.equal(C.epicKind('AFF7491624').ok, true);
+  assert.equal(C.epicKind('aff 7491624').ok, true);
+  assert.equal(C.epicKind('AFF-7491624').kind, 'std');
+  assert.equal(C.epicKind('UP/56/276/0405630').kind, 'series');
+  assert.equal(C.epicKind('up 56 276 0405630').norm, 'UP/56/276/0405630');
+  assert.equal(C.epicKind('UP562760405630').norm, 'UP/56/276/0405630');
+  assert.equal(C.epicKind('AFF').ok, false);
+  assert.equal(C.epicKind('12/34').ok, false);
+  assert.equal(C.epicKind('---').ok, false);
+  assert.equal(C.epicKind('').ok, false);
+});
+
+test('a series EPIC typed without slashes still finds the voter', () => {
+  const r = C.search(rows, { epic: 'UP562760405630' }).list;
+  assert.equal(r.length, 1);
+  assert.equal(r[0].row.n, 'सुनीता देवी');
+});
+
 test('age comes from the roll date, not today', () => {
   assert.equal(C.ageFromDob('17/04/1995'), 31);
   assert.equal(C.ageFromDob('01-01-2000'), 27);
@@ -81,6 +101,21 @@ test('age keeps two years either side and marks how far', () => {
   assert.ok(r.every((x) => Math.abs(x.row.a - 51) <= 2));
   const dob = C.search(rows, { dob: '01/01/1976' }).list;
   assert.ok(dob.length >= 1);
+});
+
+test('age or date of birth - only one is needed', () => {
+  const byAge = C.search(rows, { age: '51' }).list;
+  assert.equal(byAge[0].row.a, 51);
+  const byDob = C.search(rows, { dob: '01/01/1976' }).list;   // 51 on 01-01-2027
+  assert.ok(byDob.length >= 1);
+  assert.ok(byDob.every((x) => Math.abs(x.row.a - 51) <= 2));
+  // both filled: the date of birth decides
+  const both = C.search(rows, { age: '25', dob: '01/01/1976' }).list;
+  assert.ok(both.length >= 1);
+  assert.ok(both.every((x) => Math.abs(x.row.a - 51) <= 2));
+  // neither: no age filter at all
+  const none = C.search(rows, { name: 'suneel' }).list;
+  assert.ok(none.length >= 1);
 });
 
 test('part filter keeps other parts out', () => {

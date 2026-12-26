@@ -47,6 +47,9 @@
   .vr-age { display: flex; gap: 8px; align-items: center; }
   .vr-or { font-size: 13px; color: #5b6b7c; }
   .vr-status { font-size: 13.5px; color: var(--navy); margin: 0 0 8px; }
+  .vr-epic-hint { font-size: 12.5px; font-weight: 700; margin: 6px 0 0; min-height: 18px; }
+  .vr-epic-hint.is-ok { color: #14532d; }
+  .vr-epic-hint.is-bad { color: #b45309; }
   .vr-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
   .vr-row { border: 1px solid #dbe6f0; border-radius: 10px; padding: 9px 11px; background: #fbfdff; display: grid; gap: 2px; }
   .vr-row.vr-exact { border-color: #9fd3b0; background: #f3fbf5; }
@@ -279,24 +282,35 @@
       <p class="file-p">विधानसभा क्षेत्र <b>260 करछना</b> के भाग 1–10 की <b>2027 मूल नामावली</b> (प्रकाशन 17-11-2026)। नाम, पिता/पति का नाम, उम्र या जन्म तिथि, और EPIC नंबर — चार तरह से खोजिए। नाम हिंदी या English में लिखा जा सकता है।</p>
       <p class="file-caption vr-privacy"><b>यह खोज आपके फ़ोन/कंप्यूटर पर ही होती है, कोई डेटा कहीं नहीं जाता।</b></p>
       <div class="vr-fields">
+        <label class="vr-lab" for="vr-mode">खोज का तरीका <span>Search by</span></label>
+        <select id="vr-mode" aria-label="खोज का तरीका">
+          <option value="name">Name — नाम से</option>
+          <option value="epic">EPIC number — वोटर आईडी से</option>
+        </select>
+      </div>
+      <div class="vr-fields" id="vr-mode-name">
         <label class="vr-lab" for="vr-name">नाम <span>Name</span></label>
         <input id="vr-name" type="search" autocomplete="off" placeholder="Name in Hindi or English" aria-label="नाम">
         <label class="vr-lab" for="vr-rel">पिता / पति का नाम <span>Father / husband</span></label>
         <input id="vr-rel" type="search" autocomplete="off" placeholder="पिता या पति का नाम" aria-label="पिता या पति का नाम">
-        <div class="vr-pair">
-          <div>
-            <label class="vr-lab" for="vr-age-num">उम्र <span>Age</span></label>
-            <input id="vr-age-num" type="text" inputmode="numeric" autocomplete="off" placeholder="जैसे 45" aria-label="उम्र">
-          </div>
-          <div>
-            <label class="vr-lab" for="vr-dob">जन्म तिथि <span>Date of birth</span></label>
-            <input id="vr-dob" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" aria-label="जन्म तिथि">
-          </div>
+        <label class="vr-lab" for="vr-age-mode">उम्र या जन्म तिथि <span>Age or date of birth — कोई एक</span></label>
+        <select id="vr-age-mode" aria-label="उम्र या जन्म तिथि">
+          <option value="age">उम्र (साल)</option>
+          <option value="dob">जन्म तिथि (dd/mm/yyyy)</option>
+        </select>
+        <div id="vr-age-box">
+          <input id="vr-age-num" type="text" inputmode="numeric" autocomplete="off" placeholder="जैसे 45" aria-label="उम्र">
         </div>
-        <label class="vr-lab" for="vr-epic">EPIC नंबर <span>Voter ID</span></label>
-        <input id="vr-epic" type="text" autocomplete="off" placeholder="जैसे AFF7491624" aria-label="EPIC नंबर">
-        <label class="vr-lab" for="vr-part">भाग <span>Part</span></label>
+        <div id="vr-dob-box" hidden>
+          <input id="vr-dob" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" aria-label="जन्म तिथि">
+        </div>
+        <label class="vr-lab" for="vr-part">भाग <span>Part (optional)</span></label>
         <select id="vr-part" aria-label="भाग चुनिए"><option value="">सभी भाग (1–10)</option></select>
+      </div>
+      <div class="vr-fields" id="vr-mode-epic" hidden>
+        <label class="vr-lab" for="vr-epic">EPIC नंबर <span>Voter ID</span></label>
+        <input id="vr-epic" type="search" autocomplete="off" placeholder="जैसे AFF7491624 या UP/56/276/0405630" aria-label="EPIC नंबर">
+        <p class="vr-epic-hint" id="vr-epic-hint" role="status"></p>
       </div>
       <div class="vr-actions">
         <button type="button" class="vr-reset" id="vr-reset">रीसेट</button>
