@@ -67,3 +67,27 @@ Netra Train ka apna hissa: Telegram bot @NetraTrainBot, site `/netra-tracking/` 
 - **Nahi lena:** 3D scenic routes (WebGL + bade assets, F-Droid build bhaari, customer ke kaam ka nahi).
 - **Free tier + F-Droid:** haan — map ke liye Leaflet (~150KB, open source) + OSM tiles, station lat/long free dataset se. Train ki position **anumanit** hogi (last reported station + schedule), GPS nahi — map par "अनुमानित" likhna zaroori. Dhyan: OSM tile policy heavy use allow nahi karti, isliye apne worker se proxy + proper User-Agent + cache, aur app me map ke bina list fallback.
 - **Status:** `sirf-idea` (map + nearby trains + station board)
+
+## 8. Dha6RFbxOyD — @samajhgaya.tech
+**Ek line:** "MAKE IT SECURE — Part 4: SSRF Protection" — security series ka reel: server se koi bhi user-supplied link fetch na karo, warna `localhost/keys`, internal server, secrets tak rasta ban jata hai (caption: "Claude, mere app ko production ready bana do").
+- **Lena:** ek rule apne worker ke liye — jo URL user bheje use server se fetch **na** karein; agar kabhi link-preview jaisa kaam aaye to host **allowlist** + private IP block (127.0.0.1, 10.x, 169.254.x) + sirf https.
+- **Nahi lena:** koi UI cheez nahi hai.
+- **Status:** `reference` (security, UI reel nahi)
+
+## 9. DhE7-RePFW0 — @starloom.in (Vault)
+**Ek line:** OTP screen jo bank vault ki tarah khulti hai — har digit dial ghumata hai aur ring ka 1/6 hissa jalata hai; galat code par laal + wheel jam, sahi par bolts khul kar "Access Granted".
+- **Lena:** kuch nahi. Idea accha hai par React + GSAP par chalta hai — hamara page weight <60KB, no CDN library, isliye yahan possible nahi.
+- **Nahi lena:** vault/door animation, ring dial, "Access Granted" reveal.
+- **Status:** `showpiece`
+
+## 10. DhWShJPMXmf — @starloom.in (Dominoes)
+**Ek line:** "OTP that falls like dominoes" — sahi code chhe dominoes ek-ek karke girada deta hai, galat code doosri par ruk kar laal ho jata hai (React + GSAP).
+- **Lena:** bas ek soch — galat code ka feedback **ek jagah** ruk kar dikhe (hamare paas ye pehle se hai: boxes laal + "N tries left").
+- **Nahi lena:** domino animation, per-digit physics.
+- **Status:** `showpiece`
+
+## 11. Dg2SJVmvAdV — @renderloop.ui
+**Ek line:** OTP input jisme galat code boxes ko dominoes ki tarah gira deta hai, aur sahi code button par "stamp" lagata hai (React + Tailwind; demo ek ticket site — Handbill — ke andar).
+- **Lena:** kuch nahi — hamara auto-submit + green tick + "sahi" state pehle se yahi kaam sasta karta hai.
+- **Nahi lena:** boxes girana, stamp animation.
+- **Status:** `showpiece`
