@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Staff login card — white card, lavender gradient, 6 digit boxes.
+   Mobile 390px first, desktop 1280px par bhi theek. Koi external font nahi.
+   Sirf .sl- classes; purane portal.css ko chhoota nahi.
+   ========================================================================== */
+
+.sl-shell {
+  --sl-ink: #23204a;
+  --sl-ink-soft: #5c5880;
+  --sl-line: #dcd8ef;
+  --sl-brand: #5b52c9;
+  --sl-brand-soft: #efedfb;
+  --sl-neutral: #eceaf3;
+  --sl-bad: #c0392b;
+  --sl-bad-bg: #fdecea;
+  --sl-ok: #1c8f52;
+  --sl-ok-bg: #e8f7ee;
+  background: linear-gradient(160deg, #b7b3e8 0%, #d9d6f3 48%, #e9e7f8 100%);
+  border-radius: 28px;
+  padding: 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  color: var(--sl-ink);
+}
+.sl-card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 20px 16px 18px;
+  box-shadow: 0 10px 24px rgba(37, 32, 74, 0.12);
+}
+.sl-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 4px; }
+.sl-lock { flex: 0 0 auto; width: 28px; height: 28px; color: var(--sl-brand); }
+.sl-title { font-size: 1.15rem; font-weight: 700; margin: 0; line-height: 1.25; }
+.sl-sub { margin: 3px 0 0; font-size: 0.85rem; color: var(--sl-ink-soft); }
+.sl-masked { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* options */
+.sl-opts { display: grid; gap: 8px; margin-top: 14px; }
+.sl-opt {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 12px; border: 1px solid var(--sl-line); border-radius: 14px;
+  background: #fff; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color 160ms cubic-bezier(0.2, 0.8, 0.3, 1), background 160ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.sl-opt:hover, .sl-opt:focus-visible { border-color: var(--sl-brand); background: var(--sl-brand-soft); outline: none; }
+.sl-opt[disabled] { opacity: 0.55; cursor: not-allowed; }
+.sl-opt-main { flex: 1 1 auto; min-width: 0; }
+.sl-opt-label { display: block; font-weight: 600; font-size: 0.95rem; }
+.sl-opt-note { display: block; font-size: 0.78rem; color: var(--sl-ink-soft); }
+.sl-opt-arrow { color: var(--sl-brand); font-size: 1.1rem; }
+
+/* fields */
+.sl-field { margin-top: 12px; }
+.sl-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--sl-ink-soft); margin-bottom: 5px; }
+.sl-input {
+  width: 100%; padding: 11px 12px; font: inherit; color: var(--sl-ink);
+  border: 1px solid var(--sl-line); border-radius: 12px; background: #fff;
+}
+.sl-input:focus { outline: none; border-color: var(--sl-brand); box-shadow: 0 0 0 3px rgba(91, 82, 201, 0.16); }
+.sl-input[aria-invalid="true"] { border-color: var(--sl-bad); background: var(--sl-bad-bg); }
+.sl-field-ok { border-color: var(--sl-ok); }
+
+/* hint line + tick (reel 3) */
+.sl-hint { display: flex; align-items: center; gap: 6px; margin: 7px 0 0; font-size: 0.8rem; color: var(--sl-ink-soft); min-height: 18px; }
+.sl-tick { display: inline-flex; width: 16px; height: 16px; color: var(--sl-ok); opacity: 0; transform: scale(0.8); transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.3, 1), transform 160ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.sl-tick.is-on { opacity: 1; transform: scale(1); }
+
+/* OTP boxes */
+.sl-otp { display: flex; gap: 8px; justify-content: space-between; margin-top: 12px; }
+.sl-digit {
+  width: 48px; height: 54px; padding: 0; text-align: center;
+  font: 600 1.3rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--sl-ink); background: var(--sl-neutral);
+  border: 1.5px solid transparent; border-radius: 12px;
+  transition: background 150ms cubic-bezier(0.2, 0.8, 0.3, 1), border-color 150ms cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 150ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.sl-digit:focus { outline: none; background: #fff; border-color: var(--sl-brand); box-shadow: 0 0 0 3px rgba(91, 82, 201, 0.18); }
+.sl-otp.is-bad .sl-digit { background: var(--sl-bad-bg); border-color: var(--sl-bad); }
+.sl-otp.is-ok .sl-digit { background: var(--sl-ok-bg); border-color: var(--sl-ok); }
+.sl-otp.is-bad { animation: sl-shake 220ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1; }
+@keyframes sl-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* status line */
+.sl-msg { margin: 10px 0 0; font-size: 0.84rem; min-height: 20px; color: var(--sl-ink-soft); }
+.sl-msg.is-bad { color: var(--sl-bad); font-weight: 600; }
+.sl-msg.is-ok { color: var(--sl-ok); font-weight: 600; }
+.sl-tries { font-variant-numeric: tabular-nums; }
+
+/* buttons */
+.sl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 14px; padding: 12px 16px;
+  font: 600 0.98rem/1 inherit; color: #fff; background: var(--sl-brand);
+  border: 0; border-radius: 14px; cursor: pointer;
+  transition: filter 150ms cubic-bezier(0.2, 0.8, 0.3, 1), transform 150ms cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.sl-btn:hover { filter: brightness(1.06); }
+.sl-btn:active { transform: translateY(1px); }
+.sl-btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+.sl-btn-ghost { background: transparent; color: var(--sl-brand); border: 1px solid var(--sl-line); }
+.sl-btn-link { width: auto; margin: 0; padding: 0; background: none; border: 0; color: var(--sl-brand); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.sl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.sl-resend { font-size: 0.82rem; color: var(--sl-ink-soft); font-variant-numeric: tabular-nums; }
+
+/* success glow (reel 2 + 3) */
+.sl-card.is-done {
+  box-shadow: 0 0 0 2px rgba(28, 143, 82, 0.35), 0 12px 28px rgba(28, 143, 82, 0.22);
+  animation: sl-glow 900ms cubic-bezier(0.2, 0.8, 0.3, 1) 1;
+}
+@keyframes sl-glow {
+  0% { box-shadow: 0 0 0 0 rgba(28, 143, 82, 0); }
+  100% { box-shadow: 0 0 0 2px rgba(28, 143, 82, 0.35), 0 12px 28px rgba(28, 143, 82, 0.22); }
+}
+.sl-done-tick { display: flex; justify-content: center; margin: 6px 0 10px; color: var(--sl-ok); }
+.sl-done-tick svg { width: 56px; height: 56px; }
+
+.sl-back { margin-top: 10px; }
+.sl-foot { margin: 10px 0 0; font-size: 0.76rem; color: var(--sl-ink-soft); text-align: center; }
+
+@media (max-width: 380px) {
+  .sl-digit { width: 42px; height: 50px; font-size: 1.15rem; }
+  .sl-otp { gap: 6px; }
+}
+@media (min-width: 720px) {
+  .sl-shell { padding: 20px; }
+  .sl-card { padding: 26px 24px 22px; }
+  .sl-digit { width: 54px; height: 58px; }
+}
