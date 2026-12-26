@@ -186,6 +186,12 @@ function appUpdates_() {
   return { ok: true, items: out };
 }
 
+/* Upload guard: the first bytes of a JPEG, read from the decoded data. */
+function isJpeg_(bytes) {
+  if (!bytes || bytes.length < 3) return false;
+  return (bytes[0] & 0xff) === 0xff && (bytes[1] & 0xff) === 0xd8 && (bytes[2] & 0xff) === 0xff;
+}
+
 function appPostUpdate_(b, s) {
   var may = s.role === 'admin' || (s.sections || []).indexOf('announce') !== -1;
   if (!may) return { ok: false, error: 'आपको अपडेट पोस्ट करने की अनुमति नहीं है।' };
@@ -198,10 +204,17 @@ function appPostUpdate_(b, s) {
   var imageUrl = '';
   var data = String(b.image || '');
   if (data.indexOf('data:image/') === 0) {
+    /* Upload guard: only a real JPEG is stored, whatever the name or the label says. */
+    if (data.indexOf('data:image/jpeg;base64,') !== 0) {
+      return { ok: false, error: 'तस्वीर का प्रकार ठीक नहीं है। दूसरी तस्वीर चुनें।' };
+    }
     var b64 = data.split(',')[1] || '';
     if (b64.length > 4500000) return { ok: false, error: 'तस्वीर बड़ी है। दूसरी तस्वीर चुनें।' };
+    var raw = null;
+    try { raw = Utilities.base64Decode(b64); } catch (e) { return { ok: false, error: 'तस्वीर पढ़ी नहीं जा सकी।' }; }
+    if (!isJpeg_(raw)) return { ok: false, error: 'तस्वीर अंदर से JPEG नहीं है। दूसरी तस्वीर चुनें।' };
     try {
-      var blob = Utilities.newBlob(Utilities.base64Decode(b64), 'image/jpeg', 'update-' + Date.now() + '.jpg');
+      var blob = Utilities.newBlob(raw, 'image/jpeg', 'update-' + Date.now() + '.jpg');
       var folders = DriveApp.getFoldersByName('Prayagi app updates');
       var folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('Prayagi app updates');
       var file = folder.createFile(blob);
