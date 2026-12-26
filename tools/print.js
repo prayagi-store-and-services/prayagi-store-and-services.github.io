@@ -293,6 +293,8 @@
       var frontF = ($('#ic-front').files || [])[0];
       var backF = ($('#ic-back').files || [])[0];
       if (!frontF) { setStatus(st, 'पहले कार्ड का सामने वाला हिस्सा चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(frontF, { allow: ['image'], empty: 'पहले कार्ड का सामने वाला हिस्सा चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
+      if (backF && !(await UploadGuard.checkFile(backF, { allow: ['image'] }, function (m) { setStatus(st, m, 'err'); }))) return;
       var dims = ($('#ic-size').value || '85.6x54').split('x');
       var cw = parseFloat(dims[0]), ch = parseFloat(dims[1]);
       var paper = PAPER[$('#ic-paper').value] || PAPER.a4;
@@ -350,6 +352,7 @@
       var st = $('#ph-status');
       var file = ($('#ph-file').files || [])[0];
       if (!file) { setStatus(st, 'पहले फोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['image'], empty: 'पहले फोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var dims = ($('#ph-size').value || '35x45').split('x');
       var cw = parseFloat(dims[0]), ch = parseFloat(dims[1]);
       var paper = PAPER[$('#ph-paper').value] || PAPER.a4;
@@ -400,6 +403,7 @@
       var st = $('#p6-status');
       var file = ($('#p6-file').files || [])[0];
       if (!file) { setStatus(st, 'पहले फोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['image'], empty: 'पहले फोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var layout = parseInt($('#p6-layout').value, 10) || 1;
       var border = $('#p6-border').value === '1';
       setStatus(st, 'बन रहा है…');
@@ -521,6 +525,7 @@
       var st = $('#pn-status');
       var file = ($('#pn-file').files || [])[0];
       if (!file) { setStatus(st, 'पहले फोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['image'], empty: 'पहले फोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var W = Math.round(num('#pn-w', 400));
       var kb = num('#pn-kb', 50);
       var minKb = num('#pn-min', 0);

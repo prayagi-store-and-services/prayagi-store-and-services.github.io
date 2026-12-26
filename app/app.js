@@ -660,13 +660,15 @@
       '<div class="note warn">बिना स्रोत और जाँच की तारीख के पोस्ट न करें — ऐप में वही दिखेगा जो आप लिखेंगे।</div></div>';
   }
 
-  function postUpdate() {
+  async function postUpdate() {
     var msg = $('p_msg'), title = String($('p_title').value || '').trim();
     var src = String($('p_src').value || '').trim(), checked = String($('p_checked').value || '').trim();
     if (title.length < 4) { msg.textContent = 'शीर्षक लिखें।'; return; }
     if (!src || !checked) { msg.textContent = 'स्रोत और जाँच की तारीख ज़रूरी है।'; return; }
-    var done = busy(this, 'पोस्ट हो रहा है…');
     var file = ($('p_img').files || [])[0];
+    /* Upload guard: the real type is read from the bytes, not the name. */
+    if (file && !(await UploadGuard.checkFile(file, { allow: ['image'] }, function (m) { msg.textContent = m; }))) return;
+    var done = busy(this, 'पोस्ट हो रहा है…');
     (file ? shrinkImage(file) : Promise.resolve('')).then(function (dataUrl) {
       return api('appPostUpdate', {
         title: title, tag: $('p_tag').value, body: String($('p_body').value || '').trim(),

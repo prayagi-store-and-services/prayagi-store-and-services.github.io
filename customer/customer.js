@@ -636,9 +636,13 @@ async function init() {
     if (!file) return;
     $('drive-upload').disabled = true;
     try {
-      await uploadDriveFile(token, file, { folderId: appFolderId });
+      /* Upload guard: real type from the bytes, fresh random name, image drawn again. */
+      const safe = await UploadGuard.prepare(file, { allow: ['image', 'pdf', 'document'], prefix: 'doc', reencode: false },
+        (m) => setMsg('drive-msg', m, 'bad'));
+      if (!safe) return;
+      await uploadDriveFile(token, safe, { folderId: appFolderId });
       $('drive-file').value = '';
-      setMsg('drive-msg', tr('uploadOk'), 'ok');
+      setMsg('drive-msg', tr('uploadOk') + ' (' + safe.name + ')', 'ok');
       loadDriveDocs();
     } catch (err) {
       setMsg('drive-msg', err.message, 'bad');

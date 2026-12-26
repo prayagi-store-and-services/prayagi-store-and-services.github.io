@@ -295,6 +295,7 @@
       var file = ($('#pr-file').files || [])[0];
       var st = $('#pr-status');
       if (!file) { setStatus(st, 'पहले फ़ोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['image'], empty: 'पहले फ़ोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var w = Math.round(num('#pr-w', 132));
       var h = Math.round(num('#pr-h', 170));
       var kb = num('#pr-kb', 50);
@@ -336,6 +337,7 @@
       var file = ($('#sr-file').files || [])[0];
       var st = $('#sr-status');
       if (!file) { setStatus(st, 'पहले साइन या अंगूठे की फ़ोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['image'], empty: 'पहले साइन या अंगूठे की फ़ोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var w = Math.round(num('#sr-w', 140));
       var h = Math.round(num('#sr-h', 60));
       var kb = num('#sr-kb', 20);
@@ -381,6 +383,8 @@
       var sf = ($('#ps-sign').files || [])[0];
       var st = $('#ps-status');
       if (!pf || !sf) { setStatus(st, 'फ़ोटो और सिग्नेचर दोनों चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(pf, { allow: ['image'], empty: 'फ़ोटो और सिग्नेचर दोनों चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
+      if (!(await UploadGuard.checkFile(sf, { allow: ['image'], empty: 'फ़ोटो और सिग्नेचर दोनों चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       var W = Math.round(num('#ps-w', 200));
       var H = Math.round(num('#ps-h', 280));
       var kb = num('#ps-kb', 50);
@@ -513,6 +517,7 @@
       var files = Array.prototype.slice.call($('#ip-files').files || []);
       var st = $('#ip-status');
       if (!files.length) { setStatus(st, 'पहले फ़ोटो चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFiles(files, { allow: ['image'], empty: 'पहले फ़ोटो चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       clear($('#ip-results'));
       try {
         var minKb = num('#ip-min', 0);
@@ -542,6 +547,7 @@
       var files = Array.prototype.slice.call($('#pm-files').files || []);
       var st = $('#pm-status');
       if (files.length < 2) { setStatus(st, 'कम से कम दो PDF चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFiles(files, { allow: ['pdf'], empty: 'कम से कम दो PDF चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       clear($('#pm-results'));
       setStatus(st, 'जोड़ रहे हैं…');
       try {
@@ -599,6 +605,7 @@
       var file = ($('#pf-file').files || [])[0];
       var st = $('#pf-status');
       if (!file) { setStatus(st, 'पहले PDF चुनें', 'err'); return; }
+      if (!(await UploadGuard.checkFile(file, { allow: ['pdf'], empty: 'पहले PDF चुनें' }, function (m) { setStatus(st, m, 'err'); }))) return;
       clear($('#pf-results'));
       setStatus(st, 'काट रहे हैं…');
       try {
