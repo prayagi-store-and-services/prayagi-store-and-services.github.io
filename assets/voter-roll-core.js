@@ -155,60 +155,60 @@
   }
 
   // rows: array of {n,nr,r,rr,t,a,g,e,h,s,k,kl,rk,rkl,part}
+  // One form, all fields at once: every field that is filled narrows the list (AND).
   function search(rows, q) {
-    var mode = q.mode || 'name';
-    var text = (q.text || '').trim();
     var part = q.part ? parseInt(q.part, 10) : 0;
+    var name = (q.name || '').trim();
+    var rel = (q.rel || '').trim();
+    var epic = normEpic(q.epic || '');
+    var ageRaw = (q.age == null ? '' : String(q.age)).trim();
+    var age = ageRaw ? parseInt(digits(ageRaw), 10) : null;
+    if (age != null && isNaN(age)) age = null;
+    if (age == null && q.dob) age = ageFromDob(q.dob);
+    var nk = name ? key(name) : '', nkl = name ? key(name, true) : '';
+    var rk = rel ? key(rel) : '', rkl = rel ? key(rel, true) : '';
     var out = [];
-    var i, row, sc;
+    var i, row, sName, sRel, diff, hit;
 
-    if (mode === 'epic') {
-      var want = normEpic(text);
-      if (!want) return [];
-      for (i = 0; i < rows.length; i += 1) {
-        row = rows[i];
-        if (part && row.part !== part) continue;
-        var e = normEpic(row.e);
-        if (e === want) out.push({ row: row, score: 100, kind: 'exact' });
-        else if (e.indexOf(want) === 0 && want.length >= 5) out.push({ row: row, score: 60, kind: 'near' });
-      }
-      out.sort(function (a, b) { return b.score - a.score || a.row.part - b.row.part; });
-      return out.slice(0, 40);
-    }
+    if (!nk && !rk && !epic && age == null) return { list: [], epicMiss: false };
 
-    if (mode === 'age') {
-      var age = null;
-      if (q.age) age = parseInt(digits(q.age), 10);
-      if (age == null && text) age = ageFromDob(text);
-      if (age == null && q.dob) age = ageFromDob(q.dob);
-      if (age == null || isNaN(age)) return [];
-      for (i = 0; i < rows.length; i += 1) {
-        row = rows[i];
-        if (part && row.part !== part) continue;
-        if (!row.a) continue;
-        var diff = Math.abs(row.a - age);
-        if (diff === 0) out.push({ row: row, score: 100, kind: 'exact' });
-        else if (diff <= 2) out.push({ row: row, score: 80 - diff * 10, kind: 'near' });
-      }
-      out.sort(function (a, b) { return b.score - a.score || a.row.part - b.row.part || a.row.s - b.row.s; });
-      return out.slice(0, 60);
-    }
-
-    var qk = key(text), qkl = key(text, true);
-    if (!qk) return [];
-    var field = mode === 'rel' ? 'r' : 'n';
     for (i = 0; i < rows.length; i += 1) {
       row = rows[i];
       if (part && row.part !== part) continue;
-      if (field === 'r' && !row.rk) continue;
-      sc = scoreName(qk, qkl, field === 'r' ? row.rk : row.k, field === 'r' ? row.rkl : row.kl);
-      if (!sc) continue;
-      out.push({ row: row, score: sc, kind: sc >= 100 ? 'exact' : (sc >= 80 ? 'near' : 'far') });
+      hit = { name: false, rel: false, age: '', epic: false };
+      if (epic) {
+        if (normEpic(row.e) !== epic) continue;
+        hit.epic = true;
+      }
+      if (nk) {
+        sName = scoreName(nk, nkl, row.k, row.kl);
+        if (sName < 55) continue;
+        hit.name = true;
+      } else sName = 0;
+      if (rk) {
+        sRel = row.rk ? scoreName(rk, rkl, row.rk, row.rkl) : 0;
+        if (sRel < 55) continue;
+        hit.rel = true;
+      } else sRel = 0;
+      if (age != null) {
+        if (!row.a) continue;
+        diff = Math.abs(row.a - age);
+        if (diff > 2) continue;
+        hit.age = diff === 0 ? 'exact' : ('pm' + diff);
+      }
+      out.push({ row: row, nameScore: sName, relScore: sRel, hit: hit });
     }
+
+    var epicMiss = !!(epic && !out.length);
     out.sort(function (a, b) {
-      return b.score - a.score || a.row.part - b.row.part || a.row.s - b.row.s;
+      if (a.hit.epic !== b.hit.epic) return a.hit.epic ? -1 : 1;
+      var ae = a.hit.age === 'exact' ? 1 : 0, be = b.hit.age === 'exact' ? 1 : 0;
+      if (ae !== be) return be - ae;
+      if (b.nameScore !== a.nameScore) return b.nameScore - a.nameScore;
+      if (b.relScore !== a.relScore) return b.relScore - a.relScore;
+      return a.row.part - b.row.part || a.row.s - b.row.s;
     });
-    return out.slice(0, 20);
+    return { list: out.slice(0, 20), epicMiss: epicMiss };
   }
 
   var api = { translit: translit, key: key, lev: lev, scoreName: scoreName, normEpic: normEpic,
