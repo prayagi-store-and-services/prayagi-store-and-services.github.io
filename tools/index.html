@@ -752,9 +752,6 @@
         <div class="field"><label for="cf-size">फ़ॉन्ट साइज़</label><select id="cf-size"><option>10</option><option>11</option><option>12</option><option>13</option><option value="14" selected>14 pt</option><option>15</option><option>16</option></select></div>
         <div class="field"><label for="cf-lh">लाइन स्पेसिंग</label><select id="cf-lh"><option value="1.0">1.0</option><option value="1.5" selected>1.5</option></select></div>
       </div>
-      <label for="cf-brand" style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:2px 0 10px">
-        <input type="checkbox" id="cf-brand"> नीचे ब्रांडिंग पट्टी लगाओ (PRAYAGI STORE AND SERVICES)
-      </label>
       <div class="row-actions"><button class="btn btn-primary" type="button" id="cf-go">फॉर्म बनाएँ</button><button class="btn btn-ghost" type="button" id="cf-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="cf-status"></span></div>
       <div class="doc-preview" id="cf-preview"></div>
       <p class="foot-note">पेज 1 पर ऊपर की जगह e-stamp के लिए खाली रहती है, वहाँ कुछ नहीं छपता। मैटर लंबा हो तो पेज 2 से सामान्य मार्जिन से छपता है। यह टूल सिर्फ़़ लेउट बनाता है — कानूनी सलाह नहीं देता।</p>
@@ -887,6 +884,7 @@
 <script src="../upload-guard.js" defer></script>
 <script src="lib/pdf-lib.min.js" defer></script>
 <script src="lib/qrcode.min.js" defer></script>
+<script src="../assets/print-brand.js" defer></script>
 <script src="tools.js" defer></script>
 <script src="print.js" defer></script>
 <script src="id-card.js" defer></script>

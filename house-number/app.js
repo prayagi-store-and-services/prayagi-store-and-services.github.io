@@ -517,6 +517,7 @@
       }
       h += '<p class="pf-disc">' + esc(PRINT_DISC) + '</p>';
       host.innerHTML = h;
+      if (window.PrintBrand) window.PrintBrand.ensure('house-record', host);
       window.print();
     }
 

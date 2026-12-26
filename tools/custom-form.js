@@ -1,15 +1,10 @@
 /* Custom form: apna matter paste karke usi e-stamp size me print-ready nikalna.
    A4 default, top blank default 194 mm (e-stamp line ke neeche se shuru),
    page 1 par top blank, page 2 se normal margin. */
-/* Branding strip: business doc tools par default ON, custom form par default OFF.
-   Custom form ke liye koi localStorage yaad nahi rakha jata. */
+/* Branding patti: custom form par nahi lagti (Deepak ki list, print-brand.js ka FOOTER_OFF). */
 window.docBrandOn = function () {
   var t = document.getElementById('brand-toggle');
   return !t || t.checked;
-};
-window.cfBrandOn = function () {
-  var t = document.getElementById('cf-brand');
-  return !!(t && t.checked);
 };
 
 (function () {
@@ -93,9 +88,6 @@ window.cfBrandOn = function () {
       '.cf-page { background: #fff; color: #111; width: 100%; max-width: 780px; margin: 0 auto; padding: 24px 26px; border-radius: 6px; box-shadow: var(--shadow-s); font-family: "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif; }\n' +
       '.cf-page p { margin: 0 0 8px; }\n@media print { .doc-foot, .cf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, -apple-system, Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
     area.innerHTML = '<div class="cf-page" style="font-size:' + cfg.fs + 'pt;line-height:' + cfg.lh + ';padding-top:' + cfg.top + 'mm">' + cfg.html + '</div>';
-    if (window.cfBrandOn ? window.cfBrandOn() : false) {
-      area.insertAdjacentHTML('beforeend', '<div class="cf-foot">PRAYAGI STORE AND SERVICES</div>');
-    }
     window.print();
   }
 

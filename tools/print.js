@@ -251,8 +251,8 @@
 
   var jobs = {};
 
-  function armPrint(btnSel, canvas, paper) {
-    jobs[btnSel] = { canvas: canvas, paper: paper };
+  function armPrint(btnSel, canvas, paper, kind) {
+    jobs[btnSel] = { canvas: canvas, paper: paper, kind: kind || 'sheet' };
     var b = $(btnSel);
     if (b) b.disabled = false;
   }
@@ -265,8 +265,10 @@
     if (!area || !style) return;
     style.textContent = '@page { size: ' + job.paper.w + 'mm ' + job.paper.h + 'mm; margin: 0; }';
     area.innerHTML = '';
+    /* Brand patti page ke bottom margin me - card ka size nahi badalta */
+    var sheet = window.PrintBrand ? window.PrintBrand.canvas(job.canvas, job.paper, { bottomMm: 1.8, kind: job.kind }) : job.canvas;
     var img = document.createElement('img');
-    img.src = job.canvas.toDataURL('image/jpeg', 0.95);
+    img.src = sheet.toDataURL('image/jpeg', 0.95);
     img.style.width = job.paper.w + 'mm';
     img.style.height = job.paper.h + 'mm';
     img.alt = '';
@@ -329,7 +331,7 @@
           placed + ' कार्ड · ' + paper.label + ' · हर कार्ड ' + cw + ' × ' + ch + ' mm');
         addResult($('#ic-results'), blob, 'id-cards-' + cw + 'x' + ch + 'mm.jpg',
           placed + ' कार्ड · ' + paper.label);
-        armPrint('#ic-print', sheet.canvas, paper);
+        armPrint('#ic-print', sheet.canvas, paper, 'id-card-sheet');
         var msg = 'तैयार — ' + placed + ' कार्ड, ' + paper.label + ' पर';
         if (placed < want) msg += ' (माँगे ' + want + ' थे, इस पेपर पर इतने ही आए)';
         setStatus(st, msg, 'ok');
@@ -382,7 +384,7 @@
           count + ' फोटो · ' + cw + ' × ' + ch + ' mm · ' + paper.label);
         addResult($('#ph-results'), blob, 'photo-sheet-' + cw + 'x' + ch + 'mm.jpg',
           count + ' फोटो · ' + paper.label);
-        armPrint('#ph-print', sheet.canvas, paper);
+        armPrint('#ph-print', sheet.canvas, paper, 'photo-sheet');
         setStatus(st, 'तैयार — ' + count + ' फोटो (' + cols + ' × ' + rows + ')', 'ok');
       } catch (err) {
         setStatus(st, err.message || 'शीट नहीं बनी', 'err');
@@ -429,7 +431,7 @@
         addPreview($('#p6-preview'), sheet.canvas.toDataURL('image/jpeg', 0.85),
           '4 × 6 इंच · ' + cells.length + ' फोटो');
         addResult($('#p6-results'), blob, 'photo-4x6-' + cells.length + '.jpg', '4 × 6 इंच');
-        armPrint('#p6-print', sheet.canvas, paper);
+        armPrint('#p6-print', sheet.canvas, paper, 'photo-4x6');
         setStatus(st, 'तैयार — 4 × 6 इंच, ' + cells.length + ' फोटो', 'ok');
       } catch (err) {
         setStatus(st, err.message || 'नहीं बना', 'err');
@@ -645,7 +647,7 @@
         addPreview($('#ns-preview'), sheet.canvas.toDataURL('image/jpeg', 0.85),
           placed + ' स्टिकर · A4');
         addResult($('#ns-results'), blob, 'name-stickers-a4.jpg', placed + ' स्टिकर');
-        armPrint('#ns-print', sheet.canvas, paper);
+        armPrint('#ns-print', sheet.canvas, paper, 'name-stickers');
         var msg = 'तैयार — ' + placed + ' स्टिकर, A4 पर';
         if (placed < want.length) msg += ' (कुल ' + want.length + ' चाहिए थे, एक शीट पर इतने आए)';
         setStatus(st, msg, 'ok');

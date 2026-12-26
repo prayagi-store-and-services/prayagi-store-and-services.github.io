@@ -584,7 +584,10 @@ async function init() {
   $('service').addEventListener('change', updateFee);
   $('day').addEventListener('change', () => subscribeQueue($('day').value));
   $('token-form').addEventListener('submit', handleIssue);
-  $('print-slip').addEventListener('click', () => window.print());
+  $('print-slip').addEventListener('click', () => {
+    if (window.PrintBrand) window.PrintBrand.ensure('token-slip');
+    window.print();
+  });
   $('again').addEventListener('click', () => {
     $('result-panel').hidden = true;
     $('token-panel').hidden = false;

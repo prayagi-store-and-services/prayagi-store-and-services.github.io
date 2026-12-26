@@ -244,7 +244,7 @@ function renderToken(view) {
     wa.rel = 'noopener noreferrer';
     const pr = el('button', tr('btnPrint'), 'p-btn p-btn-primary p-btn-sm');
     pr.type = 'button';
-    pr.onclick = () => window.print();
+    pr.onclick = () => { if (window.PrintBrand) window.PrintBrand.ensure('token-slip'); window.print(); };
     const back = el('button', tr('goToken'), 'p-btn p-btn-ghost p-btn-sm');
     back.type = 'button';
     back.onclick = () => { lastIssuedToken = null; render(); };
