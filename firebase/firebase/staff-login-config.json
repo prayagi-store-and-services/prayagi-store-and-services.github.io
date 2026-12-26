@@ -1,0 +1,11 @@
+{
+  "enabled": false,
+  "options": {
+    "otp": true,
+    "password": true,
+    "google": true,
+    "passkey": false
+  },
+  "note": "Naya staff login (mobile OTP / email+password / Google) tabhi chalu hota hai jab ye file enabled:true ho. false hone par /staff/ bilkul purane Google sign-in par chalta hai — koi bhi naya code load nahi hota. Worker (prayagi-otp) deploy + PASSWORD_PEPPER secret set hone ke baad hi true karein.",
+  "updatedAt": "2026-12-26"
+}
