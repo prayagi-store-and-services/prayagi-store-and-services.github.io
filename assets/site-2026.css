@@ -505,6 +505,12 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   .brand-name { font-size: 15.5px; }
   .brand-sub { font-size: 11px; }
 }
+@media (max-width: 560px) {
+  .brand-name { display: none; }
+  .brand-sub { display: none; }
+  .site-head .wrap { gap: 8px; }
+  .booking-card *, .avail-card * { min-width: 0; }
+}
 @media (max-width: 380px) {
   .age-input-row { flex-wrap: wrap; }
   .age-input-row input { min-width: 0; flex: 1 1 100%; }

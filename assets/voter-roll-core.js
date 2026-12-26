@@ -103,8 +103,10 @@
   function scoreName(qk, qkl, target, targetLoose) {
     if (!qk || !target) return 0;
     if (qk === target) return 100;
+    if (qk.length < 2) return 0;
     if (target.indexOf(qk) === 0) return 94;
-    if (target.indexOf(qk) > 0) return 86;
+    // a 2-letter query must not match the middle of a name ("jk" inside "manoj kumar")
+    if (target.indexOf(qk) > 0 && qk.length >= 3) return 86;
     if (qkl === targetLoose) return 80;
     var d = lev(qk, target);
     if (d <= 2) return 74 - d * 6;

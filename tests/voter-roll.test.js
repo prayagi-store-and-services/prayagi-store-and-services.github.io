@@ -88,6 +88,13 @@ test('part filter keeps other parts out', () => {
   assert.equal(C.search(rows, { name: 'suneeta', part: '2' }).list.length, 1);
 });
 
+test('nonsense does not match the middle of a name', () => {
+  const r = C.search(rows, { name: 'zzzzqqq' }).list;
+  assert.equal(r.length, 0);
+  const short = C.search(rows, { name: 'jk' }).list;
+  assert.equal(short.length, 0);
+});
+
 test('an empty form searches nothing', () => {
   const r = C.search(rows, { name: '', rel: '', age: '', dob: '', epic: '', part: '' });
   assert.equal(r.list.length, 0);
