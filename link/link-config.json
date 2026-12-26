@@ -65,5 +65,7 @@
     "date": "",
     "note": ""
   },
-  "_override_help": "state: auto | open | closed. date (YYYY-MM-DD, optional): override applies only that day. note: short message shown in banner."
+  "_override_help": "state: auto | open | closed. date (YYYY-MM-DD, optional): override applies only that day. note: short message shown in banner.",
+  "dayOverrides": {},
+  "_dayOverrides_help": "Per-day timing override. Key = YYYY-MM-DD (Asia/Kolkata), value = {\"slots\":[[\"09:30\",\"14:00\"]], \"note\":\"aaj 2 baje band\"}. Khaali = normal schedule. Khaali slots = us din poora band."
 }

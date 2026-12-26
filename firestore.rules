@@ -16,6 +16,25 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Dukaan ka live open/close status. Staff QR page par apna number chunta hai,
+    // WhatsApp OTP verify hota hai, Worker custom token deta hai jisme claims hote
+    // hain otpVerified + verifiedMobile — sirf wahi token is doc ko likh sakta hai.
+    // Padhna sabke liye khula hai (sirf yahi doc; koi customer data nahi).
+    function isStaffOtp() {
+      return isSignedIn()
+        && request.auth.token.otpVerified == true
+        && request.auth.token.verifiedMobile in ['9235939809', '9336557781'];
+    }
+
+    match /shop_status/current {
+      allow read: if true;
+      allow create, update: if isStaffOtp()
+        && request.resource.data.open is bool
+        && request.resource.data.updatedBy is string
+        && request.resource.data.sessionStart is number;
+      allow delete: if false;
+    }
+
     // Step A (false): no login required; Indian mobile required; queue_status locked to atomic token writes.
     // Step B (flip to true once Cloudflare Worker OTP endpoint + service account secrets are live):
     // requires server-signed Custom Auth claim (otpVerified == true && verifiedMobile == mobile) on non-staff creates.
