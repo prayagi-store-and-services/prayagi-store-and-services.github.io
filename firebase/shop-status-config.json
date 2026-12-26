@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "note": "shop_status Firestore doc ka public read tabhi chalu karo jab firestore.rules deploy ho jayein (shop_status/current par read allow). false hone par pill purane fixed-hours logic par chalti hai aur Firestore ko call hi nahi karti.",
+  "updatedAt": "2026-12-26"
+}
