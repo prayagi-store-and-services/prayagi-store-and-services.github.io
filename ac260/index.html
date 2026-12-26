@@ -113,8 +113,10 @@ a{color:#7cc4ff}
     दोनों सूचियाँ अलग-अलग कारणों की हैं; दोनों मिलाकर दिखाई गई हैं। यह सरकारी पुष्टि नहीं है।
   </footer>
 </div>
+<script src="../assets/print-brand.js" defer></script>
 <script src="roll.js"></script>
 <script src="data3.js"></script>
+<script>window.pbPrint = function (kind) { if (window.PrintBrand) window.PrintBrand.ensure(kind); window.print(); };</script>
 <script>
 (function(){
   var ROWS = window.AC260_ROWS || [];
@@ -187,8 +189,8 @@ a{color:#7cc4ff}
       + cardNote(note)
       + (score!=null && score<0.999 ? '<div class="score">मिलान / match: '+Math.round(score*100)+'%</div>' : '')
       + '<div class="actions">'
-      +   '<button type="button" onclick="window.print()">प्रिंट करें / Print</button>'
-      +   '<button type="button" onclick="window.print()">PDF सेव करें / Save PDF</button>'
+      +   '<button type="button" onclick=\"window.pbPrint&&window.pbPrint(&#39;voter-result&#39;)\">प्रिंट करें / Print</button>'
+      +   '<button type="button" onclick=\"window.pbPrint&&window.pbPrint(&#39;voter-result&#39;)\">PDF सेव करें / Save PDF</button>'
       + '</div>'
       + '</div>';
   }
@@ -209,8 +211,8 @@ a{color:#7cc4ff}
       + (cutRow ? '<div class="note">यह EPIC हमारी कटी/नोटिस सूची में भी दर्ज था - वहाँ भाग '+cutRow.p+' क्र. '+cutRow.s+' है।</div>' : '')
       + '<div class="why"><span>सीमा</span> सूची की आधी एंट्री पर पुराना कोड (UP/56/...) छपा है, EPIC नहीं। और हमारा पढ़ा हुआ हिस्सा पूरा नहीं है, इसलिए हर मौजूद व्यक्ति को हरा नहीं दिखेगा। हरा = सूची में मिला, क्लीयरेंस नहीं।</div>'
       + '<div class="actions">'
-      +   '<button type="button" onclick="window.print()">प्रिंट करें / Print</button>'
-      +   '<button type="button" onclick="window.print()">PDF सेव करें / Save PDF</button>'
+      +   '<button type="button" onclick=\"window.pbPrint&&window.pbPrint(&#39;voter-result&#39;)\">प्रिंट करें / Print</button>'
+      +   '<button type="button" onclick=\"window.pbPrint&&window.pbPrint(&#39;voter-result&#39;)\">PDF सेव करें / Save PDF</button>'
       + '</div></div>';
   }
 
