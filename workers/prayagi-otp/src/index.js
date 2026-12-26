@@ -11,6 +11,20 @@
  * allowed / blocked, a wait time and a request id.
  */
 
+import staffAllowlist from '../../../data/staff-allowlist.json' with { type: 'json' };
+
+/* Staff allowlist ek hi file se aati hai (data/staff-allowlist.json) — site bhi
+   wahi file padhti hai. Yahan sirf lookup ke liye map banta hai. */
+const STAFF = new Map(
+  (staffAllowlist.staff || []).map((entry) => [String(entry.phone).replace(/\D/g, '').slice(-10), entry])
+);
+
+function staffFor(phone) {
+  return STAFF.get(String(phone || '').replace(/\D/g, '').slice(-10)) || null;
+}
+
+const NOT_STAFF_MESSAGE_HI = 'Ye number staff list me nahi hai.';
+
 const LIMITS = {
   phoneCooldownSeconds: 60,
   phoneWindowMinutes: 15,
@@ -21,6 +35,10 @@ const LIMITS = {
   ipWindowMinutes: 10,
   ipWindowMax: 5,
   ipDailyMax: 20,
+  /* Staff login OTP par alag (kade) send limits — owner order 26 Dec 2026. */
+  staffPhoneWindowMinutes: 10,
+  staffIpWindowMinutes: 60,
+  staffIpWindowMax: 10,
   globalDailyMax: 200,
   /* Verify attempts: OTP check se PEHLE ginte hain (reel ka fix).
      4-digit OTP ke 10,000 combination hote hain, isliye bina ginti ke bot
@@ -149,7 +167,7 @@ function recent(list, windowSeconds, at) {
  * Checks every limit in the order the owner asked for.
  * Returns { allowed: true } or { allowed: false, reason, waitSeconds }.
  */
-async function checkLimits(env, phone, ip) {
+async function checkLimits(env, phone, ip, purpose) {
   const at = now();
 
   const phoneKey = `p:${phone}`;
@@ -170,12 +188,14 @@ async function checkLimits(env, phone, ip) {
     return { allowed: false, reason: 'phone_cooldown', waitSeconds: LIMITS.phoneCooldownSeconds - (at - last) };
   }
 
-  const windowSends = recent(sends, LIMITS.phoneWindowMinutes * 60, at);
+  const isStaffLogin = purpose === 'login';
+  const phoneWindowMinutes = isStaffLogin ? LIMITS.staffPhoneWindowMinutes : LIMITS.phoneWindowMinutes;
+  const windowSends = recent(sends, phoneWindowMinutes * 60, at);
   if (windowSends.length >= LIMITS.phoneWindowMax) {
     return {
       allowed: false,
       reason: 'phone_window',
-      waitSeconds: LIMITS.phoneWindowMinutes * 60 - (at - Math.min(...windowSends)),
+      waitSeconds: phoneWindowMinutes * 60 - (at - Math.min(...windowSends)),
     };
   }
 
@@ -191,12 +211,14 @@ async function checkLimits(env, phone, ip) {
   const ipState = (await env.OTP_KV.get(ipKey, { type: 'json' })) || { sends: [] };
   const ipSends = recent(ipState.sends || [], 24 * 3600, at);
 
-  const ipWindow = recent(ipSends, LIMITS.ipWindowMinutes * 60, at);
-  if (ipWindow.length >= LIMITS.ipWindowMax) {
+  const ipWindowMinutes = isStaffLogin ? LIMITS.staffIpWindowMinutes : LIMITS.ipWindowMinutes;
+  const ipWindowMax = isStaffLogin ? LIMITS.staffIpWindowMax : LIMITS.ipWindowMax;
+  const ipWindow = recent(ipSends, ipWindowMinutes * 60, at);
+  if (ipWindow.length >= ipWindowMax) {
     return {
       allowed: false,
       reason: 'ip_window',
-      waitSeconds: LIMITS.ipWindowMinutes * 60 - (at - Math.min(...ipWindow)),
+      waitSeconds: ipWindowMinutes * 60 - (at - Math.min(...ipWindow)),
     };
   }
   if (ipSends.length >= LIMITS.ipDailyMax) {
@@ -226,7 +248,14 @@ async function handleSend(req, env, ip) {
     return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
   }
 
-  const check = await checkLimits(env, phone, ip);
+  /* Staff login OTP sirf allowlisted numbers par — OTP bhejne se PEHLE check,
+     warna ajnabi number par OTP chala jata hai. */
+  if (purpose === 'login' && !staffFor(phone)) {
+    await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'not_staff' });
+    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+  }
+
+  const check = await checkLimits(env, phone, ip, purpose);
   if (!check.allowed) {
     await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'blocked', reason: check.reason });
     return json({ status: 'blocked', reason: check.reason, waitSeconds: check.waitSeconds }, 429, env);
@@ -297,6 +326,26 @@ async function handleSend(req, env, ip) {
   });
 
   return json({ status: 'allowed', waitSeconds: LIMITS.phoneCooldownSeconds, requestId: provider.requestId }, 200, env);
+}
+
+/* Number allowlist me hai ya nahi — OTP bhejne se pehle preview ke liye.
+   Naam/role sirf allowlisted number par hi lautate hain. */
+async function handleStaffCheck(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) {
+    return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
+  }
+  const staff = staffFor(phone);
+  if (!staff) {
+    await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'staff_check_failed' });
+    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+  }
+  return json(
+    { status: 'ok', name: staff.name, role: staff.role, phone: maskPhone(phone) },
+    200,
+    env
+  );
 }
 
 async function handleVerify(req, env, ip) {
@@ -458,6 +507,7 @@ export default {
       return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
     }
 
+    if (url.pathname === '/staff/check') return handleStaffCheck(req, env);
     if (url.pathname === '/otp/send') return handleSend(req, env, ip);
     if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
     return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
