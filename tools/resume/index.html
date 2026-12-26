@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>रिज़्यूमे / CV बिल्डर — फ़ोटो, लाइव प्रीव्यू, PDF | Prayagi Store &amp; Services</title>
-<meta name="description" content="नौकरी के लिए प्रोफेशनल रिज़्यूमे बनाइए: फ़ोटो, शिक्षा, अनुभव, कौशल भरिए और साथ में असली A4 प्रीव्यू देखिए। हिंदी और English दोनों में, एक क्लिक पर PDF। सब कुछ आपके ब्राउज़र में चलता है।">
+<title>Resume / CV Builder - photo, live preview, PDF | Prayagi Store &amp; Services</title>
+<meta name="description" content="Build a professional resume for a job application: add a photo, education, experience and skills, and watch the real A4 page build beside the form. English or Hindi, download as PDF. Everything runs in your browser.">
 <link rel="canonical" href="https://prayagi-store-and-services.github.io/tools/resume/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:type" content="website">
-<meta property="og:title" content="रिज़्यूमे / CV बिल्डर — Prayagi Store &amp; Services">
-<meta property="og:description" content="फ़ोटो, पूरी जानकारी और साथ में लाइव A4 प्रीव्यू। हिंदी और English में रिज़्यूमे, एक क्लिक पर PDF।">
+<meta property="og:title" content="Resume / CV Builder - Prayagi Store &amp; Services">
+<meta property="og:description" content="Photo, full details and a live A4 preview. English or Hindi resume, PDF in one step.">
 <meta property="og:url" content="https://prayagi-store-and-services.github.io/tools/resume/">
-<meta property="og:locale" content="hi_IN">
+<meta property="og:locale" content="en_IN">
 <link rel="icon" href="../../assets/favicon.png">
 <link rel="stylesheet" href="../../assets/site-2026.css">
 <link rel="stylesheet" href="resume.css">
@@ -56,12 +56,12 @@
 <main id="main">
 <section class="wrap section" style="padding-bottom:10px">
   <div class="section-head">
-    <span class="eyebrow">फ्री टूल · नौकरी के लिए</span>
-    <h1>रिज़्यूमे / CV बिल्डर</h1>
-    <p class="lead">नीचे फ़ॉर्म भरते जाइए — साथ में असली A4 रिज़्यूमे बनता जाएगा। फ़ोटो, शिक्षा, अनुभव, कौशल सब जोड़िए; भाषा हिंदी, English या दोनों चुनिए। जो दिख रहा है, ठीक वही PDF सेव होगी।</p>
+    <span class="eyebrow" data-i18n="hero-eyebrow">Free tool · for job applications</span>
+    <h1 data-i18n="hero-title">Resume / CV builder</h1>
+    <p class="lead" data-i18n="hero-lead">Fill the form and the real A4 page builds beside it. Add a photo, education, experience and skills; choose English or Hindi. What you see here is exactly what the PDF holds.</p>
   </div>
   <div class="privacy-note" style="display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border:1px solid #c7e6d7;border-radius:12px;padding:11px 14px;font-size:13.5px;color:#175c3e">
-    <span>आपकी जानकारी और फ़ोटो कहीं अपलोड नहीं होते। पूरा रिज़्यूमे आपके ब्राउज़र में ही बनता है; ड्राफ़्ट सिर्फ़ इसी फ़ोन/कंप्यूटर में सुरक्षित रहता है।</span>
+    <span data-i18n="privacy">Your details and photo are never uploaded. The whole resume is built in your browser; a draft stays only on this phone or computer.</span>
   </div>
 </section>
 
@@ -72,14 +72,14 @@
   <div class="rb-form" id="rb-form">
 
     <div class="rb-card">
-      <h2><span class="rb-num">1</span> फ़ोटो <span class="hint" style="font-size:12px;font-weight:500;color:var(--ink-2)">(वैकल्पिक)</span></h2>
-      <p class="rb-hint">पासपोर्ट साइज़ फ़ोटो चुनिए। फ़ोटो ऊपर-दाएँ कोने में लगेगी — क्रॉप और ज़ूम आप खुद सेट करेंगे।</p>
+      <h2><span class="rb-num">1</span> <span data-i18n="s1">Photo</span> <span class="hint" style="font-size:12px;font-weight:500;color:var(--ink-2)" data-i18n="optional">(optional)</span></h2>
+      <p class="rb-hint" data-i18n="photo-hint">Choose a passport-size photo. It goes in the top-right corner; you set the crop and zoom yourself.</p>
       <div class="rb-photo-row">
-        <div class="rb-photo-prev" id="rb-photo-prev">फ़ोटो<br>नहीं</div>
+        <div class="rb-photo-prev" id="rb-photo-prev" hidden></div>
         <div class="rb-photo-actions">
           <div class="row">
-            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-pick">फ़ोटो चुनें</button>
-            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-clear" hidden>हटाएँ</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-pick" data-i18n="choose-photo">Choose photo</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-clear" data-i18n="remove" hidden>Remove</button>
           </div>
           <span class="rb-status" id="rb-photo-status"></span>
         </div>
@@ -88,109 +88,111 @@
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">2</span> व्यक्तिगत जानकारी</h2>
+      <h2><span class="rb-num">2</span> <span data-i18n="s2">Personal details</span></h2>
       <div class="rb-2">
-        <div class="rb-field"><label for="f-name">पूरा नाम *</label><input type="text" id="f-name" autocomplete="name" placeholder="आपका पूरा नाम"></div>
-        <div class="rb-field"><label for="f-role">पद जिसके लिए आवेदन</label><input type="text" id="f-role" placeholder="Computer Operator"></div>
+        <div class="rb-field"><label for="f-name" data-i18n="l-name">Full name *</label><input type="text" id="f-name" autocomplete="name" placeholder="Your full name" data-i18n-ph="ph-name"></div>
+        <div class="rb-field"><label for="f-role" data-i18n="l-role">Post applied for</label><input type="text" id="f-role" placeholder="Computer Operator" data-i18n-ph="ph-role"></div>
       </div>
       <div class="rb-2">
-        <div class="rb-field"><label for="f-phone">मोबाइल</label><input type="tel" id="f-phone" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर"></div>
-        <div class="rb-field"><label for="f-email">ईमेल</label><input type="email" id="f-email" autocomplete="email" placeholder="aapka@email.com"></div>
+        <div class="rb-field"><label for="f-phone" data-i18n="l-phone">Mobile</label><input type="tel" id="f-phone" autocomplete="tel" placeholder="10-digit mobile number" data-i18n-ph="ph-phone"></div>
+        <div class="rb-field"><label for="f-email" data-i18n="l-email">Email</label><input type="email" id="f-email" autocomplete="email" placeholder="you@email.com" data-i18n-ph="ph-email"></div>
       </div>
       <div class="rb-2">
-        <div class="rb-field"><label for="f-father">पिता का नाम</label><input type="text" id="f-father"></div>
-        <div class="rb-field"><label for="f-dob">जन्म तिथि</label><input type="date" id="f-dob"></div>
+        <div class="rb-field"><label for="f-father" data-i18n="l-father">Father's name</label><input type="text" id="f-father"></div>
+        <div class="rb-field"><label for="f-dob" data-i18n="l-dob">Date of birth</label><input type="date" id="f-dob"></div>
       </div>
       <div class="rb-2">
-        <div class="rb-field"><label for="f-city">शहर <span class="hint">(संपर्क पंक्ति में)</span></label><input type="text" id="f-city" placeholder="शहर, ज़िला"></div>
-        <div class="rb-field"><label for="f-address">पूरा पता</label><input type="text" id="f-address" placeholder="मकान नं., मोहल्ला, शहर, पिन"></div>
+        <div class="rb-field"><label for="f-city" data-i18n="l-city">City <span class="hint">(in the contact line)</span></label><input type="text" id="f-city" placeholder="City, district" data-i18n-ph="ph-city"></div>
+        <div class="rb-field"><label for="f-address" data-i18n="l-address">Full address</label><input type="text" id="f-address" placeholder="House no., locality, city, PIN" data-i18n-ph="ph-address"></div>
       </div>
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">3</span> करियर उद्देश्य</h2>
+      <h2><span class="rb-num">3</span> <span data-i18n="s3">Career objective</span></h2>
       <div class="rb-field">
-        <label for="f-objective">2–3 लाइन में अपने बारे में <span class="hint">(एक पैराग्राफ़ में लिखें)</span></label>
-        <textarea id="f-objective" placeholder="मैं मेहनती और सीखने के लिए तैयार रहने वाला कर्मचारी हूँ। कंप्यूटर का काम, दस्तावेज़ और ग्राहक से बात करने का अनुभव है। आपकी संस्था में अच्छा काम करके आगे बढ़ना चाहता हूँ।"></textarea>
+        <label for="f-objective" data-i18n="l-objective">Two or three lines about you <span class="hint">(one paragraph)</span></label>
+        <textarea id="f-objective" placeholder="I am hard-working and quick to learn. I have three years of experience with computer work, documents and dealing with customers. I want to do good work and grow with your organisation." data-i18n-ph="ph-objective"></textarea>
       </div>
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">4</span> शिक्षा</h2>
-      <p class="rb-hint">आख़िरी (सबसे ऊँची) योग्यता सबसे ऊपर रखें।</p>
+      <h2><span class="rb-num">4</span> <span data-i18n="s4">Education</span></h2>
+      <p class="rb-hint" data-i18n="edu-hint">Keep the highest qualification at the top.</p>
       <div class="rb-rowset" id="edu-rows"></div>
-      <button class="rb-add" type="button" id="edu-add">+ शिक्षा जोड़ें</button>
+      <button class="rb-add" type="button" id="edu-add" data-i18n="edu-add">+ Add education</button>
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">5</span> कार्य अनुभव</h2>
-      <p class="rb-hint">नई नौकरी है तो यह हिस्सा छोड़ दें।</p>
+      <h2><span class="rb-num">5</span> <span data-i18n="s5">Work experience</span></h2>
+      <p class="rb-hint" data-i18n="exp-hint">If this is your first job, leave this part out.</p>
       <div class="rb-rowset" id="exp-rows"></div>
-      <button class="rb-add" type="button" id="exp-add">+ अनुभव जोड़ें</button>
+      <button class="rb-add" type="button" id="exp-add" data-i18n="exp-add">+ Add experience</button>
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">6</span> कौशल, भाषा और उपलब्धियाँ</h2>
-      <div class="rb-field"><label for="f-skills">कौशल <span class="hint">(कॉमा या एक-एक लाइन में)</span></label><textarea id="f-skills" placeholder="कंप्यूटर ऑपरेटिंग, MS Word, Excel, हिंदी टाइपिंग, डेटा एंट्री, ग्राहक सेवा"></textarea></div>
-      <div class="rb-field"><label for="f-languages">भाषाएँ <span class="hint">(कॉमा से अलग)</span></label><input type="text" id="f-languages" placeholder="हिंदी, English"></div>
-      <div class="rb-field"><label for="f-achievements">उपलब्धियाँ / अतिरिक्त जानकारी <span class="hint">(एक-एक लाइन में)</span></label><textarea id="f-achievements" placeholder="NCC 'B' सर्टिफिकेट&#10;जिला स्तरीय टाइपिंग प्रतियोगिता में दूसरा स्थान"></textarea></div>
+      <h2><span class="rb-num">6</span> <span data-i18n="s6">Skills, languages and achievements</span></h2>
+      <div class="rb-field"><label data-i18n="l-skills">Skills</label></div>
+      <div class="rb-rowset" id="skill-rows"></div>
+      <button class="rb-add" type="button" id="skill-add" data-i18n="skill-add">+ Add skill</button>
+      <div class="rb-field"><label for="f-languages" data-i18n="l-languages">Languages <span class="hint">(comma separated)</span></label><input type="text" id="f-languages" placeholder="Hindi, English" data-i18n-ph="ph-languages"></div>
+      <div class="rb-field"><label for="f-achievements" data-i18n="l-achievements">Achievements / anything else <span class="hint">(one per line)</span></label><textarea id="f-achievements" placeholder="NCC 'B' certificate&#10;Second place in the district Hindi typing competition" data-i18n-ph="ph-achievements"></textarea></div>
     </div>
 
     <div class="rb-card">
-      <h2><span class="rb-num">7</span> रिज़्यूमे का रूप</h2>
+      <h2><span class="rb-num">7</span> <span data-i18n="s7">Look of the resume</span></h2>
       <div class="rb-field">
-        <label>हेडिंग किस भाषा में?</label>
-        <div class="rb-seg" id="rb-lang" role="group" aria-label="रिज़्यूमे की भाषा">
-          <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
-          <button type="button" data-lang="en" aria-pressed="false">English</button>
-          <button type="button" data-lang="both" aria-pressed="true">हिंदी + English</button>
+        <label data-i18n="l-lang">Language</label>
+        <div class="rb-seg" id="rb-lang" role="group" aria-label="Resume language">
+          <button type="button" data-lang="en" aria-pressed="true" data-i18n="lang-en">English</button>
+          <button type="button" data-lang="hi" aria-pressed="false" data-i18n="lang-hi">हिंदी</button>
+          <button type="button" data-lang="both" aria-pressed="false" data-i18n="lang-both">Both</button>
         </div>
       </div>
       <div class="rb-field">
-        <label>रंग</label>
-        <div class="rb-seg" id="rb-accent" role="group" aria-label="रिज़्यूमे का रंग">
-          <button type="button" data-accent="navy" aria-pressed="true">नेवी</button>
-          <button type="button" data-accent="teal" aria-pressed="false">टील</button>
-          <button type="button" data-accent="maroon" aria-pressed="false">मैरून</button>
+        <label data-i18n="l-accent">Colour</label>
+        <div class="rb-seg" id="rb-accent" role="group" aria-label="Resume colour">
+          <button type="button" data-accent="navy" aria-pressed="true" data-i18n="accent-navy">Navy</button>
+          <button type="button" data-accent="teal" aria-pressed="false" data-i18n="accent-teal">Teal</button>
+          <button type="button" data-accent="maroon" aria-pressed="false" data-i18n="accent-maroon">Maroon</button>
         </div>
       </div>
       <div class="rb-2">
-        <div class="rb-field"><label for="f-place">स्थान</label><input type="text" id="f-place" placeholder="प्रयागराज"></div>
-        <div class="rb-field"><label for="f-date">दिनांक</label><input type="date" id="f-date"></div>
+        <div class="rb-field"><label for="f-place" data-i18n="l-place">Place</label><input type="text" id="f-place" placeholder="City" data-i18n-ph="ph-place"></div>
+        <div class="rb-field"><label for="f-date" data-i18n="l-date">Date</label><input type="date" id="f-date"></div>
       </div>
       <div class="rb-field">
         <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:13.5px">
           <input type="checkbox" id="f-decl" checked style="margin-top:4px">
-          <span>नीचे घोषणा (Declaration) और हस्ताक्षर की पंक्ति जोड़ें</span>
+          <span data-i18n="l-decl">Add a declaration line and a signature line at the bottom</span>
         </label>
       </div>
       <div class="rb-field">
         <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:13.5px">
           <input type="checkbox" id="f-brand" style="margin-top:4px">
-          <span>हर पेज के नीचे दुकान की पट्टी — “तैयार: Prayagi Store &amp; Services · 92359 39809”</span>
+          <span data-i18n="l-brand">Shop strip at the bottom of every page - "Prepared at: Prayagi Store &amp; Services · 92359 39809"</span>
         </label>
       </div>
     </div>
 
     <div class="rb-actions">
-      <button class="btn btn-primary btn-lg" type="button" id="rb-pdf">PDF डाउनलोड करें</button>
-      <button class="btn btn-ghost" type="button" id="rb-print">प्रिंट करें</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="rb-reset">नया (ड्राफ़्ट साफ़ करें)</button>
+      <button class="btn btn-primary btn-lg" type="button" id="rb-pdf" data-i18n="btn-pdf">Download PDF</button>
+      <button class="btn btn-ghost" type="button" id="rb-print" data-i18n="btn-print">Print</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="rb-reset" data-i18n="btn-reset">Start new (clear draft)</button>
     </div>
-    <p class="rb-note">PDF के लिए प्रिंट विंडो खुलेगी — <b>Destination</b> में <b>“Save as PDF”</b> चुनिए। मोबाइल Chrome में ऊपर “Print” → “Save as PDF”। सेव हुई PDF बिल्कुल साथ दिख रहे प्रीव्यू जैसी होगी (A4, वही फ़ॉन्ट, वही हाशिया)।</p>
+    <p class="rb-note" data-i18n="pdf-note">The print window opens for the PDF - choose <b>"Save as PDF"</b> under <b>Destination</b>. On a phone, Chrome shows "Print" then "Save as PDF". The saved PDF matches the preview exactly (A4, same font, same margins).</p>
     <p class="rb-status" id="rb-status" role="status" aria-live="polite"></p>
   </div>
 
   <!-- ================= preview ================= -->
-  <aside class="rb-preview-pane" aria-label="रिज़्यूमे का लाइव प्रीव्यू">
+  <aside class="rb-preview-pane" aria-label="Live resume preview">
     <div class="rb-bar">
-      <span class="count" id="rb-count">A4 · 1 पेज</span>
+      <span class="count" id="rb-count">A4</span>
       <span class="spacer"></span>
-      <button type="button" id="rb-zoom" title="पूरे साइज़ में देखें">पूरा साइज़</button>
+      <button type="button" id="rb-zoom" data-i18n="zoom">Full size</button>
       <button type="button" id="rb-bar-pdf">PDF</button>
     </div>
     <div class="rb-stage" id="rb-stage">
-      <div class="rb-empty" id="rb-empty"><span><b>यहाँ आपका रिज़्यूमे बनेगा</b>नाम भरते ही असली A4 पेज दिखने लगेगा — जैसा यहाँ दिखेगा, वैसी ही PDF बनेगी।</span></div>
+      <div class="rb-empty" id="rb-empty"><span><b data-i18n="empty-title">Your resume appears here</b><span data-i18n="empty-text">Type a name and the real A4 page starts building - what you see is what the PDF will be.</span></span></div>
       <div class="rb-pages" id="rb-pages"></div>
     </div>
   </aside>
@@ -209,15 +211,15 @@
 
 <!-- photo crop -->
 <div class="crop-modal" id="crop-modal" hidden>
-  <div class="crop-box" role="dialog" aria-modal="true" aria-label="फ़ोटो क्रॉप करें">
-    <h3>फ़ोटो क्रॉप करें</h3>
-    <p class="crop-hint">चेहरा बीच में रखें। फ़ोटो को खींचकर (drag) और ज़ूम से ठीक कीजिए।</p>
+  <div class="crop-box" role="dialog" aria-modal="true" aria-label="Crop photo">
+    <h3 data-i18n="crop-title">Crop the photo</h3>
+    <p class="crop-hint" data-i18n="crop-hint">Keep the face in the middle. Drag the photo and use zoom to adjust.</p>
     <div class="crop-frame" id="crop-frame"><canvas id="crop-canvas" width="300" height="400"></canvas></div>
-    <label class="crop-zoom-label" for="crop-zoom">ज़ूम</label>
+    <label class="crop-zoom-label" for="crop-zoom" data-i18n="crop-zoom">Zoom</label>
     <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1">
     <div class="crop-actions">
-      <button class="btn btn-primary" type="button" id="crop-save">फ़ोटो लगाएँ</button>
-      <button class="btn btn-ghost" type="button" id="crop-cancel">रद्द करें</button>
+      <button class="btn btn-primary" type="button" id="crop-save" data-i18n="crop-save">Use photo</button>
+      <button class="btn btn-ghost" type="button" id="crop-cancel" data-i18n="crop-cancel">Cancel</button>
     </div>
   </div>
 </div>
