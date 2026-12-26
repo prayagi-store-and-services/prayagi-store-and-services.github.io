@@ -23,7 +23,7 @@
   };
   var blank = function (v, w) { return v ? esc(v) : '<span class="lf-blank">' + (w || '________________') + '</span>'; };
 
-  var FOOT = 'PRAYAGI STORE AND SERVICES';
+  var FOOT = 'प्रयागी स्टोर एंड सर्विसेज · 9235939809';
   var lastDoc = null;
 
   function printDoc(html) {

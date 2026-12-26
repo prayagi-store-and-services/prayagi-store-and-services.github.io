@@ -121,7 +121,9 @@
     var pdf = await PDFLib.PDFDocument.create();
     var wPt = paper.w * 72 / 25.4, hPt = paper.h * 72 / 25.4;
     var page = pdf.addPage([wPt, hPt]);
-    var dataUrl = canvas.toDataURL('image/png');
+    /* Brand patti + print ka din/waqt - page ke bottom margin me */
+    var stamped = window.PrintBrand ? window.PrintBrand.canvas(canvas, paper, { bottomMm: 1.8, kind: 'id-card-sheet' }) : canvas;
+    var dataUrl = stamped.toDataURL('image/png');
     var bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), function (c) { return c.charCodeAt(0); });
     var img = await pdf.embedPng(bytes);
     page.drawImage(img, { x: 0, y: 0, width: wPt, height: hPt });
@@ -292,7 +294,7 @@
       w.document.write('<!doctype html><meta charset="utf-8"><title>ID card</title>' +
         '<style>@page{size:' + lastSheet.paper.w + 'mm ' + lastSheet.paper.h + 'mm;margin:0}' +
         'html,body{margin:0;padding:0}img{display:block;width:' + lastSheet.paper.w + 'mm;height:' + lastSheet.paper.h + 'mm}</style>' +
-        '<img src="' + lastSheet.canvas.toDataURL('image/jpeg', 0.95) + '">');
+        '<img src="' + (window.PrintBrand ? window.PrintBrand.canvas(lastSheet.canvas, lastSheet.paper, { bottomMm: 1.8, kind: 'id-card-sheet' }) : lastSheet.canvas).toDataURL('image/jpeg', 0.95) + '">');
       w.document.close();
       w.focus();
       setTimeout(function () { w.print(); }, 400);

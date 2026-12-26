@@ -55,10 +55,11 @@
     var style = document.getElementById('print-style');
     if (!area || !style) return;
     style.textContent = '@page { size: ' + paperSize(cfg) + '; margin: 0; }';
-    style.textContent += '\n@media print { .doc-foot, .cf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, -apple-system, Arial, sans-serif; font-size: 8pt; letter-spacing: .06em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
-    var brand = window.docBrandOn ? window.docBrandOn() : true;
-    area.innerHTML = '<div class="doc-page" style="' + pageStyle(cfg) + '">' + html + '</div>' +
-      (brand ? '<div class="doc-foot">PRAYAGI STORE AND SERVICES</div>' : '');
+    style.textContent += '\n' + (window.PrintBrand ? window.PrintBrand.css() : '');
+    style.textContent += '\n@media print { .doc-page { padding-bottom: 10mm !important; } .doc-foot, .cf-foot { position: fixed; bottom: 3mm; left: 0; right: 0; text-align: center; font-family: system-ui, -apple-system, "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif; font-size: 8pt; letter-spacing: .02em; color: #6b7280; border-top: 0.3pt solid #d1d5db; padding-top: 1.6mm; background: #fff; } }';
+    /* Brand patti hamesha - dukaan ka naam aur mobile, page ke bottom margin me */
+    var brandText = window.PrintBrand ? window.PrintBrand.html('document-setup') : '<div class="doc-foot">PRAYAGI STORE AND SERVICES</div>';
+    area.innerHTML = '<div class="doc-page" style="' + pageStyle(cfg) + '">' + html + '</div>' + brandText;
     window.print();
   }
 
