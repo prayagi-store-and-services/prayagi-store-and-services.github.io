@@ -187,6 +187,30 @@ export function nextOpenDays(closures = [], count = 4, fromDate = new Date(), la
   return out;
 }
 
+export function upcomingDays(closures = [], count = 5, fromDate = new Date(), lang = 'hi') {
+  const closedSet = new Set(
+    closures.map((c) => (typeof c === 'string' ? c : c?.date)).filter(Boolean)
+  );
+  const out = [];
+  const startKey = formatIstDate(fromDate);
+  const [sy, sm, sd] = startKey.split('-').map(Number);
+  const cursor = new Date(Date.UTC(sy, sm - 1, sd));
+
+  for (let i = 0; i < 30 && out.length < count; i++) {
+    const ds = cursor.toISOString().slice(0, 10);
+    const dow = cursor.getUTCDay();
+    const prefix = i === 0 ? (lang === 'en' ? 'Today — ' : 'आज — ') : i === 1 ? (lang === 'en' ? 'Tomorrow — ' : 'कल — ') : '';
+    out.push({
+      ds,
+      label: prefix + formatDisplayDate(ds, lang),
+      isToday: i === 0,
+      closed: dow === 0 || closedSet.has(ds),
+    });
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return out;
+}
+
 export function makeGuestTokenDocId(dateKey) {
   let rand = '';
   if (globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
