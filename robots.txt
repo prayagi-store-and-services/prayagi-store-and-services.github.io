@@ -3,6 +3,25 @@ Allow: /
 Disallow: /staff/
 Disallow: /customer/
 Disallow: /tester/
+Disallow: /admin/
+
+# Raw data files behind the public search tools: the tools stay crawlable,
+# the bulk files themselves are kept out of search results.
+Disallow: /sir-list/data.js
+Disallow: /ac260/data3.js
+Disallow: /house-number/house-records.js
+
+# Source and internal folders published with the site. Not secrets, but nothing
+# a search engine needs to index.
+Disallow: /server/
+Disallow: /workers/
+Disallow: /apps-script/
+Disallow: /firebase/
+Disallow: /tests/
+Disallow: /docs/
+Disallow: /firestore.rules
+Disallow: /package.json
+Disallow: /server.mjs
 
 
 Sitemap: https://prayagi-store-and-services.github.io/sitemap.xml
