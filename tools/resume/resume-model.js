@@ -121,6 +121,39 @@
     return a + ' – ' + b;
   }
 
+  var MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'];
+  var MONTHS_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून',
+    'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+
+  /* Owner's rule: the resume prints the YEAR only. The month dropdown is the
+   * user's own note; it is never printed, chosen or not, so there is no gap
+   * and no half-filled date on the page. */
+  function passOut(row) {
+    return trim(row && row.year);
+  }
+
+  /* Percentage from the two marks fields. null when it cannot be worked out. */
+  function percentOf(row) {
+    var max = parseFloat(row && row.maxMarks);
+    var got = parseFloat(row && row.obtainedMarks);
+    if (!(max > 0) || !(got >= 0) || got > max) return null;
+    return Math.round((got / max) * 1000) / 10;
+  }
+
+  /* What the resume prints for the result: a percentage, a CGPA, or nothing. */
+  function resultOf(row, lang) {
+    if (!row) return '';
+    if (row.rtype === 'cgpa') {
+      var c = trim(row.cgpa);
+      if (!c) return '';
+      return 'CGPA ' + c + (trim(row.cgpaOut) ? '/' + trim(row.cgpaOut) : '');
+    }
+    var p = percentOf(row);
+    if (p != null) return p + '%';
+    return trim(row.marks);
+  }
+
   function photoSrc(url) {
     var s = String(url || '');
     return /^data:image\/(jpeg|png|webp);base64,/i.test(s) ? s : '';
@@ -191,7 +224,7 @@
     }
 
     var edu = (d.education || []).filter(function (r) { return trim(r.exam) || trim(r.board); }).map(function (r) {
-      var meta = [trim(r.board), trim(r.year), trim(r.marks)].filter(Boolean).map(esc).join(' · ');
+      var meta = [trim(r.board), passOut(r, opts.lang), resultOf(r, opts.lang)].filter(Boolean).map(esc).join(' · ');
       return {
         html: '<div class="cv-entry"><p class="cv-entry-top"><b>' + esc(trim(r.exam) || '—') + '</b>' +
           (meta ? '<span class="cv-entry-meta">' + meta + '</span>' : '') + '</p></div>',
@@ -217,7 +250,9 @@
     });
     if (exp.length) sectionBlocks(blocks, 'experience', t.experience, exp, headingHtml(opts.lang, 'experience'));
 
-    var skills = listOf(d.skills);
+    var skills = Array.isArray(d.skills)
+      ? d.skills.map(trim).filter(Boolean)
+      : listOf(d.skills);
     if (skills.length) {
       sectionBlocks(blocks, 'skills', t.skills, [{
         html: '<div class="cv-chips">' + skills.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</div>',
@@ -284,6 +319,10 @@
     linesOf: linesOf,
     dateShort: dateShort,
     period: period,
+    passOut: passOut,
+    percentOf: percentOf,
+    resultOf: resultOf,
+    MONTHS: MONTHS_EN,
     photoSrc: photoSrc,
     buildUnits: buildUnits,
     packPages: packPages
