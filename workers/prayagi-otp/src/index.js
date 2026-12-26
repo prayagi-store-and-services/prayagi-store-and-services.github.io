@@ -17,12 +17,23 @@ const LIMITS = {
   phoneWindowMax: 3,
   phoneDailyMax: 5,
   phoneVerifyFailMax: 5,
-  phoneVerifyBlockMinutes: 30,
+  phoneVerifyBlockMinutes: 10,
   ipWindowMinutes: 10,
   ipWindowMax: 5,
   ipDailyMax: 20,
   globalDailyMax: 200,
+  /* Verify attempts: OTP check se PEHLE ginte hain (reel ka fix).
+     4-digit OTP ke 10,000 combination hote hain, isliye bina ginti ke bot
+     seconds me tod deta hai. Ye teen seemayein alag-alag attack shape rokhti hain. */
+  verifyWindowMinutes: 10,
+  verifyPhoneWindowMax: 5,
+  verifyIpWindowMax: 20,
+  verifyDailyMax: 40,
 };
+
+/* Lockout par user ko saaf batao ki kitni der baad try karna hai. */
+const VERIFY_LOCK_MESSAGE_HI = 'Bahut zyada galat koshish. 10 minute baad dobara koshish karein.';
+const VERIFY_DAILY_MESSAGE_HI = 'Aaj OTP ki koshish ki seema puri ho gayi. Kal dobara koshish karein.';
 
 const PURPOSES = new Set(['login', 'token', 'appointment']);
 const OTP_RE = /^[0-9]{4,10}$/;
@@ -315,6 +326,60 @@ async function handleVerify(req, env, ip) {
     return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
   }
 
+  /* --- Attempt budget: OTP check se PEHLE ------------------------------
+     Har verify koshish (sahi ya galat) pehle ginti me aati hai, phir provider
+     ko bheji jaati hai. Isse parallel requests ka burst bhi nahi bachta, aur
+     resend (/otp/send) in counters ko chhoota nahi. */
+  const attempts = recent(phoneState.attempts || [], 24 * 3600, at);
+  const ipvKey = `ipv:${ip}:${dayKey()}`;
+  const ipvState = (await env.OTP_KV.get(ipvKey, { type: 'json' })) || { attempts: [] };
+  const ipAttempts = recent(ipvState.attempts || [], 24 * 3600, at);
+  const windowAttempts = recent(attempts, LIMITS.verifyWindowMinutes * 60, at);
+  const ipWindowAttempts = recent(ipAttempts, LIMITS.verifyWindowMinutes * 60, at);
+  const waitFor = (list) =>
+    Math.max(1, LIMITS.verifyWindowMinutes * 60 - (at - Math.min(...list)));
+
+  if (attempts.length >= LIMITS.verifyDailyMax) {
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_daily_cap', attempts: attempts.length });
+    return json(
+      { status: 'blocked', reason: 'phone_daily_verify', waitSeconds: 0, message: VERIFY_DAILY_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  if (windowAttempts.length >= LIMITS.verifyPhoneWindowMax) {
+    const until = at + LIMITS.verifyWindowMinutes * 60;
+    await env.OTP_KV.put(
+      phoneKey,
+      JSON.stringify({ ...phoneState, attempts, fails: Number(phoneState.fails || 0), blockedUntil: until }),
+      { expirationTtl: 24 * 3600 + 3600 }
+    );
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_locked', attempts: windowAttempts.length });
+    return json(
+      { status: 'blocked', reason: 'phone_verify_blocked', waitSeconds: waitFor(windowAttempts), message: VERIFY_LOCK_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  if (ipWindowAttempts.length >= LIMITS.verifyIpWindowMax) {
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_ip_locked', attempts: ipWindowAttempts.length });
+    return json(
+      { status: 'blocked', reason: 'ip_verify_blocked', waitSeconds: waitFor(ipWindowAttempts), message: VERIFY_LOCK_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  /* Koshish pehle reserve karo, phir provider ko bhejo. */
+  const attemptsWithThis = [...attempts, at];
+  await env.OTP_KV.put(
+    phoneKey,
+    JSON.stringify({ ...phoneState, sends: phoneState.sends || [], attempts: attemptsWithThis }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
+  await env.OTP_KV.put(ipvKey, JSON.stringify({ attempts: [...ipAttempts, at] }), {
+    expirationTtl: 24 * 3600 + 3600,
+  });
+
   let provider = { ok: false, status: 0, message: '' };
   try {
     const res = await fetch('https://www.fast2sms.com/dev/otp/verify', {
@@ -329,12 +394,11 @@ async function handleVerify(req, env, ip) {
   }
 
   if (!provider.ok) {
+    /* Lock lagana ab attempt-window ka kaam hai (upar), yahan sirf ginti. */
     const fails = Number(phoneState.fails || 0) + 1;
-    const blockedUntil =
-      fails >= LIMITS.phoneVerifyFailMax ? at + LIMITS.phoneVerifyBlockMinutes * 60 : Number(phoneState.blockedUntil || 0);
     await env.OTP_KV.put(
       phoneKey,
-      JSON.stringify({ ...phoneState, fails, blockedUntil }),
+      JSON.stringify({ ...phoneState, attempts: attemptsWithThis, fails, blockedUntil: Number(phoneState.blockedUntil || 0) }),
       { expirationTtl: 24 * 3600 + 3600 }
     );
     await logLine(env, {
@@ -370,9 +434,12 @@ async function handleVerify(req, env, ip) {
     return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
   }
 
-  await env.OTP_KV.put(phoneKey, JSON.stringify({ sends: phoneState.sends || [], fails: 0, blockedUntil: 0 }), {
-    expirationTtl: 24 * 3600 + 3600,
-  });
+  /* Sahi OTP: phone ka attempt budget saaf — asli customer lock nahi rehta. */
+  await env.OTP_KV.put(
+    phoneKey,
+    JSON.stringify({ sends: phoneState.sends || [], attempts: [], fails: 0, blockedUntil: 0 }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
   await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verified' });
   return json({ status: 'verified', waitSeconds: 0, customToken }, 200, env);
 }
