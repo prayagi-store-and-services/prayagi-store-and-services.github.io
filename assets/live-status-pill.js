@@ -203,6 +203,7 @@
         mode: 'warn',
         label: 'समय बीत गया',
         next: 'समय ' + hm(shop.closesAt) + ' बजे तक का है · स्टाफ ने बंद नहीं किया · दुकान बंद हो सकती है',
+        autoClose: hm(shop.closesAt + 60) + ' बजे खुद बंद हो जाएगी',
         clock: fixed.clock,
         src: 'staff'
       };
@@ -339,7 +340,14 @@
 
     labelEl.textContent = s.label;
     clockEl.textContent = 'अभी: ' + s.clock + ' IST';
-    nextEl.textContent = s.mode === 'open' ? s.next : ('अगला समय: ' + s.next);
+    if (s.mode === 'warn') {
+      /* Warning me "अगला समय" label galat lagta hai — seedha amber line. */
+      nextEl.textContent = s.next;
+      hintEl.textContent = s.autoClose || HOURS_LINE;
+    } else {
+      nextEl.textContent = s.mode === 'open' ? s.next : ('अगला समय: ' + s.next);
+      hintEl.textContent = HOURS_LINE;
+    }
 
     var isOpen = pill.getAttribute('aria-expanded') === 'true';
     pill.setAttribute(
