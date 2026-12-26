@@ -351,7 +351,11 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .form-card { background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow-s); }
 .form-card h3 { margin-bottom: 4px; }
 .form-card .form-note { font-size: 13px; color: var(--ink-2); margin-bottom: 14px; }
-#booking-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#booking-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+/* 320 px par select ke lambe option ("Voter ID सेवा — ₹50/application") apni min-content
+   width par khade rehte the, isliye 1fr ka auto-minimum 296 px ho jata tha aur form
+   card se 12 px bahar nikal jata tha. minmax(0,1fr) + min-width:0 se track sikudta hai. */
+#booking-form > * { min-width: 0; }
 #booking-form label { display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; font-weight: 700; color: var(--navy); }
 #booking-form input:not([type="checkbox"]), #booking-form select, #booking-form textarea {
   font: inherit; font-size: 15.5px; font-weight: 400; color: var(--ink); padding: 10px 12px;
@@ -478,7 +482,9 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 @media (max-width: 1024px) {
   .hero-panel { grid-template-columns: 1fr 1fr; padding: 24px; }
   .trust-row { grid-template-columns: repeat(2, 1fr); }
-  .row-3 { grid-template-columns: 1fr 1fr; }
+  /* minmax(0,1fr): warna panel ka min-content (lamba Hindi heading + 'सभी सवाल →'
+     nowrap) track ko chaudा kar deta tha aur 390 px par page 133 px bahar nikal jata tha. */
+  .row-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contact-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
@@ -510,6 +516,8 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   .brand-sub { display: none; }
   .site-head .wrap { gap: 8px; }
   .booking-card *, .avail-card * { min-width: 0; }
+  /* 560 px se neeche teen panel ek ke neeche ek - do column me 390 par sab kuch sikud jata tha */
+  .row-3 { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 380px) {
   .age-input-row { flex-wrap: wrap; }
@@ -528,7 +536,7 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   .svc-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
   .about-card { grid-template-columns: 1fr; }
   .about-card img { aspect-ratio: 16 / 9; height: auto; }
-  #booking-form { grid-template-columns: 1fr; }
+  #booking-form { grid-template-columns: minmax(0, 1fr); }
   .board-row { grid-template-columns: 34px 1fr; grid-template-areas: "n name" "n svc"; }
   .board-row .bn { grid-area: n; }
   .board-row .bname { grid-area: name; font-weight: 700; }
