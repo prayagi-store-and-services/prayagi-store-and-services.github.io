@@ -1,0 +1,5 @@
+{
+  "name": "prayagi-otp-worker",
+  "private": true,
+  "type": "module"
+}

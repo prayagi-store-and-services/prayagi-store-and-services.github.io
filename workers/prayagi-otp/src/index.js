@@ -46,6 +46,65 @@ const dayKey = () => new Date().toISOString().slice(0, 10);
 const maskPhone = (p) => (p ? p.slice(0, 2) + 'XXXXXX' + p.slice(-2) : '');
 const maskIp = (ip) => (ip ? ip.split('.').slice(0, 2).join('.') + '.x.x' : '');
 
+function base64UrlEncodeBytes(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+}
+
+function base64UrlEncodeJson(value) {
+  return base64UrlEncodeBytes(new TextEncoder().encode(JSON.stringify(value)));
+}
+
+function pemToArrayBuffer(pem) {
+  const b64 = String(pem || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN [A-Z ]+-----/g, '')
+    .replace(/-----END [A-Z ]+-----/g, '')
+    .replace(/\s+/g, '');
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function mintFirebaseCustomToken({ clientEmail, privateKeyPem, uid, claims, nowMs = Date.now() }) {
+  const email = String(clientEmail || '').trim();
+  const rawPem = String(privateKeyPem || '').trim();
+  if (!email || !rawPem) throw new Error('Firebase custom-token signing is not configured');
+  const issuedAt = Math.floor(nowMs / 1000);
+  const header = base64UrlEncodeJson({ alg: 'RS256', typ: 'JWT' });
+  const payload = base64UrlEncodeJson({
+    iss: email,
+    sub: email,
+    aud: 'https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit',
+    iat: issuedAt,
+    exp: issuedAt + 3600,
+    uid,
+    claims,
+  });
+  const signingInput = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToArrayBuffer(rawPem),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    new TextEncoder().encode(signingInput)
+  );
+  return `${signingInput}.${base64UrlEncodeBytes(new Uint8Array(signature))}`;
+}
+
+async function otpFirebaseUid(phone) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(phone));
+  const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `otp_${hex.slice(0, 24)}`;
+}
+
 async function readJson(req) {
   try {
     const body = await req.json();
@@ -250,6 +309,11 @@ async function handleVerify(req, env, ip) {
   if (!env.FAST2SMS_KEY) {
     return json({ status: 'blocked', reason: 'not_configured', waitSeconds: 0 }, 503, env);
   }
+  // Do not consume the provider OTP unless this Worker can also create the
+  // Firebase session required by Firestore security rules.
+  if (!env.FIREBASE_CLIENT_EMAIL || !env.FIREBASE_PRIVATE_KEY) {
+    return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
+  }
 
   let provider = { ok: false, status: 0, message: '' };
   try {
@@ -292,17 +356,25 @@ async function handleVerify(req, env, ip) {
     );
   }
 
+  let customToken = '';
+  try {
+    customToken = await mintFirebaseCustomToken({
+      clientEmail: env.FIREBASE_CLIENT_EMAIL,
+      privateKeyPem: env.FIREBASE_PRIVATE_KEY,
+      uid: await otpFirebaseUid(phone),
+      claims: { otpVerified: true, verifiedMobile: phone, otpPurpose: purpose },
+      nowMs: at * 1000,
+    });
+  } catch {
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'token_mint_failed' });
+    return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
+  }
+
   await env.OTP_KV.put(phoneKey, JSON.stringify({ sends: phoneState.sends || [], fails: 0, blockedUntil: 0 }), {
     expirationTtl: 24 * 3600 + 3600,
   });
   await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verified' });
-
-  // STEP B (later): mint a Firebase Custom Auth token here with the claims
-  // otpVerified: true and verifiedMobile: phone, using a service account held
-  // in this Worker's secrets, and return it as customToken. Until that secret
-  // exists this endpoint only reports "verified" and the site's OTP gate stays
-  // switched off (isOtpGateLive() === false in firestore.rules).
-  return json({ status: 'verified', waitSeconds: 0 }, 200, env);
+  return json({ status: 'verified', waitSeconds: 0, customToken }, 200, env);
 }
 
 export default {

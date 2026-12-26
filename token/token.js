@@ -94,6 +94,7 @@ const COPY = {
     errOtpRequired: 'कृपया पहले अपना मोबाइल नंबर OTP से सत्यापित करें।',
     otpSentPrompt: 'OTP सत्यापित होने पर ही टोकन बनेगा। कृपया 6 अंकों का OTP दर्ज करें।',
     otpVerifiedMsg: 'मोबाइल सत्यापित हो गया — अब "टोकन लें" दबाएँ।',
+    errOtpTokenMissing: 'OTP सत्यापित हुआ, लेकिन लॉगिन टोकन नहीं मिला। कृपया नया OTP लेकर फिर कोशिश करें।',
     errIssue: 'टोकन नहीं बन सका। कृपया दोबारा कोशिश करें।',
   },
   en: {
@@ -145,6 +146,7 @@ const COPY = {
     errOtpRequired: 'Please verify your mobile number with OTP first.',
     otpSentPrompt: 'Token is issued after OTP verification. Enter the 6-digit OTP.',
     otpVerifiedMsg: 'Mobile verified — now press "Get Token".',
+    errOtpTokenMissing: 'OTP verified, but the login token was not returned. Please request a new OTP and try again.',
     errIssue: 'Could not issue token. Please try again.',
   },
 };
@@ -353,11 +355,15 @@ async function handleVerifyOtp() {
       config: OTP_CONFIG,
     });
     if (res.status === 'verified') {
-      let uid = '';
-      if (res.customToken) {
-        const cred = await signInWithOtpToken(res.customToken);
-        uid = cred?.user?.uid || '';
+      if (!res.customToken) {
+        verifiedOtpState = { phone: '', uid: '' };
+        if (otpAnim) otpAnim.setState('error');
+        setMsg('otp-status', tr('errOtpTokenMissing'), 'bad');
+        return false;
       }
+      const cred = await signInWithOtpToken(res.customToken);
+      const uid = cred?.user?.uid || '';
+      if (!uid) throw new Error('Firebase OTP sign-in returned no user');
       verifiedOtpState = { phone: normMobile, uid };
       if (otpAnim) otpAnim.setState('success');
       setMsg('otp-status', tr('otpVerifiedMsg'), 'ok');
@@ -449,7 +455,13 @@ async function handleIssue(e) {
     const tokenId = makeGuestTokenDocId(data.date);
     const tokenRef = doc(db, 'tokens', tokenId);
     const queueRef = doc(db, 'queue_status', data.date);
-    const otpVerified = otpLive && verifiedOtpState.phone === data.mobile;
+    const otpVerified = otpLive
+      && verifiedOtpState.phone === data.mobile
+      && Boolean(verifiedOtpState.uid);
+    if (otpLive && !otpVerified) {
+      setMsg('otp-status', tr('errOtpTokenMissing'), 'bad');
+      return;
+    }
 
     let outcome = null;
     try {
@@ -476,7 +488,7 @@ async function handleIssue(e) {
           paid: false,
           source: 'web',
           issuedByEmail: '',
-          userId: otpVerified && verifiedOtpState.uid ? verifiedOtpState.uid : 'guest',
+          userId: otpLive ? verifiedOtpState.uid : 'guest',
           otpVerified,
           verifiedMobile: otpVerified ? data.mobile : '',
           whatsappStatus: initialWa.record.whatsappStatus,

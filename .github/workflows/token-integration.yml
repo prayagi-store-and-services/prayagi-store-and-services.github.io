@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: 20
       - run: node tests/token-integration.test.js
+      - run: node --test tests/prayagi-otp-worker.test.mjs
       - run: node -e "const fs=require('fs');new Function(fs.readFileSync('apps-script/Tokens.gs','utf8'))"
       - run: node -e "const fs=require('fs');new Function(fs.readFileSync('apps-script/token/Tokens.gs','utf8'))"

@@ -16,3 +16,5 @@ OTP_EXPIRY_MINUTES = "10"
 # Secrets (never in this file):
 #   wrangler secret put FAST2SMS_KEY
 #   wrangler secret put FAST2SMS_OTP_ID
+#   wrangler secret put FIREBASE_CLIENT_EMAIL
+#   wrangler secret put FIREBASE_PRIVATE_KEY
