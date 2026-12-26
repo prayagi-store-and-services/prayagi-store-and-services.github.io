@@ -6,10 +6,11 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#12365c">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://www.gstatic.com https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://accounts.google.com https://prayagi-otp.deepak-kushwaha5276.workers.dev; frame-src https://accounts.google.com https://docs.google.com https://*.firebaseapp.com; form-action 'none'">
 <title>स्टाफ डैशबोर्ड / Staff Dashboard — Prayagi Store &amp; Services</title>
 <link rel="icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="../firebase/portal.css">
+<link rel="stylesheet" href="../firebase/staff-login.css">
 </head>
 <body class="p-body">
 <header class="p-topbar">
@@ -41,6 +42,7 @@
       <li data-i18n="authB3">ग्राहक दस्तावेज़ (Google Drive और Picker)</li>
       <li data-i18n="authB4">दैनिक कार्य सूची (Google Tasks)</li>
     </ul>
+    <div id="staff-login-root" hidden></div>
     <div id="gsi-slot"></div>
     <p class="p-msg" id="auth-msg" role="status"></p>
   </section>
@@ -283,5 +285,6 @@
 <script src="../assets/live-clock.js" defer></script>
 <script src="../upload-guard.js"></script>
 <script type="module" src="staff.js"></script>
+<script type="module" src="../firebase/staff-login.js"></script>
 </body>
 </html>
