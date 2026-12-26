@@ -150,3 +150,79 @@ test('a section that runs to the next sheet asks for the continuation line', () 
   M.packPages(blocks, 40, (b, atStart) => { if (atStart && b.cont) asked += 1; return 30; });
   assert.ok(asked >= 1);
 });
+
+test('only the year is printed, never the month', () => {
+  assert.equal(M.passOut({ month: '3', year: '2021' }), '2021');
+  assert.equal(M.passOut({ month: '', year: '2021' }), '2021', 'same line whether the month was picked or not');
+  assert.equal(M.passOut({ month: '3', year: '' }), '');
+  assert.equal(M.passOut({}), '');
+});
+
+test('percentage works itself out from maximum and obtained marks', () => {
+  assert.equal(M.percentOf({ maxMarks: '500', obtainedMarks: '392' }), 78.4);
+  assert.equal(M.percentOf({ maxMarks: '600', obtainedMarks: '600' }), 100);
+  assert.equal(M.percentOf({ maxMarks: '0', obtainedMarks: '10' }), null);
+  assert.equal(M.percentOf({ maxMarks: '500', obtainedMarks: '' }), null);
+  assert.equal(M.percentOf({ maxMarks: '500', obtainedMarks: '600' }), null, 'more than maximum is refused');
+  assert.equal(M.percentOf({ maxMarks: 'abc', obtainedMarks: '10' }), null);
+});
+
+test('a CGPA row prints as CGPA, a marks row prints as a percentage', () => {
+  assert.equal(M.resultOf({ rtype: 'cgpa', cgpa: '8.2', cgpaOut: '10' }), 'CGPA 8.2/10');
+  assert.equal(M.resultOf({ rtype: 'cgpa', cgpa: '' }), '');
+  assert.equal(M.resultOf({ rtype: 'marks', maxMarks: '500', obtainedMarks: '392' }), '78.4%');
+  assert.equal(M.resultOf({ rtype: 'marks', marks: '78%' }), '78%', 'an older free-text result still prints');
+});
+
+test('education rows carry month, year and the worked-out result', () => {
+  const blocks = M.buildUnits({
+    name: 'A',
+    education: [
+      { exam: 'B.A.', board: 'University of Allahabad', month: '6', year: '2021', maxMarks: '1800', obtainedMarks: '1152' },
+      { exam: 'Intermediate', board: 'UP Board', month: '4', year: '2018', rtype: 'cgpa', cgpa: '8.2', cgpaOut: '10' }
+    ]
+  }, { lang: 'en' });
+  const html = blocks.map((b) => b.html).join('\n');
+  assert.ok(html.includes('2021'));
+  assert.equal(html.includes('June'), false, 'the month never reaches the page');
+  assert.equal(html.includes('April'), false);
+  assert.ok(html.includes('64%'), '1152 of 1800 is 64%');
+  assert.ok(html.includes('CGPA 8.2/10'));
+});
+
+test('skills arrive as separate rows and print as separate chips', () => {
+  const blocks = M.buildUnits({
+    name: 'A',
+    skills: ['Excel', 'Hindi typing', 'Data entry', 'MS Word', 'Customer service', 'Printer and scanner']
+  }, { lang: 'en' });
+  const html = blocks.map((b) => b.html).join('\n');
+  const chipBlock = /<div class="cv-chips">(.*?)<\/div>/.exec(html);
+  assert.ok(chipBlock, 'a chips block is drawn');
+  assert.equal((chipBlock[1].match(/<span>/g) || []).length, 6);
+  assert.ok(chipBlock[1].includes('Hindi typing'));
+  assert.ok(chipBlock[1].includes('Printer and scanner'));
+});
+
+test('a picked month and an empty month print the same line, with no gap', () => {
+  const withMonth = M.buildUnits({
+    name: 'A',
+    education: [{ exam: 'High School', board: 'UP Board', month: '5', year: '2016', maxMarks: '600', obtainedMarks: '468' }]
+  }, { lang: 'en' }).map((b) => b.html).join('');
+  const withoutMonth = M.buildUnits({
+    name: 'A',
+    education: [{ exam: 'High School', board: 'UP Board', month: '', year: '2016', maxMarks: '600', obtainedMarks: '468' }]
+  }, { lang: 'en' }).map((b) => b.html).join('');
+  assert.equal(withMonth, withoutMonth, 'the month changes nothing on the page');
+  assert.ok(withMonth.includes('UP Board · 2016 · 78%'));
+  assert.equal(/\s·\s·|·\s*\)|\(\s*\)/.test(withMonth), false, 'no empty separator or bracket');
+});
+
+test('a missing optional part leaves no gap', () => {
+  const html = M.buildUnits({
+    name: 'A',
+    education: [{ exam: 'High School', board: '', month: '', year: '2016' }]
+  }, { lang: 'en' }).map((b) => b.html).join('');
+  assert.ok(html.includes('<b>High School</b>'));
+  assert.ok(html.includes('<span class="cv-entry-meta">2016</span>'), 'only the year, nothing before it');
+  assert.equal(html.includes(' · 2016'), false);
+});
