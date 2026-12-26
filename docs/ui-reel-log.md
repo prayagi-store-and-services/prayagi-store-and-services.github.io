@@ -7,6 +7,7 @@ Deepak jo UI reels bhejte hain, unka ek jagah record. Har entry: reel ID, ek lin
 - `sirf-idea` — poora look nahi, sirf ek chhoti cheez idea ke taur par.
 - `rejected` — kuch nahi le rahe.
 - `reference` — UI reel nahi hai, sirf technical reference.
+- `galti se bachna` — reel me koi galti dikhayi gayi hai; humein wahi nahi karni.
 
 **Ghar ke rules (har reel par lagu)**
 - Login ka final look ek hi rahega: white card, lavender gradient, 6 digit boxes, neutral/galat/sahi states, "N tries left" counter. Login par roz naya style nahi.
@@ -91,3 +92,12 @@ Netra Train ka apna hissa: Telegram bot @NetraTrainBot, site `/netra-tracking/` 
 - **Lena:** kuch nahi — hamara auto-submit + green tick + "sahi" state pehle se yahi kaam sasta karta hai.
 - **Nahi lena:** boxes girana, stamp animation.
 - **Status:** `showpiece`
+
+## 12. Dfhu74rSa9a — @techlordsbywlm
+**Ek line:** "Mass assignment" ki galti — signup form me sirf naam/email/password tha, par server ne `User.create(req.body)` likha, to attacker ne request me `"isAdmin": true` bhej diya aur subah tak admin ban gaya (OWASP ka classic example).
+- **Galti kya hai:** request body ko **jaisa aaya waisa** database me daal dena. User jo field bhejta hai wahi save ho jata hai — role, plan, price, verified flag, sab.
+- **Kahan ho sakti hai:** signup/profile update, order create, booking/token create, koi bhi `create(req.body)` / `setDoc(doc, {...body})` / `Object.assign` jahan form ka poora object DB me chala jaye. Sabse khatarnak jab **role ya permission** wali field usi doc me ho.
+- **Bachne ke 3 kaam (reel ke):** (1) allowlist — sirf wahi fields lo jo user bhar sakta hai; (2) role sirf server set kare, request se kabhi nahi; (3) har admin kaam se pehle server par check karo ki user sach me admin hai (sirf button chhupana kaafi nahi).
+- **Hamare repo me check (27 Dec 03:10):** **nahi, hum ye galti nahi kar rahe.** `firestore.rules` har collection par `keys().hasOnly([...])` allowlist lagata hai — `tokens` (line ~177), `customers` (~406), `staff_allowlist` (~429). Role kabhi request body se nahi aata: `firebase/core.js:159-174` role `staff_allowlist` doc se aur owner email rules ke `isOwner()`/`isStaff()` se aata hai; `staff_allowlist` likhna sirf owner ko allowed hai. Dono workers Firestore me kuch likhte hi nahi (koi write call nahi) — OTP worker sirf custom token sign karta hai, jisme claims wo khud set karta hai.
+- **Chhoti cheezein (aaj implement nahi):** `login_log` create par `hasOnly` nahi (apne uid me extra field daal sakte hain — harmless); `staff/staff.js:375` me `{...patch}` — agar UI koi naya key bheje jo rules allowlist me nahi, to write fail hoga (robustness, security nahi).
+- **Status:** `galti se bachna` (koi UI cheez nahi)
