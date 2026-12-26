@@ -1,0 +1,113 @@
+{
+  "site_title": "सत्यापित सूचना केंद्र",
+  "last_checked_at": "2026-12-26T13:25:00+05:30",
+  "last_checked_label": "26 दिसंबर 2026, 1:25 PM IST",
+  "rules": "नियम: बिना आधिकारिक स्रोत कोई खबर नहीं। अफ़वाह, अनुमान और सोशल मीडिया पोस्ट स्रोत नहीं माने जाते। राजनीति, धर्म, किसी व्यक्ति का नाम, पैसा या वादे वाली खबर पहले मालिक से पूछकर ही लगती है। खबर पुरानी पड़ जाए तो उसी खबर में ताज़ा स्थिति जोड़ी जाती है, मिटाई नहीं जाती।",
+  "items": [
+    {
+      "id": "boi-cyber-fund-transfer-2026-12-24",
+      "section": "verified",
+      "status": "VERIFIED",
+      "date": "2026-12-24",
+      "date_label": "24 दिसंबर 2026 (गुरुवार)",
+      "title": "बैंक ऑफ़ इंडिया: 24 दिसंबर 2026 को ऑनलाइन फंड ट्रांसफर अस्थायी रूप से बंद किया गया था",
+      "body": "बैंक की स्टॉक एक्सचेंज फाइलिंग के अनुसार उसके ऑनलाइन बैंकिंग सिस्टम (Universal Application) के ट्रांजैक्शन फ्लो में साइबर हमले की कोशिश पकड़ी गई और कुछ ग्राहकों के लॉगिन क्रेडेंशियल खतरे में होने का शक है। बैंक ने रिटेल इंटरनेट बैंकिंग, रिटेल मोबाइल बैंकिंग और कॉर्पोरेट इंटरनेट बैंकिंग में फंड ट्रांसफर और नया बेनिफिशियरी जोड़ना अस्थायी रूप से बंद किया। बैंक के मुताबिक घरेलू कामकाज, वित्तीय प्रदर्शन और काम की निरंतरता पर कोई खास असर नहीं; जाँच जारी है।",
+      "action": "क्या करें: OTP, PIN या पासवर्ड किसी से साझा न करें। खाते की स्थिति सिर्फ़ बैंक के आधिकारिक ऐप या साइट पर देखें। कोई अनजान ट्रांजैक्शन दिखे तो बैंक की शाखा में लिखित शिकायत दें और cybercrime.gov.in या हेल्पलाइन 1930 पर रिपोर्ट करें।",
+      "source_name": "Bank of India — SEBI LODR Regulation 30 फाइलिंग (BSE)",
+      "source_meta": "फाइलिंग 24.12.2026, 19:44 IST",
+      "source_url": "https://www.bseindia.com/xml-data/corpfiling/AttachLive/a8aa1535-fd51-4fc2-9651-989ffd36f43d.pdf",
+      "posted": {
+        "instagram": "https://www.instagram.com/p/DhZPI0NNC7w/",
+        "threads": "https://www.threads.com/@prayagijii/post/DhZPS-Gig57",
+        "whatsapp_status": "26.12.2026 07:30 IST (@prayagijanseva) — poster image",
+        "business_site": "PR #147 merged, main 191d3d95d6 (live)",
+        "netra_eco": "PR #249 merged, main 49833a0a1f (live)",
+        "facebook": "unverified — IG 'Share to' toggle ON tha, confirm nahi hua"
+      }
+    }
+  ],
+  "traffic_empty_text": "अभी कोई सत्यापित ट्रैफिक या कुंभ एडवाइज़री नहीं है। जैसे ही कोई आधिकारिक एडवाइज़री आएगी, यहीं उसी की तारीख़, समय और रास्ते के साथ लगेगी — अपनी तरफ़ से कोई रास्ता या समय नहीं जोड़ा जाएगा।",
+  "sources": [
+    {
+      "name": "पत्र सूचना कार्यालय (PIB)",
+      "note": "केंद्र सरकार की प्रेस रिलीज़",
+      "url": "https://www.pib.gov.in/"
+    },
+    {
+      "name": "भारतीय रिज़र्व बैंक (RBI)",
+      "note": "प्रेस रिलीज़ और सर्कुलर",
+      "url": "https://www.rbi.org.in/"
+    },
+    {
+      "name": "SEBI",
+      "note": "बाज़ार नियामक",
+      "url": "https://www.sebi.gov.in/"
+    },
+    {
+      "name": "BSE — कॉर्पोरेट घोषणाएँ",
+      "note": "कंपनियों की स्टॉक एक्सचेंज फाइलिंग",
+      "url": "https://www.bseindia.com/corporates/ann.html"
+    },
+    {
+      "name": "NSE — कॉर्पोरेट फाइलिंग",
+      "note": "कंपनियों की स्टॉक एक्सचेंज फाइलिंग",
+      "url": "https://www.nseindia.com/companies-listing/corporate-filings-announcements"
+    },
+    {
+      "name": "CERT-In",
+      "note": "साइबर सुरक्षा एडवाइज़री",
+      "url": "https://www.cert-in.org.in/"
+    },
+    {
+      "name": "Cyber Crime Portal",
+      "note": "साइबर अपराध रिपोर्टिंग",
+      "url": "https://cybercrime.gov.in/"
+    },
+    {
+      "name": "NPCI",
+      "note": "UPI और पेमेंट सिस्टम",
+      "url": "https://www.npci.org.in/"
+    },
+    {
+      "name": "उत्तर प्रदेश सरकार",
+      "note": "राज्य सरकार",
+      "url": "https://up.gov.in/"
+    },
+    {
+      "name": "भारत मौसम विज्ञान विभाग (IMD)",
+      "note": "मौसम चेतावनी",
+      "url": "https://mausam.imd.gov.in/"
+    },
+    {
+      "name": "जिला प्रयागराज",
+      "note": "जिला प्रशासन",
+      "url": "https://prayagraj.nic.in/"
+    },
+    {
+      "name": "पुलिस आयुक्तालय प्रयागराज",
+      "note": "पुलिस",
+      "url": "https://prayagrajpolice.com/"
+    },
+    {
+      "name": "उत्तर प्रदेश पुलिस",
+      "note": "पुलिस",
+      "url": "https://uppolice.gov.in/"
+    },
+    {
+      "name": "प्रयागराज मेला प्राधिकरण",
+      "note": "कुंभ और माघ मेला",
+      "url": "https://sangamkumbhprayagraj.up.gov.in/"
+    },
+    {
+      "name": "ट्रैफिक पुलिस प्रयागराज (X)",
+      "note": "ट्रैफिक अपडेट — हैंडल @Prayagraj_TP",
+      "url": "https://x.com/Prayagraj_TP"
+    },
+    {
+      "name": "पुलिस आयुक्तालय प्रयागराज (X)",
+      "note": "पुलिस अपडेट — हैंडल @prayagraj_pol",
+      "url": "https://x.com/prayagraj_pol"
+    }
+  ],
+  "footer": "सत्यापित सूचना केंद्र · प्रयागी स्टोर एंड सर्विसेज़, नैनी, प्रयागराज · पेज पर दी गई जानकारी सिर्फ़ खबर के हवाले से है, कोई सलाह नहीं। किसी भी खबर की पुष्टि खुद स्रोत से करें।"
+}
