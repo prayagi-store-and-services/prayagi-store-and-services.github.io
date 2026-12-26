@@ -26,29 +26,44 @@ test('transliteration keeps names readable', () => {
 });
 
 test('a wrong spelling still finds the name', () => {
-  const a = C.search(rows, { mode: 'name', text: 'Sunil Tewari' });
+  const a = C.search(rows, { name: 'Sunil Tewari' }).list;
   assert.equal(a[0].row.n, 'सुनील तिवारी');
-  assert.ok(a[0].score >= 80);
-  const b = C.search(rows, { mode: 'name', text: 'sunil tiwary' });
+  assert.equal(a[0].hit.name, true);
+  const b = C.search(rows, { name: 'sunil tiwary' }).list;
   assert.equal(b[0].row.n, 'सुनील तिवारी');
-  const c = C.search(rows, { mode: 'name', text: 'सुनील तिवारी' });
-  assert.equal(c[0].kind, 'exact');
+  const c = C.search(rows, { name: 'सुनील तिवारी' }).list;
+  assert.equal(c[0].row.n, 'सुनील तिवारी');
 });
 
 test('half a name still finds it', () => {
-  const r = C.search(rows, { mode: 'name', text: 'tiwari' });
+  const r = C.search(rows, { name: 'tiwari' }).list;
   assert.equal(r[0].row.n, 'सुनील तिवारी');
 });
 
-test('relative name search uses the father/husband field', () => {
-  const r = C.search(rows, { mode: 'rel', text: 'Ramshankar' });
+test('relative name narrows the same list', () => {
+  const r = C.search(rows, { rel: 'Ramshankar' }).list;
   assert.equal(r.length, 1);
   assert.equal(r[0].row.n, 'सुनील तिवारी');
+  assert.equal(r[0].hit.rel, true);
 });
 
-test('EPIC ignores case, spaces and slashes', () => {
-  assert.equal(C.search(rows, { mode: 'epic', text: 'aff 7491624' })[0].row.n, 'सुनील तिवारी');
-  assert.equal(C.search(rows, { mode: 'epic', text: 'up/56/276/0405630' })[0].row.n, 'सुनीता देवी');
+test('fields combine with AND', () => {
+  const only = C.search(rows, { name: 'suneel' }).list;
+  assert.ok(only.length >= 1);
+  const both = C.search(rows, { name: 'suneel', age: '51' }).list;
+  assert.equal(both.length, 1);
+  assert.equal(both[0].row.n, 'सुनील तिवारी');
+  assert.equal(both[0].hit.age, 'exact');
+  const none = C.search(rows, { name: 'suneel', rel: 'ramlal' }).list;
+  assert.equal(none.length, 0);
+});
+
+test('EPIC is exact and says when nothing matches', () => {
+  assert.equal(C.search(rows, { epic: 'aff 7491624' }).list[0].row.n, 'सुनील तिवारी');
+  assert.equal(C.search(rows, { epic: 'up/56/276/0405630' }).list[0].row.n, 'सुनीता देवी');
+  const miss = C.search(rows, { epic: 'ZZZ0000000' });
+  assert.equal(miss.list.length, 0);
+  assert.equal(miss.epicMiss, true);
 });
 
 test('age comes from the roll date, not today', () => {
@@ -59,16 +74,22 @@ test('age comes from the roll date, not today', () => {
   assert.equal(C.ageFromDob('कुछ नहीं'), null);
 });
 
-test('age search shows the exact age first and keeps 2 years either side', () => {
-  const r = C.search(rows, { mode: 'age', age: '51' });
+test('age keeps two years either side and marks how far', () => {
+  const r = C.search(rows, { age: '51' }).list;
   assert.equal(r[0].row.a, 51);
-  assert.equal(r[0].kind, 'exact');
+  assert.equal(r[0].hit.age, 'exact');
   assert.ok(r.every((x) => Math.abs(x.row.a - 51) <= 2));
+  const dob = C.search(rows, { dob: '01/01/1976' }).list;
+  assert.ok(dob.length >= 1);
 });
 
 test('part filter keeps other parts out', () => {
-  const r = C.search(rows, { mode: 'name', text: 'suneeta', part: '1' });
-  assert.equal(r.length, 0);
-  const r2 = C.search(rows, { mode: 'name', text: 'suneeta', part: '2' });
-  assert.equal(r2.length, 1);
+  assert.equal(C.search(rows, { name: 'suneeta', part: '1' }).list.length, 0);
+  assert.equal(C.search(rows, { name: 'suneeta', part: '2' }).list.length, 1);
+});
+
+test('an empty form searches nothing', () => {
+  const r = C.search(rows, { name: '', rel: '', age: '', dob: '', epic: '', part: '' });
+  assert.equal(r.list.length, 0);
+  assert.equal(r.epicMiss, false);
 });
