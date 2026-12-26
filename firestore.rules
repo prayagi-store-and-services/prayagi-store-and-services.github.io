@@ -9,9 +9,18 @@ service cloud.firestore {
     // padhna sirf owner, badalna/mitana bilkul nahi (permanent record).
     match /login_log/{entryId} {
       allow create: if isSignedIn()
+        && request.resource.data.keys().hasAll(['uid', 'email', 'stamp'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'role', 'page', 'zone', 'stamp', 'at', 'ua'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == (request.auth.token.email.lower())
-        && request.resource.data.stamp is string;
+        && request.resource.data.stamp is string
+        && request.resource.data.stamp.size() <= 60
+        && isOptString(request.resource.data, 'name', 80)
+        && isOptString(request.resource.data, 'role', 20)
+        && isOptString(request.resource.data, 'page', 120)
+        && isOptString(request.resource.data, 'zone', 60)
+        && isOptString(request.resource.data, 'at', 40)
+        && isOptString(request.resource.data, 'ua', 200);
       allow read: if isOwner();
       allow update, delete: if false;
     }
