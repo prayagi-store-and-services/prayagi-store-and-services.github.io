@@ -1,0 +1,7 @@
+{
+  "note": "Staff allowlist — ek hi jagah. Worker (OTP) aur site dono yahi file padhte hain. Naya staff = yahan entry. role: admin | staff",
+  "staff": [
+    { "phone": "9235939809", "name": "Prayag Jan Seva Kendra", "role": "admin" },
+    { "phone": "9336557781", "name": "Prayagi Deepak", "role": "admin" }
+  ]
+}
