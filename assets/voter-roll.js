@@ -101,8 +101,10 @@
   }
 
   function filled() {
-    return !!(f.name.value.trim() || f.rel.value.trim() || f.age.value.trim() ||
-              (f.dob && f.dob.value.trim()) || f.epic.value.trim());
+    if (mode === 'epic') return !!f.epic.value.trim();
+    var ageVal = ageMode === 'age' ? f.age.value.trim() : '';
+    var dobVal = ageMode === 'dob' && f.dob ? f.dob.value.trim() : '';
+    return !!(f.name.value.trim() || f.rel.value.trim() || ageVal || dobVal);
   }
 
   function run() {
@@ -110,17 +112,21 @@
     var my = ++seq;
     if (!filled()) {
       results.innerHTML = '';
-      setStatus('कोई भी खाना भरिए — नाम, पिता/पति का नाम, उम्र या जन्म तिथि, EPIC। जितने ज़्यादा खाने भरेंगे, नतीजा उतना पक्का होगा।');
+      setStatus(mode === 'epic' ? 'EPIC नंबर लिखिए — जैसे AFF7491624।'
+        : 'कोई भी खाना भरिए — नाम, पिता/पति का नाम, उम्र या जन्म तिथि। जितने ज़्यादा खाने भरेंगे, नतीजा उतना पक्का होगा।');
       return;
     }
-    var q = {
-      name: f.name.value,
-      rel: f.rel.value,
-      age: f.age.value,
-      dob: f.dob ? f.dob.value : '',
-      epic: f.epic.value,
-      part: partSel.value
-    };
+    if (mode === 'epic' && !C.epicKind(f.epic.value).ok) {
+      results.innerHTML = '';
+      setStatus('EPIC number theek se likhiye — letters aur numbers dono hote hain। जैसे AFF7491624 या UP/56/276/0405630।');
+      return;
+    }
+    var q = mode === 'epic'
+      ? { epic: f.epic.value }
+      : { name: f.name.value, rel: f.rel.value,
+          age: ageMode === 'age' ? f.age.value : '',
+          dob: ageMode === 'dob' && f.dob ? f.dob.value : '',
+          part: partSel.value };
     setStatus('डेटा लोड हो रहा है…');
     loadAll().then(function (rows) {
       if (my !== seq) return;
@@ -144,11 +150,27 @@
     });
   }
 
+  var epicHint = document.getElementById('vr-epic-hint');
+
+  function updateEpicHint() {
+    if (!epicHint) return;
+    var raw = (f.epic.value || '').trim();
+    if (!raw) { epicHint.textContent = ''; epicHint.className = 'vr-epic-hint'; return; }
+    var k = C.epicKind(raw);
+    if (k.ok) {
+      epicHint.textContent = '✓ ठीक लग रहा है (' + (k.kind === 'series' ? 'सीरीज़' : 'सामान्य') + ' EPIC)';
+      epicHint.className = 'vr-epic-hint is-ok';
+    } else {
+      epicHint.textContent = 'check karo — EPIC में letters और numbers दोनों होते हैं';
+      epicHint.className = 'vr-epic-hint is-bad';
+    }
+  }
+
   function debounced() { clearTimeout(timer); timer = setTimeout(run, 280); }
 
   [f.name, f.rel, f.age, f.dob, f.epic].forEach(function (el) {
     if (!el) return;
-    el.addEventListener('input', debounced);
+    el.addEventListener('input', function () { if (el === f.epic) updateEpicHint(); debounced(); });
   });
   partSel.addEventListener('change', run);
 
@@ -157,10 +179,55 @@
       [f.name, f.rel, f.age, f.dob, f.epic].forEach(function (el) { if (el) el.value = ''; });
       partSel.value = '';
       results.innerHTML = '';
-      setStatus('सब खाली कर दिया। कोई भी खाना भरकर खोजिए।');
-      f.name.focus();
+      setStatus(mode === 'epic' ? 'EPIC खाली कर दिया।' : 'सब खाली कर दिया। कोई भी खाना भरकर खोजिए।');
+      (mode === 'epic' ? f.epic : f.name).focus();
     });
   }
+
+  var modeSel = document.getElementById('vr-mode');
+  var ageModeSel = document.getElementById('vr-age-mode');
+  var boxName = document.getElementById('vr-mode-name');
+  var boxEpic = document.getElementById('vr-mode-epic');
+  var ageBox = document.getElementById('vr-age-box');
+  var dobBox = document.getElementById('vr-dob-box');
+  var mode = 'name';
+  var ageMode = 'age';
+
+  function clearFields(list) {
+    list.forEach(function (el) { if (el) el.value = ''; });
+  }
+
+  function applyMode() {
+    mode = modeSel && modeSel.value === 'epic' ? 'epic' : 'name';
+    var isEpic = mode === 'epic';
+    if (boxName) boxName.hidden = isEpic;
+    if (boxEpic) boxEpic.hidden = !isEpic;
+    if (isEpic) {
+      // values from the name form must never leak into an EPIC search
+      clearFields([f.name, f.rel, f.age, f.dob]);
+      if (partSel) partSel.value = '';
+    } else {
+      clearFields([f.epic]);
+    }
+    results.innerHTML = '';
+    setStatus(isEpic ? 'EPIC नंबर लिखिए — जैसे AFF7491624।'
+      : 'कोई भी खाना भरिए — नाम, पिता/पति का नाम, और उम्र या जन्म तिथि (कोई एक)।');
+    (isEpic ? f.epic : f.name).focus();
+  }
+
+  function applyAgeMode() {
+    ageMode = ageModeSel && ageModeSel.value === 'dob' ? 'dob' : 'age';
+    if (ageBox) ageBox.hidden = ageMode !== 'age';
+    if (dobBox) dobBox.hidden = ageMode !== 'dob';
+    // only one of the two is ever filled
+    if (ageMode === 'dob') { if (f.age) f.age.value = ''; if (f.dob) f.dob.focus(); }
+    else { if (f.dob) f.dob.value = ''; if (f.age) f.age.focus(); }
+    if (filled()) run(); else { results.innerHTML = ''; }
+  }
+
+  if (modeSel) modeSel.addEventListener('change', applyMode);
+  if (ageModeSel) ageModeSel.addEventListener('change', applyAgeMode);
+  applyAgeMode();
 
   fetch(DATA + 'index.json').then(function (r) { return r.json(); }).then(function (ix) {
     index = ix;

@@ -120,6 +120,19 @@
     return String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
 
+  // The roll carries two EPIC shapes: AFF7491624 and UP/56/276/0405630.
+  // People type them with spaces, hyphens or without the slashes.
+  function epicKind(s) {
+    var up = String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9\/]/g, '');
+    if (/^[A-Z]{3}[0-9]{7}$/.test(up)) return { ok: true, kind: 'std', norm: up };
+    if (/^[A-Z]{2}\/[0-9]{2}\/[0-9]{3}\/[0-9]{7}$/.test(up)) return { ok: true, kind: 'series', norm: up };
+    var bare = up.replace(/\//g, '');
+    if (/^[A-Z]{2}[0-9]{12}$/.test(bare)) {
+      return { ok: true, kind: 'series', norm: bare.slice(0, 2) + '/' + bare.slice(2, 4) + '/' + bare.slice(4, 7) + '/' + bare.slice(7) };
+    }
+    return { ok: false, kind: 'bad', norm: up };
+  }
+
   function digits(s) {
     var dev = '०१२३४५६७८९';
     return String(s == null ? '' : s).replace(/[०-९]/g, function (c) { return String(dev.indexOf(c)); });
@@ -166,7 +179,11 @@
     var ageRaw = (q.age == null ? '' : String(q.age)).trim();
     var age = ageRaw ? parseInt(digits(ageRaw), 10) : null;
     if (age != null && isNaN(age)) age = null;
-    if (age == null && q.dob) age = ageFromDob(q.dob);
+    // date of birth wins when both are filled: it is the one value the roll can be checked against
+    if (q.dob) {
+      var dobAge = ageFromDob(q.dob);
+      if (dobAge != null) age = dobAge;
+    }
     var nk = name ? key(name) : '', nkl = name ? key(name, true) : '';
     var rk = rel ? key(rel) : '', rkl = rel ? key(rel, true) : '';
     var out = [];
@@ -213,7 +230,7 @@
     return { list: out.slice(0, 20), epicMiss: epicMiss };
   }
 
-  var api = { translit: translit, key: key, lev: lev, scoreName: scoreName, normEpic: normEpic,
+  var api = { translit: translit, key: key, lev: lev, scoreName: scoreName, normEpic: normEpic, epicKind: epicKind,
               digits: digits, parseDob: parseDob, ageFromDob: ageFromDob, relLabel: relLabel, search: search };
   root.VoterRollCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
