@@ -957,9 +957,13 @@ async function init() {
     const tok = getWorkspaceToken();
     if (!tok) { $('drive-reauth').hidden = false; return; }
     if (!file) return;
-    await uploadDriveFile(tok, file, { folderId: appFolderId });
+    /* Upload guard: real type from the bytes, fresh random name, image drawn again. */
+    const safe = await UploadGuard.prepare(file, { allow: ['image', 'pdf', 'document'], prefix: 'doc', reencode: false },
+      (m) => setMsg('drive-msg', m, 'bad'));
+    if (!safe) { $('drive-file').value = ''; return; }
+    await uploadDriveFile(tok, safe, { folderId: appFolderId });
     $('drive-file').value = '';
-    setMsg('drive-msg', 'Uploaded to Drive.', 'ok');
+    setMsg('drive-msg', 'Uploaded to Drive as ' + safe.name + '.', 'ok');
     loadDriveDocs();
   });
   $('drive-pick').addEventListener('click', async () => {
