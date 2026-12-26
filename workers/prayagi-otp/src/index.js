@@ -378,6 +378,27 @@ async function handleVerify(req, env, ip) {
 }
 
 
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
+
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS(env) });
+    if (req.method !== 'POST') return json({ status: 'blocked', reason: 'method_not_allowed', waitSeconds: 0 }, 405, env);
+
+    const origin = req.headers.get('Origin') || '';
+    const allowed = env.ALLOWED_ORIGIN || 'https://prayagi-store-and-services.github.io';
+    if (origin && origin !== allowed) {
+      return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
+    }
+
+    if (url.pathname === '/otp/send') return handleSend(req, env, ip);
+    if (url.pathname === '/notify/token') return handleNotifyToken(req, env, ip);
+    if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
+    return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
+  },
+};
+
 // ---------------------------------------------------------------------------
 // Token WhatsApp notification (owner order 25 Dec 2026)
 // Staff makes a token -> the customer gets the already-approved template.
@@ -438,24 +459,3 @@ async function handleNotifyToken(req, env, ip) {
   await env.OTP_KV.put(waKey, String(waCount + 1), { expirationTtl: 24 * 3600 });
   return json({ status: 'sent', messageId: provider.requestId }, 200, env);
 }
-
-export default {
-  async fetch(req, env) {
-    const url = new URL(req.url);
-    const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
-
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS(env) });
-    if (req.method !== 'POST') return json({ status: 'blocked', reason: 'method_not_allowed', waitSeconds: 0 }, 405, env);
-
-    const origin = req.headers.get('Origin') || '';
-    const allowed = env.ALLOWED_ORIGIN || 'https://prayagi-store-and-services.github.io';
-    if (origin && origin !== allowed) {
-      return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
-    }
-
-    if (url.pathname === '/otp/send') return handleSend(req, env, ip);
-    if (url.pathname === '/notify/token') return handleNotifyToken(req, env, ip);
-    if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
-    return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
-  },
-};
