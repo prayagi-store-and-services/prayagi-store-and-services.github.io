@@ -106,38 +106,6 @@
   }
 
   /* ======================================================================
-     Resume / CV
-     ====================================================================== */
-
-  function initResume() {
-    var go = $('#rs-go');
-    if (!go) return;
-    wireDocPrint('#rs-print');
-
-    go.addEventListener('click', function () {
-      var st = $('#rs-status');
-      var name = val('#rs-name');
-      if (!name) { setStatus(st, 'नाम लिखें', 'err'); return; }
-      var h = '<div class="doc-head"><h1>' + esc(name) + '</h1><p>' + esc(val('#rs-role')) + '</p></div>';
-      var facts = [];
-      if (val('#rs-father')) facts.push(['पिता का नाम', val('#rs-father')]);
-      if (val('#rs-dob')) facts.push(['जन्म तिथि', dateHindi(val('#rs-dob'))]);
-      if (val('#rs-phone')) facts.push(['मोबाइल', val('#rs-phone')]);
-      if (val('#rs-email')) facts.push(['ईमेल', val('#rs-email')]);
-      if (val('#rs-address')) facts.push(['पता', nl2br(val('#rs-address')), true]);
-      if (facts.length) h += '<h2>व्यक्तिगत जानकारी</h2>' + rowsTable(facts);
-
-      if (val('#rs-objective')) h += '<h2>उद्देश्य</h2><p>' + nl2br(val('#rs-objective')) + '</p>';
-      if (val('#rs-edu')) h += '<h2>शिक्षा</h2>' + bullets(val('#rs-edu'));
-      if (val('#rs-exp')) h += '<h2>अनुभव</h2>' + bullets(val('#rs-exp'));
-      if (val('#rs-skills')) h += '<h2>कौशल</h2>' + bullets(val('#rs-skills'));
-      if (val('#rs-lang')) h += '<h2>भाषाएँ</h2>' + bullets(val('#rs-lang'));
-      h += '<p class="doc-sign">स्थान: ' + esc(val('#rs-place') || '__________') + ' &nbsp;&nbsp; दिनांक: ' + esc(dateHindi(val('#rs-date') || today())) + '<br><br>हस्ताक्षर: ' + esc(name) + '</p>';
-      showDoc('#rs-preview', '#rs-print', h, '#rs-status');
-    });
-  }
-
-  /* ======================================================================
      Affidavit
      ====================================================================== */
 
@@ -292,11 +260,9 @@
   }
 
   function boot() {
-    var t = $('#rs-date'); if (t && !t.value) t.value = today();
     ['#bk-date', '#iv-date', '#ja-date'].forEach(function (s) {
       var el = $(s); if (el && !el.value) el.value = today();
     });
-    initResume();
     initBankApp();
     initSalarySlip();
     initInvoice();
