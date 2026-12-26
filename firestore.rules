@@ -5,6 +5,17 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Login audit: har login par ek record. Sirf apne uid ke liye create,
+    // padhna sirf owner, badalna/mitana bilkul nahi (permanent record).
+    match /login_log/{entryId} {
+      allow create: if isSignedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == (request.auth.token.email.lower())
+        && request.resource.data.stamp is string;
+      allow read: if isOwner();
+      allow update, delete: if false;
+    }
+
     // Step A (false): no login required; Indian mobile required; queue_status locked to atomic token writes.
     // Step B (flip to true once Cloudflare Worker OTP endpoint + service account secrets are live):
     // requires server-signed Custom Auth claim (otpVerified == true && verifiedMobile == mobile) on non-staff creates.
