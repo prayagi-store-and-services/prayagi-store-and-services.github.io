@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume / CV Builder - photo, live preview, PDF | Prayagi Store &amp; Services</title>
+<meta name="description" content="Build a professional resume for a job application: add a photo, education, experience and skills, and watch the real A4 page build beside the form. English or Hindi, download as PDF. Everything runs in your browser.">
+<link rel="canonical" href="https://prayagi-store-and-services.github.io/tools/resume/">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Resume / CV Builder - Prayagi Store &amp; Services">
+<meta property="og:description" content="Photo, full details and a live A4 preview. English or Hindi resume, PDF in one step.">
+<meta property="og:url" content="https://prayagi-store-and-services.github.io/tools/resume/">
+<meta property="og:locale" content="en_IN">
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../assets/site-2026.css">
+<link rel="stylesheet" href="resume.css">
+</head>
+<body>
+<a class="skip-link" href="#main">सीधे मुख्य सामग्री पर जाएँ</a>
+
+<div class="topstrip"><div class="wrap">
+  <span class="ts-item ts-brand">नैनी, प्रयागराज (इलाहाबाद), उत्तर प्रदेश</span>
+  <span class="ts-item">सोम–शनि: 9:30–2:00 · 4:30–8:00</span>
+  <span class="ts-item">रविवार बंद</span>
+  <a class="ts-item ts-phone" href="tel:+919235939809">92359 39809</a>
+</div></div>
+
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/">
+    <img src="../../assets/logo.jpg" alt="Prayagi Store and Services का लोगो" width="46" height="46">
+    <span><span class="brand-name">Prayagi Store &amp; Services</span><span class="brand-sub">CSC जन सेवा केंद्र, नैनी, प्रयागराज</span></span>
+  </a>
+  <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">मेन्यू</button>
+  <nav class="site-nav" id="site-nav" aria-label="मुख्य मेन्यू"><ul>
+    <li><a href="/#main">होम</a></li>
+    <li><a href="/#services">सेवाएँ</a></li>
+    <li><a href="/#booking">अपॉइंटमेंट</a></li>
+    <li><a href="/#updates">अपडेट</a></li>
+    <li><a href="/#contact">संपर्क</a></li>
+    <li><a href="/pocketfm/">कहानियाँ</a></li>
+    <li class="nav-more"><details><summary>अधिक</summary><ul>
+      <li><a href="/tools/">टूल्स</a></li>
+      <li><a href="/tools/resume/" aria-current="page">रिज़्यूमे बिल्डर</a></li>
+      <li><a href="/#about">हमारे बारे में</a></li>
+      <li><a href="/#forms">फ़ॉर्म</a></li>
+      <li><a href="/#gallery">गैलरी</a></li>
+      <li><a href="/#faq">सवाल</a></li>
+      <li><a href="/app/">ऐप / App</a></li>
+      <li><a href="/staff/">स्टाफ लॉगिन</a></li>
+    </ul></details></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+<section class="wrap section" style="padding-bottom:10px">
+  <div class="section-head">
+    <span class="eyebrow" data-i18n="hero-eyebrow">Free tool · for job applications</span>
+    <h1 data-i18n="hero-title">Resume / CV builder</h1>
+    <p class="lead" data-i18n="hero-lead">Fill the form and the real A4 page builds beside it. Add a photo, education, experience and skills; choose English or Hindi. What you see here is exactly what the PDF holds.</p>
+  </div>
+  <div class="privacy-note" style="display:flex;gap:10px;align-items:flex-start;background:var(--teal-soft);border:1px solid #c7e6d7;border-radius:12px;padding:11px 14px;font-size:13.5px;color:#175c3e">
+    <span data-i18n="privacy">Your details and photo are never uploaded. The whole resume is built in your browser; a draft stays only on this phone or computer.</span>
+  </div>
+</section>
+
+<section class="wrap" style="padding-bottom:34px">
+<div class="rb-shell">
+
+  <!-- ================= form ================= -->
+  <div class="rb-form" id="rb-form">
+
+    <div class="rb-card">
+      <h2><span class="rb-num">1</span> <span data-i18n="s1">Photo</span> <span class="hint" style="font-size:12px;font-weight:500;color:var(--ink-2)" data-i18n="optional">(optional)</span></h2>
+      <p class="rb-hint" data-i18n="photo-hint">Choose a passport-size photo. It goes in the top-right corner; you set the crop and zoom yourself.</p>
+      <div class="rb-photo-row">
+        <div class="rb-photo-prev" id="rb-photo-prev" hidden></div>
+        <div class="rb-photo-actions">
+          <div class="row">
+            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-pick" data-i18n="choose-photo">Choose photo</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="rb-photo-clear" data-i18n="remove" hidden>Remove</button>
+          </div>
+          <span class="rb-status" id="rb-photo-status"></span>
+        </div>
+        <input class="rb-file-hidden" type="file" id="rb-photo-file" accept="image/*" tabindex="-1" aria-hidden="true">
+      </div>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">2</span> <span data-i18n="s2">Personal details</span></h2>
+      <div class="rb-2">
+        <div class="rb-field"><label for="f-name" data-i18n="l-name">Full name *</label><input type="text" id="f-name" autocomplete="name" placeholder="Your full name" data-i18n-ph="ph-name"></div>
+        <div class="rb-field"><label for="f-role" data-i18n="l-role">Post applied for</label><input type="text" id="f-role" placeholder="Computer Operator" data-i18n-ph="ph-role"></div>
+      </div>
+      <div class="rb-2">
+        <div class="rb-field"><label for="f-phone" data-i18n="l-phone">Mobile</label><input type="tel" id="f-phone" autocomplete="tel" placeholder="10-digit mobile number" data-i18n-ph="ph-phone"></div>
+        <div class="rb-field"><label for="f-email" data-i18n="l-email">Email</label><input type="email" id="f-email" autocomplete="email" placeholder="you@email.com" data-i18n-ph="ph-email"></div>
+      </div>
+      <div class="rb-2">
+        <div class="rb-field"><label for="f-father" data-i18n="l-father">Father's name</label><input type="text" id="f-father"></div>
+        <div class="rb-field"><label for="f-dob" data-i18n="l-dob">Date of birth</label><input type="date" id="f-dob"></div>
+      </div>
+      <div class="rb-2">
+        <div class="rb-field"><label for="f-city" data-i18n="l-city">City <span class="hint">(in the contact line)</span></label><input type="text" id="f-city" placeholder="City, district" data-i18n-ph="ph-city"></div>
+        <div class="rb-field"><label for="f-address" data-i18n="l-address">Full address</label><input type="text" id="f-address" placeholder="House no., locality, city, PIN" data-i18n-ph="ph-address"></div>
+      </div>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">3</span> <span data-i18n="s3">Career objective</span></h2>
+      <div class="rb-field">
+        <label for="f-objective" data-i18n="l-objective">Two or three lines about you <span class="hint">(one paragraph)</span></label>
+        <textarea id="f-objective" placeholder="I am hard-working and quick to learn. I have three years of experience with computer work, documents and dealing with customers. I want to do good work and grow with your organisation." data-i18n-ph="ph-objective"></textarea>
+      </div>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">4</span> <span data-i18n="s4">Education</span></h2>
+      <p class="rb-hint" data-i18n="edu-hint">Keep the highest qualification at the top.</p>
+      <div class="rb-rowset" id="edu-rows"></div>
+      <button class="rb-add" type="button" id="edu-add" data-i18n="edu-add">+ Add education</button>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">5</span> <span data-i18n="s5">Work experience</span></h2>
+      <p class="rb-hint" data-i18n="exp-hint">If this is your first job, leave this part out.</p>
+      <div class="rb-rowset" id="exp-rows"></div>
+      <button class="rb-add" type="button" id="exp-add" data-i18n="exp-add">+ Add experience</button>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">6</span> <span data-i18n="s6">Skills, languages and achievements</span></h2>
+      <div class="rb-field"><label data-i18n="l-skills">Skills</label></div>
+      <div class="rb-rowset" id="skill-rows"></div>
+      <button class="rb-add" type="button" id="skill-add" data-i18n="skill-add">+ Add skill</button>
+      <div class="rb-field"><label for="f-languages" data-i18n="l-languages">Languages <span class="hint">(comma separated)</span></label><input type="text" id="f-languages" placeholder="Hindi, English" data-i18n-ph="ph-languages"></div>
+      <div class="rb-field"><label for="f-achievements" data-i18n="l-achievements">Achievements / anything else <span class="hint">(one per line)</span></label><textarea id="f-achievements" placeholder="NCC 'B' certificate&#10;Second place in the district Hindi typing competition" data-i18n-ph="ph-achievements"></textarea></div>
+    </div>
+
+    <div class="rb-card">
+      <h2><span class="rb-num">7</span> <span data-i18n="s7">Look of the resume</span></h2>
+      <div class="rb-field">
+        <label data-i18n="l-lang">Language</label>
+        <div class="rb-seg" id="rb-lang" role="group" aria-label="Resume language">
+          <button type="button" data-lang="en" aria-pressed="true" data-i18n="lang-en">English</button>
+          <button type="button" data-lang="hi" aria-pressed="false" data-i18n="lang-hi">हिंदी</button>
+          <button type="button" data-lang="both" aria-pressed="false" data-i18n="lang-both">Both</button>
+        </div>
+      </div>
+      <div class="rb-field">
+        <label data-i18n="l-accent">Colour</label>
+        <div class="rb-seg" id="rb-accent" role="group" aria-label="Resume colour">
+          <button type="button" data-accent="navy" aria-pressed="true" data-i18n="accent-navy">Navy</button>
+          <button type="button" data-accent="teal" aria-pressed="false" data-i18n="accent-teal">Teal</button>
+          <button type="button" data-accent="maroon" aria-pressed="false" data-i18n="accent-maroon">Maroon</button>
+        </div>
+      </div>
+      <div class="rb-2">
+        <div class="rb-field"><label for="f-place" data-i18n="l-place">Place</label><input type="text" id="f-place" placeholder="City" data-i18n-ph="ph-place"></div>
+        <div class="rb-field"><label for="f-date" data-i18n="l-date">Date</label><input type="date" id="f-date"></div>
+      </div>
+      <div class="rb-field">
+        <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:13.5px">
+          <input type="checkbox" id="f-decl" checked style="margin-top:4px">
+          <span data-i18n="l-decl">Add a declaration line and a signature line at the bottom</span>
+        </label>
+      </div>
+      <div class="rb-field">
+        <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:13.5px">
+          <input type="checkbox" id="f-brand" style="margin-top:4px">
+          <span data-i18n="l-brand">Shop strip at the bottom of every page - "Prepared at: Prayagi Store &amp; Services · 92359 39809"</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="rb-actions">
+      <button class="btn btn-primary btn-lg" type="button" id="rb-pdf" data-i18n="btn-pdf">Download PDF</button>
+      <button class="btn btn-ghost" type="button" id="rb-print" data-i18n="btn-print">Print</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="rb-reset" data-i18n="btn-reset">Start new (clear draft)</button>
+    </div>
+    <p class="rb-note" data-i18n="pdf-note">The print window opens for the PDF - choose <b>"Save as PDF"</b> under <b>Destination</b>. On a phone, Chrome shows "Print" then "Save as PDF". The saved PDF matches the preview exactly (A4, same font, same margins).</p>
+    <p class="rb-status" id="rb-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- ================= preview ================= -->
+  <aside class="rb-preview-pane" aria-label="Live resume preview">
+    <div class="rb-bar">
+      <span class="count" id="rb-count">A4</span>
+      <span class="spacer"></span>
+      <button type="button" id="rb-zoom" data-i18n="zoom">Full size</button>
+      <button type="button" id="rb-bar-pdf">PDF</button>
+    </div>
+    <div class="rb-stage" id="rb-stage">
+      <div class="rb-empty" id="rb-empty"><span><b data-i18n="empty-title">Your resume appears here</b><span data-i18n="empty-text">Type a name and the real A4 page starts building - what you see is what the PDF will be.</span></span></div>
+      <div class="rb-pages" id="rb-pages"></div>
+    </div>
+  </aside>
+
+</div>
+</section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <span>© <span id="yr">2026</span> Prayagi Store &amp; Services, नैनी, प्रयागराज</span>
+  <a href="/tools/">सारे टूल्स</a>
+  <a href="/">मुख्य वेबसाइट</a>
+  <a href="/privacy.html">प्राइवेसी</a>
+  <a href="tel:+919235939809">92359 39809</a>
+</div></footer>
+
+<!-- photo crop -->
+<div class="crop-modal" id="crop-modal" hidden>
+  <div class="crop-box" role="dialog" aria-modal="true" aria-label="Crop photo">
+    <h3 data-i18n="crop-title">Crop the photo</h3>
+    <p class="crop-hint" data-i18n="crop-hint">Keep the face in the middle. Drag the photo and use zoom to adjust.</p>
+    <div class="crop-frame" id="crop-frame"><canvas id="crop-canvas" width="300" height="400"></canvas></div>
+    <label class="crop-zoom-label" for="crop-zoom" data-i18n="crop-zoom">Zoom</label>
+    <input type="range" id="crop-zoom" min="1" max="3" step="0.01" value="1">
+    <div class="crop-actions">
+      <button class="btn btn-primary" type="button" id="crop-save" data-i18n="crop-save">Use photo</button>
+      <button class="btn btn-ghost" type="button" id="crop-cancel" data-i18n="crop-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="rb-print-root" aria-hidden="true"></div>
+
+<script src="../../upload-guard.js" defer></script>
+<script src="resume-model.js" defer></script>
+<script src="resume.js" defer></script>
+</body>
+</html>

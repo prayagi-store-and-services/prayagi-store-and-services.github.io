@@ -227,7 +227,7 @@
     <a class="tool-card" href="#photo-4x6"><span class="tc-ic">🖨️</span><span><strong>4×6 फोटो प्रिंट</strong><span>फोटो को ठीक 4×6 इंच में</span></span></a>
     <a class="tool-card" href="#photo-name"><span class="tc-ic">🏷️</span><span><strong>फोटो पर नाम और तारीख</strong><span>फोटो के नीचे नाम और तारीख जोड़ें</span></span></a>
     <a class="tool-card" href="#name-sticker"><span class="tc-ic">📛</span><span><strong>नोटबुक नेम स्टिकर</strong><span>बच्चों के नाम की स्टिकर शीट</span></span></a>
-    <a class="tool-card" href="#resume"><span class="tc-ic">🎓</span><span><strong>रिज़्यूमे / CV</strong><span>नौकरी के लिए साफ़ CV, A4</span></span></a>
+    <a class="tool-card" href="resume/"><span class="tc-ic">🎓</span><span><strong>रिज़्यूमे / CV बिल्डर</strong><span>फ़ोटो, लाइव A4 प्रीव्यू, हिंदी/English, PDF</span></span></a>
     <a class="tool-card" href="#bank-app"><span class="tc-ic">🏦</span><span><strong>बैंक आवेदन</strong><span>बैंक को हिंदी में आवेदन</span></span></a>
     <a class="tool-card" href="#salary-slip"><span class="tc-ic">🧾</span><span><strong>सैलरी स्लिप</strong><span>वेतन पर्ची, जोड़-घटाव के साथ</span></span></a>
     <a class="tool-card" href="#invoice"><span class="tc-ic">🧮</span><span><strong>बिल / इनवॉइस</strong><span>सामान की लिस्ट और GST के साथ</span></span></a>
@@ -242,7 +242,7 @@
 
 <div class="wrap" style="padding:4px 0 0">
   <label for="brand-toggle" style="display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2)">
-    <input type="checkbox" id="brand-toggle" checked> नीचे ब्रांडिंग पट्टी — बिजनेस डॉक्युमेंट्स में (resume, bank, salary, invoice, application)
+    <input type="checkbox" id="brand-toggle" checked> नीचे ब्रांडिंग पट्टी — बिजनेस डॉक्युमेंट्स में (bank, salary, invoice, application)
   </label>
 </div>
 
@@ -588,34 +588,12 @@
     </div>
   </article>
 
-  <!-- 18. resume -->
+  <!-- 18. resume -> its own builder page (/tools/resume/) -->
   <article class="tool" id="resume" data-tool>
-    <div class="tool-head"><h2>🎓 रिज़्यूमे / CV</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-head"><h2>🎓 रिज़्यूमे / CV बिल्डर</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
     <div class="tool-box">
-      <div class="grid-2">
-        <div class="field"><label for="rs-name">पूरा नाम</label><input type="text" id="rs-name" placeholder="DEEPAK KUSHWAHA"></div>
-        <div class="field"><label for="rs-role">पद जिसके लिए आवेदन</label><input type="text" id="rs-role" placeholder="Computer Operator"></div>
-        <div class="field"><label for="rs-father">पिता का नाम</label><input type="text" id="rs-father"></div>
-        <div class="field"><label for="rs-dob">जन्म तिथि</label><input type="date" id="rs-dob"></div>
-        <div class="field"><label for="rs-phone">मोबाइल</label><input type="text" id="rs-phone"></div>
-        <div class="field"><label for="rs-email">ईमेल</label><input type="text" id="rs-email"></div>
-      </div>
-      <div class="field"><label for="rs-address">पता</label><textarea id="rs-address"></textarea></div>
-      <div class="field"><label for="rs-objective">उद्देश्य <span class="hint">(2-3 लाइन)</span></label><textarea id="rs-objective"></textarea></div>
-      <div class="field"><label for="rs-edu">शिक्षा <span class="hint">(एक लाइन में एक: परीक्षा, संस्थान, वर्ष, प्रतिशत)</span></label><textarea id="rs-edu" placeholder="हाई स्कूल, XYZ इंटर कॉलेज, 2018, 78%"></textarea></div>
-      <div class="field"><label for="rs-exp">अनुभव <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-exp"></textarea></div>
-      <div class="grid-2">
-        <div class="field"><label for="rs-skills">कौशल <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-skills"></textarea></div>
-        <div class="field"><label for="rs-lang">भाषाएँ <span class="hint">(एक लाइन में एक)</span></label><textarea id="rs-lang"></textarea></div>
-      </div>
-      <div class="grid-2">
-        <div class="field"><label for="rs-place">स्थान</label><input type="text" id="rs-place" placeholder="प्रयागराज"></div>
-        <div class="field"><label for="rs-date">दिनांक</label><input type="date" id="rs-date"></div>
-      </div>
-      <div class="row-actions"><button class="btn btn-primary" type="button" id="rs-go">CV बनाएँ</button><button class="btn btn-ghost" type="button" id="rs-print" disabled>प्रिंट / PDF सेव करें</button><span class="status" id="rs-status"></span></div>
-      <div class="doc-preview" id="rs-preview"></div>
-      <p class="foot-note">एक सादा सिंगल-कॉलम CV बनाता है। फ़ोटो, डिज़ाइन टेम्पलेट या लाइव लिंक नहीं जोड़ता।</p>
-      <p class="foot-note">प्रिंट डायलॉग में "Save as PDF" चुनकर PDF भी बन सकती है। A4, 18 mm हाशिया।</p>
+      <p>रिज़्यूमे बिल्डर अब अपने पूरे पेज पर है: फ़ोटो क्रॉप करके ऊपर-दाएँ, पूरी जानकारी, साथ में असली A4 प्रीव्यू, हिंदी/English हेडिंग और एक क्लिक पर PDF।</p>
+      <div class="row-actions"><a class="btn btn-primary" href="resume/">रिज़्यूमे बिल्डर खोलें</a></div>
     </div>
   </article>
 
