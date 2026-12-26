@@ -154,8 +154,12 @@ async function handleSaveOutput() {
       if (!blob) throw new Error('Could not export image.');
       file = new File([blob], out.name, { type: 'image/jpeg' });
     }
-    const uploaded = await uploadDriveFile(token, file, { name: file.name, useAppFolder: true });
-    setStatus(t().statusSaved(uploaded.name || file.name), 'ok', uploaded.webViewLink || '');
+    /* Upload guard: check the real type and store under a fresh random name. */
+    const safe = await UploadGuard.prepare(file, { allow: ['image', 'pdf', 'text'], reencode: false, prefix: 'out' },
+      (m) => setStatus(m, 'err'));
+    if (!safe) return;
+    const uploaded = await uploadDriveFile(token, safe, { name: safe.name, useAppFolder: true });
+    setStatus(t().statusSaved(uploaded.name || safe.name), 'ok', uploaded.webViewLink || '');
   } catch (err) {
     if (err && err.status === 401) {
       clearAccessToken();
@@ -190,6 +194,9 @@ async function handlePick() {
           const mimeType = picked.mimeType || blob.type || 'application/octet-stream';
           const fileName = picked.name || (mimeType === 'application/pdf' ? 'drive-file.pdf' : 'drive-image.jpg');
           const file = new File([blob], fileName, { type: mimeType });
+          /* Upload guard: a file picked from Drive is still an unknown file. */
+          const ok = await UploadGuard.checkFile(file, { allow: ['image', 'pdf'] }, (m) => setStatus(t().statusErr(m), 'err'));
+          if (!ok) return;
           const inputEl = document.getElementById(target.inputId);
           if (!inputEl) {
             setStatus(t().statusErr('Target tool input not found.'), 'err');
