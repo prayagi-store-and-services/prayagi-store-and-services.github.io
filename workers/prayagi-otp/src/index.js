@@ -53,6 +53,19 @@ const LIMITS = {
 const VERIFY_LOCK_MESSAGE_HI = 'Bahut zyada galat koshish. 10 minute baad dobara koshish karein.';
 const VERIFY_DAILY_MESSAGE_HI = 'Aaj OTP ki koshish ki seema puri ho gayi. Kal dobara koshish karein.';
 
+/* Password hashing (owner order 26 Dec 2026): PBKDF2-SHA256, per-user random
+   salt, constant-time compare. Iterations env se aate hain kyunki Cloudflare
+   free tier par CPU time seemit hai — deploy ke waqt PBKDF2_ITERATIONS set karo.
+   Plaintext password kabhi log/analytics/error me nahi jata. */
+const PASSWORD = {
+  minLength: 8,
+  maxLength: 30,
+  failMax: 5,
+  blockMinutes: 10,
+  defaultIterations: 600000,
+  otpMarkerTtlSeconds: 600,
+};
+
 const PURPOSES = new Set(['login', 'token', 'appointment']);
 const OTP_RE = /^[0-9]{4,10}$/;
 const PHONE_RE = /^[6-9][0-9]{9}$/;
@@ -74,6 +87,59 @@ const now = () => Math.floor(Date.now() / 1000);
 const dayKey = () => new Date().toISOString().slice(0, 10);
 const maskPhone = (p) => (p ? p.slice(0, 2) + 'XXXXXX' + p.slice(-2) : '');
 const maskIp = (ip) => (ip ? ip.split('.').slice(0, 2).join('.') + '.x.x' : '');
+
+function b64FromBytes(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function bytesFromB64(text) {
+  const binary = atob(String(text || ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function passwordIterations(env) {
+  const n = Number(env?.PBKDF2_ITERATIONS || PASSWORD.defaultIterations);
+  return Number.isFinite(n) && n >= 10000 ? Math.floor(n) : PASSWORD.defaultIterations;
+}
+
+async function derivePassword(password, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(String(password)),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+    key,
+    256
+  );
+  return b64FromBytes(new Uint8Array(bits));
+}
+
+/* Constant-time compare — length bhi constant rehta hai (hash b64, 32 bytes). */
+function sameSecret(a, b) {
+  const x = String(a || '');
+  const y = String(b || '');
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i += 1) {
+    diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+function passwordProblem(password) {
+  const value = String(password || '');
+  if (value.length < PASSWORD.minLength) return 'password_too_short';
+  if (value.length > PASSWORD.maxLength) return 'password_too_long';
+  return '';
+}
 
 function base64UrlEncodeBytes(bytes) {
   let binary = '';
@@ -348,6 +414,179 @@ async function handleStaffCheck(req, env) {
   );
 }
 
+/* ---------------------------------------------------------------------------
+   Staff password (email+password route ka base). Firebase Auth me password
+   nahi jata — hash yahan KV me rehta hai: staff_auth:<phone>
+   { salt, hash, iterations, updatedAt }
+   --------------------------------------------------------------------------- */
+async function staffOtpMarker(env, phone) {
+  return (await env.OTP_KV.get(`staff_otp:${phone}`, { type: 'json' })) || null;
+}
+
+async function readPasswordRecord(env, phone) {
+  return (await env.OTP_KV.get(`staff_auth:${phone}`, { type: 'json' })) || null;
+}
+
+async function writePasswordRecord(env, phone, password) {
+  const iterations = passwordIterations(env);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await derivePassword(password, salt, iterations);
+  const record = { salt: b64FromBytes(salt), hash, iterations, updatedAt: now() };
+  await env.OTP_KV.put(`staff_auth:${phone}`, JSON.stringify(record));
+  return record;
+}
+
+/* Password kitni der me galat try hui — 5 galat par 10 min block. */
+async function passwordFailState(env, phone) {
+  const at = now();
+  const key = `pwfail:${phone}`;
+  const state = (await env.OTP_KV.get(key, { type: 'json' })) || { fails: 0, blockedUntil: 0 };
+  return { at, key, state };
+}
+
+async function notePasswordFail(env, phone) {
+  const { at, key, state } = await passwordFailState(env, phone);
+  const fails = Number(state.fails || 0) + 1;
+  const blockedUntil = fails >= PASSWORD.failMax ? at + PASSWORD.blockMinutes * 60 : Number(state.blockedUntil || 0);
+  await env.OTP_KV.put(key, JSON.stringify({ fails, blockedUntil }), {
+    expirationTtl: PASSWORD.blockMinutes * 60 + 3600,
+  });
+  return { fails, blockedUntil };
+}
+
+async function clearPasswordFails(env, phone) {
+  await env.OTP_KV.delete(`pwfail:${phone}`);
+}
+
+async function verifyPasswordRecord(env, phone, password) {
+  const record = await readPasswordRecord(env, phone);
+  if (!record) return { ok: false, reason: 'password_not_set' };
+  const iterations = Number(record.iterations) || passwordIterations(env);
+  const hash = await derivePassword(password, bytesFromB64(record.salt), iterations);
+  return { ok: sameSecret(hash, record.hash), record };
+}
+
+/* GET jaise state check ke liye POST — password hai ya nahi (sirf allowlisted). */
+async function handlePasswordState(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const record = await readPasswordRecord(env, phone);
+  return json({ status: 'ok', set: Boolean(record), updatedAt: record ? record.updatedAt : 0 }, 200, env);
+}
+
+/* Pehli baar password set karna — sirf OTP ke baad (marker worker khud lagata hai). */
+async function handlePasswordSet(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const password = String(body?.password || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = passwordProblem(password);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  const existing = await readPasswordRecord(env, phone);
+  if (existing) return json({ status: 'blocked', reason: 'password_exists' }, 409, env);
+  await writePasswordRecord(env, phone, password);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'password_set' });
+  return json({ status: 'ok', set: true }, 200, env);
+}
+
+/* Email+password login ka pehla hissa: password verify (5 galat → 10 min). */
+async function handlePasswordVerify(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const password = String(body?.password || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+
+  const { at, state } = await passwordFailState(env, phone);
+  if (state.blockedUntil && at < state.blockedUntil) {
+    return json(
+      { status: 'blocked', reason: 'password_blocked', waitSeconds: state.blockedUntil - at, message: '5 galat koshish. 10 minute baad try karein.' },
+      429,
+      env
+    );
+  }
+  const result = await verifyPasswordRecord(env, phone, password);
+  if (result.reason === 'password_not_set') {
+    return json({ status: 'blocked', reason: 'password_not_set', waitSeconds: 0 }, 409, env);
+  }
+  if (!result.ok) {
+    const fail = await notePasswordFail(env, phone);
+    await logLine(env, { at, phone: maskPhone(phone), decision: 'password_wrong', fails: fail.fails });
+    return json(
+      {
+        status: 'blocked',
+        reason: fail.fails >= PASSWORD.failMax ? 'password_blocked' : 'password_wrong',
+        waitSeconds: fail.fails >= PASSWORD.failMax ? PASSWORD.blockMinutes * 60 : 0,
+      },
+      401,
+      env
+    );
+  }
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at, phone: maskPhone(phone), decision: 'password_ok' });
+  return json({ status: 'ok', next: 'otp' }, 200, env);
+}
+
+/* Change: purana password + naya password + OTP marker (dono zaroori). */
+async function handlePasswordChange(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const oldPassword = String(body?.oldPassword || '');
+  const newPassword = String(body?.newPassword || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = passwordProblem(newPassword);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+
+  const { at, state } = await passwordFailState(env, phone);
+  if (state.blockedUntil && at < state.blockedUntil) {
+    return json({ status: 'blocked', reason: 'password_blocked', waitSeconds: state.blockedUntil - at }, 429, env);
+  }
+  const result = await verifyPasswordRecord(env, phone, oldPassword);
+  if (!result.ok) {
+    const fail = await notePasswordFail(env, phone);
+    return json(
+      { status: 'blocked', reason: fail.fails >= PASSWORD.failMax ? 'password_blocked' : 'password_wrong', waitSeconds: fail.fails >= PASSWORD.failMax ? PASSWORD.blockMinutes * 60 : 0 },
+      401,
+      env
+    );
+  }
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  await writePasswordRecord(env, phone, newPassword);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at, phone: maskPhone(phone), decision: 'password_changed' });
+  return json({ status: 'ok', changed: true }, 200, env);
+}
+
+/* Reset: purana password NAHI chahiye — sirf OTP marker + naya password. */
+async function handlePasswordReset(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const newPassword = String(body?.newPassword || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = passwordProblem(newPassword);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  await writePasswordRecord(env, phone, newPassword);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'password_reset' });
+  return json({ status: 'ok', reset: true }, 200, env);
+}
+
 async function handleVerify(req, env, ip) {
   const body = await readJson(req);
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
@@ -489,6 +728,16 @@ async function handleVerify(req, env, ip) {
     JSON.stringify({ sends: phoneState.sends || [], attempts: [], fails: 0, blockedUntil: 0 }),
     { expirationTtl: 24 * 3600 + 3600 }
   );
+  /* Staff login OTP verify hua — 10 minute ke liye marker, taaki password
+     set/reset/change sirf OTP ke baad hi ho sake (server par enforce). */
+  if (purpose === 'login') {
+    await env.OTP_KV.put(
+      `staff_otp:${phone}`,
+      JSON.stringify({ at, ip: maskIp(ip) }),
+      { expirationTtl: PASSWORD.otpMarkerTtlSeconds }
+    );
+  }
+
   await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verified' });
   return json({ status: 'verified', waitSeconds: 0, customToken }, 200, env);
 }
@@ -508,6 +757,11 @@ export default {
     }
 
     if (url.pathname === '/staff/check') return handleStaffCheck(req, env);
+    if (url.pathname === '/staff/password/state') return handlePasswordState(req, env);
+    if (url.pathname === '/staff/password/set') return handlePasswordSet(req, env);
+    if (url.pathname === '/staff/password/verify') return handlePasswordVerify(req, env);
+    if (url.pathname === '/staff/password/change') return handlePasswordChange(req, env);
+    if (url.pathname === '/staff/password/reset') return handlePasswordReset(req, env);
     if (url.pathname === '/otp/send') return handleSend(req, env, ip);
     if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
     return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
