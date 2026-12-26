@@ -29,10 +29,14 @@ Build source lives one folder up in `/downloads/newswatch-src/`:
   "action": "क्या करें: what a normal person should do (optional)",
   "source_name": "source name as it appears on the document",
   "source_meta": "filing/notice date and time",
-  "source_url": "https:// direct link to the primary document",
-  "posted": { "instagram": "...", "threads": "...", "whatsapp_status": "..." }
+  "source_url": "https:// direct link to the primary document"
 }
 ```
+
+What was posted where (Instagram/Threads links, status times, PR numbers) is an
+internal note and must never go into this folder. `build.py` moves any `posted`
+block out of `data.json` into a private record before writing, so the published
+`data.json` carries only what the page shows.
 
 2. Update `last_checked_at` and `last_checked_label` (IST, 12-hour with AM/PM).
 3. Run `python3 newswatch-src/build.py` (copies `data.json` into this folder and
@@ -54,8 +58,9 @@ Build source lives one folder up in `/downloads/newswatch-src/`:
 - Branch + PR, merge on green checks, then verify live:
   `https://prayagi-store-and-services.github.io/news/`
 
-## Dedupe
+## Dedupe (private)
 
-`data.json` is the record of what has already been posted. Before posting anything,
-check the item is not already there. Each item keeps its `posted` block so the same
-news is never published twice.
+The list of items already published lives in `data.json` itself (item ids). Which
+platform each item went to, and with what link, is kept outside the repo in a
+private record (`/workspace/news-watch/posted.json` on the agent's side). Before
+posting, check the item id is not already in `data.json`.
