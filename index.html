@@ -30,20 +30,22 @@
 </script>
 <script src="assets/fetch-timeout.js" defer></script>
 <style>
-  .voter-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; margin: 4px 0 10px; }
-  .voter-form label { display: block; font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
-  .voter-form input {
-    font: inherit; font-size: 14.5px; padding: 9px 11px; width: 100%;
-    border: 1px solid #c6d5e3; border-radius: 10px; background: #fff; color: var(--ink);
-  }
-  .voter-form input:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: var(--blue); }
-  .voter-hint { font-size: 13px; color: var(--ink-2); background: #f4f8fc; border: 1px dashed #c6d5e3; border-radius: 10px; padding: 9px 11px; margin: 0 0 12px; }
-  .voter-hint b { color: var(--navy); }
-  .voter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .file-button.is-soft { background: #fff; color: var(--navy); border: 1px solid #cfdcea; }
-  .file-button.is-soft:hover { background: #f4f8fd; color: var(--navy); }
-  .voter-steps { margin: 0 0 10px; padding-left: 20px; font-size: 13.5px; color: var(--ink); }
-  .voter-steps li { margin: 5px 0; }
+  .vr-privacy { background: #eef7f0; border: 1px solid #cfe6d6; border-radius: 10px; padding: 8px 11px; margin: 0 0 10px; color: #14532d; }
+  .vr-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
+  .vr-chip { font: inherit; font-size: 13.5px; font-weight: 700; padding: 8px 12px; border-radius: 999px; border: 1px solid #c6d5e3; background: #fff; color: var(--navy); cursor: pointer; }
+  .vr-chip.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .vr-fields { display: grid; gap: 10px; margin: 0 0 10px; }
+  .vr-fields input, .vr-fields select { font: inherit; font-size: 15px; padding: 10px 12px; width: 100%; border: 1px solid #c6d5e3; border-radius: 10px; background: #fff; color: var(--ink); }
+  .vr-fields input:focus, .vr-fields select:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: var(--blue); }
+  .vr-age { display: flex; gap: 8px; align-items: center; }
+  .vr-or { font-size: 13px; color: #5b6b7c; }
+  .vr-status { font-size: 13.5px; color: var(--navy); margin: 0 0 8px; }
+  .vr-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
+  .vr-row { border: 1px solid #dbe6f0; border-radius: 10px; padding: 9px 11px; background: #fbfdff; display: grid; gap: 2px; }
+  .vr-row.vr-exact { border-color: #9fd3b0; background: #f3fbf5; }
+  .vr-name { font-weight: 700; font-size: 15px; color: var(--ink); }
+  .vr-roman { font-size: 12.5px; color: #5b6b7c; }
+  .vr-meta { font-size: 12.5px; color: #33475b; }
 </style>
 </head>
 <body>
@@ -266,27 +268,28 @@
       <a class="file-button is-compact" href="sir-list/">कटे नाम खोजें →</a>
     </section></div>
     <div class="card"><section class="file-group" aria-labelledby="tools-roll-h" id="voter-roll">
-      <h2 class="file-group-label" id="tools-roll-h">चालू मतदाता सूची में नाम खोजें</h2>
-      <p class="file-p">नाम, EPIC नंबर या मोबाइल नंबर से <b>चालू</b> मतदाता सूची में अपना नाम देखें। खोज <b>चुनाव आयोग (ECI) के official पोर्टल</b> पर होती है — यहाँ कोई मतदाता डेटा नहीं रखा जाता और आपकी जानकारी कहीं सेव नहीं होती।</p>
-      <div class="voter-form">
-        <div><label for="vr-name">नाम</label><input id="vr-name" type="text" autocomplete="off" placeholder="जैसे: राम कुमार"></div>
-        <div><label for="vr-dist">जिला</label><input id="vr-dist" type="text" autocomplete="off" placeholder="जैसे: प्रयागराज"></div>
-        <div><label for="vr-ac">विधान सभा</label><input id="vr-ac" type="text" autocomplete="off" placeholder="जैसे: 260 करछना"></div>
+      <h2 class="file-group-label" id="tools-roll-h">मतदाता सूची में नाम खोजें</h2>
+      <p class="file-p">विधानसभा क्षेत्र <b>260 करछना</b> के भाग 1–10 की <b>2027 मूल नामावली</b> (प्रकाशन 17-11-2026)। नाम, पिता/पति का नाम, उम्र या जन्म तिथि, और EPIC नंबर — चार तरह से खोजिए। नाम हिंदी या English में लिखा जा सकता है।</p>
+      <p class="file-caption vr-privacy"><b>यह खोज आपके फ़ोन/कंप्यूटर पर ही होती है, कोई डेटा कहीं नहीं जाता।</b></p>
+      <div class="vr-modes" role="group" aria-label="खोज का तरीका">
+        <button type="button" class="vr-chip is-on" data-mode="name" aria-pressed="true">नाम</button>
+        <button type="button" class="vr-chip" data-mode="rel" aria-pressed="false">पिता/पति का नाम</button>
+        <button type="button" class="vr-chip" data-mode="age" aria-pressed="false">उम्र / जन्म तिथि</button>
+        <button type="button" class="vr-chip" data-mode="epic" aria-pressed="false">EPIC नंबर</button>
       </div>
-      <p class="voter-hint" id="vr-hint" role="status">पोर्टल पर <b>Search by Details</b> चुनिए, फिर State: उत्तर प्रदेश → District → Assembly Constituency चुनकर अपना नाम भरिए।</p>
-      <div class="voter-actions">
-        <a class="file-button is-compact" id="vr-go" href="https://electoralsearch.eci.gov.in/" target="_blank" rel="noopener noreferrer">ECI पर नाम खोजें ↗</a>
-        <a class="file-button is-compact is-soft" href="https://voters.eci.gov.in/" target="_blank" rel="noopener noreferrer">मतदाता सेवा पोर्टल ↗</a>
+      <div class="vr-fields">
+        <input id="vr-q" type="search" autocomplete="off" placeholder="Name in Hindi or English" aria-label="नाम">
+        <div class="vr-age" id="vr-age" hidden>
+          <input id="vr-age-num" type="text" inputmode="numeric" autocomplete="off" placeholder="उम्र, जैसे 45" aria-label="उम्र">
+          <span class="vr-or">या</span>
+          <input id="vr-dob" type="text" inputmode="numeric" autocomplete="off" placeholder="जन्म तिथि dd/mm/yyyy" aria-label="जन्म तिथि">
+        </div>
+        <select id="vr-part" aria-label="भाग चुनिए"><option value="">सभी भाग (1–10)</option></select>
       </div>
-      <ol class="voter-steps">
-        <li>ऊपर नाम, जिला और विधान सभा लिखें — नीचे लाइन में याद रहेगा कि पोर्टल पर क्या-क्या चुनना है।</li>
-        <li>“ECI पर नाम खोजें” दबाइए — चुनाव आयोग का पोर्टल नए टैब में खुलेगा।</li>
-        <li>वहाँ <b>Search by Details</b> चुनिए और State, District, Assembly Constituency वही चुनिए जो आपने यहाँ भरे।</li>
-        <li>नाम, पिता/पति का नाम और उम्र (या जन्म तिथि) भरकर Captcha डालिए और Search दबाइए।</li>
-        <li>सूची में अपना नाम, EPIC नंबर और भाग (part) देख लीजिए — नाम न दिखे तो दुकान पर आइए, आवेदन की जाँच कर देंगे।</li>
-      </ol>
-      <p class="file-caption">तैयार रखें: EPIC नंबर या आधार, पूरा नाम, पिता/पति का नाम, उम्र या जन्म तिथि, जिला और विधान सभा। Captcha भरना पड़ेगा।</p>
-      <p class="file-caption">दुकान पर भी नाम खोज करवा सकते हैं — <a href="https://wa.me/919235939809">WhatsApp कीजिए</a> या <a href="tel:+919235939809">कॉल कीजिए</a>।</p>
+      <p class="vr-status" id="vr-status" role="status">नाम लिखते ही नतीजे नीचे दिखेंगे।</p>
+      <div class="vr-results" id="vr-results"></div>
+      <p class="file-caption" id="vr-meta">नामावली लोड हो रही है…</p>
+      <p class="file-caption">सूची में नाम न दिखे तो दुकान पर आइए — <a href="https://wa.me/919235939809">WhatsApp कीजिए</a> या <a href="tel:+919235939809">कॉल कीजिए</a>।</p>
     </section></div>
     <div class="card"><section class="file-group" aria-labelledby="tools-csc-h">
       <h2 class="file-group-label" id="tools-csc-h">फ़ोटो, सिग्नेचर और PDF के टूल्स</h2>
@@ -674,6 +677,7 @@
 <script src="assets/home.js" defer></script>
 <script type="module" src="assets/cms-live.js"></script>
 <script src="assets/status-search.js" defer></script>
+<script src="assets/voter-roll-core.js" defer></script>
 <script src="assets/voter-roll.js" defer></script>
 <script src="assets/age-calc.js" defer></script>
 <script src="assets/age-calendar.js" defer></script>
