@@ -16,8 +16,13 @@
      (b) scoring server par ho (browser me nahi)
      (c) staffPin server par / staff login ke peeche ho
      (d) maanav satyapan + strike count localStorage se Supabase RPC par jaye
-   Switch: mode: 'supabase' + supabaseUrl/supabaseAnonKey, phir
-   server/supabase/schema.sql chalayein, aur backend.local.js site se hata dein.
+   Switch karne ke liye chahiye: mode: 'supabase' + supabaseUrl/supabaseAnonKey.
+   DHYAN: is public repo (digital-awareness/ folder) me server/ , schema.sql aur
+   backend.supabase.js JAAN-BOOJH KAR nahi hain — unme answers aur database
+   schema hote hain, jo public nahi jaate. Wo private source me hain aur live
+   karne wale ke paas hone chahiye: schema.sql (Supabase SQL Editor me chalayein),
+   seed_questions.sql, seed_learn.sql, aur backend.supabase.js (adapter) — uske
+   baad backend.local.js site se hata dein.
    ===================================================================== */
 window.BACKEND_CONFIG = {
   /* LIVE-BLOCKER: 'local' sirf demo ke liye hai (answers + scoring browser me).
