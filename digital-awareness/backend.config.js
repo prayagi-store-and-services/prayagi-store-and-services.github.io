@@ -18,16 +18,17 @@
      (d) maanav satyapan + strike count localStorage se Supabase RPC par jaye
    Switch karne ke liye chahiye: mode: 'supabase' + supabaseUrl/supabaseAnonKey.
    DHYAN: is public repo (digital-awareness/ folder) me server/ , schema.sql aur
-   backend.supabase.js JAAN-BOOJH KAR nahi hain — unme answers aur database
-   schema hote hain, jo public nahi jaate. Wo private source me hain aur live
-   karne wale ke paas hone chahiye: schema.sql (Supabase SQL Editor me chalayein),
-   seed_questions.sql, seed_learn.sql, aur backend.supabase.js (adapter) — uske
-   baad backend.local.js site se hata dein.
+   seed_*.sql JAAN-BOOJH KAR nahi hain — unme answers aur database schema hote
+   hain, jo public nahi jaate. Wo private source me hain aur live karne wale ke
+   paas hone chahiye: schema.sql (Supabase SQL Editor me chalayein),
+   seed_questions.sql, seed_learn.sql. backend.supabase.js sirf RPC calls karta
+   hai (usme koi answer nahi), isliye wo site ke saath jaata hai.
+   27 Dec raat: mode 'supabase' ho gaya, backend.local.js site se hata diya.
    ===================================================================== */
 window.BACKEND_CONFIG = {
   /* LIVE-BLOCKER: 'local' sirf demo ke liye hai (answers + scoring browser me).
      Live par 'supabase' — tab answers aur scoring server par hote hain. */
-  mode: 'local',
+  mode: 'supabase',
 
   /* Sevа limited time — DO tareekhein (Deepak):
      registrationEndDate ka poora din chalta hai, agle din 00:00 IST se naya
@@ -51,7 +52,7 @@ window.BACKEND_CONFIG = {
      par live. Ek baar live = permanent (wapas demo nahi).
      Agar admin pehle na kare to is waqt par apne aap live ho jayegi.
      LIVE flag SERVER par rehta hai (Supabase app_config.live) — localStorage me nahi. */
-  launchAt: '2027-01-01T00:00:00+05:30',
+  launchAt: '2026-12-28T00:00:00+05:30',   /* aaj raat 12:00 IST */
 
   /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
   examMinutes: 100,
@@ -72,6 +73,6 @@ window.BACKEND_CONFIG = {
   otp: { required: false, devCode: '123456' },
 
   /* Supabase project (Deepak ka account). Keys yahan daalni hain, deploy se pehle. */
-  supabaseUrl: '',        /* https://<project-ref>.supabase.co */
-  supabaseAnonKey: ''     /* anon public key — ye public hone ke liye hi bani hai */
+  supabaseUrl: 'https://naballnfjutrxrntpywf.supabase.co',   /* prayagi-digital-awareness (Mumbai nahi, us-east-1) */
+  supabaseAnonKey: 'sb_publishable_Kcd1WGdev371zpl-iYZ8pg_svuuTp7W'  /* publishable key — public hone ke liye hi bani hai */
 };
