@@ -16,7 +16,8 @@
      (b) scoring server par ho (browser me nahi)
      (c) staffPin server par / staff login ke peeche ho
      (d) maanav satyapan + strike count localStorage se Supabase RPC par jaye
-   Detail: README.md -> "Live se pehle".
+   Switch: mode: 'supabase' + supabaseUrl/supabaseAnonKey, phir
+   server/supabase/schema.sql chalayein, aur backend.local.js site se hata dein.
    ===================================================================== */
 window.BACKEND_CONFIG = {
   /* LIVE-BLOCKER: 'local' sirf demo ke liye hai (answers + scoring browser me).
