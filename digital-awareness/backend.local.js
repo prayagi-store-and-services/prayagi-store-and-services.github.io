@@ -152,6 +152,35 @@ window.Backend = (function () {
     return dq[m] || null;
   }
 
+  /* ================= site live control =================
+     DEMO (default): badge dikhta hai, exam band.
+     LIVE: badge hat jata hai, dates lagoo. Ek baar live = permanent.
+     LIVE-BLOCKER: preview me ye localStorage me hai; live par Supabase
+     app_config.live se aata hai (site_state / go_live RPC). */
+  const LIVE_KEY = 'prayagi.live';
+  const LAUNCH_AT = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.launchAt) || '2027-01-01T00:00:00+05:30';
+
+  function siteState() {
+    const rec = readJson(LIVE_KEY, { live: false, at: null });
+    let live = !!rec.live;
+    const launchMs = Date.parse(LAUNCH_AT);
+    if (!live && Number.isFinite(launchMs) && Date.now() >= launchMs) {
+      live = true;
+      writeJson(LIVE_KEY, { live: true, at: launchMs, auto: true });
+      return { live: true, liveAt: launchMs, launchAt: LAUNCH_AT, demo: false, auto: true };
+    }
+    return { live: live, liveAt: rec.at || null, launchAt: LAUNCH_AT, demo: !live, auto: !!rec.auto };
+  }
+
+  /* ek baar live = permanent: dobara demo nahi */
+  function goLive(confirmed) {
+    if (!confirmed) return { error: 'confirm_required' };
+    const st = siteState();
+    if (st.live) return { already: true, live: true, liveAt: st.liveAt };
+    writeJson(LIVE_KEY, { live: true, at: Date.now(), by: 'staff' });
+    return { ok: true, live: true, liveAt: Date.now() };
+  }
+
   /* staff: block hatane ka rasta (reason + log ke saath) */
   const UNBLOCK_LOG_KEY = 'prayagi.unblockLog';
   function listBlocked() {
@@ -615,6 +644,8 @@ window.Backend = (function () {
 
   /* exam kab khulega */
   function examAccess(mobile) {
+    const st = siteState();
+    if (!st.live) return { allowed: false, reason: 'demo', launchAt: st.launchAt };
     const m = normMobile(mobile || me());
     const blk = isBlocked(m);
     if (blk) return { allowed: false, reason: 'disqualified', blockedAt: blk.at };
@@ -656,7 +687,7 @@ window.Backend = (function () {
 
   return { mode: 'preview-local', DURATION_SEC, startAttempt, getAttempt, saveAnswers, finishAttempt,
            issueHumanCheck, verifyHumanCheck, addViolation, isBlocked, MAX_VIOLATIONS, demoHumanToken,
-           listBlocked, unblockCandidate, unblockLog,
+           listBlocked, unblockCandidate, unblockLog, siteState, goLive,
            demoCorrectKeys, demoLearnAnswers,
            register, getRegistration, choosePath, setLanguage, me, setMe, certificateFor,
            lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, serviceStatus,
