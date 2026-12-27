@@ -775,10 +775,11 @@ function persist(){
 
 /* ---------------- question render ---------------- */
 /* ---------------- demo badge (live hone par hat jata hai) ---------------- */
-function paintBadge(){
+async function paintBadge(){
   const b = document.getElementById('demoBadge');
   if (!b) return;
-  const st = (window.Backend && Backend.siteState) ? Backend.siteState() : { live: false };
+  let st = { live: false };
+  try { st = (window.Backend && Backend.siteState) ? (await Backend.siteState()) || {} : { live: false }; } catch (e) { st = { live: false }; }
   b.style.display = st.live ? 'none' : '';
 }
 
@@ -1595,8 +1596,9 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   const STAFF_PIN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.staffPin) || '';
   let adminOpen = false;
 
-  function paintSiteStatus(){
-    const st = (Backend.siteState ? Backend.siteState() : { live: false, demo: true });
+  async function paintSiteStatus(){
+    let st = { live: false, demo: true };
+    try { st = (Backend.siteState ? (await Backend.siteState()) : { live: false, demo: true }) || st; } catch (e) {}
     const box = $('#siteStatus');
     const btn = $('#goLiveBtn');
     if (!box) return;
@@ -1611,9 +1613,10 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     }
   }
 
-  function paintAdmin(){
-    paintSiteStatus();
-    const list = Backend.listBlocked ? Backend.listBlocked() : [];
+  async function paintAdmin(){
+    await paintSiteStatus();
+    let list = [];
+    try { list = (Backend.listBlocked ? (await Backend.listBlocked()) : []) || []; } catch (e) { list = []; }
     const box = $('#blockList');
     if (!list.length){ box.innerHTML = '<span style="color:#6b675c">अभी कोई ब्लॉक नहीं है।</span>'; }
     else {
@@ -1668,23 +1671,26 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   };
   $('#adminPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#adminEnter').click(); });
 
-  $('#goLiveBtn').onclick = () => {
-    const st = Backend.siteState ? Backend.siteState() : { live: false };
+  $('#goLiveBtn').onclick = async () => {
+    let st = { live: false };
+    try { st = (Backend.siteState ? (await Backend.siteState()) : { live: false }) || st; } catch (e) {}
     if (st.live){ alert('साइट पहले से लाइव है।'); return; }
     if (!confirm('साइट लाइव करें?\n\nलाइव करने के बाद तारीखें लागू होंगी और डेमो बैज हट जाएगा।')) return;
     if (!confirm('पक्का? एक बार लाइव होने के बाद वापस डेमो नहीं होगा।')) return;
-    const r = Backend.goLive ? Backend.goLive(true) : { error: 'not_supported' };
+    let r = { error: 'not_supported' };
+    try { r = Backend.goLive ? (await Backend.goLive(true)) : r; } catch (e) { r = { error: e.message || 'network' }; }
     if (r && r.error){ alert('लाइव नहीं हो सका: ' + r.error); return; }
     paintSiteStatus();
     paintBadge();
     alert('साइट लाइव हो गई। अब परीक्षा खुल गई है और तारीखें लागू हैं।');
   };
-  $('#unbGo').onclick = () => {
+  $('#unbGo').onclick = async () => {
     const mob = String($('#unbMobile').value || '').replace(/\D/g, '');
     const reason = String($('#unbReason').value || '').trim();
     if (mob.length !== 10){ $('#unbErr').textContent = '10 अंकों का मोबाइल नंबर डालें।'; return; }
     if (reason.length < 5){ $('#unbErr').textContent = 'कारण लिखें (कम से कम 5 अक्षर)।'; return; }
-    const r = Backend.unblockCandidate ? Backend.unblockCandidate(mob, reason, 'staff') : { error: 'not_supported' };
+    let r = { error: 'not_supported' };
+    try { r = Backend.unblockCandidate ? (await Backend.unblockCandidate(mob, reason, 'staff')) : r; } catch (e) { r = { error: e.message || 'network' }; }
     if (r && r.error === 'not_blocked'){ $('#unbErr').textContent = 'यह नंबर ब्लॉक में नहीं है।'; return; }
     if (r && r.error){ $('#unbErr').textContent = 'नहीं हो सका: ' + r.error; return; }
     $('#unbErr').textContent = '';
