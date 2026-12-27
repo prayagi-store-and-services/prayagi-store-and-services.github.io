@@ -10,7 +10,17 @@
    finishAttempt, verifyCert) aur yahan mode: 'worker' kar do. index.html
    ya koi doosri file chhedni nahi padegi.
    ===================================================================== */
+/* =====================================================================
+   LIVE SE PEHLE — ye 4 cheezein zaroori hain (demo me abhi localStorage hai):
+     (a) sahi jawab server par ho (public bank me kabhi nahi)
+     (b) scoring server par ho (browser me nahi)
+     (c) staffPin server par / staff login ke peeche ho
+     (d) maanav satyapan + strike count localStorage se Supabase RPC par jaye
+   Detail: README.md -> "Live se pehle".
+   ===================================================================== */
 window.BACKEND_CONFIG = {
+  /* LIVE-BLOCKER: 'local' sirf demo ke liye hai (answers + scoring browser me).
+     Live par 'supabase' — tab answers aur scoring server par hote hain. */
   mode: 'local',
 
   /* Sevа limited time — DO tareekhein (Deepak):
@@ -36,7 +46,7 @@ window.BACKEND_CONFIG = {
   /* STAFF: exam block hatane ka PIN (block management screen).
      DEMO ke liye yahan hai. LIVE se pehle ise server par le jana hai
      (Supabase RPC + staff login) — warna koi bhi config padh kar block hata sakta hai.
-     TODO(supabase): staffPin hatao, unblock RPC se karao. */
+     LIVE-BLOCKER: staffPin hatao, unblock RPC se karao (Supabase + staff login). */
   staffPin: '112233',
 
   /* Q114 ka jawab aane par sirf yahi number badalna hai:
