@@ -115,11 +115,92 @@ window.Backend = (function () {
     writeAll(all);
   }
 
-  async function startAttempt(candidate) {
-    /* exam access: registration, learning window, retake lock */
+  /* ================= maanav satyapan (exam se pehle) =================
+     Har exam se pehle ek chhota challenge: server banata hai, session se bandha,
+     ek hi baar chalta hai, 5 minute me expire. Turnstile key milne par yahi
+     jagah Turnstile se badli ja sakti hai (config: humanCheck.mode). */
+  const HUMAN_KEY = 'prayagi.human';
+  const DQ_KEY = 'prayagi.dq';            /* niyam todne par mobile block */
+  const MAX_VIOLATIONS = 3;
+
+  function issueHumanCheck() {
+    const a = 2 + Math.floor(Math.random() * 8);
+    const b = 1 + Math.floor(Math.random() * 9);
+    const add = Math.random() < 0.5;
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    const question = add ? (a + ' + ' + b + ' = ?') : (hi + ' − ' + lo + ' = ?');
+    const answer = String(add ? a + b : hi - lo);
+    const rec = { id: 'hc-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                  question: question, answer: answer,
+                  expiresAt: Date.now() + 5 * 60 * 1000, used: false };
+    writeJson(HUMAN_KEY, rec);
+    return { id: rec.id, question: question, expiresAt: rec.expiresAt };
+  }
+
+  function verifyHumanCheck(id, answer) {
+    const rec = readJson(HUMAN_KEY, null);
+    if (!rec || rec.id !== id) return { ok: false, error: 'expired' };
+    if (rec.used) return { ok: false, error: 'used' };
+    if (Date.now() > rec.expiresAt) return { ok: false, error: 'expired' };
+    if (String(answer == null ? '' : answer).trim() !== rec.answer) return { ok: false, error: 'wrong' };
+    rec.used = true;
+    rec.token = 'tok-' + Math.random().toString(36).slice(2, 12);
+    writeJson(HUMAN_KEY, rec);
+    return { ok: true, token: rec.token };
+  }
+
+  /* sirf preview demo ke liye: challenge khud solve karke token deta hai */
+  function demoHumanToken() {
+    const c = issueHumanCheck();
+    const rec = readJson(HUMAN_KEY, null);
+    const r = verifyHumanCheck(c.id, rec ? rec.answer : '');
+    return r.token;
+  }
+
+  function humanTokenOk(token) {
+    const rec = readJson(HUMAN_KEY, null);
+    return !!(rec && rec.used && rec.token && token && rec.token === token);
+  }
+
+  /* niyam todne par block — mobile number par */
+  function isBlocked(mobile) {
+    const m = normMobile(mobile);
+    if (!m) return null;
+    const dq = readJson(DQ_KEY, {});
+    return dq[m] || null;
+  }
+
+  /* naya tab / app switch — ginti attempt record me rehti hai, refresh se reset nahi */
+  function addViolation(id) {
+    const a = readAttempt(id);
+    if (!a || a.id !== id) return { error: 'attempt_not_found' };
+    if (a.finished) return { error: 'already_finished' };
+    a.violations = (a.violations || 0) + 1;
+    const out = { count: a.violations, limit: MAX_VIOLATIONS, disqualified: false };
+    if (a.violations >= MAX_VIOLATIONS) {
+      a.finished = true; a.disqualified = true; a.finishedAt = Date.now();
+      a.result = { disqualified: true, score: 0, total: 100, percent: 0, pass: false,
+                   correct: 0, questionCount: (a.questions || []).length,
+                   grade: 'अनुत्तीर्ण', remark: 'अनुत्तीर्ण — परीक्षा नियम तोड़े गए',
+                   certId: null, issueDate: null, review: [], topicSummary: [] };
+      const mob = normMobile((a.candidate && a.candidate.mobile) || me() || '');
+      if (mob) { const dq = readJson(DQ_KEY, {}); dq[mob] = { at: Date.now(), attemptId: id }; writeJson(DQ_KEY, dq); }
+      out.disqualified = true;
+      out.result = a.result;
+    }
+    writeAttempt(a);
+    return out;
+  }
+
+  async function startAttempt(candidate, humanToken) {
+    /* exam access: registration, learning window, retake lock, block */
     const access = examAccess();
     if (!access.allowed) {
       return Object.assign({ error: 'exam_locked' }, access);
+    }
+    /* maanav satyapan ke bina paper nahi khulta */
+    if (!humanTokenOk(humanToken)) {
+      return { error: 'human_check_required' };
     }
     const b = await bank();
     /* 25 topic se 1-1 sawaal, level rotation ke saath (25 x 4 = 100 marks) */
@@ -140,6 +221,7 @@ window.Backend = (function () {
       answers: {}, locked: {}, seen: {}, marked: {}, index: 0, finished: false
     };
     writeAttempt(attempt);
+    try { localStorage.removeItem(HUMAN_KEY); } catch (e) {}
     return attempt;
   }
 
@@ -272,6 +354,7 @@ window.Backend = (function () {
   function finishAttempt(id, payload) {
     const a = readAttempt(id);
     if (!a) return { error: 'attempt_not_found' };
+    if (a.disqualified) return a.result || { error: 'disqualified' };
 
     /* deadline beet gaya? client ka bheja payload ignore, stored answers par score,
        aur auto server khud set karta hai (client ke auto flag par bharosa nahi) */
@@ -515,6 +598,8 @@ window.Backend = (function () {
   /* exam kab khulega */
   function examAccess(mobile) {
     const m = normMobile(mobile || me());
+    const blk = isBlocked(m);
+    if (blk) return { allowed: false, reason: 'disqualified', blockedAt: blk.at };
     const r = getRegistration(m);
     if (!r) return { allowed: false, reason: 'register' };
 
@@ -552,6 +637,7 @@ window.Backend = (function () {
   }
 
   return { mode: 'preview-local', DURATION_SEC, startAttempt, getAttempt, saveAnswers, finishAttempt,
+           issueHumanCheck, verifyHumanCheck, addViolation, isBlocked, MAX_VIOLATIONS, demoHumanToken,
            demoCorrectKeys, demoLearnAnswers,
            register, getRegistration, choosePath, me, setMe, certificateFor,
            lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, serviceStatus,
