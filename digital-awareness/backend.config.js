@@ -24,16 +24,20 @@ window.BACKEND_CONFIG = {
      Seeda exam chuna ho ya learning poora kar liya ho -> exam turant khulta hai. */
   learningIncompleteUnlockHours: 24,
 
-  /* Paper ka structure (Deepak, 27 Dec 17:54):
-     har topic se exactly 1 sawaal (25 topic = 25 sawaal), level rotate.
-     levelMix ka jod 25 hona chahiye — [4,6,7,8] = 4 easy + 6 medium + 7 hard + 8 hardest.
-     Split badalna ho to sirf yahi ek line badalni hai (server side). */
-  levelMix: [4, 6, 7, 8],
-
-  /* Marks: har sawaal 4, kul 100, pass 50. */
-  marksPerQuestion: 4,
+  /* Paper (Deepak, 27 Dec 18:22): poora bank hi paper hai — 100 sawaal
+     (25 topic x 4 level). Koi draw/random nahi. Har sawaal 1 mark, kul 100, pass 50. */
+  marksPerQuestion: 1,
   totalMarks: 100,
   passMarks: 50,
+
+  /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
+  examMinutes: 90,
+
+  /* STAFF: exam block hatane ka PIN (block management screen).
+     DEMO ke liye yahan hai. LIVE se pehle ise server par le jana hai
+     (Supabase RPC + staff login) — warna koi bhi config padh kar block hata sakta hai.
+     TODO(supabase): staffPin hatao, unblock RPC se karao. */
+  staffPin: '112233',
 
   /* Q114 ka jawab aane par sirf yahi number badalna hai:
      1 = ek hi attempt (result final), 2 = ek retake. */
