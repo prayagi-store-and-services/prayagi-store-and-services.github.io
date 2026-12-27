@@ -47,7 +47,7 @@ window.BACKEND_CONFIG = {
   passMarks: 50,
 
   /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
-  examMinutes: 90,
+  examMinutes: 100,
 
   /* STAFF: exam block hatane ka PIN (block management screen).
      DEMO ke liye yahan hai. LIVE se pehle ise server par le jana hai

@@ -393,7 +393,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <p class="lead">कुल 100 प्रश्न (25 विषय × 4 कठिनाई स्तर), हर प्रश्न 1 अंक, कुल 100 अंक। 50 अंक पर डिजिटल जागरूकता प्रमाण पत्र मिलेगा।</p>
         <div class="chips">
           <span class="chip">100 प्रश्न × 1 अंक = 100</span>
-          <span class="chip b">90 मिनट</span>
+          <span class="chip b">100 मिनट</span>
           <span class="chip">पास: 50 अंक (100 में से)</span>
         </div>
       </div>
@@ -475,8 +475,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <p style="margin:0 0 8px"><b>लॉक करें</b> दबाने पर उत्तर पक्का हो जाता है; उसके बाद उसे बदला या हटाया नहीं जा सकता। लॉक से पहले आप उत्तर बदल सकते हैं या <b>उत्तर हटाएँ</b> से खाली कर सकते हैं।</p>
         <p style="margin:0 0 8px">सभी 100 उत्तर लॉक होते ही परीक्षा अपने आप जमा हो जाएगी।</p>
         <p style="margin:0 0 8px">किसी प्रश्न को बाद में देखना हो तो <b>बाद में देखें</b> दबाएँ। दाईं ओर प्रश्न सूची में उसका रंग बदल जाएगा।</p>
-        <p style="margin:0 0 8px">कुल समय <b>90 मिनट</b> है। आखिरी 5 मिनट में घड़ी लाल हो जाएगी।</p>
-        <p style="margin:0">90 मिनट पूरे होते ही परीक्षा स्वतः जमा हो जाएगी और तब तक जो विकल्प चुने हैं उन्हीं के आधार पर परिणाम दिखेगा। पेज बंद होने पर भी समय चलता रहता है; वापस आने पर बचा हुआ समय और आपके चुने हुए उत्तर वैसे ही मिलेंगे।</p>
+        <p style="margin:0 0 8px">कुल समय <b>100 मिनट</b> है। आखिरी 5 मिनट में घड़ी लाल हो जाएगी।</p>
+        <p style="margin:0">100 मिनट पूरे होते ही परीक्षा स्वतः जमा हो जाएगी और तब तक जो विकल्प चुने हैं उन्हीं के आधार पर परिणाम दिखेगा। पेज बंद होने पर भी समय चलता रहता है; वापस आने पर बचा हुआ समय और आपके चुने हुए उत्तर वैसे ही मिलेंगे।</p>
       </div>
     </section>
 
@@ -485,8 +485,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
       <div class="stats">
         <div class="stat"><div class="ic">◎</div><div><div class="k">उत्तीर्ण (Pass)</div><div class="v">50 / 100 अंक</div></div></div>
         <div class="stat"><div class="ic">◎</div><div><div class="k">इस परीक्षा में प्रश्न</div><div class="v">100<small>(हर प्रश्न 1 अंक)</small></div></div></div>
-        <div class="stat"><div class="ic">⏱</div><div><div class="k">कुल समय</div><div class="v">90 मिनट<small>(1 घंटा 30 मिनट)</small></div></div></div>
-        <div class="stat time" id="timeCard"><div class="ic">◷</div><div><div class="k">शेष समय (Time Left)</div><div class="v" id="timer">90:00</div></div></div>
+        <div class="stat"><div class="ic">⏱</div><div><div class="k">कुल समय</div><div class="v">100 मिनट<small>(1 घंटा 40 मिनट)</small></div></div></div>
+        <div class="stat time" id="timeCard"><div class="ic">◷</div><div><div class="k">शेष समय (Time Left)</div><div class="v" id="timer">100:00</div></div></div>
       </div>
 
       <div style="display:flex;justify-content:flex-end;margin:0 0 6px">
@@ -553,7 +553,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
           </button>
           <button class="choicecard primary" id="choiceExam">
             <b>सीधे परीक्षा दें</b>
-            <span>100 प्रश्न × 1 अंक = 100 अंक, 90 मिनट। परीक्षा अभी शुरू होगी।</span>
+            <span>100 प्रश्न × 1 अंक = 100 अंक, 100 मिनट। परीक्षा अभी शुरू होगी।</span>
           </button>
         </div>
         <p class="hintline" style="margin-top:14px">सीखने का रास्ता चुनने पर परीक्षा 24 घंटे बाद खुलेगी, या सभी विषय पढ़ते ही तुरंत।</p>
@@ -1064,7 +1064,7 @@ function renderResult(){
   const note = $('#r-note');
   if (r.auto){
     note.hidden = false;
-    note.textContent = 'समय समाप्त (90 मिनट) — परीक्षा स्वतः जमा हो गई। जो उत्तर चुने थे वही गिने गए हैं।';
+    note.textContent = 'समय समाप्त (100 मिनट) — परीक्षा स्वतः जमा हो गई। जो उत्तर चुने थे वही गिने गए हैं।';
   } else if (!r.pass){
     note.hidden = false;
     note.textContent = 'पास होने के लिए 50 अंक चाहिए (कुल 100 में से)। आपको ' + r.score + ' अंक मिले — ' + (r.correct || 0) + ' सही उत्तर। कोई बात नहीं, दोबारा प्रयास करें।';
@@ -1764,7 +1764,7 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
       else if (i === 13){ a.seen[q.setId] = true; a.marked[q.setId] = true; }
       else if (i < 8){ a.seen[q.setId] = true; }
     });
-    a.deadlineAt = Date.now() + (demo === 'last5' ? 3*60*1000 + 56000 : 89*60*1000 + 56000);
+    a.deadlineAt = Date.now() + (demo === 'last5' ? 3*60*1000 + 56000 : (Backend.DURATION_SEC - 4) * 1000);
     a.index = 6;
     showExam(a);
     if (new URLSearchParams(location.search).get('sheet')) openSheet();
