@@ -57,11 +57,10 @@ window.BACKEND_CONFIG = {
   /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
   examMinutes: 100,
 
-  /* STAFF: exam block hatane ka PIN (block management screen).
-     DEMO ke liye yahan hai. LIVE se pehle ise server par le jana hai
-     (Supabase RPC + staff login) — warna koi bhi config padh kar block hata sakta hai.
-     LIVE-BLOCKER: staffPin hatao, unblock RPC se karao (Supabase + staff login). */
-  staffPin: '112233',
+  /* STAFF: PIN ab yahan nahi hai. PIN ka hash Supabase ke staff_auth table me hai
+     (bcrypt), aur admin panel staff_login RPC se 45 minute ka token leta hai.
+     go_live / list_blocked / unblock_candidate bina token ke 'permission denied'
+     dete hain — config padh kar koi block nahi hata sakta, na site live kar sakta hai. */
 
   /* Q114 ka jawab aane par sirf yahi number badalna hai:
      1 = ek hi attempt (result final), 2 = ek retake. */

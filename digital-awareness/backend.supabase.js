@@ -91,15 +91,30 @@ window.Backend = (function () {
     return rpc('add_violation', { p_id: id });
   }
   /* site live control (server par) */
+  /* ---- staff: PIN server par (staff_auth.pin_hash), browser me sirf token ---- */
+  let STAFF_TOK = null;   /* sirf memory me; page band = token gaya */
+  async function staffLogin(pin) {
+    const r = await rpc('staff_login', { p_pin: String(pin || '') });
+    if (r && r.ok && r.token) STAFF_TOK = r.token;
+    return r;
+  }
+  async function staffLogout() {
+    const t = STAFF_TOK; STAFF_TOK = null;
+    if (t) { try { await rpc('staff_logout', { p_token: t }); } catch (e) {} }
+    return { ok: true };
+  }
+  function staffIn() { return !!STAFF_TOK; }
+
+  /* site live flag SIRF server par (app_config.live) — localStorage ka koi rasta nahi */
   async function siteState() { return rpc('site_state', {}); }
-  async function goLive(confirmed) { return rpc('go_live', { p_confirm: !!confirmed }); }
+  async function goLive(confirmed) { return rpc('go_live', { p_confirm: !!confirmed, p_token: STAFF_TOK }); }
 
   /* staff: block list + block hatana (reason ke saath, log server par) */
   async function listBlocked() {
-    return rpc('list_blocked', {});
+    return rpc('list_blocked', { p_token: STAFF_TOK });
   }
   async function unblockCandidate(mobile, reason, by) {
-    return rpc('unblock_candidate', { p_mobile: mobile, p_reason: reason || null, p_by: by || 'staff' });
+    return rpc('unblock_candidate', { p_mobile: mobile, p_reason: reason || null, p_by: by || 'staff', p_token: STAFF_TOK });
   }
   function unblockLog() { return []; }   /* live me log table se padha jayega */
 
@@ -191,7 +206,7 @@ window.Backend = (function () {
     return rpc('retake_state', { p_mobile: me() });
   }
 
-  return { mode: 'supabase', DURATION_SEC, ready, siteState, goLive, issueHumanCheck, verifyHumanCheck, addViolation, listBlocked, unblockCandidate, unblockLog, startAttempt, getAttempt, saveAnswers, finishAttempt,
+  return { mode: 'supabase', DURATION_SEC, ready, staffLogin, staffLogout, staffIn, siteState, goLive, issueHumanCheck, verifyHumanCheck, addViolation, listBlocked, unblockCandidate, unblockLog, startAttempt, getAttempt, saveAnswers, finishAttempt,
            demoCorrectKeys, demoLearnAnswers, verifyCert, certificateFor,
     lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, loginId,
            register, getRegistration, choosePath, me, setMe,
