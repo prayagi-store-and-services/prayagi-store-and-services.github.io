@@ -20,8 +20,9 @@
    kabhi nahi). Scoring yahin, "server" ki taraf hoti hai.
    ===================================================================== */
 window.Backend = (function () {
-  const DURATION_SEC = 90 * 60;
-  const PICK = 25;
+  const CFG0 = window.BACKEND_CONFIG || {};
+  const DURATION_SEC = (CFG0.examMinutes || 90) * 60;
+  const PICK = 100;                      /* poora bank hi paper hai */
   const ATTEMPTS_KEY = 'prayagi.attempts';   /* ek se zyada attempt (multi-tab) ke liye id-wise */
   const CERT_KEY = 'prayagi.certs';
   const KEY = {"meta": {"note": "Server-only. Kabhi browser ko na bhejein."}, "keys": {"Q001": {"correct": "Q001-c", "explanation": "पैसे प्राप्त करने के लिए UPI PIN नहीं डालना पड़ता। PIN डालना भुगतान को अधिकृत कर सकता है।", "level": 2}, "Q002": {"correct": "Q002-b", "explanation": "UPI PIN गोपनीय है; इसे किसी व्यक्ति के साथ साझा न करें।", "level": 1}, "Q003": {"correct": "Q003-a", "explanation": "UPI PIN भुगतान को अधिकृत करने के लिए होता है।", "level": 3}, "Q004": {"correct": "Q004-b", "explanation": "PIN डालना प्रायः भुगतान को अधिकृत करता है; स्क्रीन पर विवरण ध्यान से पढ़ें।", "level": 4}, "Q005": {"correct": "Q005-b", "explanation": "ट्रांजैक्शन विवरण सुरक्षित रखकर बैंक और UPI ऐप में शिकायत करें।", "level": 2}, "Q006": {"correct": "Q006-a", "explanation": "Transaction ID, समय, रकम और शिकायत संदर्भ संभालकर रखें।", "level": 3}, "Q007": {"correct": "Q007-c", "explanation": "रिफंड के नाम पर OTP या PIN साझा न करें।", "level": 1}, "Q008": {"correct": "Q008-b", "explanation": "Pending भुगतान की स्थिति पहले जाँचें; जल्दबाजी में दोबारा भुगतान न करें।", "level": 4}, "Q009": {"correct": "Q009-c", "explanation": "QR से भुगतान करने से पहले प्राप्तकर्ता और राशि जाँचें।", "level": 2}, "Q010": {"correct": "Q010-a", "explanation": "भुगतान की पुष्टि से पहले प्राप्तकर्ता और रकम ध्यान से जाँचें।", "level": 3}, "Q011": {"correct": "Q011-c", "explanation": "QR स्कैन और PIN डालना भुगतान शुरू कर सकता है; अनुरोध सत्यापित करें।", "level": 1}, "Q012": {"correct": "Q012-b", "explanation": "केवल अपना सत्यापित व्यापारी QR इस्तेमाल करें।", "level": 4}, "Q013": {"correct": "Q013-b", "explanation": "अपने बैंक खाते या UPI ऐप में वास्तविक क्रेडिट की पुष्टि करें।", "level": 2}, "Q014": {"correct": "Q014-b", "explanation": "अपने खाते में वास्तविक क्रेडिट देखना अधिक भरोसेमंद है।", "level": 3}, "Q015": {"correct": "Q015-b", "explanation": "Screenshot बदला जा सकता है; वास्तविक ट्रांजैक्शन अपने ऐप में जाँचें।", "level": 4}, "Q016": {"correct": "Q016-b", "explanation": "अपने खाते और आधिकारिक ऐप में ट्रांजैक्शन स्थिति देखें।", "level": 1}, "Q017": {"correct": "Q017-b", "explanation": "Collect Request स्वीकार कर PIN डालने पर रकम डेबिट हो सकती है।", "level": 3}, "Q018": {"correct": "Q018-b", "explanation": "अनजान अनुरोध को बिना सत्यापन स्वीकार न करें।", "level": 1}, "Q019": {"correct": "Q019-a", "explanation": "प्राप्तकर्ता और राशि जाँचकर ही भुगतान अधिकृत करें।", "level": 2}, "Q020": {"correct": "Q020-b", "explanation": "पैसे प्राप्त करने के लिए PIN बताने की आवश्यकता नहीं होती।", "level": 4}, "Q021": {"correct": "Q021-c", "explanation": "OTP गोपनीय रखें और किसी व्यक्ति को न बताएँ।", "level": 1}, "Q022": {"correct": "Q022-b", "explanation": "कॉलर की पहचान पर भरोसा न करें; OTP साझा न करें।", "level": 2}, "Q023": {"correct": "Q023-b", "explanation": "अनुरोध न किया हो तो OTP साझा न करें; खाते की सुरक्षा जाँचें।", "level": 3}, "Q024": {"correct": "Q024-a", "explanation": "OTP एक बार के सत्यापन के लिए होता है और गोपनीय रखा जाना चाहिए।", "level": 4}, "Q025": {"correct": "Q025-c", "explanation": "1930 वित्तीय साइबर धोखाधड़ी की रिपोर्टिंग के लिए राष्ट्रीय हेल्पलाइन है।", "level": 1}, "Q026": {"correct": "Q026-b", "explanation": "जल्दी रिपोर्ट करने से कार्रवाई की संभावना बेहतर हो सकती है।", "level": 2}, "Q027": {"correct": "Q027-b", "explanation": "1930 राष्ट्रीय साइबर वित्तीय धोखाधड़ी हेल्पलाइन है।", "level": 3}, "Q028": {"correct": "Q028-a", "explanation": "संदेश, नंबर, ट्रांजैक्शन ID और स्क्रीन रिकॉर्ड जैसे उपलब्ध प्रमाण सुरक्षित रखें।", "level": 4}, "Q029": {"correct": "Q029-a", "explanation": "राष्ट्रीय साइबर अपराध रिपोर्टिंग पोर्टल cybercrime.gov.in है।", "level": 1}, "Q030": {"correct": "Q030-b", "explanation": "साइबर अपराध की शिकायत आधिकारिक पोर्टल पर दर्ज की जा सकती है।", "level": 2}, "Q031": {"correct": "Q031-a", "explanation": "आधिकारिक सरकारी पोर्टल का सही डोमेन सत्यापित करें।", "level": 3}, "Q032": {"correct": "Q032-a", "explanation": "संवेदनशील जानकारी केवल सत्यापित आधिकारिक वेबसाइट पर दें।", "level": 4}, "Q033": {"correct": "Q033-c", "explanation": "अनजान व्यक्ति को स्क्रीन या डिवाइस का नियंत्रण न दें।", "level": 1}, "Q034": {"correct": "Q034-b", "explanation": "रिमोट एक्सेस से संवेदनशील जानकारी उजागर हो सकती है।", "level": 2}, "Q035": {"correct": "Q035-b", "explanation": "बैंक के आधिकारिक सहायता चैनल से ही संपर्क करें।", "level": 3}, "Q036": {"correct": "Q036-b", "explanation": "अनजान व्यक्ति को डिवाइस का रिमोट नियंत्रण न दें।", "level": 4}, "Q037": {"correct": "Q037-b", "explanation": "अनजान लिंक से बचें और बैंक की आधिकारिक ऐप/वेबसाइट से जाँचें।", "level": 1}, "Q038": {"correct": "Q038-b", "explanation": "धमकी या जल्दबाजी पैदा करने वाले संदेशों से सावधान रहें।", "level": 2}, "Q039": {"correct": "Q039-b", "explanation": "ऐप केवल आधिकारिक और भरोसेमंद स्रोत से इंस्टॉल करें।", "level": 3}, "Q040": {"correct": "Q040-b", "explanation": "बैंक के सत्यापित आधिकारिक चैनल इस्तेमाल करें।", "level": 4}, "Q041": {"correct": "Q041-c", "explanation": "आधार OTP स्वयं अधिकृत प्रक्रिया में दर्ज करें; किसी को न बताएँ।", "level": 1}, "Q042": {"correct": "Q042-b", "explanation": "अनजान कॉलर को OTP साझा न करें।", "level": 2}, "Q043": {"correct": "Q043-b", "explanation": "अनुरोध न किए गए OTP को गोपनीय रखें और संदिग्ध गतिविधि जाँचें।", "level": 3}, "Q044": {"correct": "Q044-a", "explanation": "केवल आवश्यक जानकारी विश्वसनीय और अधिकृत माध्यम से साझा करें।", "level": 4}, "Q045": {"correct": "Q045-b", "explanation": "Masked Aadhaar में शुरुआती आठ अंक छिपे रहते हैं और अंतिम चार अंक दिखते हैं।", "level": 1}, "Q046": {"correct": "Q046-b", "explanation": "यह आधार संख्या के कुछ अंकों को छिपाकर गोपनीयता बढ़ाने में मदद करता है।", "level": 2}, "Q047": {"correct": "Q047-b", "explanation": "Masked Aadhaar में अंतिम चार अंक दिखाई देते हैं।", "level": 3}, "Q048": {"correct": "Q048-b", "explanation": "जहाँ संस्था स्वीकार करे, Masked Aadhaar कम जानकारी उजागर करता है।", "level": 4}, "Q049": {"correct": "Q049-b", "explanation": "DigiLocker डिजिटल दस्तावेज प्राप्त, संग्रहित और साझा करने में मदद करता है।", "level": 1}, "Q050": {"correct": "Q050-a", "explanation": "DigiLocker डिजिटल दस्तावेजों के लिए सरकारी डिजिटल प्लेटफॉर्म है।", "level": 2}, "Q051": {"correct": "Q051-b", "explanation": "खाते के लॉगिन और OTP की गोपनीयता बनाए रखें।", "level": 3}, "Q052": {"correct": "Q052-a", "explanation": "DigiLocker डिजिटल दस्तावेजों तक पहुँच देता है।", "level": 4}, "Q053": {"correct": "Q053-b", "explanation": "Issuer/source और उपलब्ध QR या डिजिटल सत्यापन जाँचें।", "level": 2}, "Q054": {"correct": "Q054-b", "explanation": "प्रामाणिकता के लिए आधिकारिक स्रोत या सत्यापन आवश्यक है।", "level": 1}, "Q055": {"correct": "Q055-b", "explanation": "QR को विश्वसनीय आधिकारिक सत्यापन माध्यम से जाँचें।", "level": 3}, "Q056": {"correct": "Q056-a", "explanation": "Issuer से दस्तावेज के स्रोत और प्रामाणिकता की जाँच में मदद मिलती है।", "level": 4}, "Q057": {"correct": "Q057-b", "explanation": "Biometric Lock अनधिकृत बायोमेट्रिक प्रमाणीकरण को रोकने में मदद करता है।", "level": 1}, "Q058": {"correct": "Q058-a", "explanation": "आधार की Biometric Lock सुविधा बायोमेट्रिक उपयोग को नियंत्रित करती है।", "level": 2}, "Q059": {"correct": "Q059-b", "explanation": "यह आधार बायोमेट्रिक प्रमाणीकरण को अनधिकृत उपयोग से बचाने में मदद करता है।", "level": 3}, "Q060": {"correct": "Q060-a", "explanation": "आधार सेवाओं के लिए UIDAI के आधिकारिक माध्यम अपनाएँ।", "level": 4}, "Q061": {"correct": "Q061-c", "explanation": "लंबा और हर खाते के लिए अलग पासवर्ड रखें।", "level": 2}, "Q062": {"correct": "Q062-b", "explanation": "हर सेवा के लिए अलग पासवर्ड रखें।", "level": 3}, "Q063": {"correct": "Q063-b", "explanation": "बहुत सामान्य और आसानी से अनुमानित पासवर्ड कमजोर होते हैं।", "level": 1}, "Q064": {"correct": "Q064-b", "explanation": "विश्वसनीय Password Manager अनूठे पासवर्ड सँभालने में मदद कर सकता है।", "level": 4}, "Q065": {"correct": "Q065-b", "explanation": "2FA पासवर्ड के अलावा अतिरिक्त सत्यापन जोड़ता है।", "level": 1}, "Q066": {"correct": "Q066-a", "explanation": "अतिरिक्त सत्यापन से खाते की सुरक्षा बढ़ सकती है।", "level": 2}, "Q067": {"correct": "Q067-a", "explanation": "2FA खाते में सुरक्षा की अतिरिक्त परत जोड़ता है।", "level": 3}, "Q068": {"correct": "Q068-a", "explanation": "दूसरा चरण authenticator code, security key या अन्य समर्थित विधि हो सकता है।", "level": 4}, "Q069": {"correct": "Q069-b", "explanation": "संवेदनशील बैंकिंग के लिए भरोसेमंद नेटवर्क उपयोग करें।", "level": 2}, "Q070": {"correct": "Q070-b", "explanation": "सार्वजनिक नेटवर्क पर संवेदनशील लेनदेन से बचें।", "level": 3}, "Q071": {"correct": "Q071-a", "explanation": "खुले या नकली नेटवर्क पर डेटा जोखिम में पड़ सकता है।", "level": 4}, "Q072": {"correct": "Q072-b", "explanation": "नेटवर्क की विश्वसनीयता जाँचें और संवेदनशील गतिविधि सुरक्षित नेटवर्क पर करें।", "level": 1}, "Q073": {"correct": "Q073-b", "explanation": "सुरक्षा अपडेट ज्ञात कमजोरियों को ठीक करते हैं।", "level": 1}, "Q074": {"correct": "Q074-a", "explanation": "अपडेट डिवाइस की आधिकारिक सेटिंग या निर्माता के स्रोत से लें।", "level": 2}, "Q075": {"correct": "Q075-a", "explanation": "पुराने ऐप में ज्ञात सुरक्षा कमजोरियाँ रह सकती हैं।", "level": 3}, "Q076": {"correct": "Q076-a", "explanation": "बैकअप और स्थिर परिस्थिति अपडेट प्रक्रिया को सुरक्षित बनाते हैं।", "level": 4}, "Q077": {"correct": "Q077-b", "explanation": "ऐप को केवल आवश्यक अनुमतियाँ दें।", "level": 2}, "Q078": {"correct": "Q078-a", "explanation": "अनावश्यक अनुमतियाँ गोपनीयता जोखिम बढ़ा सकती हैं।", "level": 3}, "Q079": {"correct": "Q079-b", "explanation": "टॉर्च ऐप के लिए Contacts सामान्यतः जरूरी नहीं होते।", "level": 1}, "Q080": {"correct": "Q080-a", "explanation": "डिवाइस की सेटिंग में ऐप अनुमतियाँ देखी और बदली जा सकती हैं।", "level": 4}, "Q081": {"correct": "Q081-b", "explanation": "निजी दस्तावेज सार्वजनिक करने से पहचान/वित्तीय जानकारी का दुरुपयोग हो सकता है।", "level": 1}, "Q082": {"correct": "Q082-a", "explanation": "स्थान साझा करने से निजता और सुरक्षा प्रभावित हो सकती है।", "level": 2}, "Q083": {"correct": "Q083-b", "explanation": "केवल आवश्यक जानकारी विश्वसनीय और अधिकृत व्यक्ति/संस्था को दें।", "level": 3}, "Q084": {"correct": "Q084-a", "explanation": "Privacy Settings से दर्शकों और जानकारी की दृश्यता नियंत्रित की जा सकती है।", "level": 4}, "Q085": {"correct": "Q085-b", "explanation": "बिना पुष्टि संदेश आगे न भेजें।", "level": 1}, "Q086": {"correct": "Q086-b", "explanation": "कई विश्वसनीय स्रोतों से तथ्य जाँचें।", "level": 2}, "Q087": {"correct": "Q087-b", "explanation": "तस्वीर का स्रोत, तारीख और संदर्भ सत्यापित करें।", "level": 3}, "Q088": {"correct": "Q088-b", "explanation": "गलत सूचना फैलने से रोकने के लिए पहले पुष्टि करें।", "level": 4}, "Q089": {"correct": "Q089-b", "explanation": "मित्र से अलग माध्यम पर पुष्टि करें और नकली प्रोफाइल रिपोर्ट करें।", "level": 3}, "Q090": {"correct": "Q090-b", "explanation": "दूसरे भरोसेमंद माध्यम से पहचान सत्यापित करें।", "level": 4}, "Q091": {"correct": "Q091-b", "explanation": "नकली अकाउंट रिपोर्ट करें और आवश्यक प्रमाण सुरक्षित रखें।", "level": 2}, "Q092": {"correct": "Q092-a", "explanation": "Impersonation में कोई व्यक्ति दूसरे की पहचान का झूठा उपयोग करता है।", "level": 1}, "Q093": {"correct": "Q093-b", "explanation": "संदेश/प्रमाण सुरक्षित रखें और प्लेटफॉर्म या सक्षम प्राधिकारी से मदद लें।", "level": 1}, "Q094": {"correct": "Q094-a", "explanation": "संदेश, तारीख और अकाउंट विवरण शिकायत में उपयोगी हो सकते हैं।", "level": 2}, "Q095": {"correct": "Q095-b", "explanation": "उत्पीड़क को निजी जानकारी न दें; रिपोर्ट और सहायता लें।", "level": 3}, "Q096": {"correct": "Q096-b", "explanation": "प्रमाण सुरक्षित रखें और उचित रिपोर्टिंग चैनल अपनाएँ।", "level": 4}, "Q097": {"correct": "Q097-b", "explanation": "संदिग्ध लिंक न खोलें; बैंक के आधिकारिक चैनल से जाँचें।", "level": 1}, "Q098": {"correct": "Q098-a", "explanation": "Phishing में नकली संदेश/वेबसाइट से पासवर्ड या वित्तीय जानकारी लेने की कोशिश होती है।", "level": 2}, "Q099": {"correct": "Q099-a", "explanation": "नकली साइट लोगो की नकल कर सकती है; डोमेन और स्रोत सत्यापित करें।", "level": 3}, "Q100": {"correct": "Q100-b", "explanation": "पासवर्ड तुरंत बदलें, अन्यत्र भी इस्तेमाल हुआ हो तो वहाँ भी बदलें और खाते की सुरक्षा जाँचें।", "level": 4}}};
@@ -31,6 +32,7 @@ window.Backend = (function () {
   /* marks + pass config me (backend.config.js) — ek hi jagah */
   const MARKS = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.marksPerQuestion) || 4;
   const PASS_MARKS = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.passMarks) || 50;
+  const MIN_ATTEMPT = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
 
   /* grade ab marks par (kul 100): 92+ utkrisht, 80+ bahut achha, 64+ achha, 52+ santoshjanak */
   const gradeFor = (marks) => {
@@ -41,37 +43,17 @@ window.Backend = (function () {
     return 'अनुत्तीर्ण';
   };
 
-  /* Paper draw (Deepak, 27 Dec 17:54): har topic se exactly 1 sawaal,
-     level rotate (default 6 easy + 6 medium + 6 hard + 7 hardest).
-     Ye "server" side hai — browser apna paper choose nahi kar sakta. */
-  function drawPaper(bankQs) {
-    const cfg = window.BACKEND_CONFIG || {};
-    const mix = (cfg.levelMix && cfg.levelMix.length ? cfg.levelMix : [4, 6, 7, 8]).slice();
-    const byTopic = {};
-    bankQs.forEach((q) => {
-      const t = q.topic || '';
-      byTopic[t] = byTopic[t] || {};
-      const lv = LEVELS[q.id] || q.level || 1;
-      (byTopic[t][lv] = byTopic[t][lv] || []).push(q);
+  /* Paper (Deepak, 27 Dec 18:22): poora bank — 100 sawaal, koi draw nahi.
+     Topic ke hisab se seedha order (har topic ke 4 level ek saath). */
+  function buildPaper(bankQs) {
+    const order = {};
+    const list = bankQs.slice().sort((x, y) => {
+      const tx = x.topic || '', ty = y.topic || '';
+      if (tx !== ty) return tx < ty ? -1 : 1;
+      return (LEVELS[x.id] || 1) - (LEVELS[y.id] || 1);
     });
-    const topics = shuffle(Object.keys(byTopic));
-    const levels = [];
-    mix.forEach((n, i) => { for (let k = 0; k < n; k++) levels.push(i + 1); });
-    while (levels.length < topics.length) levels.push((levels.length % 4) + 1);
-    levels.length = topics.length;
-    shuffle(levels);
-    const pick = [];
-    topics.forEach((t, i) => {
-      const bag = byTopic[t];
-      const want = levels[i];
-      let pool = bag[want];
-      if (!pool || !pool.length) {
-        pool = [];
-        Object.keys(bag).sort((a, b) => Number(a) - Number(b)).forEach((k) => { pool = pool.concat(bag[k]); });
-      }
-      pick.push(shuffle(pool.slice())[0]);
-    });
-    return pick.filter(Boolean);
+    list.forEach((q) => { if (!order[q.topic]) order[q.topic] = 0; });
+    return list;
   }
 
   function shuffle(a) {
@@ -170,6 +152,27 @@ window.Backend = (function () {
     return dq[m] || null;
   }
 
+  /* staff: block hatane ka rasta (reason + log ke saath) */
+  const UNBLOCK_LOG_KEY = 'prayagi.unblockLog';
+  function listBlocked() {
+    const dq = readJson(DQ_KEY, {});
+    return Object.keys(dq).map((m) => ({ mobile: m, at: dq[m].at || null, attemptId: dq[m].attemptId || null }))
+      .sort((x, y) => (y.at || 0) - (x.at || 0));
+  }
+  function unblockCandidate(mobile, reason, by) {
+    const m = normMobile(mobile);
+    if (m.length !== 10) return { error: 'mobile_invalid' };
+    const dq = readJson(DQ_KEY, {});
+    if (!dq[m]) return { error: 'not_blocked' };
+    delete dq[m];
+    writeJson(DQ_KEY, dq);
+    const log = readJson(UNBLOCK_LOG_KEY, []);
+    log.unshift({ mobile: m, reason: String(reason || '').slice(0, 300), by: String(by || 'staff'), at: Date.now() });
+    writeJson(UNBLOCK_LOG_KEY, log.slice(0, 200));
+    return { ok: true, mobile: m };
+  }
+  function unblockLog() { return readJson(UNBLOCK_LOG_KEY, []); }
+
   /* naya tab / app switch — ginti attempt record me rehti hai, refresh se reset nahi */
   function addViolation(id) {
     const a = readAttempt(id);
@@ -203,8 +206,8 @@ window.Backend = (function () {
       return { error: 'human_check_required' };
     }
     const b = await bank();
-    /* 25 topic se 1-1 sawaal, level rotation ke saath (25 x 4 = 100 marks) */
-    const pick = drawPaper(b.questions || b.sets);
+    /* poora bank: 100 sawaal, 1 mark each */
+    const pick = buildPaper(b.questions || b.sets);
     const questions = pick.map((q) => ({
       setId: q.id, no: q.no, topic: q.topic, level: LEVELS[q.id] || null, text: q.question,
       options: shuffle(q.options.slice())
@@ -388,9 +391,12 @@ window.Backend = (function () {
     const questionCount = qs.length || PICK;
     const scoreMarks = correct * MARKS;           /* har sawaal 4 marks */
     const total = questionCount * MARKS;          /* kul 100 */
+    const answered = Object.keys(answers || {}).length;      /* kitne prashn attempt kiye */
     const percent = Math.round(scoreMarks / total * 100);
-    const pass = scoreMarks >= PASS_MARKS;
-    const grade = gradeFor(scoreMarks);
+    /* pass ke do shart: kam se kam MIN_ATTEMPT prashn attempt + PASS_MARKS ank */
+    const enough = answered >= MIN_ATTEMPT;
+    const pass = enough && scoreMarks >= PASS_MARKS;
+    const grade = pass ? gradeFor(scoreMarks) : 'अनुत्तीर्ण';
     const certId = 'PSSC-' + new Date().getFullYear() + '-' + String(readCerts().length + 1).padStart(4, '0');
     const issue = issueDate();
 
@@ -421,9 +427,10 @@ window.Backend = (function () {
     clearAttempt(id);
 
     const result = {
-      score: scoreMarks, total, percent, pass, grade, correct, questionCount,
+      score: scoreMarks, total, percent, pass, grade, correct, questionCount, answered, minAttempt: MIN_ATTEMPT,
       auto, review, topicSummary,
-      remark: pass ? grade + ' — उत्तीर्ण' : 'अनुत्तीर्ण',
+      remark: pass ? grade + ' — उत्तीर्ण'
+              : (enough ? 'अनुत्तीर्ण' : 'अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए'),
       certId: pass ? certId : null,
       issueDate: pass ? issue : null
     };
@@ -638,6 +645,7 @@ window.Backend = (function () {
 
   return { mode: 'preview-local', DURATION_SEC, startAttempt, getAttempt, saveAnswers, finishAttempt,
            issueHumanCheck, verifyHumanCheck, addViolation, isBlocked, MAX_VIOLATIONS, demoHumanToken,
+           listBlocked, unblockCandidate, unblockLog,
            demoCorrectKeys, demoLearnAnswers,
            register, getRegistration, choosePath, me, setMe, certificateFor,
            lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, serviceStatus,

@@ -287,6 +287,43 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 }
 @media (min-width:1041px){ .sheetbtn,.backdrop{display:none !important} }
 
+/* mobile: neeche chipka action bar (sawaal + 4 option + bar ek screen me) */
+.field{width:100%;padding:12px 14px;border:1.5px solid #d8d3c4;border-radius:10px;font:700 15px/1.4 var(--hi);background:#fff;color:#1c1b18}
+.field:focus{outline:2px solid #1a4fa0;outline-offset:1px}
+.flabel{display:block;margin:12px 0 6px;font:800 12.5px/1.3 var(--hi);color:#5b584f}
+.nbtn.mobonly{display:none}
+#submitBtn2{display:none}
+@media (max-width:640px){
+  #view-exam{padding-bottom:158px}
+  .qnav{position:fixed;left:0;right:0;bottom:0;z-index:62;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;
+        gap:6px;background:#fff;border-top:1px solid #e6e1d2;padding:8px 8px 10px;
+        box-shadow:0 -6px 18px rgba(6,32,63,.12);border-radius:14px 14px 0 0}
+  .qnav .nbtn{padding:12px 6px;font:800 12px/1.15 var(--hi);border-radius:10px}
+  #palGrid{grid-template-columns:repeat(5,1fr) !important;gap:6px}
+  #palGrid button{font-size:11px;padding:7px 0}
+  .nbtn.mobonly{display:block}
+  #sheetBtn2{grid-column:span 2}
+  #submitBtn2{display:block;grid-column:span 2}
+  .sheetbtn{display:none !important}
+  #demoBadge{bottom:118px !important;font-size:8.5px;padding:3px 7px;opacity:.92}
+  /* exam ke dauraan mobile par sirf zaroori cheezein: sawal + 4 option + bar */
+  body[data-view="exam"] #serviceBar{display:none !important}
+  body[data-view="exam"] #view-exam .stats{display:none}
+  body[data-view="exam"] #view-exam .progrow{margin:0 0 8px}
+  body[data-view="exam"] .hdr{padding:6px 0}
+  body[data-view="exam"] .side{margin-bottom:6px}
+  .qcard{padding:11px 12px}
+  .qtext{font-size:15px;line-height:1.4;margin:4px 0 8px}
+  .opt{font-size:13.5px;line-height:1.35;padding:8px 10px;margin-bottom:6px}
+  .opt .b{flex:0 0 22px;height:22px;line-height:22px;font-size:12px}
+  #view-exam .qmeta{margin-bottom:6px}
+  body[data-view="exam"] #demoBadge{bottom:auto !important;top:6px !important;left:auto !important;right:8px !important}
+  .stats{grid-template-columns:1fr 1fr;gap:6px}
+  .stat{padding:7px 9px}
+  .stat .k{font-size:10px}
+}
+
+
 /* ---------------- exam guards (maanav satyapan, tab switch, print) ---------------- */
 .guard{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,32,63,.58)}
 .guard.on{display:flex}
@@ -353,9 +390,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <section id="view-instr">
       <div class="panel">
         <h1>डिजिटल जागरूकता परीक्षा</h1>
-        <p class="lead">25 विषयों में से हर विषय का 1 प्रश्न — कुल 25 प्रश्न, हर प्रश्न 4 अंक, कुल 100 अंक। 50 अंक पर डिजिटल जागरूकता प्रमाण पत्र मिलेगा।</p>
+        <p class="lead">कुल 100 प्रश्न (25 विषय × 4 कठिनाई स्तर), हर प्रश्न 1 अंक, कुल 100 अंक। 50 अंक पर डिजिटल जागरूकता प्रमाण पत्र मिलेगा।</p>
         <div class="chips">
-          <span class="chip">25 प्रश्न × 4 अंक = 100</span>
+          <span class="chip">100 प्रश्न × 1 अंक = 100</span>
           <span class="chip b">90 मिनट</span>
           <span class="chip">पास: 50 अंक (100 में से)</span>
         </div>
@@ -436,7 +473,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <h2>परीक्षा का तरीका</h2>
         <p style="margin:0 0 8px">एक समय पर एक प्रश्न दिखेगा। <b>जो विकल्प चुना है वही आपका उत्तर है</b> — लॉक करना ज़रूरी नहीं।</p>
         <p style="margin:0 0 8px"><b>लॉक करें</b> दबाने पर उत्तर पक्का हो जाता है; उसके बाद उसे बदला या हटाया नहीं जा सकता। लॉक से पहले आप उत्तर बदल सकते हैं या <b>उत्तर हटाएँ</b> से खाली कर सकते हैं।</p>
-        <p style="margin:0 0 8px">सभी 25 उत्तर लॉक होते ही परीक्षा अपने आप जमा हो जाएगी।</p>
+        <p style="margin:0 0 8px">सभी 100 उत्तर लॉक होते ही परीक्षा अपने आप जमा हो जाएगी।</p>
         <p style="margin:0 0 8px">किसी प्रश्न को बाद में देखना हो तो <b>बाद में देखें</b> दबाएँ। दाईं ओर प्रश्न सूची में उसका रंग बदल जाएगा।</p>
         <p style="margin:0 0 8px">कुल समय <b>90 मिनट</b> है। आखिरी 5 मिनट में घड़ी लाल हो जाएगी।</p>
         <p style="margin:0">90 मिनट पूरे होते ही परीक्षा स्वतः जमा हो जाएगी और तब तक जो विकल्प चुने हैं उन्हीं के आधार पर परिणाम दिखेगा। पेज बंद होने पर भी समय चलता रहता है; वापस आने पर बचा हुआ समय और आपके चुने हुए उत्तर वैसे ही मिलेंगे।</p>
@@ -447,7 +484,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <section id="view-exam" hidden>
       <div class="stats">
         <div class="stat"><div class="ic">◎</div><div><div class="k">उत्तीर्ण (Pass)</div><div class="v">50 / 100 अंक</div></div></div>
-        <div class="stat"><div class="ic">◎</div><div><div class="k">इस परीक्षा में प्रश्न</div><div class="v">25<small>(हर विषय से 1, 4 अंक)</small></div></div></div>
+        <div class="stat"><div class="ic">◎</div><div><div class="k">इस परीक्षा में प्रश्न</div><div class="v">100<small>(हर प्रश्न 1 अंक)</small></div></div></div>
         <div class="stat"><div class="ic">⏱</div><div><div class="k">कुल समय</div><div class="v">90 मिनट<small>(1 घंटा 30 मिनट)</small></div></div></div>
         <div class="stat time" id="timeCard"><div class="ic">◷</div><div><div class="k">शेष समय (Time Left)</div><div class="v" id="timer">90:00</div></div></div>
       </div>
@@ -455,7 +492,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
       <div class="progrow">
         <span class="k">प्रगति (Progress)</span>
         <div class="bar"><i id="barFill"></i></div>
-        <span class="n" id="progText">0 / 25 (0%)</span>
+        <span class="n" id="progText">0 / 100 (0%)</span>
       </div>
 
       <article class="qcard" id="qcard"></article>
@@ -465,6 +502,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <button class="nbtn" id="clearBtn">✕ उत्तर हटाएँ</button>
         <button class="nbtn gold" id="lockBtn">लॉक करें</button>
         <button class="nbtn primary" id="nextBtn">अगला प्रश्न ›</button>
+        <button class="nbtn mobonly" id="sheetBtn2">प्रश्न सूची</button>
+        <button class="nbtn mobonly" id="submitBtn2" disabled style="background:var(--navy-900);color:#fff">परीक्षा सबमिट करें</button>
       </div>
       <div class="qhint" id="qhint"></div>
     </section>
@@ -491,7 +530,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 
       <div class="panel review" id="r-review" hidden>
         <h2>उत्तर समीक्षा <small>Answer Review</small></h2>
-        <div class="rsub">इस प्रयास के 25 प्रश्नों का हिसाब — कौन सही, कौन गलत और क्यों।</div>
+        <div class="rsub">इस प्रयास के 100 प्रश्नों का हिसाब — कौन सही, कौन गलत और क्यों।</div>
         <div class="topicbar" id="r-topics"></div>
         <div id="r-list"></div>
       </div>
@@ -510,7 +549,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
           </button>
           <button class="choicecard primary" id="choiceExam">
             <b>सीधे परीक्षा दें</b>
-            <span>25 प्रश्न × 4 अंक = 100 अंक, 90 मिनट। परीक्षा अभी शुरू होगी।</span>
+            <span>100 प्रश्न × 1 अंक = 100 अंक, 90 मिनट। परीक्षा अभी शुरू होगी।</span>
           </button>
         </div>
         <p class="hintline" style="margin-top:14px">सीखने का रास्ता चुनने पर परीक्षा 24 घंटे बाद खुलेगी, या सभी विषय पढ़ते ही तुरंत।</p>
@@ -532,11 +571,40 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
       </div>
     </section>
 
+    <!-- ============ STAFF: BLOCK MANAGEMENT ============ -->
+    <section id="view-admin" hidden>
+      <div class="panel">
+        <h2>स्टाफ — ब्लॉक प्रबंधन</h2>
+        <div id="adminGate">
+          <p class="lead">यह स्क्रीन केवल दुकान के स्टाफ के लिए है।</p>
+          <label class="flabel">स्टाफ पिन</label>
+          <input class="field" id="adminPin" inputmode="numeric" autocomplete="off" placeholder="पिन डालें">
+          <div class="err" id="adminErr" style="color:#b3261e;font:700 13px/1.4 var(--hi);min-height:18px"></div>
+          <button class="btn" id="adminEnter">खोलें</button>
+        </div>
+        <div id="adminBody" hidden>
+          <p class="lead">परीक्षा नियम तोड़ने पर बंद किए गए मोबाइल नंबर यहाँ दिखते हैं। ब्लॉक हटाने पर वही छात्र दोबारा परीक्षा दे सकता है।</p>
+          <h3 style="margin:14px 0 8px;font:800 15px/1.3 var(--hi)">ब्लॉक हटाएँ</h3>
+          <label class="flabel">मोबाइल नंबर</label>
+          <input class="field" id="unbMobile" inputmode="numeric" autocomplete="off" placeholder="10 अंकों का नंबर">
+          <label class="flabel">कारण (क्यों हटा रहे हैं)</label>
+          <input class="field" id="unbReason" autocomplete="off" placeholder="जैसे: छात्र ने दुकान पर समझाया, गलती से टैब खुल गया था">
+          <div class="err" id="unbErr" style="color:#b3261e;font:700 13px/1.4 var(--hi);min-height:18px"></div>
+          <button class="btn" id="unbGo" style="margin-top:6px">ब्लॉक हटाएँ</button>
+          <h3 style="margin:22px 0 8px;font:800 15px/1.3 var(--hi)">अभी ब्लॉक</h3>
+          <div id="blockList" class="lead">—</div>
+          <h3 style="margin:22px 0 8px;font:800 15px/1.3 var(--hi)">ब्लॉक हटाने का रिकॉर्ड</h3>
+          <div id="unbLog" class="lead">—</div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ HELP ============ -->
     <section id="view-help" hidden>
       <div class="panel">
         <h2>सहायता</h2>
         <p>परीक्षा के दौरान कोई दिक्कत आए तो दुकान पर संपर्क करें।</p>
+        <p><a href="#" id="staffLink" style="font:700 13px/1.4 var(--hi);color:#1a4fa0">स्टाफ: ब्लॉक प्रबंधन</a></p>
         <p style="margin:0 0 6px"><b>प्रयागी स्टोर एंड सर्विसेज (CSC)</b></p>
         <p class="lead">पता: Shop No 2, Vinod Mahra Market, Sangam Road, near Arail Primary School, Naini, Prayagraj 211008</p>
         <p class="lead">Udyam: UDYAM-UP-03-0000443 · IRCTC: WCSCEGL91252</p>
@@ -625,7 +693,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
    Exam page. Backend se baat sirf Backend.* se hoti hai.
    Browser ke paas sawaal ka text + option keys hain, correct answer nahi.
    ===================================================================== */
-const TOTAL = 25;
+const TOTAL = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.totalQuestions) || 100;
 /* Q109: प्रश्न बैंक candidate ko nahi dikhega — sidebar se hata diya gaya hai. */
 
 const $ = (s, r=document) => r.querySelector(s);
@@ -640,9 +708,10 @@ const S = { attempt:null, result:null, tick:null, i:0, view:'instr' };
 /* ---------------- views ---------------- */
 function setView(v){
   S.view = v;
+  document.body.dataset.view = v;
   document.body.classList.toggle('no-sheet', v !== 'exam');
   if (v !== 'exam') closeSheet();
-  ['instr','exam','result','help','locked','choice'].forEach(k => { const el = $('#view-'+k); if (el) el.hidden = (k !== v); });
+  ['instr','exam','result','help','locked','choice','admin'].forEach(k => { const el = $('#view-'+k); if (el) el.hidden = (k !== v); });
   const inExam = (v === 'exam');
   $('#app').classList.toggle('no-rail', !inExam);
   $$('.side .item').forEach(b => b.classList.toggle('on', b.dataset.view === v));
@@ -728,7 +797,11 @@ function updateProgress(){
   const answered = Object.keys(S.attempt.locked).length;
   $('#barFill').style.width = (answered/TOTAL*100)+'%';
   $('#progText').textContent = answered+' / '+TOTAL+' ('+Math.round(answered/TOTAL*100)+'%)';
-  $('#submitBtn').disabled = answered !== TOTAL;
+  /* U2: kam se kam ek uttar chuna ho to submit khula (sab lock hona zaroori nahi) */
+  const anyAnswered = Object.keys(S.attempt.answers || {}).length > 0;
+  $('#submitBtn').disabled = !anyAnswered;
+  const sb2 = $('#submitBtn2');
+  if (sb2) sb2.disabled = !anyAnswered;
 }
 
 function refreshPalette(){
@@ -883,11 +956,15 @@ function renderResult(){
   $('#r-pct').textContent = r.percent;
   const g = $('#r-grade');
   g.textContent = r.disqualified ? 'अनुत्तीर्ण — परीक्षा नियम तोड़े गए'
-    : (r.pass ? ('उत्तीर्ण · ' + r.grade) : (r.grade + ' — पास नहीं'));
+    : (r.pass ? ('उत्तीर्ण · ' + r.grade)
+              : ((typeof r.answered === 'number' && typeof r.minAttempt === 'number' && r.answered < r.minAttempt)
+                  ? 'अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए'
+                  : (r.grade + ' — पास नहीं')));
   g.className = 'grade ' + (r.pass ? 'pass' : 'fail');
-  const qCount = r.questionCount || Math.round((r.total || 100) / 4);
-  const qRight = (typeof r.correct === 'number') ? r.correct : Math.round(r.score / 4);
-  $('#r-right').textContent = qRight + ' / ' + qCount;
+  const qCount = r.questionCount || 100;
+  const qRight = (typeof r.correct === 'number') ? r.correct : r.score;
+  const attempted = (typeof r.answered === 'number') ? r.answered : qRight;
+  $('#r-right').innerHTML = 'उत्तर दिए: <b>' + attempted + ' / ' + qCount + '</b> · सही: <b>' + qRight + '</b> · अंक: <b>' + (r.score||0) + '/' + (r.total||100) + '</b>';
   $('#r-wrong').textContent = (qCount - qRight) + ' / ' + qCount;
   $('#r-certid').textContent = r.pass ? r.certId : '—';
   $('#r-date').textContent = r.pass ? r.issueDate : '—';
@@ -913,7 +990,10 @@ function renderResult(){
     note.textContent = 'समय समाप्त (90 मिनट) — परीक्षा स्वतः जमा हो गई। जो उत्तर चुने थे वही गिने गए हैं।';
   } else if (!r.pass){
     note.hidden = false;
-    note.textContent = 'पास होने के लिए 50 अंक चाहिए (कुल 100 में से)। आपको '+r.score+' अंक मिले — '+(r.correct || 0)+' सही उत्तर। कोई बात नहीं, दोबारा प्रयास करें।';
+    const MINN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
+    note.textContent = (typeof r.answered === 'number' && r.answered < MINN)
+      ? ('कम से कम ' + MINN + ' प्रश्न attempt करना जरूरी है — आपने ' + r.answered + ' किए। साथ ही पास के लिए 50 अंक भी चाहिए। कोई बात नहीं, दोबारा प्रयास करें।')
+      : ('पास होने के लिए 50 अंक चाहिए (कुल 100 में से)। आपको ' + r.score + ' अंक मिले — ' + (r.correct || 0) + ' सही उत्तर। कोई बात नहीं, दोबारा प्रयास करें।');
   } else { note.hidden = true; }
   renderAdvice(r);
   renderReview(r);
@@ -1023,6 +1103,68 @@ function validateNew(){
   if (father.length < 3){ $('#e-father').textContent = 'कृपया पिता का नाम लिखें।'; ok=false; }
   return ok ? { name, fatherName: father, mobile: S.pendingMobile } : null;
 }
+
+let HC = null, guardArm = false, lastViolationAt = 0;
+
+async function askHumanCheck(){
+  let ch = null;
+  try { ch = await Backend.issueHumanCheck(); } catch (e) { ch = null; }
+  if (!ch || !ch.id){ alert('सत्यापन लोड नहीं हुआ। पेज रीफ़्रेश करें।'); return; }
+  HC = ch;
+  $('#hq').textContent = ch.question;
+  $('#hans').value = '';
+  $('#herr').textContent = '';
+  $('#humanGuard').classList.add('on');
+  setTimeout(() => { try { $('#hans').focus(); } catch (e) {} }, 120);
+}
+
+$('#hcancel').onclick = () => { $('#humanGuard').classList.remove('on'); HC = null; };
+$('#hans').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#hok').click(); });
+$('#hok').onclick = async () => {
+  if (!HC) return;
+  const r = await Backend.verifyHumanCheck(HC.id, $('#hans').value);
+  if (!r || !r.ok){
+    if (r && r.error === 'wrong'){ $('#herr').textContent = 'उत्तर सही नहीं है। दोबारा देखें।'; $('#hans').value = ''; $('#hans').focus(); return; }
+    $('#herr').textContent = 'समय समाप्त — नया सवाल आ रहा है।';
+    HC = null; askHumanCheck(); return;
+  }
+  const token = r.token;
+  $('#humanGuard').classList.remove('on');
+  HC = null;
+  await startExam(token);
+};
+
+let hiddenStrikeDone = false;      /* ek hidden-period me sirf ek strike */
+
+function armGuards(){ guardArm = true; lastViolationAt = 0; hiddenStrikeDone = false; }
+function disarmGuards(){ guardArm = false; $('#warnGuard').classList.remove('on'); $('#pauseGuard').classList.remove('on'); }
+
+/* strike sirf tab jab page sach me chhupa ho (naya tab / doosra app).
+   Notification shade, volume panel, address bar, devtools — in par page
+   chhupta nahi, isliye strike nahi lagta. */
+async function noteViolation(){
+  if (!guardArm || !S.attempt || S.submitting) return;
+  if (!document.hidden) return;
+  if (hiddenStrikeDone) return;
+  const now = Date.now();
+  if (now - lastViolationAt < 3000) return;
+  hiddenStrikeDone = true;
+  lastViolationAt = now;
+  let r = null;
+  try { r = await Backend.addViolation(S.attempt.id); } catch (e) { return; }
+  if (!r || r.error) return;
+  if (r.disqualified){
+    disarmGuards(); stopTimer();
+    S.result = r.result;
+    S.result.candidate = S.attempt && S.attempt.candidate;
+    renderResult(); setView('result');
+    return;
+  }
+  $('#warnText').innerHTML = 'परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते। यह चेतावनी <b>' + r.count + '/' + (r.limit || 3) + '</b> है।' +
+    '<br><small style="font-weight:600;color:#6b675c">सूचना (notification), आवाज़ बढ़ाना-घटाना या स्क्रीन बंद होने से चेतावनी नहीं लगती — केवल नया टैब या दूसरा ऐप खोलने पर लगती है।</small>';
+  $('#warnGuard').classList.add('on');
+}
+
 
 function showExam(attempt){
   /* server ki ghadi ka offset: client ki ghadi aage/peeche ho to bhi countdown sahi rahe */
@@ -1146,70 +1288,22 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
   }
 
   /* ---------------- exam guards ---------------- */
-  let HC = null, guardArm = false, lastViolationAt = 0;
-
-  async function askHumanCheck(){
-    let ch = null;
-    try { ch = await Backend.issueHumanCheck(); } catch (e) { ch = null; }
-    if (!ch || !ch.id){ alert('सत्यापन लोड नहीं हुआ। पेज रीफ़्रेश करें।'); return; }
-    HC = ch;
-    $('#hq').textContent = ch.question;
-    $('#hans').value = '';
-    $('#herr').textContent = '';
-    $('#humanGuard').classList.add('on');
-    setTimeout(() => { try { $('#hans').focus(); } catch (e) {} }, 120);
-  }
-
-  $('#hcancel').onclick = () => { $('#humanGuard').classList.remove('on'); HC = null; };
-  $('#hans').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#hok').click(); });
-  $('#hok').onclick = async () => {
-    if (!HC) return;
-    const r = await Backend.verifyHumanCheck(HC.id, $('#hans').value);
-    if (!r || !r.ok){
-      if (r && r.error === 'wrong'){ $('#herr').textContent = 'उत्तर सही नहीं है। दोबारा देखें।'; $('#hans').value = ''; $('#hans').focus(); return; }
-      $('#herr').textContent = 'समय समाप्त — नया सवाल आ रहा है।';
-      HC = null; askHumanCheck(); return;
-    }
-    const token = r.token;
-    $('#humanGuard').classList.remove('on');
-    HC = null;
-    await startExam(token);
-  };
-
-  function armGuards(){ guardArm = true; lastViolationAt = 0; }
-  function disarmGuards(){ guardArm = false; $('#warnGuard').classList.remove('on'); $('#pauseGuard').classList.remove('on'); }
-
-  async function noteViolation(){
-    if (!guardArm || !S.attempt || S.submitting) return;
-    const now = Date.now();
-    if (now - lastViolationAt < 1500) return;    /* ek hi ghatna do baar na gine */
-    lastViolationAt = now;
-    let r = null;
-    try { r = await Backend.addViolation(S.attempt.id); } catch (e) { return; }
-    if (!r || r.error) return;
-    if (r.disqualified){
-      disarmGuards(); stopTimer();
-      S.result = r.result;
-      S.result.candidate = S.attempt && S.attempt.candidate;
-      renderResult(); setView('result');
-      return;
-    }
-    $('#warnText').textContent = 'परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते। यह चेतावनी ' + r.count + '/' + (r.limit || 3) + ' है।';
-    $('#warnGuard').classList.add('on');
-  }
-
   $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   $('#pauseOk').onclick = () => { $('#pauseGuard').classList.remove('on'); };
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden){
       if (guardArm) $('#pauseGuard').classList.add('on');
-      noteViolation();
+      noteViolation();                 /* sirf yahi strike deta hai */
     } else {
+      hiddenStrikeDone = false;        /* wapas aane par agla strike dobara ginega */
       $('#pauseGuard').classList.remove('on');
+      /* timer kabhi rukta nahi: wapas aate hi server deadline dobara check */
+      if (guardArm && S.attempt && !S.submitting && paintTimer() <= 0){ stopTimer(); doSubmit(true); }
     }
   });
-  window.addEventListener('blur', () => { noteViolation(); });
+  /* blur akela strike nahi hai — sirf jab page sach me chhupa ho */
+  window.addEventListener('blur', () => { if (document.hidden) noteViolation(); });
 
   /* screenshot ko mushkil banana — sirf jo browser me sach me hota hai */
   document.addEventListener('contextmenu', (e) => { if (guardArm) e.preventDefault(); });
@@ -1365,9 +1459,98 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
   $('#nextBtn').onclick = () => goTo(S.i+1);
   $('#lockBtn').onclick = lockCurrent;
   $('#clearBtn').onclick = clearCurrent;
-  $('#submitBtn').onclick = () => { if (confirm('परीक्षा जमा करें? इसके बाद उत्तर नहीं बदल सकेंगे।')) doSubmit(false); };
+  /* submit: pehle ginti dikhao, haan par chune hue sab lock + turant result */
+  async function confirmSubmit(){
+    if (!S.attempt) return;
+    const answers = S.attempt.answers || {};
+    const chosen = Object.keys(answers).length;
+    const total = (S.attempt.questions || []).length || TOTAL;
+    const left = total - chosen;
+    if (chosen === 0){ alert('कम से कम एक उत्तर चुनें।'); return; }
+    const MIN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
+    let msg = 'आपने ' + chosen + ' उत्तर चुने हैं, ' + left + ' छूटे हैं।';
+    if (chosen < MIN){
+      msg = 'आपने ' + chosen + ' उत्तर चुने हैं — कम से कम ' + MIN + ' जरूरी हैं।\n' +
+            'कम पर सबमिट करने पर परिणाम "अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए" आएगा।';
+    } else if (left){
+      msg += ' छूटे हुए प्रश्न गलत गिने जाएंगे।';
+    }
+    msg += '\n\nसबमिट करें? इसके बाद उत्तर नहीं बदल सकेंगे।';
+    if (!confirm(msg)) return;
+    /* chune hue saare uttar apne aap lock */
+    S.attempt.locked = S.attempt.locked || {};
+    Object.keys(answers).forEach((k) => { S.attempt.locked[k] = true; });
+    try { persist(); } catch (e) {}
+    doSubmit(false);
+  }
+  $('#submitBtn').onclick = confirmSubmit;
+  $('#submitBtn2').onclick = confirmSubmit;
   $('#lockRetry').onclick = () => askHumanCheck();
+  /* ---------------- staff: block management ---------------- */
+  const STAFF_PIN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.staffPin) || '';
+  let adminOpen = false;
+
+  function paintAdmin(){
+    const list = Backend.listBlocked ? Backend.listBlocked() : [];
+    const box = $('#blockList');
+    if (!list.length){ box.innerHTML = '<span style="color:#6b675c">अभी कोई ब्लॉक नहीं है।</span>'; }
+    else {
+      box.innerHTML = list.map((b) => {
+        const when = b.at ? new Date(b.at).toLocaleString('hi-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+        return '<div style="display:flex;gap:10px;justify-content:space-between;border-bottom:1px solid #eee9db;padding:8px 0">' +
+               '<span class="mono">' + esc(b.mobile) + '</span><span style="color:#6b675c">' + esc(when) + '</span></div>';
+      }).join('');
+    }
+    const log = Backend.unblockLog ? Backend.unblockLog() : [];
+    const lbox = $('#unbLog');
+    if (!log.length){ lbox.innerHTML = '<span style="color:#6b675c">अभी कोई रिकॉर्ड नहीं।</span>'; }
+    else {
+      lbox.innerHTML = log.map((l) => {
+        const when = new Date(l.at).toLocaleString('hi-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+        return '<div style="border-bottom:1px solid #eee9db;padding:8px 0">' +
+               '<div class="mono">' + esc(l.mobile) + ' · ' + esc(when) + ' · ' + esc(l.by || 'staff') + '</div>' +
+               '<div style="color:#3d3a33">' + esc(l.reason || '') + '</div></div>';
+      }).join('');
+    }
+  }
+
+  function openAdmin(){
+    if (!adminOpen){
+      $('#adminGate').hidden = false;
+      $('#adminBody').hidden = true;
+      $('#adminPin').value = ''; $('#adminErr').textContent = '';
+    } else { paintAdmin(); }
+    setView('admin');
+  }
+
+  $('#staffLink').onclick = (e) => { e.preventDefault(); openAdmin(); };
+  $('#adminEnter').onclick = () => {
+    if (!STAFF_PIN){ $('#adminErr').textContent = 'स्टाफ पिन सेट नहीं है (backend.config.js → staffPin)।'; return; }
+    if (String($('#adminPin').value || '').trim() !== String(STAFF_PIN)){
+      $('#adminErr').textContent = 'पिन सही नहीं है।'; return;
+    }
+    adminOpen = true;
+    $('#adminGate').hidden = true;
+    $('#adminBody').hidden = false;
+    paintAdmin();
+  };
+  $('#adminPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#adminEnter').click(); });
+  $('#unbGo').onclick = () => {
+    const mob = String($('#unbMobile').value || '').replace(/\D/g, '');
+    const reason = String($('#unbReason').value || '').trim();
+    if (mob.length !== 10){ $('#unbErr').textContent = '10 अंकों का मोबाइल नंबर डालें।'; return; }
+    if (reason.length < 5){ $('#unbErr').textContent = 'कारण लिखें (कम से कम 5 अक्षर)।'; return; }
+    const r = Backend.unblockCandidate ? Backend.unblockCandidate(mob, reason, 'staff') : { error: 'not_supported' };
+    if (r && r.error === 'not_blocked'){ $('#unbErr').textContent = 'यह नंबर ब्लॉक में नहीं है।'; return; }
+    if (r && r.error){ $('#unbErr').textContent = 'नहीं हो सका: ' + r.error; return; }
+    $('#unbErr').textContent = '';
+    $('#unbMobile').value = ''; $('#unbReason').value = '';
+    paintAdmin();
+    alert('ब्लॉक हट गया। अब यह छात्र दोबारा परीक्षा दे सकता है।');
+  };
+
   $('#sheetBtn').onclick = openSheet;
+  $('#sheetBtn2').onclick = openSheet;
   $('#backdrop').onclick = closeSheet;
   $$('.side .item[data-view]').forEach(b => {
     b.onclick = () => {
@@ -1401,6 +1584,18 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
     }
     if (demo === 'idcard'){ showIdCard(S.reg); return; }
     if (demo === 'human'){ askHumanCheck(); return; }
+    if (demo === 'admin'){
+      openAdmin();
+      if (new URLSearchParams(location.search).get('open')){
+        adminOpen = true;
+        try { localStorage.setItem('prayagi.dq', JSON.stringify({ '9876543299': { at: Date.now() - 3600000, attemptId: 'demo' } })); } catch (e) {}
+        try { localStorage.setItem('prayagi.unblockLog', JSON.stringify([{ mobile: '9876543210', reason: 'छात्र ने दुकान पर समझाया — गलती से टैब खुल गया था', by: 'staff', at: Date.now() - 7200000 }])); } catch (e) {}
+        $('#adminGate').hidden = true;
+        $('#adminBody').hidden = false;
+        paintAdmin();
+      }
+      return;
+    }
     if (demo === 'warn'){
       $('#warnText').textContent = 'परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते। यह चेतावनी 2/3 है।';
       $('#warnGuard').classList.add('on');
@@ -1443,12 +1638,20 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
       a.questions.forEach((q, i) => {
         const rk = right[q.setId];
         a.seen[q.setId] = true; a.locked[q.setId] = true;
-        a.answers[q.setId] = (i < 21) ? rk : (q.options.find((o) => o.key !== rk) || q.options[0]).key;
+        a.answers[q.setId] = (i < 72) ? rk : (q.options.find((o) => o.key !== rk) || q.options[0]).key;
       });
       const res = Backend.finishAttempt(a.id, { answers: a.answers, locked: a.locked, auto: false });
       res.candidate = a.candidate;
       S.result = res;
       renderResult(); setView('result'); return;
+    }
+    if (demo === 'less'){
+      /* kam attempt wala result (50 se kam) */
+      const right = Backend.demoCorrectKeys ? Backend.demoCorrectKeys() : {};
+      a.answers = a.answers || {}; a.locked = a.locked || {};
+      a.questions.forEach((q, i) => { if (i < 42){ a.answers[q.setId] = right[q.setId]; a.locked[q.setId] = true; } });
+      const res = Backend.finishAttempt(a.id, { answers: a.answers, locked: a.locked, auto: false });
+      res.candidate = a.candidate; S.result = res; renderResult(); setView('result'); return;
     }
     if (demo === 'autosubmit'){
       /* 24 sawaal locked+chune, 25th chuna par lock nahi — phir lock dabate hi result */
