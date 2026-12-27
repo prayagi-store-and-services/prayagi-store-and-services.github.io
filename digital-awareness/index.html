@@ -956,10 +956,7 @@ function renderResult(){
   $('#r-pct').textContent = r.percent;
   const g = $('#r-grade');
   g.textContent = r.disqualified ? 'अनुत्तीर्ण — परीक्षा नियम तोड़े गए'
-    : (r.pass ? ('उत्तीर्ण · ' + r.grade)
-              : ((typeof r.answered === 'number' && typeof r.minAttempt === 'number' && r.answered < r.minAttempt)
-                  ? 'अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए'
-                  : (r.grade + ' — पास नहीं')));
+    : (r.pass ? ('उत्तीर्ण · ' + r.grade) : (r.grade + ' — पास नहीं'));
   g.className = 'grade ' + (r.pass ? 'pass' : 'fail');
   const qCount = r.questionCount || 100;
   const qRight = (typeof r.correct === 'number') ? r.correct : r.score;
@@ -990,10 +987,7 @@ function renderResult(){
     note.textContent = 'समय समाप्त (90 मिनट) — परीक्षा स्वतः जमा हो गई। जो उत्तर चुने थे वही गिने गए हैं।';
   } else if (!r.pass){
     note.hidden = false;
-    const MINN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
-    note.textContent = (typeof r.answered === 'number' && r.answered < MINN)
-      ? ('कम से कम ' + MINN + ' प्रश्न attempt करना जरूरी है — आपने ' + r.answered + ' किए। साथ ही पास के लिए 50 अंक भी चाहिए। कोई बात नहीं, दोबारा प्रयास करें।')
-      : ('पास होने के लिए 50 अंक चाहिए (कुल 100 में से)। आपको ' + r.score + ' अंक मिले — ' + (r.correct || 0) + ' सही उत्तर। कोई बात नहीं, दोबारा प्रयास करें।');
+    note.textContent = 'पास होने के लिए 50 अंक चाहिए (कुल 100 में से)। आपको ' + r.score + ' अंक मिले — ' + (r.correct || 0) + ' सही उत्तर। कोई बात नहीं, दोबारा प्रयास करें।';
   } else { note.hidden = true; }
   renderAdvice(r);
   renderReview(r);
@@ -1467,14 +1461,8 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
     const total = (S.attempt.questions || []).length || TOTAL;
     const left = total - chosen;
     if (chosen === 0){ alert('कम से कम एक उत्तर चुनें।'); return; }
-    const MIN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
     let msg = 'आपने ' + chosen + ' उत्तर चुने हैं, ' + left + ' छूटे हैं।';
-    if (chosen < MIN){
-      msg = 'आपने ' + chosen + ' उत्तर चुने हैं — कम से कम ' + MIN + ' जरूरी हैं।\n' +
-            'कम पर सबमिट करने पर परिणाम "अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए" आएगा।';
-    } else if (left){
-      msg += ' छूटे हुए प्रश्न गलत गिने जाएंगे।';
-    }
+    if (left) msg += ' छूटे हुए प्रश्न गलत गिने जाएंगे।';
     msg += '\n\nसबमिट करें? इसके बाद उत्तर नहीं बदल सकेंगे।';
     if (!confirm(msg)) return;
     /* chune hue saare uttar apne aap lock */

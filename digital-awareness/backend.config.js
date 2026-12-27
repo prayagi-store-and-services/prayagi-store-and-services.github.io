@@ -30,10 +30,6 @@ window.BACKEND_CONFIG = {
   totalMarks: 100,
   passMarks: 50,
 
-  /* Kam se kam kitne prashn attempt karne zaroori hain (Deepak, 27 Dec 18:22).
-     50 se kam attempt = अनुत्तीर्ण, chahe kitne bhi sahi hon. */
-  minAttempt: 50,
-
   /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
   examMinutes: 90,
 

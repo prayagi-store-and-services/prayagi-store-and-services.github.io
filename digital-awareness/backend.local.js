@@ -32,7 +32,6 @@ window.Backend = (function () {
   /* marks + pass config me (backend.config.js) — ek hi jagah */
   const MARKS = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.marksPerQuestion) || 4;
   const PASS_MARKS = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.passMarks) || 50;
-  const MIN_ATTEMPT = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.minAttempt) || 50;
 
   /* grade ab marks par (kul 100): 92+ utkrisht, 80+ bahut achha, 64+ achha, 52+ santoshjanak */
   const gradeFor = (marks) => {
@@ -391,11 +390,10 @@ window.Backend = (function () {
     const questionCount = qs.length || PICK;
     const scoreMarks = correct * MARKS;           /* har sawaal 4 marks */
     const total = questionCount * MARKS;          /* kul 100 */
-    const answered = Object.keys(answers || {}).length;      /* kitne prashn attempt kiye */
+    const answered = Object.keys(answers || {}).length;      /* kitne prashn attempt kiye (sirf dikhane ke liye) */
     const percent = Math.round(scoreMarks / total * 100);
-    /* pass ke do shart: kam se kam MIN_ATTEMPT prashn attempt + PASS_MARKS ank */
-    const enough = answered >= MIN_ATTEMPT;
-    const pass = enough && scoreMarks >= PASS_MARKS;
+    /* ek hi niyam: PASS_MARKS ank = pass */
+    const pass = scoreMarks >= PASS_MARKS;
     const grade = pass ? gradeFor(scoreMarks) : 'अनुत्तीर्ण';
     const certId = 'PSSC-' + new Date().getFullYear() + '-' + String(readCerts().length + 1).padStart(4, '0');
     const issue = issueDate();
@@ -427,10 +425,9 @@ window.Backend = (function () {
     clearAttempt(id);
 
     const result = {
-      score: scoreMarks, total, percent, pass, grade, correct, questionCount, answered, minAttempt: MIN_ATTEMPT,
+      score: scoreMarks, total, percent, pass, grade, correct, questionCount, answered,
       auto, review, topicSummary,
-      remark: pass ? grade + ' — उत्तीर्ण'
-              : (enough ? 'अनुत्तीर्ण' : 'अनुत्तीर्ण — पर्याप्त प्रश्न नहीं किए'),
+      remark: pass ? grade + ' — उत्तीर्ण' : 'अनुत्तीर्ण',
       certId: pass ? certId : null,
       issueDate: pass ? issue : null
     };
