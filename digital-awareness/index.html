@@ -1646,10 +1646,20 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   }
 
   $('#staffLink').onclick = (e) => { e.preventDefault(); openAdmin(); };
-  $('#adminEnter').onclick = () => {
-    if (!STAFF_PIN){ $('#adminErr').textContent = 'स्टाफ पिन सेट नहीं है (backend.config.js → staffPin)।'; return; }
-    if (String($('#adminPin').value || '').trim() !== String(STAFF_PIN)){
-      $('#adminErr').textContent = 'पिन सही नहीं है।'; return;
+  $('#adminEnter').onclick = async () => {
+    const pin = String($('#adminPin').value || '').trim();
+    /* live me PIN server par check hota hai (staff_login RPC). Demo build me config wala pin. */
+    if (typeof Backend.staffLogin === 'function'){
+      const r = await Backend.staffLogin(pin);
+      if (!r || !r.ok){
+        $('#adminErr').textContent = (r && r.error === 'locked')
+          ? 'बहुत बार गलत पिन — 10 मिनट बाद कोशिश करें।'
+          : 'पिन सही नहीं है।';
+        return;
+      }
+    } else {
+      if (!STAFF_PIN){ $('#adminErr').textContent = 'स्टाफ पिन सेट नहीं है (backend.config.js → staffPin)।'; return; }
+      if (pin !== String(STAFF_PIN)){ $('#adminErr').textContent = 'पिन सही नहीं है।'; return; }
     }
     adminOpen = true;
     $('#adminGate').hidden = true;
@@ -1767,7 +1777,14 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
         ] });
       return;
     }
-    const a = await Backend.startAttempt({ name:'सुनील कुमार यादव', fatherName:'श्री रामलाल यादव', mobile:'9876543221' }, Backend.demoHumanToken());
+    const a = await Backend.startAttempt({ name:'सुनील कुमार यादव', fatherName:'श्री रामलाल यादव', mobile:'9876543221' },
+                                          Backend.demoHumanToken ? Backend.demoHumanToken() : null);
+    /* live (supabase) build me preview hooks nahi chalte — paper server se aata hai */
+    if (!a || a.error || !Array.isArray(a.questions)){
+      $('#toast') && ($('#toast').textContent = '');
+      alert('प्रीव्यू मोड सिर्फ़ डेमो बिल्ड में है।');
+      return;
+    }
     if (demo === 'result'){
       /* demo bhi asli scoring se: 21 sahi + 4 galat, sab locked */
       S.attempt = a;
