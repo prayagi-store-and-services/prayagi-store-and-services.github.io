@@ -1,8 +1,9 @@
 /* =====================================================================
    PREVIEW-ONLY BACKEND STUB  —  DEPLOY NA KAREIN
    ---------------------------------------------------------------------
-   Yeh file sirf local preview ke liye hai. Isme answer key hai, isliye
-   ise production me kabhi ship nahi karna.
+   Yeh file sirf local preview (demo) ke liye hai. Isme poora answer key hai aur
+   scoring bhi yahin hoti hai — LIVE-BLOCKER: live se pehle backend 'supabase'
+   (answers + scoring server par). Ise production me kabhi ship nahi karna.
 
    Production me isi file ki jagah asli backend adapter aayega (Supabase
    edge function ya koi bhi API). Contract wahi rahega:
@@ -208,8 +209,11 @@ window.Backend = (function () {
     /* poora bank: 100 sawaal, 1 mark each */
     const pick = buildPaper(b.questions || b.sets);
     const questions = pick.map((q) => ({
-      setId: q.id, no: q.no, topic: q.topic, level: LEVELS[q.id] || null, text: q.question,
-      options: shuffle(q.options.slice())
+      setId: q.id, no: q.no, topic: q.topic, level: LEVELS[q.id] || null,
+      text: q.question, textEn: q.questionEn || q.question,
+      options: shuffle(q.options.slice()).map((o) => ({
+        key: o.key, text: o.text, textEn: o.textEn || o.text
+      }))
     }));
     questions.forEach((q, i) => { q.no = i + 1; });
 
@@ -478,6 +482,16 @@ window.Backend = (function () {
     return all[m];
   }
 
+  /* candidate ki bhasha (record me save) */
+  function setLanguage(mobile, lang) {
+    const m = normMobile(mobile);
+    const all = regs();
+    if (!all[m]) return { error: 'not_registered' };
+    all[m].lang = (lang === 'en') ? 'en' : 'hi';
+    saveRegs(all);
+    return { ok: true, lang: all[m].lang };
+  }
+
   function getRegistration(mobile) {
     const m = normMobile(mobile);
     return regs()[m] || null;
@@ -644,7 +658,7 @@ window.Backend = (function () {
            issueHumanCheck, verifyHumanCheck, addViolation, isBlocked, MAX_VIOLATIONS, demoHumanToken,
            listBlocked, unblockCandidate, unblockLog,
            demoCorrectKeys, demoLearnAnswers,
-           register, getRegistration, choosePath, me, setMe, certificateFor,
+           register, getRegistration, choosePath, setLanguage, me, setMe, certificateFor,
            lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, serviceStatus,
            learningProgress, markTopicRead, checkPractice, retakeState, examAccess };
 })();
