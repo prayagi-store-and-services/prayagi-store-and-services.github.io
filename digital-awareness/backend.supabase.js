@@ -107,6 +107,10 @@ window.Backend = (function () {
 
   /* site live flag SIRF server par (app_config.live) — localStorage ka koi rasta nahi */
   async function siteState() { return rpc('site_state', {}); }
+
+  /* seva ki tareekhein (registration/exam last date) server se */
+  async function serviceStatus() { return rpc('service_status', {}); }
+  async function setLanguage(mobile, lang) { return rpc('set_language', { p_mobile: mobile || me(), p_lang: String(lang || 'hi') }); }
   async function goLive(confirmed) { return rpc('go_live', { p_confirm: !!confirmed, p_token: STAFF_TOK }); }
 
   /* staff: block list + block hatana (reason ke saath, log server par) */
@@ -206,7 +210,7 @@ window.Backend = (function () {
     return rpc('retake_state', { p_mobile: me() });
   }
 
-  return { mode: 'supabase', DURATION_SEC, ready, staffLogin, staffLogout, staffIn, siteState, goLive, issueHumanCheck, verifyHumanCheck, addViolation, listBlocked, unblockCandidate, unblockLog, startAttempt, getAttempt, saveAnswers, finishAttempt,
+  return { mode: 'supabase', DURATION_SEC, ready, staffLogin, staffLogout, staffIn, siteState, serviceStatus, setLanguage, goLive, issueHumanCheck, verifyHumanCheck, addViolation, listBlocked, unblockCandidate, unblockLog, startAttempt, getAttempt, saveAnswers, finishAttempt,
            demoCorrectKeys, demoLearnAnswers, verifyCert, certificateFor,
     lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, loginId,
            register, getRegistration, choosePath, me, setMe,
