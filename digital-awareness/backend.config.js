@@ -46,6 +46,13 @@ window.BACKEND_CONFIG = {
   totalMarks: 100,
   passMarks: 50,
 
+  /* SITE LIVE CONTROL (Deepak, 20:03):
+     Default = demo (badge dikhta hai, exam band). Admin panel se "साइट लाइव करें"
+     par live. Ek baar live = permanent (wapas demo nahi).
+     Agar admin pehle na kare to is waqt par apne aap live ho jayegi.
+     LIVE flag SERVER par rehta hai (Supabase app_config.live) — localStorage me nahi. */
+  launchAt: '2027-01-01T00:00:00+05:30',
+
   /* Exam ka samay — ek hi jagah. Badalna ho to bas yahi number. */
   examMinutes: 100,
 

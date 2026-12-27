@@ -590,8 +590,14 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
           <button class="btn" id="adminEnter">खोलें</button>
         </div>
         <div id="adminBody" hidden>
-          <p class="lead">परीक्षा नियम तोड़ने पर बंद किए गए मोबाइल नंबर यहाँ दिखते हैं। ब्लॉक हटाने पर वही छात्र दोबारा परीक्षा दे सकता है।</p>
-          <h3 style="margin:14px 0 8px;font:800 15px/1.3 var(--hi)">ब्लॉक हटाएँ</h3>
+          <h3 style="margin:6px 0 8px;font:800 15px/1.3 var(--hi)">साइट की स्थिति</h3>
+          <div id="siteStatus" class="lead" style="margin-bottom:10px">—</div>
+          <button class="btn" id="goLiveBtn" style="width:auto;padding:12px 20px">साइट लाइव करें</button>
+          <p style="font:700 12.5px/1.6 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px;margin-top:10px">
+            ध्यान दें: <b>एक बार लाइव होने के बाद वापस डेमो नहीं होगा।</b> लाइव होने पर तारीखें लागू होंगी और डेमो बैज हट जाएगा।
+          </p>
+
+          <h3 style="margin:22px 0 8px;font:800 15px/1.3 var(--hi)">ब्लॉक हटाएँ</h3>
           <label class="flabel">मोबाइल नंबर</label>
           <input class="field" id="unbMobile" inputmode="numeric" autocomplete="off" placeholder="10 अंकों का नंबर">
           <label class="flabel">कारण (क्यों हटा रहे हैं)</label>
@@ -768,6 +774,14 @@ function persist(){
 }
 
 /* ---------------- question render ---------------- */
+/* ---------------- demo badge (live hone par hat jata hai) ---------------- */
+function paintBadge(){
+  const b = document.getElementById('demoBadge');
+  if (!b) return;
+  const st = (window.Backend && Backend.siteState) ? Backend.siteState() : { live: false };
+  b.style.display = st.live ? 'none' : '';
+}
+
 /* ---------------- bhasha (हिंदी / English) ---------------- */
 let LANG = 'hi';
 try { const l = localStorage.getItem('prayagi.lang'); if (l === 'hi' || l === 'en') LANG = l; } catch (e) {}
@@ -963,6 +977,12 @@ function showLocked(info){
     parts.push('रजिस्ट्रेशन के ' + (info.hours || 24) + ' घंटे बाद परीक्षा खुलेगी' +
       (dt ? ' — ' + dt + ' से' : '') + '।');
     parts.push('तब तक सीखने वाले विषय पढ़ सकते हैं।');
+    rows = [];
+  } else if (reason === 'demo'){
+    $('#lockTitle').textContent = 'साइट अभी डेमो में है';
+    const la = info.launchAt ? new Date(info.launchAt) : null;
+    parts.push('यह परीक्षा अभी डेमो में है — पेपर देखने के लिए तैयार है, पर अभी खुला नहीं है।');
+    if (la) parts.push('परीक्षा ' + la.toLocaleString('hi-IN', { day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' से खुलेगी।');
     rows = [];
   } else if (reason === 'disqualified'){
     $('#lockTitle').textContent = 'परीक्षा नियम तोड़े गए';
@@ -1298,6 +1318,8 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
     showPanel('backPanel');
   }
 
+  paintBadge();
+
   /* seva ki do tareekhein ka notice (teen haal) */
   let SVC = { phase: 'open', registrationEndDate: '2027-03-29', examEndDate: '2027-03-31',
               registrationOpen: true, examOpen: true };
@@ -1573,7 +1595,24 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   const STAFF_PIN = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.staffPin) || '';
   let adminOpen = false;
 
+  function paintSiteStatus(){
+    const st = (Backend.siteState ? Backend.siteState() : { live: false, demo: true });
+    const box = $('#siteStatus');
+    const btn = $('#goLiveBtn');
+    if (!box) return;
+    if (st.live){
+      box.innerHTML = '<b style="color:#1d6b2f">साइट लाइव है</b> — डेमो बैज हट गया है, तारीखें लागू हैं।' +
+        (st.liveAt ? ' <span style="color:#6b675c">(' + new Date(st.liveAt).toLocaleString('hi-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ')</span>' : '');
+      if (btn){ btn.disabled = true; btn.textContent = 'साइट लाइव है'; }
+    } else {
+      box.innerHTML = '<b style="color:#8a4b00">साइट डेमो में है</b> — परीक्षा बंद है। अपने आप लाइव होगी: ' +
+        (st.launchAt ? new Date(st.launchAt).toLocaleString('hi-IN', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—');
+      if (btn){ btn.disabled = false; btn.textContent = 'साइट लाइव करें'; }
+    }
+  }
+
   function paintAdmin(){
+    paintSiteStatus();
     const list = Backend.listBlocked ? Backend.listBlocked() : [];
     const box = $('#blockList');
     if (!list.length){ box.innerHTML = '<span style="color:#6b675c">अभी कोई ब्लॉक नहीं है।</span>'; }
@@ -1618,6 +1657,18 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     paintAdmin();
   };
   $('#adminPin').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#adminEnter').click(); });
+
+  $('#goLiveBtn').onclick = () => {
+    const st = Backend.siteState ? Backend.siteState() : { live: false };
+    if (st.live){ alert('साइट पहले से लाइव है।'); return; }
+    if (!confirm('साइट लाइव करें?\n\nलाइव करने के बाद तारीखें लागू होंगी और डेमो बैज हट जाएगा।')) return;
+    if (!confirm('पक्का? एक बार लाइव होने के बाद वापस डेमो नहीं होगा।')) return;
+    const r = Backend.goLive ? Backend.goLive(true) : { error: 'not_supported' };
+    if (r && r.error){ alert('लाइव नहीं हो सका: ' + r.error); return; }
+    paintSiteStatus();
+    paintBadge();
+    alert('साइट लाइव हो गई। अब परीक्षा खुल गई है और तारीखें लागू हैं।');
+  };
   $('#unbGo').onclick = () => {
     const mob = String($('#unbMobile').value || '').replace(/\D/g, '');
     const reason = String($('#unbReason').value || '').trim();
