@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<title>सीखें — डिजिटल जागरूकता · प्रयागी स्टोर एंड सर्विसेज (CSC)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06203f">
+<style>
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-800.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Noto Sans Devanagari';src:url('../assets/fonts/noto-sans-devanagari.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --navy-900:#06203f;--navy-800:#0a2b57;--navy-700:#103a70;--navy-ink:#0b2c55;
+  --blue:#1a4fa0;--blue-lt:#e8f0fb;
+  --gold:#c79a2e;--gold-2:#e0b94f;--gold-pale:#fbf1d8;
+  --cream:#fdfaf1;--green:#0e7a33;--green-dk:#0b5f27;--green-lt:#e6f5ea;
+  --red:#b3261e;--red-lt:#fdeceb;--amber:#b26a00;
+  --line:#e3dcc9;--muted:#6b6a63;--bg:#f2efe7;
+  --hi:'Noto Sans Devanagari',system-ui,sans-serif;--en:'Poppins',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--navy-ink);font-family:var(--hi);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+
+/* header */
+.hdr{background:linear-gradient(180deg,var(--navy-800),var(--navy-900));color:#fff;border-bottom:2px solid var(--gold-2)}
+.hdr .in{display:flex;align-items:center;gap:14px;padding:10px 16px;max-width:1500px;margin:0 auto}
+.cscbox{background:#fff;border-radius:8px;padding:6px 10px;text-align:center;flex:0 0 auto}
+.cscbox .m{font:800 26px/1 var(--en);letter-spacing:-1.5px;color:#173f86}
+.cscbox .m i{font-style:normal;color:#8d8d8d}
+.cscbox .s{font:700 7.5px/1 var(--en);color:#173f86;margin-top:2px}
+.hdr .emb{width:46px;height:46px;border-radius:50%;background:#fff;padding:2px;flex:0 0 auto}
+.hdr .n1{font:800 17px/1.25 var(--hi)}
+.hdr .n2{font:600 12px/1.25 var(--en);opacity:.88}
+.hdr .right{margin-left:auto;text-align:right}
+.hdr .rt1{font:800 17px/1.25 var(--hi)}
+.hdr .rt2{font:600 12px/1.25 var(--en);opacity:.85}
+
+/* shell */
+.app{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:196px minmax(0,1fr);gap:16px;padding:16px;align-items:start}
+.side{background:linear-gradient(180deg,var(--navy-800),var(--navy-900));border-radius:14px;padding:12px 10px;
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:16px;min-height:420px}
+.side .item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#dbe6f5;
+  font:700 14px/1.25 var(--hi);background:transparent;border:0;text-align:left;cursor:pointer;width:100%;
+  text-decoration:none}
+.side .item .ic{flex:0 0 22px;height:22px;display:grid;place-items:center;opacity:.9}
+.side .item small{display:block;font:600 10.5px/1.2 var(--en);opacity:.7}
+.side .item.on{background:#fff;color:var(--navy-900)}
+.side .item.on small{opacity:.65}
+.side .spacer{flex:1}
+.side .secure{border-top:1px solid rgba(255,255,255,.15);padding-top:12px;text-align:center;color:#cfe0f6;font-size:11px}
+.side .secure b{display:block;font:800 12px/1.4 var(--hi)}
+.side .secure span{font:600 10px/1.2 var(--en);opacity:.75}
+
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.panel h1{font:800 22px/1.35 var(--hi);margin:0 0 6px;color:var(--navy-900)}
+.lead{color:var(--muted);font-size:14px;margin:0 0 14px}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:12px}
+.prog .bar{flex:1;height:12px;border-radius:999px;background:#e9e4d6;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e7a33,#3aa05c);transition:width .3s}
+.prog b{font:800 13.5px/1 var(--hi);color:var(--navy-900);white-space:nowrap}
+
+/* retake banner */
+.retake{background:#fff8e6;border:1.5px solid #ecc79f;border-radius:13px;padding:14px 16px;margin-bottom:14px}
+.retake h3{margin:0 0 6px;font:800 15px/1.35 var(--hi);color:#8a5a1e}
+.retake p{margin:0 0 8px;font-size:13.5px;line-height:1.6;color:#6d4f10}
+.retake ul{margin:0;padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.retake li{font:700 12.5px/1 var(--hi);background:#fff;border:1px solid #e8c9a4;border-radius:999px;padding:6px 10px;color:#8a5a1e}
+.retake li.done{background:var(--green-lt);border-color:#8fc79c;color:var(--green-dk)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:8px;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(6,32,63,.09)}
+.card.locked{cursor:default;opacity:.75}
+.card.locked:hover{transform:none;box-shadow:none}
+.donebox{background:var(--green-lt);border:1.5px solid #b9dcc0;border-radius:13px;padding:16px 18px;margin-bottom:14px}
+.donebox h3{margin:0 0 6px;font:800 16px/1.35 var(--hi);color:var(--green-dk)}
+.donebox p{margin:0 0 12px;font-size:13.5px;line-height:1.6;color:#144a26}
+.thead .doneflag{margin-left:auto;font:800 11.5px/1 var(--hi);color:var(--green-dk);background:var(--green-lt);
+  border:1px solid #b9dcc0;border-radius:999px;padding:5px 9px}
+.card .top{display:flex;align-items:center;gap:10px}
+.card .ic{width:38px;height:38px;border-radius:10px;background:var(--blue-lt);color:var(--navy-700);
+  display:grid;place-items:center;flex:0 0 auto}
+.card .tt{font:800 15px/1.35 var(--hi);color:var(--navy-900)}
+.card .tt small{display:block;font:600 10.5px/1.3 var(--en);color:var(--muted)}
+.card .meta{display:flex;align-items:center;gap:8px;margin-top:auto}
+.card .min{font:700 11px/1 var(--en);color:var(--muted);background:#f4f1e7;border-radius:999px;padding:4px 8px}
+.pill{font:700 11px/1 var(--hi);border-radius:999px;padding:4px 9px}
+.pill.read{background:var(--gold-pale);color:#8a5a1e}
+.pill.done{background:var(--green-lt);color:var(--green-dk)}
+.pill.new{background:#f1efe8;color:#6b6a63}
+
+/* topic view */
+.back{border:0;background:transparent;color:var(--blue);font:700 13.5px/1 var(--hi);padding:0 0 12px;cursor:pointer}
+.thead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.thead .tic{width:46px;height:46px;border-radius:12px;background:var(--blue-lt);color:var(--navy-700);
+  display:grid;place-items:center;flex:0 0 auto}
+.thead h2{font:800 20px/1.3 var(--hi);margin:0;color:var(--navy-900)}
+.thead .ten{font:600 11.5px/1.3 var(--en);color:var(--muted)}
+.thead .tmin{margin-left:auto;font:700 11.5px/1 var(--en);color:var(--muted);background:#f4f1e7;border-radius:999px;padding:5px 9px}
+
+.intro{margin:0 0 16px;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.intro li{position:relative;padding:11px 13px 11px 38px;background:var(--cream);border:1px solid var(--line);
+  border-radius:11px;font-size:14.6px;line-height:1.6}
+.intro li:before{content:"";position:absolute;left:14px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+
+.dd{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dd .box{border-radius:12px;padding:12px 14px}
+.dd .yes{background:var(--green-lt);border:1px solid #b9dcc0}
+.dd .no{background:var(--red-lt);border:1px solid #f3c9c6}
+.dd h4{margin:0 0 8px;font:800 13.5px/1.3 var(--hi)}
+.dd .yes h4{color:var(--green-dk)}
+.dd .no h4{color:var(--red)}
+.dd ul{margin:0;padding-left:18px;font-size:13.8px;line-height:1.65}
+.dd .yes li{color:#144a26}
+.dd .no li{color:#6b1f1a}
+
+.example{background:#f7f6f1;border:1px dashed #cfc7b2;border-radius:12px;padding:12px 14px;margin-bottom:18px}
+.example .et{font:800 12.5px/1.3 var(--hi);color:var(--amber);text-transform:none;margin-bottom:5px}
+.example .ex{font-size:14px;line-height:1.65;color:#3f3f39}
+
+.checkhead{font:800 15px/1.3 var(--hi);color:var(--navy-900);margin:6px 0 10px;padding-top:14px;border-top:1px dashed var(--line)}
+.checkhead small{display:block;font:600 11px/1.3 var(--en);color:var(--muted);margin-top:2px}
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:11px}
+.q .qt{font:700 15px/1.5 var(--hi);color:var(--navy-900);margin-bottom:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 11px;border:1.5px solid #e6e0d0;border-radius:10px;
+  margin-bottom:7px;cursor:pointer;font-size:14.3px;line-height:1.5}
+.opt:hover{border-color:#cfc7b2;background:#fdfcf7}
+.opt .k{flex:0 0 22px;height:22px;border-radius:50%;background:#f1eee4;display:grid;place-items:center;
+  font:800 11px/1 var(--en);color:var(--navy-ink)}
+.opt.sel{border-color:var(--blue);background:var(--blue-lt)}
+.opt.sel .k{background:var(--blue);color:#fff}
+.opt.right{border-color:#8fc79c;background:var(--green-lt)}
+.opt.right .k{background:var(--green);color:#fff}
+.opt.wrong{border-color:#eeb3ae;background:var(--red-lt)}
+.opt.wrong .k{background:var(--red);color:#fff}
+.opt.locked{cursor:default}
+.why{margin-top:8px;font-size:13px;line-height:1.55;color:#4a4a44;background:#f7f6f1;border:1px dashed var(--line);
+  border-radius:9px;padding:8px 10px}
+.why b{color:var(--green-dk)}
+.why.bad b{color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:11px;padding:12px 18px;font:800 14.5px/1 var(--hi);cursor:pointer;
+  background:linear-gradient(180deg,var(--navy-700),var(--navy-900));color:#fff;box-shadow:0 3px 0 #04162c}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--navy-800);border:1.5px solid #cfc9b8;box-shadow:none;font-weight:700}
+.doneflag{font:800 13.5px/1.3 var(--hi);color:var(--green-dk);background:var(--green-lt);border:1px solid #b9dcc0;
+  border-radius:999px;padding:7px 12px}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:12px;padding:12px 14px;font:600 13px/1.6 var(--hi);
+  color:#6d4f10;margin-top:4px}
+.foot{text-align:center;font:600 11.5px/1.7 var(--hi);color:#8b8778;margin:18px 0 8px;padding-top:14px;border-top:1px solid #e6dfcd}
+@media(max-width:1040px){
+  .app{grid-template-columns:minmax(0,1fr);padding:12px}
+  .side{position:static;min-height:0;flex-direction:row;align-items:center;gap:4px;padding:8px}
+  .side .spacer,.side .secure{display:none}
+  .side .item{width:auto;padding:9px 12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .dd{grid-template-columns:1fr}
+  .panel{padding:15px 14px}
+  .hdr .cscbox{display:none}
+  .hdr .in{gap:9px;padding:8px 12px}
+  .hdr .emb{width:36px;height:36px}
+  .hdr .n1{font-size:13px;line-height:1.2}
+  .hdr .n2{font-size:9.5px}
+  .hdr .right{max-width:42%}
+  .hdr .rt1{font-size:12px;line-height:1.2}
+  .hdr .rt2{font-size:9px}
+  .side .item{font-size:13px;padding:8px 10px}
+  .side .item small{font-size:9.5px}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr"><div class="in">
+  <div class="cscbox"><div class="m">C<i>S</i>C</div><div class="s">Common Services Center</div></div>
+  <img class="emb" src="../assets/prayagi-emblem.png" alt="">
+  <div>
+    <div class="n1">प्रयागी स्टोर एंड सर्विसेज (CSC)</div>
+    <div class="n2">Prayagi Store &amp; Services (CSC)</div>
+  </div>
+  <div class="right">
+    <div class="rt1">डिजिटल जागरूकता — सीखें</div>
+    <div class="rt2">Learning Mode</div>
+  </div>
+</div></header>
+
+<div class="app">
+  <aside class="side">
+    <a class="item" href="../"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span><span>परीक्षा<small>Exam</small></span></a>
+    <a class="item on" href="./"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 3v18"/></svg></span><span>सीखें<small>Learn</small></span></a>
+    <div class="spacer"></div>
+    <div class="secure"><div class="sh">🛡</div><b>सुरक्षित सामग्री</b><span>Prayagi CSC</span></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- ============ TOPIC LIST ============ -->
+    <section id="view-list">
+      <div class="panel">
+        <h1>सीखें — डिजिटल सुरक्षा की छोटी-छोटी बातें</h1>
+        <p class="lead">6 विषय, हर विषय 2 मिनट का। विषय खोलना ही "पढ़ लिया" है — अभ्यास के सवाल वैकल्पिक हैं। सभी 6 पढ़ने पर परीक्षा खुल जाती है।</p>
+        <div class="prog"><div class="bar"><i id="progBar"></i></div><b id="progText">0 / 6 पूरे</b></div>
+      </div>
+      <div id="retakeBox"></div>
+      <div id="learnDone" class="donebox" hidden>
+        <h3>आपने सीख लिया है ✓</h3>
+        <p>सभी 6 विषय पढ़ लिए। अब परीक्षा दे सकते हैं।</p>
+        <a class="btn" href="../" style="text-decoration:none;display:inline-flex;align-items:center;width:auto;padding:12px 18px">परीक्षा दें</a>
+      </div>
+      <div class="grid" id="cards"></div>
+      <div class="note">क्रम कोई नहीं — जो चाहें पढ़ें। सभी 6 पढ़ते ही परीक्षा तुरंत खुल जाएगी; पूरा न पढ़ें तो 24 घंटे में अपने आप खुल जाएगी।</div>
+      <div class="foot">प्रयागी स्टोर एंड सर्विसेज (CSC) · डिजिटल जागरूकता कार्यक्रम</div>
+    </section>
+
+    <!-- ============ ONE TOPIC ============ -->
+    <section id="view-topic" hidden>
+      <div class="panel">
+        <button class="back" id="backBtn">‹ सभी विषय</button>
+        <div class="thead">
+          <div class="tic" id="tIcon"></div>
+          <div><h2 id="tTitle"></h2><div class="ten" id="tEn"></div></div>
+          <span class="tmin" id="tMin"></span>
+          <span class="doneflag" id="doneFlag" hidden>✓ पढ़ लिया</span>
+        </div>
+
+        <ul class="intro" id="tIntro"></ul>
+
+        <div class="dd">
+          <div class="box yes"><h4>✓ क्या करें</h4><ul id="tDo"></ul></div>
+          <div class="box no"><h4>✕ क्या न करें</h4><ul id="tDont"></ul></div>
+        </div>
+
+        <div class="example" id="tExample">
+          <div class="et" id="tExTitle"></div>
+          <div class="ex" id="tExText"></div>
+        </div>
+
+        <div class="checkhead">अभ्यास (वैकल्पिक) — 3 सवाल<small>जवाब देने से सही-गलत और कारण पता चलता है। यह ज़रूरी नहीं — विषय खोलने से ही पढ़ा गिना जाता है।</small></div>
+        <div id="tCheck"></div>
+        <div class="row">
+          <button class="btn" id="checkBtn">जाँचें</button>
+          <button class="btn ghost" id="nextBtn" hidden>अगला विषय ›</button>
+        </div>
+      </div>
+      <div class="foot">प्रयागी स्टोर एंड सर्विसेज (CSC) · डिजिटल जागरूकता कार्यक्रम</div>
+    </section>
+
+  </main>
+</div>
+
+<script src="topics.js"></script>
+<script src="../backend.config.js"></script>
+<script>
+/* backend adapter: local (preview) ya supabase (production) */
+(function () {
+  var m = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode) || 'local';
+  document.write('<scr' + 'ipt src="../backend.' + m + '.js"><\/scr' + 'ipt>');
+})();
+</script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LETTERS = 'abcd';
+
+const ICONS = {
+  upi: '<path d="M3 9h13l-3.2-3.2"/><path d="M21 15H8l3.2 3.2"/>',
+  shield: '<path d="M12 3l7 2.6v6c0 4.3-3 7.9-7 9.4-4-1.5-7-5.1-7-9.4v-6z"/><path d="M9 12l2 2 4-4"/>',
+  id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.4 1.6-2 3-2s2.5.6 3 2"/><path d="M14 10h5M14 13.5h5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17.5" cy="9.5" r="2.2"/><path d="M15.4 14.4c2.6.2 4.6 1.9 4.6 4.6"/>',
+  news: '<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 9h3a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2h-2"/><path d="M6.5 9h7M6.5 12.5h7M6.5 16h4"/>'
+};
+const svgIcon = (key, size) => '<svg width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" ' +
+  'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+  (ICONS[key] || '') + '</svg>';
+
+let TOPICS = [];
+let PROGRESS = { topics: [], count: 0, total: 0 };
+let RETAKE_ACTIVE = false;   /* fail hone par learning dobara khulti hai */
+let cur = null;
+let chosen = {};
+let answered = false;
+
+/* login ke bina learning nahi (Q115): mobile + login ID wale page par wapas */
+if (!new URLSearchParams(location.search).get('demo') &&
+    !(window.Backend && Backend.me && Backend.me())) { location.replace('../'); }
+
+/* ---------------- progress (server se; preview me localStorage) ---------------- */
+async function loadProgress() {
+  try { PROGRESS = await Backend.learningProgress(); }
+  catch (e) { PROGRESS = { topics: [], count: 0, total: TOPICS.length }; }
+  if (!PROGRESS || !PROGRESS.topics) PROGRESS = { topics: [], count: 0, total: TOPICS.length };
+  return PROGRESS;
+}
+function isComplete(id) {
+  const t = (PROGRESS.topics || []).find((x) => x.id === id);
+  return !!(t && t.completed);
+}
+
+/* ---------------- data ---------------- */
+async function loadTopics() {
+  try {
+    const r = await fetch('topics.json', { cache: 'no-store' });
+    if (r.ok) { const j = await r.json(); return j.topics || []; }
+  } catch (e) {}
+  return (window.LEARN_TOPICS && window.LEARN_TOPICS.topics) || [];
+}
+
+/* ---------------- list ---------------- */
+function renderList() {
+  const done = PROGRESS.count || 0;
+  const total = PROGRESS.total || TOPICS.length || 6;
+  const allDone = !!PROGRESS.allDone;
+  const locked = allDone && !RETAKE_ACTIVE;
+
+  $('#progText').textContent = done + ' / ' + total + ' पढ़ लिए';
+  $('#progBar').style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+  $('#learnDone').hidden = !allDone;
+
+  $('#cards').innerHTML = TOPICS.map((t, i) => {
+    const isDone = isComplete(t.id);
+    const pill = isDone
+      ? '<span class="pill done">पढ़ लिया ✓</span>'
+      : '<span class="pill new">शुरू नहीं</span>';
+    return '<button class="card' + (locked ? ' locked' : '') + '" data-i="' + i + '"' + (locked ? ' disabled' : '') + '>' +
+      '<div class="top"><div class="ic">' + svgIcon(t.icon) + '</div>' +
+      '<div class="tt">' + esc(t.titleHi || t.title) + '<small>' + esc(t.en) + '</small></div></div>' +
+      '<div class="meta"><span class="min">' + esc(t.minutes) + ' मिनट</span>' + pill + '</div>' +
+      '</button>';
+  }).join('');
+
+  document.querySelectorAll('.card').forEach((b) => {
+    if (locked) return;
+    b.onclick = () => openTopic(TOPICS[Number(b.dataset.i)]);
+  });
+}
+
+/* retake banner: fail hone par sirf galat topic ka learning + 30 min */
+async function renderRetake() {
+  const box = $('#retakeBox');
+  let st = null;
+  try { st = await Backend.retakeState(); } catch (e) { st = null; }
+  if (!st || !st.needed || !st.needed.length) { RETAKE_ACTIVE = false; box.innerHTML = ''; return; }
+  RETAKE_ACTIVE = true;
+
+  const when = st.readyAt ? new Date(st.readyAt) : null;
+  const timeTxt = when
+    ? when.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' })
+    : '';
+  const items = st.needed.map((n) =>
+    '<li class="' + (n.completed ? 'done' : '') + '">' + (n.completed ? '✓ ' : '') + esc(n.title) + '</li>'
+  ).join('');
+
+  renderList();
+  box.innerHTML = '<div class="retake">' +
+    '<h3>नया प्रयास अभी नहीं खुला</h3>' +
+    '<p>पिछली परीक्षा में इन विषयों के सवाल गलत हुए थे। इनका अभ्यास पूरा करने पर नया प्रयास खुलेगा' +
+    (timeTxt ? ' — साथ में 30 मिनट का इंतज़ार, जो ' + timeTxt + ' तक है' : '') + '।</p>' +
+    '<ul>' + items + '</ul></div>';
+}
+
+/* ---------------- one topic ---------------- */
+async function openTopic(t) {
+  cur = t; chosen = {}; answered = false;
+  /* topic kholna = padh liya (server par) */
+  try {
+    const p = await Backend.markTopicRead(t.id);
+    if (p && p.topics) { PROGRESS = p; }
+  } catch (e) {}
+
+  $('#tIcon').innerHTML = svgIcon(t.icon, 22);
+  $('#tTitle').textContent = t.titleHi || t.title;
+  $('#tEn').textContent = t.en || '';
+  $('#tMin').textContent = (t.minutes || 2) + ' मिनट';
+  $('#tIntro').innerHTML = (t.intro || []).map((line) => '<li>' + esc(line) + '</li>').join('');
+  $('#tDo').innerHTML = (t.do || []).map((x) => '<li>' + esc(x) + '</li>').join('');
+  $('#tDont').innerHTML = (t.dont || []).map((x) => '<li>' + esc(x) + '</li>').join('');
+  $('#tExTitle').textContent = (t.example && t.example.title) || 'असली उदाहरण';
+  $('#tExText').textContent = (t.example && t.example.text) || '';
+
+  $('#tCheck').innerHTML = (t.check || []).map((q, qi) => {
+    const opts = q.options.map((o, oi) => (
+      '<div class="opt" data-q="' + esc(q.id) + '" data-k="' + esc(o.key) + '">' +
+      '<span class="k">' + LETTERS[oi] + '</span><span>' + esc(o.text) + '</span></div>'
+    )).join('');
+    return '<div class="q" id="q-' + esc(q.id) + '">' +
+      '<div class="qt">' + (qi + 1) + '. ' + esc(q.q) + '</div>' + opts + '</div>';
+  }).join('');
+
+  document.querySelectorAll('#tCheck .opt').forEach((el) => {
+    el.onclick = () => {
+      if (answered) return;
+      chosen[el.dataset.q] = el.dataset.k;
+      document.querySelectorAll('#tCheck .opt[data-q="' + el.dataset.q + '"]').forEach((o) => o.classList.remove('sel'));
+      el.classList.add('sel');
+    };
+  });
+
+  $('#checkBtn').hidden = false;
+  $('#checkBtn').disabled = false;
+  $('#nextBtn').hidden = true;
+  $('#doneFlag').hidden = !isComplete(t.id);
+
+  $('#view-list').hidden = true;
+  $('#view-topic').hidden = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function runCheck() {
+  if (!cur || answered) return;
+  $('#checkBtn').disabled = true;
+  $('#checkBtn').textContent = 'जाँच हो रही है…';
+
+  let res;
+  try {
+    res = await Backend.checkPractice(cur.id, chosen);
+  } catch (e) {
+    $('#checkBtn').disabled = false;
+    $('#checkBtn').textContent = 'जाँचें';
+    alert('जाँच नहीं हो सकी (नेटवर्क)। दोबारा कोशिश करें।');
+    return;
+  }
+  if (!res || res.error) {
+    $('#checkBtn').disabled = false;
+    $('#checkBtn').textContent = 'जाँचें';
+    alert('जाँच नहीं हो सकी। दोबारा कोशिश करें।');
+    return;
+  }
+
+  answered = true;
+  $('#checkBtn').hidden = true;
+  $('#nextBtn').hidden = false;
+
+  (res.results || []).forEach((r) => {
+    const qbox = document.getElementById('q-' + r.qid);
+    if (!qbox) return;
+    qbox.querySelectorAll('.opt').forEach((el) => {
+      el.classList.add('locked');
+      el.classList.remove('sel');
+      if (el.dataset.k === r.correctKey) el.classList.add('right');
+      else if (el.dataset.k === r.chosenKey) el.classList.add('wrong');
+    });
+    const why = document.createElement('div');
+    why.className = 'why' + (r.isCorrect ? '' : ' bad');
+    why.innerHTML = '<b>' + (r.isCorrect ? 'सही' : (r.chosenKey ? 'गलत' : 'कोई उत्तर नहीं चुना')) + ':</b> ' + esc(r.why || '');
+    qbox.appendChild(why);
+  });
+
+  await loadProgress();
+  $('#doneFlag').hidden = !isComplete(cur.id);
+  renderList();
+  renderRetake();
+}
+
+/* ---------------- nav ---------------- */
+$('#backBtn').onclick = () => {
+  $('#view-topic').hidden = true;
+  $('#view-list').hidden = false;
+  renderList();
+  renderRetake();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('#checkBtn').onclick = runCheck;
+$('#nextBtn').onclick = () => {
+  const i = TOPICS.findIndex((t) => t.id === (cur && cur.id));
+  if (i >= 0 && i + 1 < TOPICS.length) openTopic(TOPICS[i + 1]);
+  else { $('#backBtn').click(); }
+};
+
+/* ---------------- boot ---------------- */
+(async function () {
+  TOPICS = await loadTopics();
+  await loadProgress();
+  renderList();
+  renderRetake();
+
+  const qp = new URLSearchParams(location.search);
+
+  /* preview hook: ?demo=setup&read=N — registration + N topic padhe hue */
+  if (qp.get('demo') === 'setup') {
+    try {
+      const reg = await Backend.register('9876543221', 'सुनील कुमार यादव', 'श्री रामलाल यादव');
+      if (reg && !reg.error) await Backend.choosePath(reg.mobile, 'learn');
+      const n = Number(qp.get('read') || 0);
+      for (let i = 0; i < n && i < TOPICS.length; i++) await Backend.markTopicRead(TOPICS[i].id);
+      await loadProgress();
+      renderList();
+      renderRetake();
+    } catch (e) {}
+  }
+
+  const t = qp.get('topic');
+  if (t) {
+    const found = TOPICS.find((x) => x.id === t);
+    if (found) openTopic(found);
+    /* preview hook: ?demo=check — ek sahi, ek galat (screenshot ke liye) */
+    if (found && qp.get('demo') === 'check') {
+      const right = (Backend.demoLearnAnswers ? Backend.demoLearnAnswers(found.id) : {}) || {};
+      (found.check || []).forEach((q, i) => {
+        const key = i === 0
+          ? (right[q.id] || q.options[0].key)
+          : ((q.options.find((o) => o.key !== right[q.id]) || q.options[0]).key);
+        chosen[q.id] = key;
+        const el = document.querySelector('#tCheck .opt[data-q="' + q.id + '"][data-k="' + key + '"]');
+        if (el) el.classList.add('sel');
+      });
+      runCheck();
+    }
+  }
+})();
+</script>
+
+<!-- demo badge: ye site abhi live nahi hai -->
+<div id="demoBadge" style="position:fixed;left:14px;bottom:14px;z-index:80;display:flex;align-items:center;gap:7px;
+     background:#fffaf0;border:1.5px solid #c79a2e;border-radius:999px;padding:7px 13px;
+     box-shadow:0 6px 18px rgba(6,32,63,.14);font:800 11.5px/1 'Noto Sans Devanagari',system-ui,sans-serif;
+     color:#8a6a13;pointer-events:none" class="demoBadge">
+  <span style="width:8px;height:8px;border-radius:50%;background:#c79a2e;display:inline-block"></span>
+  डेमो — अभी लाइव नहीं
+</div>
+<style id="demoBadgeCss">@media (max-width:640px){#demoBadge{bottom:74px;padding:6px 10px;font-size:10.5px}}</style>
+</body>
+</html>
