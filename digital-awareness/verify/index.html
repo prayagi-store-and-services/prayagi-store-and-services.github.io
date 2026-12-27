@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<title>प्रमाण पत्र सत्यापन — प्रयागी स्टोर एंड सर्विसेज (CSC)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#06203f">
+<style>
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-600.woff2') format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Poppins';src:url('../assets/fonts/poppins-800.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'Noto Sans Devanagari';src:url('../assets/fonts/noto-sans-devanagari.woff2') format('woff2');font-weight:100 900;font-display:swap}
+:root{--navy-900:#06203f;--navy-800:#0a2b57;--navy-700:#103a70;--navy-ink:#0b2c55;--gold:#c79a2e;--gold-2:#e0b94f;
+--gold-pale:#fbf1d8;--cream:#fdfaf1;--green:#0e7a33;--green-dk:#0b5f27;--red:#b3261e;--line:#e3dcc9;--muted:#6b6a63;
+--hi:'Noto Sans Devanagari',system-ui,sans-serif;--en:'Poppins',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f2efe7;color:var(--navy-ink);font-family:var(--hi);font-size:16px;line-height:1.5}
+.top{background:linear-gradient(180deg,var(--navy-900),var(--navy-800));color:#fff;border-bottom:2px solid var(--gold-2)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.top img{width:40px;height:40px;border-radius:50%;background:#fff;padding:2px}
+.top .t1{font:800 15px/1.25 var(--hi)}
+.top .t2{font:600 10.5px/1.3 var(--en);letter-spacing:1.1px;opacity:.82;text-transform:uppercase;margin-top:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 44px}
+h1{font:800 23px/1.4 var(--hi);margin:20px 0 4px;color:var(--navy-900)}
+.lead{color:var(--muted);font-size:14px;margin:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 1px 2px rgba(6,32,63,.05)}
+.searchrow{display:flex;gap:9px;margin-top:14px}
+input{flex:1;border:1.5px solid #d8d2c1;border-radius:11px;padding:13px 14px;font:600 16px/1.3 var(--en);
+  letter-spacing:.4px;color:var(--navy-900);outline:none;text-transform:uppercase}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
+.btn{border:0;border-radius:11px;padding:13px 18px;font:800 15px/1 var(--hi);cursor:pointer;
+  background:linear-gradient(180deg,var(--navy-700),var(--navy-900));color:#fff;box-shadow:0 3px 0 #04162c}
+.btn.ghost{background:#fff;color:var(--navy-800);border:1.5px solid #cfc9b8;box-shadow:none;font-weight:700}
+.banner{display:flex;align-items:center;gap:12px;border-radius:14px;padding:16px;font:800 17px/1.4 var(--hi)}
+.banner.ok{background:#eaf6ec;border:1.5px solid #b9dcc0;color:var(--green-dk)}
+.banner.no{background:#fdeceb;border:1.5px solid #f3c9c6;color:var(--red)}
+.banner .ico{flex:0 0 40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 22px/1 var(--en);color:#fff}
+.banner.ok .ico{background:var(--green)}
+.banner.no .ico{background:var(--red)}
+.banner small{display:block;font:600 12.5px/1.4 var(--hi);opacity:.85;margin-top:2px}
+.rows{margin-top:16px;border-top:1px solid var(--line)}
+.row{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #f0ece1}
+.row .k{flex:0 0 42%;font:600 13px/1.45 var(--hi);color:var(--muted)}
+.row .v{flex:1;font:800 14.5px/1.45 var(--hi);color:var(--navy-900);text-align:right}
+.row .v.mono{font-family:var(--en);letter-spacing:.5px}
+.scorebig{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:18px 0 4px}
+.scorebig b{font:800 46px/1 var(--en);color:var(--navy-900)}
+.scorebig span{font:700 17px/1 var(--en);color:var(--muted)}
+.grade{display:block;text-align:center;font:800 15px/1 var(--hi);color:var(--green-dk);margin-bottom:6px}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:12px;padding:12px 14px;font:600 13px/1.6 var(--hi);color:#6d4f10;margin-top:16px}
+.foot{text-align:center;font:600 11.5px/1.7 var(--hi);color:#8b8778;margin-top:22px;padding-top:14px;border-top:1px solid #e6dfcd}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <img src="../assets/prayagi-emblem.png" alt="">
+  <div><div class="t1">प्रयागी स्टोर एंड सर्विसेज (CSC)</div>
+  <div class="t2">Certificate Verification</div></div>
+</div></div>
+
+<div class="wrap">
+  <h1>प्रमाण पत्र सत्यापन</h1>
+  <p class="lead">प्रमाण पत्र पर छपी संख्या यहाँ डालकर उसकी सत्यता जाँचें।</p>
+
+  <div class="card">
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="PSSC-2026-0001" autocomplete="off" spellcheck="false">
+      <button class="btn" id="go">जाँचें</button>
+    </div>
+    <div class="note" style="margin-top:14px">यह पेज केवल प्रयागी स्टोर एंड सर्विसेज (CSC) द्वारा जारी प्रमाण पत्रों की पुष्टि करता है।</div>
+  </div>
+
+  <div id="out"></div>
+
+  <div class="foot">प्रयागी स्टोर एंड सर्विसेज (CSC) · डिजिटल जागरूकता कार्यक्रम<br>
+  यह सरकारी प्रमाण पत्र नहीं है।</div>
+</div>
+<script src="../assets/demo-seed.js"></script>
+<script src="../backend.config.js"></script>
+<script>
+(function () {
+  var m = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode) || 'local';
+  document.write('<scr' + 'ipt src="../backend.' + m + '.js"><\/scr' + 'ipt>');
+})();
+</script>
+<script>
+const VERIFY_PAGE = 'https://prayagi-store-and-services.github.io/digital-awareness/verify/?id=';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let REGISTRY = null;
+async function registry(){
+  if (REGISTRY) return REGISTRY;
+  try {
+    const r = await fetch('certificates.json', {cache:'no-store'});
+    if (r.ok) { REGISTRY = await r.json(); return REGISTRY; }
+  } catch(e){}
+  REGISTRY = window.CERTIFICATES || {certs:[]};
+  return REGISTRY;
+}
+
+function localCert(id){
+  try {
+    const l = JSON.parse(localStorage.getItem('prayagi.certs') || '[]');
+    return l.find(c => c.id === id) || null;
+  } catch(e){ return null; }
+}
+
+function normalise(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,''); }
+
+function isProd(){
+  return !!(window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode === 'supabase');
+}
+
+async function lookup(raw){
+  const id = normalise(raw);
+  if (!id) return null;
+  /* production: sirf server se (koi static preview registry nahi) */
+  if (isProd()){
+    try { return await window.Backend.verifyCert(id); }
+    catch (e) { return null; }
+  }
+  const reg = await registry();
+  const found = (reg.certs || []).find(c => normalise(c.id) === id);
+  if (found) return found;
+  return localCert(id);
+}
+
+function renderNotFound(id){
+  $('#out').innerHTML =
+    '<div class="card">'+
+      '<div class="banner no"><div class="ico">!</div><div>यह प्रमाण पत्र नहीं मिला'+
+      '<small>'+(id ? 'संख्या: '+esc(id) : 'कोई संख्या नहीं दी गई')+'</small></div></div>'+
+      '<div class="rows">'+
+        '<div class="row"><div class="k">क्या जाँचें</div><div class="v" style="font-weight:600;text-align:left">'+
+        'प्रमाण पत्र पर छपी संख्या ठीक से देखें, जैसे PSSC-2026-0001। अगर संख्या सही है और फिर भी नहीं मिले, तो प्रमाण पत्र हमारे रिकॉर्ड में नहीं है।</div></div>'+
+      '</div>'+
+      '<div class="note">नकली या बदले हुए प्रमाण पत्र की जानकारी प्रयागी स्टोर एंड सर्विसेज (CSC) को दें।</div>'+
+    '</div>';
+}
+
+function renderFound(c){
+  const grade = c.grade || '';
+  $('#out').innerHTML =
+    '<div class="card">'+
+      '<div class="banner ok"><div class="ico">✓</div><div>प्रमाण पत्र मान्य है'+
+      '<small>यह प्रमाण पत्र प्रयागी स्टोर एंड सर्विसेज (CSC) के रिकॉर्ड में दर्ज है।</small></div></div>'+
+      '<div class="scorebig"><b>'+esc(c.score)+'</b><span>/ '+esc(c.total)+'</span></div>'+
+      (grade ? '<span class="grade">'+esc(grade)+' · '+esc(c.percent)+'%</span>' : '')+
+      '<div class="rows">'+
+        '<div class="row"><div class="k">नाम</div><div class="v">'+esc(c.name)+'</div></div>'+
+        '<div class="row"><div class="k">पिता का नाम</div><div class="v">'+esc(c.fatherName)+'</div></div>'+
+        '<div class="row"><div class="k">प्रमाण पत्र संख्या</div><div class="v mono">'+esc(c.id)+'</div></div>'+
+        '<div class="row"><div class="k">जारी दिनांक</div><div class="v">'+esc(c.issueDate)+'</div></div>'+
+        '<div class="row"><div class="k">प्राप्तांक</div><div class="v">'+esc(c.score)+' / '+esc(c.total)+' ('+esc(c.percent)+'%)</div></div>'+
+        '<div class="row" style="border-bottom:0"><div class="k">श्रेणी</div><div class="v">'+esc(c.remark || grade)+'</div></div>'+
+      '</div>'+
+      '<div class="actions">'+
+        '<button class="btn" id="copyBtn">लिंक कॉपी करें</button>'+
+      '</div>'+
+      '<p class="note" style="margin:12px 0 0;font-size:12.5px;color:#6b6a63">प्रमाण पत्र डाउनलोड करने के लिए वेबसाइट के परीक्षा पेज पर मोबाइल नंबर और प्रमाण पत्र संख्या दोनों डालें।</p>'+
+    '</div>';
+  $('#copyBtn').onclick = async () => {
+    const link = VERIFY_PAGE + c.id;
+    try { await navigator.clipboard.writeText(link); $('#copyBtn').textContent = 'कॉपी हो गया'; }
+    catch(e){ prompt('लिंक कॉपी करें:', link); }
+  };
+}
+
+async function run(id){
+  const c = await lookup(id);
+  if (c) renderFound(c); else renderNotFound(normalise(id));
+}
+
+$('#go').onclick = () => { const v = $('#q').value; history.replaceState(null,'', v ? '?id='+encodeURIComponent(normalise(v)) : location.pathname); run(v); };
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+
+const idFromUrl = new URLSearchParams(location.search).get('id');
+if (idFromUrl){ $('#q').value = idFromUrl; run(idFromUrl); }
+</script>
+
+<!-- demo badge: ye site abhi live nahi hai -->
+<div id="demoBadge" style="position:fixed;left:14px;bottom:14px;z-index:80;display:flex;align-items:center;gap:7px;
+     background:#fffaf0;border:1.5px solid #c79a2e;border-radius:999px;padding:7px 13px;
+     box-shadow:0 6px 18px rgba(6,32,63,.14);font:800 11.5px/1 'Noto Sans Devanagari',system-ui,sans-serif;
+     color:#8a6a13;pointer-events:none" class="demoBadge">
+  <span style="width:8px;height:8px;border-radius:50%;background:#c79a2e;display:inline-block"></span>
+  डेमो — अभी लाइव नहीं
+</div>
+<style id="demoBadgeCss">@media (max-width:640px){#demoBadge{bottom:74px;padding:6px 10px;font-size:10.5px}}</style>
+</body>
+</html>
