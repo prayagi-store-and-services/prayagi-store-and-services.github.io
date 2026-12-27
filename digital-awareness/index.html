@@ -286,6 +286,23 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
   .app.rail-hidden .sheetbtn{display:none}
 }
 @media (min-width:1041px){ .sheetbtn,.backdrop{display:none !important} }
+
+/* ---------------- exam guards (maanav satyapan, tab switch, print) ---------------- */
+.guard{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,32,63,.58)}
+.guard.on{display:flex}
+.guard .box{background:#fff;border-radius:16px;max-width:430px;width:100%;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.3);text-align:center}
+.guard h3{margin:0 0 10px;font:800 20px/1.3 var(--hi);color:var(--navy-900)}
+.guard p{margin:0 0 14px;font:600 14px/1.6 var(--hi);color:#3d3a33}
+.guard .q{font:800 28px/1.2 var(--en);color:var(--navy-900);margin:4px 0 14px;letter-spacing:1px}
+.guard input{width:100%;padding:12px 14px;border:1.5px solid #d8d3c4;border-radius:10px;font:800 18px/1 var(--en);text-align:center}
+.guard .err{color:#b3261e;font:700 13px/1.4 var(--hi);min-height:18px;margin-top:8px}
+.guard .btnrow{display:flex;gap:10px;margin-top:12px}
+.guard .btnrow .btn{flex:1}
+@media print{
+  #view-exam, .guard, #rail, .sheetbtn, .backdrop, .qnav, .qhint, .progrow, .stats{display:none !important}
+  body::before{content:"प्रश्न पत्र प्रिंट या सेव नहीं किया जा सकता।";display:block;font:800 18px/1.5 sans-serif;padding:24px}
+}
+
 </style>
 </head>
 <body>
@@ -552,6 +569,36 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 <button class="sheetbtn" id="sheetBtn">प्रश्न सूची</button>
 <div class="backdrop" id="backdrop"></div>
 
+<!-- maanav satyapan: exam shuru karne se pehle -->
+<div class="guard" id="humanGuard">
+  <div class="box">
+    <h3>मानव सत्यापन</h3>
+    <p>परीक्षा शुरू करने से पहले यह छोटा सवाल हल करें।</p>
+    <div class="q" id="hq">—</div>
+    <input id="hans" inputmode="numeric" autocomplete="off" placeholder="उत्तर लिखें">
+    <div class="err" id="herr"></div>
+    <div class="btnrow"><button class="btn ghost" id="hcancel">रद्द करें</button><button class="btn" id="hok">सत्यापित करें</button></div>
+  </div>
+</div>
+
+<!-- naya tab / app switch ki chetavni -->
+<div class="guard" id="warnGuard">
+  <div class="box">
+    <h3>ध्यान दें</h3>
+    <p id="warnText">परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते।</p>
+    <div class="btnrow"><button class="btn" id="warnOk">परीक्षा पर लौटें</button></div>
+  </div>
+</div>
+
+<!-- page chhupa ho to exam ruka hua -->
+<div class="guard" id="pauseGuard">
+  <div class="box">
+    <h3>परीक्षा रोकी गई है</h3>
+    <p>वापस लौटें — यह पेज सामने आने पर परीक्षा फिर चलेगी।</p>
+    <div class="btnrow"><button class="btn" id="pauseOk">वापस लौटें</button></div>
+  </div>
+</div>
+
 
 <!-- demo badge: ye site abhi live nahi hai -->
 <div id="demoBadge" style="position:fixed;left:14px;bottom:14px;z-index:80;display:flex;align-items:center;gap:7px;
@@ -588,6 +635,7 @@ const maskMobile = (m) => { const d=(m||'').replace(/\D/g,''); return d.length==
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); };
 
 const S = { attempt:null, result:null, tick:null, i:0, view:'instr' };
+
 
 /* ---------------- views ---------------- */
 function setView(v){
@@ -763,6 +811,11 @@ function showLocked(info){
       (dt ? ' — ' + dt + ' से' : '') + '।');
     parts.push('तब तक सीखने वाले विषय पढ़ सकते हैं।');
     rows = [];
+  } else if (reason === 'disqualified'){
+    $('#lockTitle').textContent = 'परीक्षा नियम तोड़े गए';
+    parts.push('परीक्षा के दौरान 3 बार नया टैब या ऐप खोला गया था, इसलिए यह मोबाइल नंबर परीक्षा के लिए बंद है।');
+    parts.push('दुकान पर संपर्क करें — प्रयागी स्टोर एंड सर्विसेज (CSC), नैनी, प्रयागराज।');
+    rows = [];
   } else if (reason === 'exam_closed' || reason === 'service_closed'){
     $('#lockTitle').textContent = 'परीक्षा बंद हो गई है';
     parts.push('परीक्षा 31 मार्च 2027 को बंद हो गई है, इसलिए नई परीक्षा नहीं हो सकती।');
@@ -803,6 +856,7 @@ async function doSubmit(auto){
   if (S.submitting) return;
   S.submitting = true;
   stopTimer();
+  disarmGuards();
   let r;
   try {
     r = await Backend.finishAttempt(S.attempt.id, {
@@ -828,7 +882,8 @@ function renderResult(){
   $('#r-total').textContent = '/' + (r.total || 100);
   $('#r-pct').textContent = r.percent;
   const g = $('#r-grade');
-  g.textContent = r.pass ? ('उत्तीर्ण · ' + r.grade) : (r.grade + ' — पास नहीं');
+  g.textContent = r.disqualified ? 'अनुत्तीर्ण — परीक्षा नियम तोड़े गए'
+    : (r.pass ? ('उत्तीर्ण · ' + r.grade) : (r.grade + ' — पास नहीं'));
   g.className = 'grade ' + (r.pass ? 'pass' : 'fail');
   const qCount = r.questionCount || Math.round((r.total || 100) / 4);
   const qRight = (typeof r.correct === 'number') ? r.correct : Math.round(r.score / 4);
@@ -838,6 +893,13 @@ function renderResult(){
   $('#r-date').textContent = r.pass ? r.issueDate : '—';
 
   const acts = $('#r-actions');
+  if (r.disqualified){
+    acts.innerHTML = '<div class="note" style="display:block;background:#fdeceb;border:1.5px solid #f3c9c6;color:#8c1d18">' +
+      'परीक्षा के दौरान 3 बार नया टैब या ऐप खोला गया, इसलिए पेपर रद्द कर दिया गया है और कोई प्रमाण पत्र नहीं बनेगा। ' +
+      'इस मोबाइल नंबर से दोबारा परीक्षा नहीं दी जा सकती। दुकान पर संपर्क करें।</div>';
+    renderAdvice(r); renderReview(r);
+    return;
+  }
   if (r.pass){
     acts.innerHTML = '<button class="btn gold" id="certBtn">प्रमाण पत्र डाउनलोड करें</button>'+
       '<div style="height:10px"></div><button class="btn ghost" id="againBtn">नई परीक्षा दें</button>';
@@ -974,6 +1036,7 @@ function showExam(attempt){
   S.attempt = attempt;
   S.i = Math.min(attempt.index || 0, TOTAL-1);
   setView('exam');
+  armGuards();
   renderQuestion();
   if (attempt.deadlineAt <= Date.now() + (S.offset || 0)){ paintTimer(); doSubmit(true); }
   else startTimer();
@@ -1069,17 +1132,92 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
 
   $('#closedLogin').onclick = () => { showPanel('loginPanel'); $('#f-loginid').focus(); };
 
-  async function startExam(){
+  async function startExam(humanToken){
     const reg = S.reg || (Backend.me() ? await Backend.getRegistration(Backend.me()) : null);
     if (!reg){ setView('instr'); return; }
     const candidate = { name: reg.name, fatherName: reg.fatherName, mobile: reg.mobile };
     S.lastCandidate = candidate;
     try {
-      const r = await Backend.startAttempt(candidate);
+      const r = await Backend.startAttempt(candidate, humanToken);
+      if (r && r.error === 'human_check_required') { askHumanCheck(); return; }
       if (r && r.error) { showLocked(r); return; }
       showExam(r);
     } catch (e) { alert('प्रश्न पत्र लोड नहीं हुआ। पेज रीफ़्रेश करें।'); }
   }
+
+  /* ---------------- exam guards ---------------- */
+  let HC = null, guardArm = false, lastViolationAt = 0;
+
+  async function askHumanCheck(){
+    let ch = null;
+    try { ch = await Backend.issueHumanCheck(); } catch (e) { ch = null; }
+    if (!ch || !ch.id){ alert('सत्यापन लोड नहीं हुआ। पेज रीफ़्रेश करें।'); return; }
+    HC = ch;
+    $('#hq').textContent = ch.question;
+    $('#hans').value = '';
+    $('#herr').textContent = '';
+    $('#humanGuard').classList.add('on');
+    setTimeout(() => { try { $('#hans').focus(); } catch (e) {} }, 120);
+  }
+
+  $('#hcancel').onclick = () => { $('#humanGuard').classList.remove('on'); HC = null; };
+  $('#hans').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#hok').click(); });
+  $('#hok').onclick = async () => {
+    if (!HC) return;
+    const r = await Backend.verifyHumanCheck(HC.id, $('#hans').value);
+    if (!r || !r.ok){
+      if (r && r.error === 'wrong'){ $('#herr').textContent = 'उत्तर सही नहीं है। दोबारा देखें।'; $('#hans').value = ''; $('#hans').focus(); return; }
+      $('#herr').textContent = 'समय समाप्त — नया सवाल आ रहा है।';
+      HC = null; askHumanCheck(); return;
+    }
+    const token = r.token;
+    $('#humanGuard').classList.remove('on');
+    HC = null;
+    await startExam(token);
+  };
+
+  function armGuards(){ guardArm = true; lastViolationAt = 0; }
+  function disarmGuards(){ guardArm = false; $('#warnGuard').classList.remove('on'); $('#pauseGuard').classList.remove('on'); }
+
+  async function noteViolation(){
+    if (!guardArm || !S.attempt || S.submitting) return;
+    const now = Date.now();
+    if (now - lastViolationAt < 1500) return;    /* ek hi ghatna do baar na gine */
+    lastViolationAt = now;
+    let r = null;
+    try { r = await Backend.addViolation(S.attempt.id); } catch (e) { return; }
+    if (!r || r.error) return;
+    if (r.disqualified){
+      disarmGuards(); stopTimer();
+      S.result = r.result;
+      S.result.candidate = S.attempt && S.attempt.candidate;
+      renderResult(); setView('result');
+      return;
+    }
+    $('#warnText').textContent = 'परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते। यह चेतावनी ' + r.count + '/' + (r.limit || 3) + ' है।';
+    $('#warnGuard').classList.add('on');
+  }
+
+  $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
+  $('#pauseOk').onclick = () => { $('#pauseGuard').classList.remove('on'); };
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden){
+      if (guardArm) $('#pauseGuard').classList.add('on');
+      noteViolation();
+    } else {
+      $('#pauseGuard').classList.remove('on');
+    }
+  });
+  window.addEventListener('blur', () => { noteViolation(); });
+
+  /* screenshot ko mushkil banana — sirf jo browser me sach me hota hai */
+  document.addEventListener('contextmenu', (e) => { if (guardArm) e.preventDefault(); });
+  document.addEventListener('keydown', (e) => {
+    if (!guardArm) return;
+    const k = String(e.key || '').toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || (e.shiftKey && k === 's'))) e.preventDefault();
+  });
 
   /* step 1 -> registered? login panel : naam panel */
   $('#mobNext').onclick = async () => {
@@ -1201,9 +1339,9 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
   $('#choiceExam').onclick = async () => {
     const reg = S.reg || await Backend.getRegistration(Backend.me());
     if (reg) { try { await Backend.choosePath(reg.mobile, 'exam'); } catch (e) {} }
-    startExam();
+    askHumanCheck();
   };
-  $('#backExam').onclick = () => startExam();
+  $('#backExam').onclick = () => askHumanCheck();
   /* certificate download: mobile (session se) + certificate ID dono chahiye */
   $('#backCert').onclick = async () => {
     const reg = S.reg || await Backend.getRegistration(Backend.me());
@@ -1228,7 +1366,7 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
   $('#lockBtn').onclick = lockCurrent;
   $('#clearBtn').onclick = clearCurrent;
   $('#submitBtn').onclick = () => { if (confirm('परीक्षा जमा करें? इसके बाद उत्तर नहीं बदल सकेंगे।')) doSubmit(false); };
-  $('#lockRetry').onclick = () => startExam();
+  $('#lockRetry').onclick = () => askHumanCheck();
   $('#sheetBtn').onclick = openSheet;
   $('#backdrop').onclick = closeSheet;
   $$('.side .item[data-view]').forEach(b => {
@@ -1262,6 +1400,19 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
       return;
     }
     if (demo === 'idcard'){ showIdCard(S.reg); return; }
+    if (demo === 'human'){ askHumanCheck(); return; }
+    if (demo === 'warn'){
+      $('#warnText').textContent = 'परीक्षा के दौरान नया टैब या ऐप नहीं खोल सकते। यह चेतावनी 2/3 है।';
+      $('#warnGuard').classList.add('on');
+      return;
+    }
+    if (demo === 'disqualified'){
+      S.result = { disqualified: true, score: 0, total: 100, percent: 0, pass: false, correct: 0,
+                   questionCount: 25, grade: 'अनुत्तीर्ण', remark: 'अनुत्तीर्ण — परीक्षा नियम तोड़े गए',
+                   certId: null, issueDate: null, review: [], topicSummary: [] };
+      S.result.candidate = { name: 'सुनील कुमार यादव' };
+      renderResult(); setView('result'); return;
+    }
     if (demo === 'examonly'){
       paintService({ phase: 'exam_only', registrationOpen: false, examOpen: true });
       showClosed('exam_only');
@@ -1284,7 +1435,7 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
         ] });
       return;
     }
-    const a = await Backend.startAttempt({ name:'सुनील कुमार यादव', fatherName:'श्री रामलाल यादव', mobile:'9876543221' });
+    const a = await Backend.startAttempt({ name:'सुनील कुमार यादव', fatherName:'श्री रामलाल यादव', mobile:'9876543221' }, Backend.demoHumanToken());
     if (demo === 'result'){
       /* demo bhi asli scoring se: 21 sahi + 4 galat, sab locked */
       S.attempt = a;
