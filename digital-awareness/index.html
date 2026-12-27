@@ -489,6 +489,10 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <div class="stat time" id="timeCard"><div class="ic">◷</div><div><div class="k">शेष समय (Time Left)</div><div class="v" id="timer">90:00</div></div></div>
       </div>
 
+      <div style="display:flex;justify-content:flex-end;margin:0 0 6px">
+        <button class="nbtn" id="langToggle" style="width:auto;padding:6px 14px;font:800 12px/1 var(--hi)">EN</button>
+      </div>
+
       <div class="progrow">
         <span class="k">प्रगति (Progress)</span>
         <div class="bar"><i id="barFill"></i></div>
@@ -577,6 +581,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <h2>स्टाफ — ब्लॉक प्रबंधन</h2>
         <div id="adminGate">
           <p class="lead">यह स्क्रीन केवल दुकान के स्टाफ के लिए है।</p>
+          <p style="font:700 12.5px/1.5 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px">
+            डेमो — यह पिन केवल डेमो के लिए है। लाइव साइट पर पिन सर्वर पर रहेगा और स्टाफ लॉगिन के पीछे होगा।
+          </p>
           <label class="flabel">स्टाफ पिन</label>
           <input class="field" id="adminPin" inputmode="numeric" autocomplete="off" placeholder="पिन डालें">
           <div class="err" id="adminErr" style="color:#b3261e;font:700 13px/1.4 var(--hi);min-height:18px"></div>
@@ -649,6 +656,18 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
   </div>
 </div>
 
+<!-- bhasha chunav: exam se pehle -->
+<div class="guard" id="langGuard">
+  <div class="box">
+    <h3>आप परीक्षा किस भाषा में देंगे?</h3>
+    <p>प्रश्न और विकल्प इसी भाषा में दिखेंगे। परीक्षा के बीच में भी भाषा बदल सकते हैं।</p>
+    <div class="btnrow" style="flex-direction:column;gap:10px">
+      <button class="btn" id="langHi" style="font-size:17px">हिंदी में दें</button>
+      <button class="btn ghost" id="langEn" style="font-size:17px">Answer in English</button>
+    </div>
+  </div>
+</div>
+
 <!-- naya tab / app switch ki chetavni -->
 <div class="guard" id="warnGuard">
   <div class="box">
@@ -691,7 +710,11 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 <script>
 /* =====================================================================
    Exam page. Backend se baat sirf Backend.* se hoti hai.
-   Browser ke paas sawaal ka text + option keys hain, correct answer nahi.
+   SACH: preview build (mode: 'local') me sahi jawab + explanation browser me hi
+   hain (backend.local.js) aur scoring bhi browser me hoti hai — ye sirf demo ke
+   liye hai. LIVE-BLOCKER: live se pehle backend 'supabase' hona chahiye, jahan
+   answers aur scoring server par rehte hain. Neeche wala text isi baat ko
+   dohrata hai, jhooth nahi bolta.
    ===================================================================== */
 const TOTAL = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.totalQuestions) || 100;
 /* Q109: प्रश्न बैंक candidate ko nahi dikhega — sidebar se hata diya gaya hai. */
@@ -745,24 +768,79 @@ function persist(){
 }
 
 /* ---------------- question render ---------------- */
+/* ---------------- bhasha (हिंदी / English) ---------------- */
+let LANG = 'hi';
+try { const l = localStorage.getItem('prayagi.lang'); if (l === 'hi' || l === 'en') LANG = l; } catch (e) {}
+const qText = (q) => (LANG === 'en' ? (q.textEn || q.text) : q.text);
+const oText = (o) => (LANG === 'en' ? (o.textEn || o.text) : o.text);
+const topicText = (q) => (LANG === 'en' ? (q.topicEn || q.topic) : q.topic);
+
+function setLang(l, quiet){
+  LANG = (l === 'en') ? 'en' : 'hi';
+  try { localStorage.setItem('prayagi.lang', LANG); } catch (e) {}
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  speaking = false;
+  const t = $('#langToggle');
+  if (t) t.textContent = (LANG === 'hi') ? 'EN' : 'हिं';
+  if (S.attempt && S.view === 'exam' && !quiet) renderQuestion();
+}
+
+/* speaker: sirf sawaal + charon option — sahi jawab kabhi nahi */
+let speaking = false;
+function speakCurrent(){
+  const q = S.attempt && S.attempt.questions ? S.attempt.questions[S.i] : null;
+  if (!q) return;
+  const btn = $('#speakBtn');
+  if (speaking){
+    try { speechSynthesis.cancel(); } catch (e) {}
+    speaking = false;
+    if (btn){ btn.classList.remove('on'); btn.textContent = '🔊 सुनें'; }
+    return;
+  }
+  if (!('speechSynthesis' in window)){
+    alert(LANG === 'hi' ? 'इस ब्राउज़र में आवाज़ सुविधा नहीं है।' : 'This browser has no speech support.');
+    return;
+  }
+  const tag = (LANG === 'hi') ? 'hi-IN' : 'en-IN';
+  const voices = speechSynthesis.getVoices() || [];
+  const v = voices.find((x) => x.lang === tag)
+         || voices.find((x) => x.lang && x.lang.toLowerCase().indexOf(LANG === 'hi' ? 'hi' : 'en') === 0);
+  if (!v){
+    alert(LANG === 'hi'
+      ? 'इस फ़ोन में हिंदी आवाज़ नहीं है — सवाल पढ़कर देख लें।'
+      : 'This phone has no English voice — please read the question.');
+    return;
+  }
+  const text = [qText(q)].concat(q.options.map((o) => oText(o))).join('. ');
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = v; u.lang = tag; u.rate = 0.95;
+  u.onend = () => { speaking = false; if (btn){ btn.classList.remove('on'); btn.textContent = '🔊 सुनें'; } };
+  speaking = true;
+  if (btn){ btn.classList.add('on'); btn.textContent = '🔊 बोल रहा है…'; }
+  try { speechSynthesis.speak(u); } catch (e) { speaking = false; }
+}
+
 function renderQuestion(){
   const q = S.attempt.questions[S.i];
   const chosen = S.attempt.answers[q.setId] || null;
   const locked = !!S.attempt.locked[q.setId];
   const marked = !!S.attempt.marked[q.setId];
   const card = $('#qcard');
+  try { if (speaking && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  speaking = false;
   card.className = 'qcard' + (locked ? ' locked' : '');
   card.innerHTML =
     '<div class="qtop">'+
       '<span class="qpill">प्रश्न '+(S.i+1)+' / '+TOTAL+'</span>'+
-      '<span class="qtopic">'+esc(q.topic)+'</span>'+
+      '<span class="qtopic">'+esc(topicText(q))+'</span>'+
+      '<button class="markbtn" id="speakBtn" title="सुनें">🔊 सुनें</button>'+
       (locked ? '<span class="qstate">लॉक ✓</span>' : '')+
       '<button class="markbtn'+(marked?' on':'')+'" id="markBtn">'+(marked?'★ बाद में देखें':'☆ बाद में देखें')+'</button>'+
     '</div>'+
-    '<p class="qtext">'+esc(q.text)+'</p>'+
+    '<p class="qtext">'+esc(qText(q))+'</p>'+
     '<div class="opts">'+ q.options.map((o,oi)=>
       '<button class="opt'+(o.key===chosen?' sel':'')+'" type="button" data-key="'+esc(o.key)+'"'+(locked?' disabled':'')+'>'+
-        '<span class="b">'+'ABCD'[oi]+'</span><span>'+esc(o.text)+'</span></button>'
+        '<span class="b">'+'ABCD'[oi]+'</span><span>'+esc(oText(o))+'</span></button>'
     ).join('') +'</div>';
 
   $$('.opt', card).forEach(btn => {
@@ -772,6 +850,8 @@ function renderQuestion(){
       renderQuestion(); persist();
     };
   });
+  const spk = $('#speakBtn');
+  if (spk) spk.onclick = speakCurrent;
   $('#markBtn').onclick = () => {
     S.attempt.marked[q.setId] = !S.attempt.marked[q.setId];
     renderQuestion(); refreshPalette(); persist();
@@ -1125,7 +1205,9 @@ $('#hok').onclick = async () => {
   const token = r.token;
   $('#humanGuard').classList.remove('on');
   HC = null;
-  await startExam(token);
+  /* bhasha chunav, phir paper */
+  window.__pendingToken = token;
+  $('#langGuard').classList.add('on');
 };
 
 let hiddenStrikeDone = false;      /* ek hidden-period me sirf ek strike */
@@ -1282,7 +1364,20 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
   }
 
   /* ---------------- exam guards ---------------- */
-  $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
+  async function chooseLangAndStart(l){
+  setLang(l);
+  $('#langGuard').classList.remove('on');
+  const reg = S.reg || (Backend.me() ? await Backend.getRegistration(Backend.me()) : null);
+  if (reg && reg.mobile && Backend.setLanguage) { try { Backend.setLanguage(reg.mobile, LANG); } catch (e) {} }
+  const tok = window.__pendingToken;
+  window.__pendingToken = null;
+  if (tok) await startExam(tok);
+}
+$('#langHi').onclick = () => chooseLangAndStart('hi');
+$('#langEn').onclick = () => chooseLangAndStart('en');
+$('#langToggle').onclick = () => setLang(LANG === 'hi' ? 'en' : 'hi');
+
+$('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   $('#pauseOk').onclick = () => { $('#pauseGuard').classList.remove('on'); };
 
   document.addEventListener('visibilitychange', () => {
@@ -1553,6 +1648,8 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
 
   /* preview hooks (?demo=exam|last5|result) — sirf screenshots ke liye */
   const demo = new URLSearchParams(location.search).get('demo');
+  const demoLang = new URLSearchParams(location.search).get('lang');
+  if (demoLang === 'en') setLang('en', true);
   if (demo){
     /* demo ke liye pehle registration (preview only) */
     try {
@@ -1572,6 +1669,7 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
     }
     if (demo === 'idcard'){ showIdCard(S.reg); return; }
     if (demo === 'human'){ askHumanCheck(); return; }
+    if (demo === 'lang'){ $('#langGuard').classList.add('on'); return; }
     if (demo === 'admin'){
       openAdmin();
       if (new URLSearchParams(location.search).get('open')){
