@@ -1,23 +1,144 @@
 {
-  "generated_at": "2026-12-28T10:03:20+05:30",
+  "generated_at": "2026-12-28T10:12:37+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2026-12-28T10:03:20+05:30",
+      "checked_at": "2026-12-28T10:12:37+05:30",
       "items": 44,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2026-12-28T10:03:13+05:30",
+      "checked_at": "2026-12-28T10:12:37+05:30",
       "items": 11,
-      "ok": false
+      "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2026-12-28T10:03:20+05:30",
+      "checked_at": "2026-12-28T10:12:37+05:30",
       "items": 25,
       "ok": true
     }
   },
   "items": [
+    {
+      "title": "Rectt Test : 05 Posts of Assistant Public Prosecutor, Government of Puducherry",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27578/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27578",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "Rectt Test : 12 Posts of Legal Officer, Ministry of Civil Aviation",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27576/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27576",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "Rectt Test : 18 Posts of Company Prosecutor, Ministry of Corporate Affairs",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27574/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27574",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "Rectt Test : 12 Posts of Assistant Legal Adviser, Ministry of Finance",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27572/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27572",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "Rectt Test : 01 Post of Prosecutor in Serious Fraud Investigation Office (SFIO)",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27570/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27570",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "Rectt Test : 100 Posts of Examiner of Trade Marks & Geographical Indications",
+      "org": "UPSC",
+      "published": null,
+      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27568/",
+      "source": "UPSC — upsc.gov.in",
+      "category": "job",
+      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27568",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "RCF Recruitment for the post of Officer (Finance) E1 Grade",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/rcffodec26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-rcffodec26",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "CRNSSBL Recruitment of Junior Officers (Clerical Grade)",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/crnssbloct26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-crnssbloct26",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "NSEL Direct Recruitment of Various Posts",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/nseclnove26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-nseclnove26",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "DPA Recruitment of AEE and ATM",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/dpaaaesep26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-dpaaaesep26",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
+    {
+      "title": "SBI Recruitment of SCO (Rajbhasha Adhikari (JMGS-I))",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/sbirajmoct26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-sbirajmoct26",
+      "first_seen": "2026-12-28T10:12:37+05:30",
+      "updated_at": "2026-12-28T10:12:37+05:30"
+    },
     {
       "title": "Final Result: Indian Economic Service - Indian Statistical Service Examination, 2026",
       "org": "UPSC",
@@ -41,72 +162,6 @@
       "updated_at": "2026-12-28T10:03:20+05:30"
     },
     {
-      "title": "Rectt Test : 03 Posts of Law Officer, Government of NCT of Delhi",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27589/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27589",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
-      "title": "Rectt Test : 140 Posts of Assistant Public Prosecutor, Government of NCT of Delhi",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27587/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27587",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
-      "title": "Rectt Test : 05 Posts of Assistant Public Prosecutor in Central Bureau of Investigation",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27585/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27585",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
-      "title": "Rectt Test : 01 Post of Superintendent (Legal), Ministry of Law and Justice",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27582/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-27582",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
-      "title": "Rectt Test : 02 Posts of Deputy Government Advocate, Ministry of Law and Justice",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6233/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-6233",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
-      "title": "Rectt Test : 05 Posts of Additional Government Advocate, Ministry of Law and Justice",
-      "org": "UPSC",
-      "published": null,
-      "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6244/",
-      "source": "UPSC — upsc.gov.in",
-      "category": "job",
-      "id": "https-www-upsc-gov-in-latest-updates-recruitment-test-6244",
-      "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2026-12-28T10:03:20+05:30"
-    },
-    {
       "title": "RCF Recruitment of Operator (Chemical) Trainee",
       "org": "IBPS",
       "published": null,
@@ -115,61 +170,6 @@
       "category": "job",
       "id": "https-ibpsreg-ibps-in-rcflocedec26",
       "first_seen": "2026-12-28T10:03:13+05:30",
-      "updated_at": "2026-12-28T10:03:13+05:30"
-    },
-    {
-      "title": "NABARD Recruitment to the post of Assistant Manager",
-      "org": "IBPS",
-      "published": null,
-      "url": "https://ibpsreg.ibps.in/nabrdamdec26/",
-      "source": "IBPS — ibps.in",
-      "category": "job",
-      "id": "https-ibpsreg-ibps-in-nabrdamdec26",
-      "first_seen": "2026-12-28T10:03:13+05:30",
-      "updated_at": "2026-12-28T10:03:13+05:30"
-    },
-    {
-      "title": "IPPBL Recruitment of Junior Associate (No Scale) and Assistant Manager (Scale-I)",
-      "org": "IBPS",
-      "published": null,
-      "url": "https://ibpsreg.ibps.in/ippblmay26/",
-      "source": "IBPS — ibps.in",
-      "category": "job",
-      "id": "https-ibpsreg-ibps-in-ippblmay26",
-      "first_seen": "2026-12-28T10:03:13+05:30",
-      "updated_at": "2026-12-28T10:03:13+05:30"
-    },
-    {
-      "title": "RCF Recruitment of Various Posts",
-      "org": "IBPS",
-      "published": null,
-      "url": "https://ibpsreg.ibps.in/rcflvapdec26/",
-      "source": "IBPS — ibps.in",
-      "category": "job",
-      "id": "https-ibpsreg-ibps-in-rcflvapdec26",
-      "first_seen": "2026-12-28T10:03:13+05:30",
-      "updated_at": "2026-12-28T10:03:13+05:30"
-    },
-    {
-      "title": "BOM Recruitment of Generalist Officers in Scale II",
-      "org": "IBPS",
-      "published": null,
-      "url": "https://ibpsreg.ibps.in/bomgeooct26/",
-      "source": "IBPS — ibps.in",
-      "category": "job",
-      "id": "https-ibpsreg-ibps-in-bomgeooct26",
-      "first_seen": "2026-12-28T10:03:13+05:30",
-      "updated_at": "2026-12-28T10:03:13+05:30"
-    },
-    {
-      "title": "Canara Bank Engagement to the posts of Internal Ombudsman and Chief Digital Officer on Contract Basis",
-      "org": "IBPS",
-      "published": null,
-      "url": "https://ibpsreg.ibps.in/cabocdonov26/",
-      "source": "IBPS — ibps.in",
-      "category": "job",
-      "id": "https-ibpsreg-ibps-in-cabocdonov26",
-      "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:03:13+05:30"
     },
     {
