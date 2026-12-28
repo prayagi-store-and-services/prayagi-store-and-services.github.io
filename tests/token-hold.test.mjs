@@ -1,7 +1,7 @@
 /* Owner order 28 Dec 2026: 16:00 IST se pehle token number nahi dikhana. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, parseServerClock, timeMs } from '../firebase/token-hold.js';
+import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, createdInHoldWindow, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, parseServerClock, timeMs } from '../firebase/token-hold.js';
 
 const UNTIL = Date.parse(HOLD_UNTIL_ISO);
 
@@ -90,4 +90,12 @@ test('16:05 par: server clock se hold band', () => {
   assert.equal(holdActiveServer(serverMs), false);
   const beforeMs = parseServerClock('2026-12-28', '03:59 PM');
   assert.equal(holdActiveServer(beforeMs), true);
+});
+
+test('createdInHoldWindow: 16:00 ke baad bhi hold window ke token pehchane jate hain (WhatsApp button ke liye)', () => {
+  const inWin = new Date(Date.parse('2026-12-28T15:30:00+05:30'));
+  const before = new Date(Date.parse('2026-12-28T14:00:00+05:30'));
+  assert.equal(createdInHoldWindow(inWin), true);
+  assert.equal(createdInHoldWindow(before), false);
+  assert.equal(createdInHoldWindow(null), false);
 });
