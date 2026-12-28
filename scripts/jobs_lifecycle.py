@@ -51,6 +51,51 @@ def same_vacancy(a, b):
     return len(tokens(a['title']) & tokens(b['title'])) >= 2
 
 
+def working_days(start, end):
+    """Mon-Sat, Sunday off (official holidays are not known here)."""
+    if end <= start:
+        return 0
+    days = 0
+    d = start
+    while d < end:
+        d += datetime.timedelta(days=1)
+        if d.weekday() != 6:      # 6 = Sunday
+            days += 1
+    return days
+
+
+def exam_date(item):
+    """The exam date the notice printed, if it printed one."""
+    for row in (item.get('verify') or {}).get('dates') or []:
+        label = row.get('label', '').lower()
+        if 'exam' in label or 'परीक्षा' in row.get('label', ''):
+            m = re.search(r'(\d{2})/(\d{2})/(\d{4})', row.get('value', ''))
+            if m:
+                return f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
+    return None
+
+
+def link_state(item):
+    """alive / dead / unknown.
+
+    A fetch that never completed (status 0) is unknown, not dead: a slow board
+    must never make a live result disappear from the site.
+    """
+    v = item.get('verify') or {}
+    recs = [v.get(k) for k in ('notice', 'apply') if v.get(k)]
+    if any(r.get('ok') for r in recs):
+        return 'alive'
+    BLOCKED = {401, 403, 429}      # the page exists, it just refuses our bot
+    if recs and all(isinstance(r.get('status'), int) and r['status'] >= 400
+                    and r['status'] not in BLOCKED for r in recs):
+        return 'dead'          # 404/410: the board itself says the page is gone
+    return 'unknown'           # 200 but not the notice, or the fetch never finished
+
+
+def link_alive(item):
+    return link_state(item) == 'alive'
+
+
 def last_date(item):
     """The board's own closure date, when its portal printed one (IBPS does)."""
     for row in (item.get('verify') or {}).get('dates') or []:
@@ -92,9 +137,24 @@ def stamp(store, now):
         fresh_update = [u for u in it.get('updates', [])]
         over = bool(it['expires_on'] and today.isoformat() > it['expires_on'])
         stale = over or days > window
-        if it['category'] in UPDATE_CATS:
-            it['status'] = 'active' if days <= window else 'hidden'
-            it['status_reason'] = '' if days <= window else f'{days} दिन पुरानी'
+        if it['category'] == 'admit':
+            # Deepak (28 Dec): an admit card stays until the exam date passes.
+            # No exam date in the notice -> it never expires on age alone.
+            exam = exam_date(it)
+            gone = bool(exam and today.isoformat() > exam)
+            it['status'] = 'hidden' if gone else 'active'
+            it['status_reason'] = f'परीक्षा {exam} निकल गई' if gone else ''
+        elif it['category'] == 'result':
+            # Deepak (28 Dec): at least 15 working days after the result, then
+            # while the board's own page still answers.
+            since = datetime.date.fromisoformat(it.get('published') or it['first_seen'][:10])
+            wd = working_days(since, today)
+            state = link_state(it)
+            it['status'] = 'hidden' if (wd >= 15 and state == 'dead') else 'active'
+            it['status_reason'] = ('' if wd < 15 else
+                                   {'alive': 'official लिंक अभी खुल रहा है',
+                                    'unknown': '15 कार्यदिवस पूरे, लिंक की जाँच नहीं हो पाई',
+                                    'dead': '15 कार्यदिवस पूरे, official लिंक बंद'}[state])
         elif stale and not fresh_update:
             it['status'] = 'hidden'
             it['status_reason'] = ('आवेदन की अंतिम तिथि निकल गई' if over
