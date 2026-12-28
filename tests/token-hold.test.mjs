@@ -1,7 +1,7 @@
 /* Owner order 28 Dec 2026: 16:00 IST se pehle token number nahi dikhana. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, createdInHoldWindow, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, parseServerClock, timeMs } from '../firebase/token-hold.js';
+import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, createdInHoldWindow, holdActive, holdActiveServer, holdSendText, holdText, inHoldWindow, parseDateHeader, parseServerClock, timeMs } from '../firebase/token-hold.js';
 
 const UNTIL = Date.parse(HOLD_UNTIL_ISO);
 
@@ -98,4 +98,13 @@ test('createdInHoldWindow: 16:00 ke baad bhi hold window ke token pehchane jate 
   assert.equal(createdInHoldWindow(inWin), true);
   assert.equal(createdInHoldWindow(before), false);
   assert.equal(createdInHoldWindow(null), false);
+});
+
+test('button summary: jhootha success nahi', () => {
+  assert.equal(holdSendText({ sent: 8, failed: 0, skipped: 0 }), '8 bheje, 0 fail');
+  assert.equal(holdSendText({ sent: 0, failed: 1, skipped: 0, firstReason: 'provider_failed' }), '0 bheje, 1 fail — wajah: provider_failed');
+  assert.equal(holdSendText({ sent: 0, failed: 3, skipped: 0, firstReason: 'staff_session' }), '0 bheje, 3 fail — staff login/session check karein');
+  assert.equal(holdSendText({ sent: 0, failed: 0, skipped: 4 }), '0 bheje — sab pehle ja chuke hain (4 skip)');
+  assert.equal(holdSendText({ sent: 5, failed: 2, skipped: 3 }), '5 bheje, 2 fail, 3 skip (pehle ja chuke)');
+  assert.equal(holdSendText({}), '0 bheje — bhejne layak kuch nahi mila');
 });
