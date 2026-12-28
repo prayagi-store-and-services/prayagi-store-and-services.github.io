@@ -69,7 +69,7 @@ window.BACKEND_CONFIG = {
   /* OTP: sirf "ID bhool gaye?" par (Fast2SMS Smart OTP). Abhi wired nahi.
      Wire karne par: otp.required = true + app_config.otp_required = 'true'.
      devCode sirf PREVIEW ke liye hai (production me hata dein). */
-  otp: { required: false, devCode: '123456' },
+  otp: { required: false },   /* true karte hi mobile verify (Fast2SMS widget) zaroori; server par app_config.otp_required bhi true karna hai */
 
   /* Supabase project (Deepak ka account). Keys yahan daalni hain, deploy se pehle. */
   supabaseUrl: 'https://naballnfjutrxrntpywf.supabase.co',   /* prayagi-digital-awareness (Mumbai nahi, us-east-1) */
