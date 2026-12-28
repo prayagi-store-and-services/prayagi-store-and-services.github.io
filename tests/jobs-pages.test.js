@@ -81,6 +81,25 @@ for (const it of items) {
   }
 }
 
+// --- the list page never shows a made-up date
+const noDate = items.filter((i) => !i.published);
+const listDates = [...list.matchAll(/<td class="srk-date"[^>]*>([^<]*)<\/td>/g)].map((m) => m[1].trim());
+assert.equal(listDates.length, items.length, 'one date cell per notice');
+const todayShort = (() => {
+  const d = new Date(store.generated_at);
+  return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getFullYear()).slice(2);
+})();
+for (const it of noDate) {
+  assert(!it.published, 'no printed date: ' + it.id);
+}
+assert(listDates.filter((d) => d === '—').length === noDate.length,
+  'a notice without a printed date shows a dash, not today: ' + noDate.length + ' rows');
+for (const d of listDates) {
+  assert(/^\d{2}\/\d{2}\/\d{2}$/.test(d) || d === '—', 'date cell is a real date or a dash: ' + d);
+}
+assert(listDates.filter((d) => d === todayShort).length === items.filter((i) => i.published &&
+  (i.published === store.generated_at.slice(0, 10))).length, 'today only where the board printed today');
+
 // --- the list page itself
 const perCat = {};
 for (const it of items) perCat[it.category] = (perCat[it.category] || 0) + 1;
