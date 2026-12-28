@@ -37,7 +37,7 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
-import { holdActiveServer, holdText } from '../firebase/token-hold.js';
+import { fetchServerNowMs, holdActiveServer, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -254,6 +254,7 @@ let currentUser = null;
 let currentRole = 'guest';
 let tokenUnsub = null;
 let allTokens = [];
+let serverNowMs = 0;
 let appFolderId = null;
 
 function tr(k) {
@@ -351,7 +352,10 @@ function paintTokens() {
   for (const t of filtered) {
     const card = el('div', undefined, 'p-item');
     const head = el('div', undefined, 'p-item-head');
-    head.appendChild(el('span', `#${t.tokenNumber} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
+    /* Hold window me bane token ka number list me bhi nahi dikhta. */
+    const held = inHoldWindow(t.createdAt, serverNowMs || Date.now());
+    const numLabel = held ? '4:00' : `#${t.tokenNumber}`;
+    head.appendChild(el('span', `${numLabel} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
     const badges = el('div', undefined, 'p-row');
     badges.appendChild(el('span', t.status, `p-badge ${t.status === 'completed' ? 'is-ok' : t.status === 'cancelled' ? 'is-bad' : t.status === 'called' ? 'is-warn' : ''}`));
     badges.appendChild(el('span', t.paid ? 'Paid' : 'Unpaid', `p-badge ${t.paid ? 'is-ok' : 'is-warn'}`));
@@ -391,9 +395,11 @@ function paintTokens() {
     };
 
     if (t.status === 'waiting') {
-      const bCall = el('button', tr('call'), 'p-btn p-btn-primary p-btn-sm');
-      bCall.onclick = () => update({ status: 'called' });
-      actions.appendChild(bCall);
+      if (!held) {
+        const bCall = el('button', tr('call'), 'p-btn p-btn-primary p-btn-sm');
+        bCall.onclick = () => update({ status: 'called' });
+        actions.appendChild(bCall);
+      }
     }
     if (t.status !== 'completed' && t.status !== 'cancelled') {
       const bDone = el('button', tr('complete'), 'p-btn p-btn-teal p-btn-sm');
@@ -438,6 +444,9 @@ async function subscribeTokensForDate(dateKey) {
     q,
     (snap) => {
       allTokens = snap.docs.map((d) => d.data()).sort((a, b) => (a.tokenNumber || 0) - (b.tokenNumber || 0));
+      if (!serverNowMs) {
+        fetchServerNowMs().then((ms) => { if (ms) { serverNowMs = ms; paintTokens(); } }).catch(() => {});
+      }
       paintTokens();
     },
     (err) => handleFirestoreError(err, OperationType.LIST, 'tokens')
@@ -567,7 +576,8 @@ async function handleIssueWalkIn(e) {
     /* Owner order 28 Dec 2026: 16:00 se pehle counter par bhi number nahi
        batate - number system me kram se surakshit hai, customer ko 4:00 baje
        milega. WhatsApp slip bhi hold ke dauran nahi jati. */
-    const hold = holdActiveServer(serverStamp);
+    serverNowMs = await fetchServerNowMs();
+    const hold = holdActiveServer(serverNowMs || serverStamp);
     const holdCopy = holdText('hi');
     if (hold) {
       /* Hold ke dauran purana token bhi number nahi dikhata. */
