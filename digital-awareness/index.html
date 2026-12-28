@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="https://prayagi-store-and-services.github.io/digital-awareness/assets/prayagi-emblem.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06203f">
+<script src="https://www.fast2sms.com/widget/otp-js?v=1.0.5" defer></script>
 <style>
 @font-face{font-family:'Poppins';src:url('assets/fonts/poppins-600.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Poppins';src:url('assets/fonts/poppins-700.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -426,8 +427,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <h2>शुरू करें</h2>
         <p class="lead">मोबाइल नंबर डालें। पहली बार आने पर नाम और पिता का नाम भी पूछेंगे।</p>
         <label class="f" for="f-mobile">मोबाइल नंबर <span>*</span></label>
-        <input id="f-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर">
+        <input id="f-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर" data-f2s-otp-attach>
         <div class="err" id="e-mobile"></div>
+        <div class="hintline" id="otpState" hidden style="margin-top:8px"></div>
         <div style="margin-top:18px"><button class="btn" id="mobNext">आगे बढ़ें</button></div>
       </div>
 
@@ -1437,10 +1439,35 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || (e.shiftKey && k === 's'))) e.preventDefault();
   });
 
+  /* ---- WhatsApp OTP (Fast2SMS widget): mobile verify hone ke baad hi aage ---- */
+  let OTP_OK = '', OTP_NEEDED = !!(window.BACKEND_CONFIG && BACKEND_CONFIG.otp && BACKEND_CONFIG.otp.required);
+  function paintOtpState(){
+    const box = $('#otpState');
+    if (!box) return;
+    if (!OTP_NEEDED){ box.hidden = true; return; }
+    const m = readMobile();
+    box.hidden = false;
+    if (OTP_OK && OTP_OK === m){
+      box.innerHTML = '<b style="color:#0e7a33">✓ मोबाइल WhatsApp पर सत्यापित हो गया</b>';
+    } else {
+      box.innerHTML = '<span style="color:#8a4b00">नंबर डालकर आगे के <b>Verify</b> बटन से WhatsApp OTP सत्यापित करें।</span>';
+    }
+  }
+  document.addEventListener('f2s:verified', () => {
+    OTP_OK = readMobile();
+    paintOtpState();
+  });
+  $('#f-mobile').addEventListener('input', paintOtpState);
+
   /* step 1 -> registered? login panel : naam panel */
   $('#mobNext').onclick = async () => {
     const mobile = readMobile();
     if (!mobile) return;
+    if (OTP_NEEDED && OTP_OK !== mobile){
+      $('#e-mobile').textContent = 'पहले मोबाइल नंबर WhatsApp OTP से सत्यापित करें (नंबर के आगे Verify बटन)।';
+      paintOtpState();
+      return;
+    }
     S.pendingMobile = mobile;
     $('#mobNext').disabled = true;
     let res = { registered: false };
