@@ -89,8 +89,11 @@ test('tries: message + zero par lock', () => {
 });
 
 test('/staff/check jawab se step', () => {
+  assert.deepEqual(resolveStaffCheck({ status: 'ok', id: 's_6fde8b74722a', name: 'Prayagi Deepak', role: 'admin', phone: '9336557781' }),
+    { step: 'preview', name: 'Prayagi Deepak', role: 'admin', phone: '9336557781', id: 's_6fde8b74722a' });
+  /* Purana worker id nahi deta: tab bhi preview khule, OTP phone se jaye. */
   assert.deepEqual(resolveStaffCheck({ status: 'ok', name: 'Prayagi Deepak', role: 'admin', phone: '9336557781' }),
-    { step: 'preview', name: 'Prayagi Deepak', role: 'admin', phone: '9336557781' });
+    { step: 'preview', name: 'Prayagi Deepak', role: 'admin', phone: '9336557781', id: '' });
   assert.deepEqual(resolveStaffCheck({ status: 'blocked', reason: 'not_staff' }), { step: 'phone', error: 'not_staff' });
   assert.deepEqual(resolveStaffCheck({ status: 'blocked', reason: 'network' }), { step: 'phone', error: 'check_failed' });
 });
