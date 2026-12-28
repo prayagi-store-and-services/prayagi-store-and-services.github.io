@@ -711,6 +711,8 @@ async function handleIssueWalkIn(e) {
       serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
       const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
       const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
+      /* Counter walk-in se "aaj band" chup-chaap khula na ho. */
+      const keepOpen = qSnap.exists() ? qSnap.data().todayOpen !== false : true;
       const docData = {
         id: tokenId,
         tokenNumber: nextNum,
@@ -736,7 +738,7 @@ async function handleIssueWalkIn(e) {
         nextNumber: nextNum + 1,
         lastCalled: qSnap.exists() ? qSnap.data().lastCalled : 0,
         waitingCount: waitCnt + 1,
-        todayOpen: true,
+        todayOpen: keepOpen,
         updatedAt: serverTimestamp(),
       });
       return { existing: false, token: docData };
