@@ -55,6 +55,9 @@ export function buildWhatsappTemplatePayload({
   mobile,
   consent,
   lang = 'hi',
+  name = '',
+  service = '',
+  when = '',
   config = WHATSAPP_CONFIG,
 }) {
   const to = normalizeIndianMobile(mobile);
@@ -76,6 +79,9 @@ export function buildWhatsappTemplatePayload({
     tokenNumber: tokLabel,
     shopName,
     counterLine,
+    name: String(name || '').trim().slice(0, 60),
+    service: String(service || '').trim().slice(0, 60),
+    when: String(when || '').trim().slice(0, 60),
   };
   const keys = Array.isArray(config?.templateVariables) && config.templateVariables.length
     ? config.templateVariables
@@ -214,6 +220,9 @@ export async function sendTokenWhatsappNotification({
   mobile,
   consent,
   lang = 'hi',
+  name = '',
+  service = '',
+  when = '',
   config = WHATSAPP_CONFIG,
   fetchImpl = globalThis.fetch,
   sleepImpl = defaultSleep,
@@ -227,7 +236,7 @@ export async function sendTokenWhatsappNotification({
   });
   if (!initial.shouldSend) return initial.record;
 
-  const built = buildWhatsappTemplatePayload({ tokenNumber, mobile, consent, lang, config });
+  const built = buildWhatsappTemplatePayload({ tokenNumber, mobile, consent, lang, name, service, when, config });
   if (!built.ok) {
     return {
       whatsappStatus: 'failed',
@@ -238,7 +247,9 @@ export async function sendTokenWhatsappNotification({
     };
   }
 
-  const endpoint = String(config.endpointUrl).trim();
+  const baseUrl = String(config.endpointUrl).trim().replace(/\/+$/, '');
+  const notifyPath = String(config.notifyPath || '').trim();
+  const endpoint = baseUrl + (notifyPath.startsWith('/') ? notifyPath : (notifyPath ? '/' + notifyPath : ''));
   const timeoutMs = Number(config.requestTimeoutMs) > 0 ? Number(config.requestTimeoutMs) : 6000;
   const retryDelayMs = Number(config.retryDelayMs) >= 0 ? Number(config.retryDelayMs) : 2500;
   const maxRetries = Math.min(Math.max(Number(config.maxRetries ?? 1), 0), 1);
@@ -358,9 +369,10 @@ export function buildBookingWhatsappPayload({
     shopName,
     counterLine,
   };
-  const keys = Array.isArray(config?.templateVariables) && config.templateVariables.length
-    ? config.templateVariables
+  const bookingKeys = Array.isArray(config?.bookingTemplateVariables) && config.bookingTemplateVariables.length
+    ? config.bookingTemplateVariables
     : ['tokenNumber', 'shopName', 'counterLine'];
+  const keys = bookingKeys;
 
   const variables = {};
   for (const key of keys) {

@@ -786,6 +786,7 @@ async function handleVerify(req, env, ip) {
   return json({ status: 'verified', waitSeconds: 0, customToken }, 200, env);
 }
 
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -811,7 +812,69 @@ export default {
     if (url.pathname === '/staff/password/change') return handlePasswordChange(req, env);
     if (url.pathname === '/staff/password/reset') return handlePasswordReset(req, env);
     if (url.pathname === '/otp/send') return handleSend(req, env, ip);
+    if (url.pathname === '/notify/token') return handleNotifyToken(req, env, ip);
     if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
     return json({ status: 'blocked', reason: 'not_found', waitSeconds: 0 }, 404, env);
   },
 };
+
+// ---------------------------------------------------------------------------
+// Token WhatsApp notification (owner order 25 Dec 2026)
+// Staff makes a token -> the customer gets the already-approved template.
+//   POST /notify/token  { name, service, when, tokenNumber, mobile }
+// Fast2SMS "Send Template Message (Simple)": POST /dev/whatsapp with
+// message_id + phone_number_id + numbers + variables_values (pipe joined).
+// ---------------------------------------------------------------------------
+
+async function handleNotifyToken(req, env, ip) {
+  const body = await readJson(req);
+  // Do shapes chalte hain: site ka { to, templateName, variables:{...} } aur
+  // seedha { mobile, name, service, when, tokenNumber }.
+  const vars = (body && typeof body.variables === 'object' && body.variables) || {};
+  const pick = (k) => String((body && body[k]) ?? vars[k] ?? '').trim();
+  const phone = String(pick('mobile') || pick('to')).replace(/\D/g, '').slice(-10);
+  const name = pick('name').slice(0, 60);
+  const service = pick('service').slice(0, 60);
+  const when = pick('when').slice(0, 40);
+  const tokenNumber = pick('tokenNumber').slice(0, 12);
+
+  if (!PHONE_RE.test(phone) || !name || !service || !tokenNumber) {
+    return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  }
+  if (!env.FAST2SMS_KEY || !env.WA_MESSAGE_ID || !env.WA_PHONE_NUMBER_ID) {
+    return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
+  }
+
+  const dedupeKey = 'wa:' + phone + ':' + tokenNumber;
+  const seen = await env.OTP_KV.get(dedupeKey);
+  if (seen) return json({ status: 'duplicate', messageId: seen }, 200, env);
+
+  const waKey = 'wa-ip:' + ip + ':' + dayKey();
+  const waCount = Number((await env.OTP_KV.get(waKey)) || 0);
+  if (waCount >= 30) return json({ status: 'blocked', reason: 'ip_daily' }, 429, env);
+
+  const values = [name, service, when || '-', tokenNumber].join('|');
+  const url =
+    'https://www.fast2sms.com/dev/whatsapp' +
+    '?message_id=' + encodeURIComponent(env.WA_MESSAGE_ID) +
+    '&phone_number_id=' + encodeURIComponent(env.WA_PHONE_NUMBER_ID) +
+    '&numbers=' + encodeURIComponent(phone) +
+    '&variables_values=' + encodeURIComponent(values);
+
+  let provider = { ok: false, status: 0, requestId: '' };
+  try {
+    const res = await fetch(url, { method: 'POST', headers: { authorization: env.FAST2SMS_KEY } });
+    const data = await res.json().catch(() => ({}));
+    provider = { ok: res.ok && data?.return === true, status: res.status, requestId: String(data?.request_id || '') };
+  } catch {
+    provider = { ok: false, status: 0, requestId: '' };
+  }
+
+  await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), decision: provider.ok ? 'wa_sent' : 'wa_failed', providerStatus: provider.status });
+
+  if (!provider.ok) return json({ status: 'failed', reason: 'provider_failed' }, 502, env);
+
+  await env.OTP_KV.put(dedupeKey, provider.requestId || 'sent', { expirationTtl: 12 * 3600 });
+  await env.OTP_KV.put(waKey, String(waCount + 1), { expirationTtl: 24 * 3600 });
+  return json({ status: 'sent', messageId: provider.requestId }, 200, env);
+}
