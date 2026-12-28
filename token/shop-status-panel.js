@@ -8,7 +8,7 @@ import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
-  STAFF_MOBILES,
+  normalizeMobile,
   maskMobile,
   normalizeShopStatus,
   watchShopStatus,
@@ -77,6 +77,36 @@ function buildShell() {
   return overlay;
 }
 
+/* Staff list server se aati hai (worker /staff/list, Firestore staff_allowlist se).
+   Hardcoded list nahi: naya staff jodte hi yahan dikhega. */
+async function fetchStaffList() {
+  const url = `${OTP_CONFIG.endpointUrl}/staff/list`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error('staff_list_failed');
+  const data = await res.json();
+  if (!Array.isArray(data.staff)) throw new Error('staff_list_bad');
+  return data.staff;
+}
+
+/* Server sirf masked number deta hai. OTP verify aaj phone leta hai, isliye
+   masked number se phone public staff file me dhoondhte hain (wo file worker ka
+   fallback bhi hai). Naya staff jo file me nahi hai, uske liye saaf message. */
+async function phoneForMasked(masked) {
+  try {
+    const res = await fetch('/data/staff-allowlist.json', { cache: 'no-store' });
+    const data = await res.json();
+    const hit = (data.staff || []).find((s) => maskMobile(s.phone) === masked);
+    return hit ? normalizeMobile(hit.phone) : '';
+  } catch (err) {
+    return '';
+  }
+}
+
 function renderChoose(body) {
   body.replaceChildren();
   body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर चुनें'));
@@ -84,20 +114,54 @@ function renderChoose(body) {
 
   const list = el('div', 'ssp-staff-list');
   list.setAttribute('role', 'list');
+  const status = el('p', 'ssp-note', 'स्टाफ सूची लोड हो रही है…');
+  body.append(list, status);
 
-  STAFF_MOBILES.forEach((staff) => {
-    const btn = el('button', 'ssp-staff', null);
-    btn.type = 'button';
-    btn.setAttribute('role', 'listitem');
-    const name = el('span', 'ssp-staff-name', staff.label);
-    const num = el('span', 'ssp-staff-num', maskMobile(staff.phone));
-    btn.append(name, num);
-    btn.addEventListener('click', () => sendOtp(body, { phone: staff.phone, label: staff.label }));
-    list.append(btn);
-  });
+  const render = (staff) => {
+    list.replaceChildren();
+    if (!staff.length) {
+      status.textContent = 'स्टाफ सूची खाली है। दुकान के मालिक से नंबर जुड़वाएँ।';
+      return;
+    }
+    status.textContent = '';
+    staff.forEach((row) => {
+      const btn = el('button', 'ssp-staff', null);
+      btn.type = 'button';
+      btn.setAttribute('role', 'listitem');
+      btn.append(el('span', 'ssp-staff-name', row.name || 'Staff'));
+      btn.append(el('span', 'ssp-staff-num', row.masked || ''));
+      btn.addEventListener('click', () => chooseStaff(body, row));
+      list.append(btn);
+    });
+    body.append(el('p', 'ssp-note', 'अपना नंबर सूची में नहीं है? दुकान के मालिक से नंबर जुड़वाएँ।'));
+  };
 
-  const hint = el('p', 'ssp-note', 'अपना नंबर सूची में नहीं है? दुकान के मालिक से नंबर जुड़वाएँ।');
-  body.append(list, hint);
+  fetchStaffList()
+    .then(render)
+    .catch(() => {
+      list.replaceChildren();
+      status.textContent = 'स्टाफ सूची लोड नहीं हुई, दोबारा कोशिश करें।';
+      const retry = el('button', 'ssp-primary', 'दोबारा कोशिश करें');
+      retry.type = 'button';
+      retry.addEventListener('click', () => renderChoose(body));
+      body.append(retry);
+    });
+}
+
+async function chooseStaff(body, row) {
+  if (busy) return;
+  busy = true;
+  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${row.masked || ''})`));
+  const phone = await phoneForMasked(row.masked);
+  busy = false;
+  if (!phone) {
+    body.replaceChildren(
+      el('p', 'ssp-lead', 'यह स्टाफ अभी लॉगिन के लिए तैयार नहीं है।'),
+      el('p', 'ssp-note', 'दुकान के मालिक से कहें कि नंबर स्टाफ सूची में जोड़ दें।')
+    );
+    return;
+  }
+  sendOtp(body, { phone, label: row.name, staffId: row.id });
 }
 
 async function sendOtp(body, staff) {
@@ -105,7 +169,7 @@ async function sendOtp(body, staff) {
   busy = true;
   body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${maskMobile(staff.phone)})`));
   if (staff.label) body.append(el('p', 'ssp-note', staff.label));
-  const result = await requestOtpGuarded({ phone: staff.phone, purpose: 'login' });
+  const result = await requestOtpGuarded({ phone: staff.phone, staffId: staff.staffId, purpose: 'login' });
   busy = false;
   if (result.status !== 'allowed') {
     renderError(body, result);
