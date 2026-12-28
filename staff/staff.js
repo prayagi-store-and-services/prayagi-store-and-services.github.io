@@ -38,6 +38,7 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { createdInHoldWindow, fetchServerNowMs, holdActiveServer, holdSendText, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
+import { announceErrorText, speakToken } from '../firebase/token-announce.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -145,6 +146,8 @@ const COPY = {
     taskToggleConfirm: 'Google Task की स्थिति बदलें?',
     taskDeleteConfirm: 'यह Google Task हटाएँ?',
     call: 'कॉल करें',
+    announce: 'आवाज़ में सुनाएँ',
+    announceSpeaking: '🔊 बोल रहा है…',
     complete: 'पूर्ण',
     paidBtn: 'Paid मार्क',
     unpaidBtn: 'Unpaid',
@@ -237,6 +240,8 @@ const COPY = {
     taskToggleConfirm: 'Update Google Task status?',
     taskDeleteConfirm: 'Delete this Google Task?',
     call: 'Call',
+    announce: 'Announce',
+    announceSpeaking: '🔊 Announcing…',
     complete: 'Complete',
     paidBtn: 'Mark Paid',
     unpaidBtn: 'Mark Unpaid',
@@ -385,6 +390,31 @@ function mountHoldWhatsappButton() {
   };
 }
 
+/* Announce button (owner order 28 Dec 2026): browser khud token number aur
+   naam bolta hai. Fail hone par card me saaf message - chup-chaap kuch nahi. */
+async function announceTokenOnce(t, btn) {
+  const card = btn.closest('.p-item');
+  const note = card ? card.querySelector('.p-announce-note') : null;
+  const say = (text, kind) => {
+    if (!note) return;
+    note.textContent = text || '';
+    note.className = 'p-msg p-announce-note' + (kind ? ` is-${kind}` : '');
+  };
+  const label = tr('announce');
+  say('');
+  btn.disabled = true;
+  btn.textContent = tr('announceSpeaking');
+  let res;
+  try {
+    res = await speakToken(t, getLang());
+  } catch (err) {
+    res = { ok: false, reason: 'error', error: String((err && err.message) || err) };
+  }
+  btn.disabled = false;
+  btn.textContent = label;
+  if (!res || !res.ok) say(announceErrorText((res && res.reason) || 'error', getLang()), 'bad');
+}
+
 function paintTokens() {
   const qStr = ($('tok-search')?.value || '').trim().toLowerCase();
   const box = $('tok-list');
@@ -462,6 +492,14 @@ function paintTokens() {
         actions.appendChild(bCall);
       }
     }
+    /* Call alag rahega; uske saath alag Announce button - sirf awaaz, koi data write nahi. */
+    const canAnnounce = !held && (t.status === 'waiting' || t.status === 'called');
+    if (canAnnounce) {
+      const bAnnounce = el('button', tr('announce'), 'p-btn p-btn-ghost p-btn-sm');
+      bAnnounce.type = 'button';
+      bAnnounce.onclick = () => announceTokenOnce(t, bAnnounce);
+      actions.appendChild(bAnnounce);
+    }
     if (t.status !== 'completed' && t.status !== 'cancelled') {
       const bDone = el('button', tr('complete'), 'p-btn p-btn-teal p-btn-sm');
       bDone.onclick = () => update({ status: 'completed' });
@@ -490,6 +528,7 @@ function paintTokens() {
       actions.appendChild(bCancel);
     }
     card.appendChild(actions);
+    if (canAnnounce) card.appendChild(el('div', '', 'p-msg p-announce-note'));
     box.appendChild(card);
   }
 }
