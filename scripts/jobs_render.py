@@ -175,10 +175,10 @@ def row(cells, cls=''):
 def table(title, rows, head=None):
     """A bordered table with the navy title band the reference site uses."""
     inner = [f'<tr class="srk-head"><td colspan="{head and len(head) or 2}">{esc(title)}</td></tr>']
-    head_html = ('<thead><tr>' + ''.join(f'<th>{esc(h)}</th>' for h in head) + '</tr></thead>'
-                 if head else '')
+    if head:
+        inner.append('<tr class="srk-colhead">' + ''.join(f'<th>{esc(h)}</th>' for h in head) + '</tr>')
     inner += rows
-    return f'<table>{head_html}<tbody>{"".join(inner)}</tbody></table>'
+    return f'<table><tbody>{"".join(inner)}</tbody></table>'
 
 
 def kv_table(title, pairs):
@@ -193,15 +193,19 @@ def click(url, label='Click Here'):
 
 
 def list_row(it):
-    """A row of the list page: date | notice name | Click Here."""
-    ref = it.get('published') or it['first_seen'][:10]
+    """A row of the list page: date | notice name | Click Here.
+
+    The date is the one the board printed. first_seen is when our feed first
+    saw the notice, which is not the notice date, so it never stands in for it:
+    a row without a printed date shows a dash instead of today's date.
+    """
+    published = it.get('published')
+    date_cell = short_date(published) if published else '—'
     meta = [esc(it['org'])]
     post = post_of(it)
     if post:
         meta.append(f'{post["count"]} पद')
-    if not it.get('published'):
-        meta.append('जाँचा')
-    return (f'<tr><td class="srk-date" style="min-width:78px">{short_date(ref)}</td>'
+    return (f'<tr><td class="srk-date" style="min-width:78px">{date_cell}</td>'
             f'<td style="text-align:left"><a href="{esc(it["id"])}/">{esc(title_of(it))}</a>'
             f'<div class="srk-small">{" · ".join(meta)}</div></td>'
             f'<td style="min-width:92px"><a class="srk-click" href="{esc(it["id"])}/">Click Here</a></td></tr>')
@@ -331,8 +335,8 @@ def detail_body(store, it):
 """
 
 
-def list_body(store, counts, generated):
-    items = store['items']
+def list_body(store, items, counts, generated):
+    """Only visible notices reach this page; hidden ones stay in data/jobs.json."""
     blocks = []
     for key, label in GROUP:
         rows = [list_row(i) for i in items if i['category'] == key]
@@ -354,6 +358,7 @@ def list_body(store, counts, generated):
 {tabs_html}
 {body}
 <p class="srk-note">{stamp(store)} · कुल {total} सूचनाएँ · जाँच {generated}</p>
+<p class="srk-note">तारीख़ वही है जो official सूचना में छपी है। जहाँ board ने तारीख़ नहीं दी, वहाँ "—" है — कोई अनुमान नहीं।</p>
 <div class="srk-cta">फॉर्म भरने में मदद चाहिए? दुकान पर आइए या
 <a href="https://wa.me/919235939809" target="_blank" rel="noopener">WhatsApp कीजिए</a>।</div>
 <p class="srk-note">सूचना सिर्फ़ official साइट से। तारीख़, पात्रता और शुल्क की पुष्टि आप official पेज पर कर लें।</p>
@@ -402,7 +407,7 @@ def main():
         'नौकरी और अपडेट — भर्ती, एडमिट कार्ड, रिजल्ट | Prayagi Store & Services',
         'सरकारी भर्ती, एडमिट कार्ड और रिजल्ट की ताज़ा सूचना, हर सूचना के अपने पेज पर पूरी जानकारी और official लिंक के साथ।',
         f'{SITE}/jobs/',
-        list_body(store, counts, generated)), encoding='utf-8')
+        list_body(store, items, counts, generated)), encoding='utf-8')
 
     # ---------------- one page per notice
     keep = set()
