@@ -74,6 +74,19 @@ export function parseDateHeader(value) {
   return Number.isFinite(ms) ? ms : 0;
 }
 
+/** Apps Script board jawab: {day:'2026-12-28', updated:'03:05 PM'} (IST) -> ms. */
+export function parseServerClock(dayStr, updatedStr) {
+  const day = String(dayStr || '').trim();
+  const time = String(updatedStr || '').trim();
+  const dm = day.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const tm = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!dm || !tm) return 0;
+  let hour = Number(tm[1]) % 12;
+  if (/PM/i.test(tm[3])) hour += 12;
+  const ms = Date.parse(`${dm[1]}-${dm[2]}-${dm[3]}T${String(hour).padStart(2, '0')}:${tm[2]}:00+05:30`);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 /** Apps Script se server ka "abhi" (ms). Fail ho to 0. */
 export async function fetchServerNowMs(endpoint = CLOCK_ENDPOINT, fetchImpl = globalThis.fetch) {
   if (typeof fetchImpl !== 'function') return 0;
@@ -86,7 +99,15 @@ export async function fetchServerNowMs(endpoint = CLOCK_ENDPOINT, fetchImpl = gl
       cache: 'no-store',
     });
     const header = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('date') : '';
-    return parseDateHeader(header);
+    const fromHeader = parseDateHeader(header);
+    if (fromHeader) return fromHeader;
+    /* Apps Script Date header expose nahi karta; body me {day, updated} (IST) aata hai. */
+    try {
+      const data = await res.clone().json();
+      const fromBody = parseServerClock(data?.day, data?.updated);
+      if (fromBody) return fromBody;
+    } catch (err) {}
+    return 0;
   } catch (err) {
     return 0;
   }
