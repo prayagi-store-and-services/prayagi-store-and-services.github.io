@@ -100,6 +100,30 @@ for (const d of listDates) {
 assert(listDates.filter((d) => d === todayShort).length === items.filter((i) => i.published &&
   (i.published === store.generated_at.slice(0, 10))).length, 'today only where the board printed today');
 
+// --- under every notice name: registration start and last date, never guessed
+const dateLines = [...list.matchAll(/<div class="srk-dates">([^<]*)<\/div>/g)].map((m) => m[1]);
+assert.equal(dateLines.length, items.length * 2, 'two date lines per notice');
+for (let i = 0; i < dateLines.length; i += 2) {
+  assert(dateLines[i].includes('सूचना तारीख:') && dateLines[i].includes('आवेदन शुरू:'),
+    'line one names the notice date and the registration start: ' + dateLines[i]);
+  assert(dateLines[i + 1].startsWith('अंतिम तिथि:'), 'line two names the last date: ' + dateLines[i + 1]);
+}
+for (const it of items) {
+  const v = it.verify || {};
+  const rows = v.dates || [];
+  const startRow = rows.find((r) => /commencement|start|शुरू/i.test(r.label));
+  const page = fs.readFileSync(path.join('jobs', it.id, 'index.html'), 'utf8');
+  if (startRow) {
+    const d = (startRow.value.match(/\d{2}\/\d{2}\/\d{4}/) || [''])[0];
+    assert(d && page.includes('आवेदन शुरू') && page.includes(d), 'detail page shows the printed start date: ' + it.id);
+  }
+  if (it.expires_on) {
+    const [y, mo, dd] = it.expires_on.split('-');
+    assert(page.includes('आवेदन की अंतिम तिथि'), 'detail page shows the last date: ' + it.id);
+    assert(page.includes(dd + '/' + mo + '/' + y) || page.includes(it.expires_on), 'last date value present: ' + it.id);
+  }
+}
+
 // --- the list page itself
 const perCat = {};
 for (const it of items) perCat[it.category] = (perCat[it.category] || 0) + 1;
