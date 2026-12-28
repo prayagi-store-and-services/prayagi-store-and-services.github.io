@@ -149,7 +149,13 @@ function applyCmsContent(data) {
 let serverNowMs = 0;
 
 function refreshServerTime() {
-  fetchServerNowMs().then((ms) => { if (ms) serverNowMs = ms; }).catch(() => {});
+  fetchServerNowMs().then((ms) => {
+    if (!ms) return;
+    serverNowMs = ms;
+    /* Server ka samay aane ke baad board dobara paint karo - warna pehla paint
+       purane stamp par ho chuka hota hai aur hold chipka reh jata hai. */
+    if (lastStatusData) renderQueueSummary(lastStatusData, lastClosures);
+  }).catch(() => {});
 }
 
 function renderQueueSummary(statusData, closures) {

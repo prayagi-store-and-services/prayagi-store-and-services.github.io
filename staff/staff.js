@@ -37,7 +37,7 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
-import { fetchServerNowMs, holdActiveServer, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
+import { createdInHoldWindow, fetchServerNowMs, holdActiveServer, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -325,6 +325,51 @@ async function syncQueueCounter(dateKey, tokens) {
   }, { merge: true });
 }
 
+/* Owner order (main ka default, 28 Dec 2026): 4:00 ke hold tokens ko WhatsApp
+   bhejne ka ek button. Hold window me bane tokens ko normal slip jati hai;
+   dobara dabane par duplicate nahi (whatsappStatus === 'sent' wale chhod dete hain). */
+function mountHoldWhatsappButton() {
+  const host = document.getElementById('tok-summary');
+  if (!host || document.getElementById('hold-wa-btn')) return;
+  const btn = el('button', '4:00 ke hold tokens ko WhatsApp bhejo', 'p-btn p-btn-teal p-btn-sm');
+  btn.type = 'button';
+  btn.id = 'hold-wa-btn';
+  btn.style.marginTop = '10px';
+  const out = el('p', '', 'p-hint');
+  out.id = 'hold-wa-msg';
+  btn.onclick = async () => {
+    btn.disabled = true;
+    out.textContent = 'Bhej rahe hain…';
+    try {
+      const { db } = await getFirebase();
+      const pending = allTokens.filter((t) => createdInHoldWindow(t.createdAt)
+        && t.whatsappStatus !== 'sent'
+        && t.mobile
+        && String(t.mobile).replace(/\D/g, '').length === 10);
+      let sent = 0;
+      let failed = 0;
+      for (const t of pending) {
+        try {
+          await notifyTokenOnWhatsapp({ db, tokenId: t.id, token: t, mobile: t.mobile, consent: Boolean(t.consent) });
+          sent += 1;
+        } catch (e) {
+          failed += 1;
+        }
+      }
+      out.textContent = failed
+        ? `${sent} messages bheje, ${failed} fail`
+        : `${sent} messages bheje`;
+      paintTokens();
+    } catch (e) {
+      out.textContent = 'Messages nahi ja sake, dobara koshish karein.';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  host.parentElement.insertBefore(btn, host.nextSibling);
+  host.parentElement.insertBefore(out, btn.nextSibling);
+}
+
 function paintTokens() {
   const qStr = ($('tok-search')?.value || '').trim().toLowerCase();
   const box = $('tok-list');
@@ -342,6 +387,7 @@ function paintTokens() {
   $('tok-total').textContent = String(allTokens.length);
   const sumEl = $('tok-summary');
   if (sumEl) sumEl.textContent = tr('summaryFmt')(summarizeTokens(allTokens));
+  mountHoldWhatsappButton();
 
   box.replaceChildren();
   if (!filtered.length) {
