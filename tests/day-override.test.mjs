@@ -3,6 +3,7 @@
  * date-scoping aur isShopOpenNow par uske asar ko pin karta hai. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { DEFAULT_SITE_CONTENT, dayOverrideState, formatIstDate, isShopOpenNow } from '../firebase/domain.js';
 
 const TODAY = '2026-12-28';
@@ -58,4 +59,11 @@ test('purana override agle din khud hat jata hai', () => {
 test('override na ho to sab pehle jaisa', () => {
   assert.equal(isShopOpenNow(DEFAULT_SITE_CONTENT, EVENING, null).open, true);
   assert.equal(formatIstDate(EVENING), TODAY);
+});
+
+test('token page: override closed par online token band + wahi message', () => {
+  const src = readFileSync(new URL('../token/token.js', import.meta.url), 'utf8');
+  assert.match(src, /dayOverrideState\(dayOverride, data\.date\) === 'closed'/, 'submit se pehle gate');
+  assert.match(src, /function paintDayClosure/, 'button band karne wala paint');
+  assert.match(src, /setMsg\('msg', tr\('errQueueClosed'\)/, 'band hone par saaf message');
 });
