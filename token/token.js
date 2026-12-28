@@ -26,7 +26,7 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
-import { holdActiveServer, holdText } from '../firebase/token-hold.js';
+import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -546,7 +546,9 @@ async function handleIssue(e) {
        dikhta. Number system me kram se surakshit rehta hai (isliye 16:00 ke
        baad koi skip ya duplicate nahi), bas screen par "4:00 baje" dikhta hai
        aur WhatsApp slip bhi nahi jati - usme number hota hai. */
-    const hold = holdActiveServer(serverStamp);
+    /* Server ka asli "abhi" - queue doc ka updatedAt purana ho sakta hai. */
+    const serverNowMs = await fetchServerNowMs();
+    const hold = holdActiveServer(serverNowMs || serverStamp);
     const holdCopy = holdText(getLang());
     $('res-badge').textContent = hold ? holdCopy.badge : tr('resReady');
     $('res-token').textContent = hold ? holdCopy.big : `#${outcome.token.tokenNumber}`;
