@@ -9,7 +9,13 @@
  * Sirf yahi ek window hai; iske baad sab normal.
  */
 
+export const HOLD_FROM_ISO = '2026-12-28T14:15:00+05:30';
 export const HOLD_UNTIL_ISO = '2026-12-28T16:00:00+05:30';
+
+/* Server ka sach: Apps Script web app har jawab me HTTP `Date` header bhejta hai.
+   Wahi "abhi" ka sabse bharosemand source hai - Firestore doc ka updatedAt
+   purana ho sakta hai (pichhli baar queue likhe jane ka samay). */
+export const CLOCK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyAJG3ci-kniagsih7BXHpAPTk5h0-zKujN3Bu2VDyz5yh5fYNRor8GuVGedH1HdPmw/exec';
 
 export const HOLD_TEXT = Object.freeze({
   hi: Object.freeze({
@@ -58,4 +64,40 @@ export function holdActiveServer(serverValue, nowMs = Date.now(), untilIso = HOL
 /** Language ke hisaab se hold ka text. */
 export function holdText(lang) {
   return String(lang || '').toLowerCase() === 'en' ? HOLD_TEXT.en : HOLD_TEXT.hi;
+}
+
+/** HTTP Date header ko ms me. "Mon, 28 Dec 2026 09:26:53 GMT" */
+export function parseDateHeader(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return 0;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+/** Apps Script se server ka "abhi" (ms). Fail ho to 0. */
+export async function fetchServerNowMs(endpoint = CLOCK_ENDPOINT, fetchImpl = globalThis.fetch) {
+  if (typeof fetchImpl !== 'function') return 0;
+  try {
+    const res = await fetchImpl(endpoint, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'board' }),
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
+    });
+    const header = res && res.headers && typeof res.headers.get === 'function' ? res.headers.get('date') : '';
+    return parseDateHeader(header);
+  } catch (err) {
+    return 0;
+  }
+}
+
+/** Token hold window me bana? (createdAt se) */
+export function inHoldWindow(createdValue, nowMs = Date.now()) {
+  const from = Date.parse(HOLD_FROM_ISO);
+  const until = Date.parse(HOLD_UNTIL_ISO);
+  if (!Number.isFinite(from) || !Number.isFinite(until)) return false;
+  if (!holdActive(nowMs)) return false;
+  const created = timeMs(createdValue);
+  return created >= from && created < until;
 }
