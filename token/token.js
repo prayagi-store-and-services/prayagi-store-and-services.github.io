@@ -508,6 +508,10 @@ async function handleIssue(e) {
         if (qSnap.exists() && qSnap.data()?.todayOpen === false) {
           throw new Error('QUEUE_CLOSED');
         }
+        /* Owner ka aaj ka band (link-config override) — transaction ke andar bhi. */
+        if (dayOverrideState(dayOverride, data.date) === 'closed') {
+          throw new Error('QUEUE_CLOSED');
+        }
         const curNext = qSnap.exists() ? qSnap.data().nextNumber : 1;
         const curWaiting = qSnap.exists() ? qSnap.data().waitingCount : 0;
 
