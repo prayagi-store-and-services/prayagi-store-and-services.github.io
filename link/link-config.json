@@ -61,8 +61,8 @@
     ]
   },
   "override": {
-    "state": "auto",
-    "date": "",
+    "state": "closed",
+    "date": "2026-12-28",
     "note": ""
   },
   "_override_help": "state: auto | open | closed. date (YYYY-MM-DD, optional): override applies only that day. note: short message shown in banner.",
