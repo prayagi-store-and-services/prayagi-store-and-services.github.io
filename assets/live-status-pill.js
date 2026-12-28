@@ -69,7 +69,7 @@
   /* ---- us din ka scheduled closing time (link-config.json se) -------
      link/link-config.json hi site ka schedule source hai: days + slots,
      aur per-day override ke liye dayOverrides. Kuch bhi hardcode nahi. */
-  var schedule = { days: [1, 2, 3, 4, 5, 6], slots: SLOTS.map(function (s) { return [hm24(s.open), hm24(s.close)]; }), dayOverrides: {} };
+  var schedule = { days: [1, 2, 3, 4, 5, 6], slots: SLOTS.map(function (s) { return [hm24(s.open), hm24(s.close)]; }), dayOverrides: {}, override: { state: 'auto', date: '' } };
 
   function hm24(minutes) {
     var h = Math.floor(minutes / 60), m = minutes % 60;
@@ -89,6 +89,7 @@
         if (Array.isArray(cfg.schedule && cfg.schedule.days)) schedule.days = cfg.schedule.days;
         if (Array.isArray(cfg.schedule && cfg.schedule.slots) && cfg.schedule.slots.length) schedule.slots = cfg.schedule.slots;
         if (cfg.dayOverrides && typeof cfg.dayOverrides === 'object') schedule.dayOverrides = cfg.dayOverrides;
+        if (cfg.override && typeof cfg.override === 'object') schedule.override = cfg.override;
         paint();
       })
       .catch(function () {});
@@ -212,8 +213,26 @@
     return { mode: 'closed', label: 'अभी बंद है', next: tomorrow + ' 9:30 बजे खुलेगी', clock: now.clock };
   }
 
+  function todayKey() {
+    var ist = new Date(Date.now() + 330 * 60000);
+    return ist.getUTCFullYear() + '-' +
+      String(ist.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(ist.getUTCDate()).padStart(2, '0');
+  }
+
   function state() {
     var fixed = fixedState();
+    var override = schedule.override || {};
+    if ((override.state === 'open' || override.state === 'closed') &&
+        (!override.date || override.date === todayKey())) {
+      return {
+        mode: override.state,
+        label: override.state === 'closed' ? 'अभी बंद है' : 'अभी खुली है',
+        next: override.state === 'closed' ? 'आज दुकान बंद है' : 'आज दुकान खुली है',
+        clock: fixed.clock,
+        src: 'static-override'
+      };
+    }
     if (shop.state === 'open' && shop.warning) {
       return {
         mode: 'warn',
