@@ -218,11 +218,15 @@ function renderQueueSummary(statusData, closures) {
     link.style.fontWeight = '700';
     boardNote.appendChild(link);
     if (hold) {
-      const holdLine = document.createElement('p');
-      holdLine.className = 'file-caption';
-      holdLine.style.margin = '8px 0 0';
-      holdLine.textContent = holdCopy.lead;
-      boardNote.appendChild(holdLine);
+      /* Hindi pehle (counter par Hindi bolne wale customer), English chhoti line neeche. */
+      const holdHi = document.createElement('p');
+      holdHi.style.cssText = 'margin:10px 0 0;font-weight:700;color:#12365c;';
+      holdHi.textContent = holdText('hi').lead;
+      const holdEn = document.createElement('p');
+      holdEn.className = 'file-caption';
+      holdEn.style.cssText = 'margin:4px 0 0;font-size:12px;';
+      holdEn.textContent = holdText('en').lead;
+      boardNote.append(holdHi, holdEn);
     }
   }
 }
