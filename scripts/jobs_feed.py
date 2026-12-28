@@ -235,8 +235,10 @@ def main():
     # visibility, not deletion: a stale vacancy is hidden, never dropped, so it
     # can come back when its admit card or result arrives
     jobs_lifecycle.stamp(store, now)
+    # admit cards and results are always checked: their lifecycle depends on the
+    # board's own page still answering, so we cannot decide from age alone
     todo = [i for i in store['items']
-            if i.get('status') == 'active'
+            if (i.get('status') == 'active' or i.get('category') in ('admit', 'result'))
             and (not i.get('verify') or i['verify'].get('checked_at', '')[:10] != now[:10])]
     jobs_verify.enrich(todo)             # every link is fetched before it is published
     jobs_lifecycle.stamp(store, now)
