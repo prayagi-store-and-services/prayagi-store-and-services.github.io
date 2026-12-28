@@ -13,18 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: OCR tools (scanned notices have no text layer)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-hin poppler-utils || true
       - name: Pull official notices
         run: python3 scripts/jobs_feed.py
-      - name: Render jobs page + homepage block
+      - name: Render jobs list, one page per notice, homepage block
         run: python3 scripts/jobs_render.py
       - name: Commit if the feed changed
         run: |
-          if git diff --quiet -- data/jobs.json jobs/index.html index.html; then
+          if [ -z "$(git status --porcelain -- data/jobs.json jobs index.html)" ]; then
             echo "no change"
             exit 0
           fi
           git config user.name "jobs-feed-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/jobs.json jobs/index.html index.html
+          git add -A data/jobs.json jobs index.html
           git commit -m "jobs feed: refresh official notices"
           git push
