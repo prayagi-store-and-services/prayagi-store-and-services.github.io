@@ -26,6 +26,7 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
+import { holdActive, holdText } from '../firebase/token-hold.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -538,14 +539,29 @@ async function handleIssue(e) {
     setMsg('msg', '', '');
     $('token-panel').hidden = true;
     $('result-panel').hidden = false;
-    $('res-badge').textContent = tr('resReady');
-    $('res-token').textContent = `#${outcome.token.tokenNumber}`;
-    $('res-service').textContent = outcome.token.serviceName;
-    $('res-meta').textContent = `${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`;
-    const waLink = $('wa-slip');
-    if (waLink) waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
 
-    if (initialWa.shouldSend) {
+    /* Owner order 28 Dec 2026: 16:00 se pehle token number customer ko nahi
+       dikhta. Number system me kram se surakshit rehta hai (isliye 16:00 ke
+       baad koi skip ya duplicate nahi), bas screen par "4:00 baje" dikhta hai
+       aur WhatsApp slip bhi nahi jati - usme number hota hai. */
+    const hold = holdActive(Date.now());
+    const holdCopy = holdText(getLang());
+    $('res-badge').textContent = hold ? holdCopy.badge : tr('resReady');
+    $('res-token').textContent = hold ? holdCopy.big : `#${outcome.token.tokenNumber}`;
+    $('res-service').textContent = outcome.token.serviceName;
+    $('res-meta').textContent = hold
+      ? `${holdCopy.lead} · ${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`
+      : `${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`;
+    const waLink = $('wa-slip');
+    if (waLink) {
+      if (hold) {
+        waLink.hidden = true;
+      } else {
+        waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
+      }
+    }
+
+    if (initialWa.shouldSend && !hold) {
       dispatchWhatsappAndRecord(db, tokenId, outcome.token.tokenNumber, data.mobile, consent, getLang());
     }
   } catch {
