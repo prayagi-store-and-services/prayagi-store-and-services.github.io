@@ -204,7 +204,9 @@ const PHONE_RE = /^[6-9][0-9]{9}$/;
 const CORS = (env) => ({
   'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || 'https://prayagi-store-and-services.github.io',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  /* Authorization: staff ka Firebase ID token (/notify/token). Iske bina
+     browser ka preflight hi fail ho jata hai. */
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Access-Control-Max-Age': '86400',
 });
 
