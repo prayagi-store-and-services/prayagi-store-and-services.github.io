@@ -115,7 +115,13 @@ export const STEPS = Object.freeze(['choose', 'phone', 'preview', 'otp', 'passwo
 export function resolveStaffCheck(result) {
   const status = String(result?.status || '');
   if (status === 'ok') {
-    return { step: 'preview', name: String(result.name || ''), role: String(result.role || 'staff'), phone: normalizePhone(result.phone) };
+    return {
+      step: 'preview',
+      name: String(result.name || ''),
+      role: String(result.role || 'staff'),
+      phone: normalizePhone(result.phone),
+      id: String(result.id || ''),
+    };
   }
   if (String(result?.reason || '') === 'not_staff') {
     return { step: 'phone', error: 'not_staff' };
