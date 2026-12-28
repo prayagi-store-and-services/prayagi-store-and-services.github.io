@@ -21,6 +21,7 @@ var TOKEN_SERVICES = [
   { id: 'pan-new', name: 'PAN — नया', amount: '₹200' },
   { id: 'pan-corr', name: 'PAN — correction', amount: '₹150' },
   { id: 'voter-new', name: 'Voter ID — नया (Form 6)', amount: '₹100' },
+  { id: 'voter-form6', name: 'नया वोटर आईडी रजिस्ट्रेशन (Form 6)', amount: '₹100' },
   { id: 'voter-corr', name: 'Voter ID — correction', amount: '₹50' },
   { id: 'voter-addr', name: 'Voter ID — address change', amount: '₹50' },
   { id: 'voter-print-plain', name: 'Voter ID — plain printout', amount: '₹10' },
