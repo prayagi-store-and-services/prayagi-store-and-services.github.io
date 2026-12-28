@@ -11,6 +11,7 @@
 .srk table td, .srk table th { border: 1px solid #000; padding: 6px 8px; font-size: 14px; text-align: center; vertical-align: middle;
   overflow-wrap: anywhere; word-break: break-word; }
 .srk table th { background: #000080; color: #fff; font-weight: 700; }
+.srk .srk-colhead th { font-size: 13px; }
 .srk .srk-head td { background: #000080; color: #fff; font-weight: 700; font-size: 14.5px; }
 .srk .srk-left td { text-align: left; }
 .srk a { color: #0000ee; }
@@ -39,6 +40,6 @@
   .srk .srk-head td { text-align: center; border-bottom: 0; }
   .srk table tr > td:first-child:not(:only-child) { background: #f2f2f2; font-weight: 700; }
   .srk .srk-head td, .srk thead th { background: #000080; color: #fff; }
-  .srk thead { display: none; }   /* each row already carries its own label */
+  .srk .srk-colhead { display: none; }   /* each row already carries its own label */
   .srk tbody { display: block; }
 }
