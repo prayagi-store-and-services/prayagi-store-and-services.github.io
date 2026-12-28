@@ -10,6 +10,8 @@ Run by .github/workflows/jobs-feed.yml every 3 hours, or by hand:
 Rules baked in:
   * an item exists only because a board's own page listed it; the link goes to
     that page and nothing here writes eligibility, fees or last dates;
+  * nothing is deleted for being old: jobs_lifecycle.py hides it and brings it
+    back when the same vacancy gets an admit card or a result;
   * a source that fails is skipped — its old items stay and its checked stamp
     does not move, so the page never claims a stale item was just checked;
   * sources that cannot be reached from a server (SSC, UPSSSC, RRB, UP board
@@ -21,14 +23,17 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
+import urllib.parse
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import jobs_lifecycle  # noqa: E402  (same folder, run as a script)
+import jobs_verify  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data' / 'jobs.json'
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
-# how long an item stays on the page, counted from the date the board printed
-KEEP_DAYS = {'job': 30, 'admit': 21, 'result': 21}
-MAX_ITEMS = 20
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
 
@@ -168,11 +173,27 @@ def load():
     return {'generated_at': None, 'sources': {}, 'items': []}
 
 
+def norm_url(u):
+    """Official PDFs are sometimes linked with raw spaces; encode them so the
+    stored link (and our own check) actually reaches the file."""
+    return urllib.parse.quote(u, safe=":/?#[]@!$&'()*+,;=%~")
+
+
 def key(url):
-    return re.sub(r'[^a-z0-9]+', '-', url.lower()).strip('-')[-80:]
+    """A short, readable page slug: the tail of the URL, cut at a word edge."""
+    slug = re.sub(r'[^a-z0-9]+', '-', url.lower()).strip('-')
+    if len(slug) > 64:
+        slug = slug[-64:]
+        slug = slug.split('-', 1)[-1] if '-' in slug else slug
+    return slug
 
 
 def merge(store, fresh, now):
+    for i in store['items']:
+        i['url'] = norm_url(i['url'])
+        i['id'] = key(i['url'])
+    for it in fresh:
+        it['url'] = norm_url(it['url'])
     by_url = {i['url']: i for i in store['items']}
     added = 0
     for it in fresh:
@@ -194,48 +215,6 @@ def merge(store, fresh, now):
     return added
 
 
-def prune(store, now):
-    """Keep the page short and useful: newest first, every source and every
-    category still represented, old items gone."""
-    today = datetime.date.fromisoformat(now[:10])
-    keep = []
-    for it in store['items']:
-        ref = it.get('published') or it['first_seen'][:10]
-        try:
-            days = (today - datetime.date.fromisoformat(ref)).days
-        except ValueError:
-            days = 0
-        if days <= KEEP_DAYS[it['category']]:
-            keep.append(it)
-
-    def stamp_of(i):
-        return i.get('published') or i['first_seen']
-
-    keep.sort(key=stamp_of, reverse=True)
-
-    # admit cards and results must not be crowded out by a board that only
-    # posts vacancies, so each category keeps its newest few
-    picked, seen = [], set()
-    for cat in ('result', 'admit'):
-        for it in [i for i in keep if i['category'] == cat][:4]:
-            picked.append(it)
-            seen.add(it['id'])
-    per_source = max(3, MAX_ITEMS // max(1, len({i['source'] for i in keep})))
-    used = {}
-    for it in keep:
-        if it['id'] in seen:
-            continue
-        if used.get(it['source'], 0) >= per_source:
-            continue
-        picked.append(it)
-        seen.add(it['id'])
-        used[it['source']] = used.get(it['source'], 0) + 1
-        if len(picked) >= MAX_ITEMS:
-            break
-    picked.sort(key=stamp_of, reverse=True)
-    store['items'] = picked[:MAX_ITEMS]
-
-
 def main():
     now = datetime.datetime.now(IST).isoformat(timespec='seconds')
     store = load()
@@ -253,7 +232,15 @@ def main():
                 if sid in name.lower() or (sid == 'uppbpb' and 'UPPRPB' in name):
                     store['sources'][name]['ok'] = False
             print(f'{sid}: FAILED ({type(e).__name__}: {e})')
-    prune(store, now)
+    # visibility, not deletion: a stale vacancy is hidden, never dropped, so it
+    # can come back when its admit card or result arrives
+    jobs_lifecycle.stamp(store, now)
+    todo = [i for i in store['items']
+            if i.get('status') == 'active'
+            and (not i.get('verify') or i['verify'].get('checked_at', '')[:10] != now[:10])]
+    jobs_verify.enrich(todo)             # every link is fetched before it is published
+    jobs_lifecycle.stamp(store, now)
+    jobs_lifecycle.trim(store, now)
     store['generated_at'] = now
     DATA.parent.mkdir(exist_ok=True)
     DATA.write_text(json.dumps(store, ensure_ascii=False, indent=2), encoding='utf-8')
