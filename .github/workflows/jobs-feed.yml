@@ -1,0 +1,30 @@
+name: Jobs feed refresh
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours, UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: jobs-feed
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Pull official notices
+        run: python3 scripts/jobs_feed.py
+      - name: Render jobs page + homepage block
+        run: python3 scripts/jobs_render.py
+      - name: Commit if the feed changed
+        run: |
+          if git diff --quiet -- data/jobs.json jobs/index.html index.html; then
+            echo "no change"
+            exit 0
+          fi
+          git config user.name "jobs-feed-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/jobs.json jobs/index.html index.html
+          git commit -m "jobs feed: refresh official notices"
+          git push
