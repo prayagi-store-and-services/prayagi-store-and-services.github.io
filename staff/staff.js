@@ -457,13 +457,21 @@ function istTimeNow() {
  * Token banane ke baad customer ko WhatsApp par jaankari bhejta hai.
  * Fire-and-forget: token ka status isse nahi badalta; result token doc me likh diya jaata hai.
  */
-async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile }) {
+async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile, consent }) {
   try {
+    // Worker /notify/token sirf verified staff token leta hai (public site me secret nahi).
+    const { auth } = await getFirebase();
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : '';
+    if (!idToken) {
+      console.warn('whatsapp notify skipped: staff session token nahi mila');
+      return;
+    }
     const when = [token.date || '', istTimeNow()].filter(Boolean).join(' ').trim() + ' IST';
     const record = await sendTokenWhatsappNotification({
       tokenNumber: token.tokenNumber,
       mobile,
-      consent: true,
+      consent: Boolean(consent),
+      idToken,
       name: token.name || '',
       service: token.serviceName || '',
       when,
@@ -561,7 +569,7 @@ async function handleIssueWalkIn(e) {
 
     // WhatsApp jaankari — token ban jaane ke baad, fail hone par token par koi asar nahi.
     if (!res.existing && d.mobile && consentGiven) {
-      notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile });
+      notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile, consent: consentGiven });
     }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'tokens');

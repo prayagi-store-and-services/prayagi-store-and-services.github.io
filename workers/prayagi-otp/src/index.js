@@ -218,6 +218,90 @@ async function otpFirebaseUid(phone) {
   return `otp_${hex.slice(0, 24)}`;
 }
 
+/* ---------------------------------------------------------------------------
+   Auth: /notify/token sirf staff ke liye.
+   Site public hai, isliye koi shared secret site me nahi rakha ja sakta.
+   Staff page Firebase se sign-in hota hai - wahi ID token yahan verify hota
+   hai (Google ke public keys se RS256). Token ka verifiedMobile staff
+   allowlist me hona chahiye, warna 403.
+   --------------------------------------------------------------------------- */
+const GOOGLE_JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+let jwksCache = { at: 0, keys: [] };
+
+function firebaseProjectId(env) {
+  const explicit = String((env && env.FIREBASE_PROJECT_ID) || '').trim();
+  if (explicit) return explicit;
+  const email = String((env && env.FIREBASE_CLIENT_EMAIL) || '').trim();
+  const m = email.match(/@([^.]+)\.iam\.gserviceaccount\.com$/);
+  return m ? m[1] : '';
+}
+
+function b64UrlToBytes(text) {
+  const s = String(text || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
+  return bytesFromB64(s + pad);
+}
+
+function b64UrlToJson(text) {
+  return JSON.parse(new TextDecoder().decode(b64UrlToBytes(text)));
+}
+
+async function googleSigningKeys() {
+  const at = now();
+  if (jwksCache.keys.length && at - jwksCache.at < 3600) return jwksCache.keys;
+  const res = await fetch(GOOGLE_JWKS_URL, { cf: { cacheTtl: 3600 } });
+  if (!res.ok) return jwksCache.keys;
+  const data = await res.json().catch(() => ({}));
+  const keys = Array.isArray(data && data.keys) ? data.keys : [];
+  if (keys.length) jwksCache = { at, keys };
+  return keys;
+}
+
+/* Returns claims jab token asli ho, warna null. Koi bhi shaq ho to null. */
+async function verifyFirebaseIdToken(env, idToken) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) return null;
+  let header;
+  let payload;
+  try {
+    header = b64UrlToJson(parts[0]);
+    payload = b64UrlToJson(parts[1]);
+  } catch {
+    return null;
+  }
+  if (!header || header.alg !== 'RS256' || !header.kid) return null;
+  const project = firebaseProjectId(env);
+  if (!project) return null;
+  const keys = await googleSigningKeys();
+  const jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) return null;
+  let valid = false;
+  try {
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+    valid = await crypto.subtle.verify(
+      'RSASSA-PKCS1-v1_5',
+      key,
+      b64UrlToBytes(parts[2]),
+      new TextEncoder().encode(parts[0] + '.' + parts[1])
+    );
+  } catch {
+    return null;
+  }
+  if (!valid) return null;
+  const at = now();
+  if (!payload || payload.aud !== project) return null;
+  if (payload.iss !== 'https://securetoken.google.com/' + project) return null;
+  if (!payload.sub || !payload.exp || payload.exp < at) return null;
+  if (payload.iat && payload.iat > at + 300) return null;
+  return payload;
+}
+
 async function readJson(req) {
   try {
     const body = await req.json();
@@ -827,12 +911,27 @@ export default {
 // ---------------------------------------------------------------------------
 
 async function handleNotifyToken(req, env, ip) {
+  /* Auth sabse pehle: bina verified staff token ke koi message nahi jayega. */
+  const authHeader = String(req.headers.get('Authorization') || '');
+  const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  if (!idToken) return json({ status: 'blocked', reason: 'unauthorized' }, 401, env);
+  const claims = await verifyFirebaseIdToken(env, idToken);
+  if (!claims) return json({ status: 'blocked', reason: 'unauthorized' }, 401, env);
+  const callerPhone = String(claims.verifiedMobile || claims.phone_number || '').replace(/\D/g, '').slice(-10);
+  if (!callerPhone) return json({ status: 'blocked', reason: 'unauthorized' }, 401, env);
+
   const body = await readJson(req);
   // Do shapes chalte hain: site ka { to, templateName, variables:{...} } aur
   // seedha { mobile, name, service, when, tokenNumber }.
   const vars = (body && typeof body.variables === 'object' && body.variables) || {};
   const pick = (k) => String((body && body[k]) ?? vars[k] ?? '').trim();
   const phone = String(pick('mobile') || pick('to')).replace(/\D/g, '').slice(-10);
+
+  /* Staff kisi bhi number ko bhej sakta hai; aam signed-in user sirf apne hi number ko. */
+  if (!staffFor(callerPhone) && phone !== callerPhone) {
+    return json({ status: 'blocked', reason: 'forbidden_number' }, 403, env);
+  }
+
   const name = pick('name').slice(0, 60);
   const service = pick('service').slice(0, 60);
   const when = pick('when').slice(0, 40);

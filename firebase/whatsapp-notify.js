@@ -219,6 +219,7 @@ export async function sendTokenWhatsappNotification({
   tokenNumber,
   mobile,
   consent,
+  idToken = '',
   lang = 'hi',
   name = '',
   service = '',
@@ -277,7 +278,10 @@ export async function sendTokenWhatsappNotification({
         endpoint,
         {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+          },
           body: JSON.stringify(built.payload),
         },
         timeoutMs
@@ -500,4 +504,3 @@ export async function sendBookingWhatsappNotification({
     whatsappReason: lastReason.slice(0, 160),
   };
 }
-
