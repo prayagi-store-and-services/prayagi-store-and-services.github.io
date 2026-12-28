@@ -16,6 +16,7 @@ jobs:
       - run: node tests/availability.test.js
       - run: node tests/csp-booking.test.js
       - run: node tests/link-page.test.js
+      - run: node tests/jobs-pages.test.js
       - run: node tests/basic-scopes-signin.test.js
       - run: node tests/upload-guard.test.mjs
       - run: node tests/resume-builder.test.js
