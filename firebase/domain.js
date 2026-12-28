@@ -148,7 +148,34 @@ export function formatDisplayDate(dateKey, lang = 'hi') {
   });
 }
 
-export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date()) {
+/* link/link-config.json ka manual override — owner ka ek din ka faisla.
+   state: auto | open | closed; date: YYYY-MM-DD (khaali = har din).
+   Sirf usi din lagta hai, agle din apne aap normal schedule. */
+export function dayOverrideState(override, todayKey = formatIstDate()) {
+  if (!override || typeof override !== 'object') return null;
+  const state = String(override.state || '').trim().toLowerCase();
+  if (state !== 'open' && state !== 'closed') return null;
+  const date = String(override.date || '').trim();
+  if (date && date !== todayKey) return null;
+  return state;
+}
+
+/* Override config ko padho. Fail ho to null — page purane schedule par chalta hai. */
+export async function fetchDayOverride() {
+  try {
+    const res = await fetch('/link/link-config.json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const cfg = await res.json();
+    return cfg && typeof cfg === 'object' && cfg.override ? cfg.override : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date(), override = null) {
+  const forced = dayOverrideState(override, formatIstDate(now));
+  if (forced === 'closed') return { open: false, reason: 'override' };
+  if (forced === 'open') return { open: true, closesAt: '', reason: 'override' };
   const ist = new Date(now.getTime() + 330 * 60000);
   const day = ist.getUTCDay();
   const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
