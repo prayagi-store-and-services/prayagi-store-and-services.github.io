@@ -3,7 +3,7 @@
  * /closures) and updates the static homepage gracefully with zero PII exposure.
  * Falls back cleanly to static HTML when offline or when Firestore docs do not exist yet.
  */
-import { holdActiveServer, holdText } from '../firebase/token-hold.js';
+import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
 import {
   doc,
   getDoc,
@@ -146,6 +146,12 @@ function applyCmsContent(data) {
   applyAnnouncements(content);
 }
 
+let serverNowMs = 0;
+
+function refreshServerTime() {
+  fetchServerNowMs().then((ms) => { if (ms) serverNowMs = ms; }).catch(() => {});
+}
+
 function renderQueueSummary(statusData, closures) {
   const boardRows = document.getElementById('board-rows');
   const boardNote = document.getElementById('board-note');
@@ -183,7 +189,7 @@ function renderQueueSummary(statusData, closures) {
      chahiye - board par bhi nahi. Isliye hold ke dauran waiting/issued ginti
      chhup jati hai (usme hold wale token bhi shamil hain); "abhi bulaya gaya"
      wahi rehta hai kyunki wo pehle bulaaye gaye token hain. */
-  const hold = holdActiveServer(statusData?.updatedAt);
+  const hold = holdActiveServer(serverNowMs || statusData?.updatedAt);
   const holdCopy = holdText(isEn ? 'en' : 'hi');
   const cards = isEn
     ? [
@@ -232,6 +238,8 @@ function renderQueueSummary(statusData, closures) {
 }
 
 async function init() {
+  refreshServerTime();
+  setInterval(refreshServerTime, 5 * 60 * 1000);
   try {
     const { db } = await getFirebase();
     const todayKey = formatIstDate();
