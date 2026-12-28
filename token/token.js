@@ -244,6 +244,23 @@ function renderDays() {
   }
 }
 
+/* Chuna hua din override se band hai to "टोकन लें" button band karo aur
+   wahi line dikhao jo Firestore closure par dikhti hai. */
+function paintDayClosure() {
+  const btn = $('go');
+  const daySel = $('day');
+  if (!btn || !daySel) return;
+  const closed = dayOverrideState(dayOverride, daySel.value) === 'closed';
+  if (closed) {
+    btn.disabled = true;
+    setMsg('msg', tr('errQueueClosed'), 'bad');
+  } else if (btn.disabled && !btn.dataset.busy) {
+    btn.disabled = false;
+    const node = $('msg');
+    if (node && node.textContent === tr('errQueueClosed')) setMsg('msg', '', '');
+  }
+}
+
 function paintStats() {
   const next = selectedDayQueue?.nextNumber ?? 1;
   const called = selectedDayQueue?.lastCalled ?? 0;
@@ -298,6 +315,7 @@ async function loadPublicMeta() {
   }
   /* Owner ka manual override (aaj band/khula) — schedule se upar. */
   dayOverride = await fetchDayOverride();
+  paintDayClosure();
   renderDays();
   paintStats();
   const activeDay = $('day').value || formatIstDate();
@@ -431,6 +449,12 @@ async function handleIssue(e) {
   }
 
   const data = check.value;
+  /* Owner ka manual band (link-config override) — us din online token band. */
+  if (dayOverrideState(dayOverride, data.date) === 'closed') {
+    setMsg('msg', tr('errQueueClosed'), 'bad');
+    btn.disabled = false;
+    return;
+  }
   const otpLive = isOtpGateConfigured();
 
   // Step B: require OTP verification once OTP endpoint is configured.
@@ -613,7 +637,7 @@ async function init() {
   });
 
   $('service').addEventListener('change', updateFee);
-  $('day').addEventListener('change', () => subscribeQueue($('day').value));
+  $('day').addEventListener('change', () => { paintDayClosure(); subscribeQueue($('day').value); });
   $('token-form').addEventListener('submit', handleIssue);
   $('print-slip').addEventListener('click', () => {
     if (window.PrintBrand) window.PrintBrand.ensure('token-slip');
