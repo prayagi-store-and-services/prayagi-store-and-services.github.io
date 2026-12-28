@@ -222,17 +222,8 @@
 
   function state() {
     var fixed = fixedState();
+    /* Precedence: fresh staff status > static override > schedule. */
     var override = schedule.override || {};
-    if ((override.state === 'open' || override.state === 'closed') &&
-        (!override.date || override.date === todayKey())) {
-      return {
-        mode: override.state,
-        label: override.state === 'closed' ? 'अभी बंद है' : 'अभी खुली है',
-        next: override.state === 'closed' ? 'आज दुकान बंद है' : 'आज दुकान खुली है',
-        clock: fixed.clock,
-        src: 'static-override'
-      };
-    }
     if (shop.state === 'open' && shop.warning) {
       return {
         mode: 'warn',
@@ -253,6 +244,16 @@
         next: (shop.autoClosed ? '9 बजे खुद बंद हुई' : 'स्टाफ ने बंद किया') + ' · ' + fixed.next,
         clock: fixed.clock,
         src: 'staff'
+      };
+    }
+    if ((override.state === 'open' || override.state === 'closed') &&
+        (!override.date || override.date === todayKey())) {
+      return {
+        mode: override.state,
+        label: override.state === 'closed' ? 'अभी बंद है' : 'अभी खुली है',
+        next: override.state === 'closed' ? 'आज दुकान बंद है' : 'आज दुकान खुली है',
+        clock: fixed.clock,
+        src: 'static-override'
       };
     }
     return fixed;
