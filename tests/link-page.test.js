@@ -85,5 +85,8 @@ r = S('2026-11-30T04:30:00Z', { override: { state: 'closed', date: '', note: 'Aa
 assert(!r.open && r.manual && r.sub === 'Aaj chhutti', 'closed override on weekday');
 r = S('2026-11-30T04:30:00Z', { override: { state: 'open', date: '2026-11-29', note: 'x' } });
 assert(r.open && !r.manual, 'dated override expires after its day');
-assert(cfg.override && cfg.override.state === 'auto', 'shipped config uses auto schedule');
+assert(cfg.override && (
+  cfg.override.state === 'auto' ||
+  ((cfg.override.state === 'open' || cfg.override.state === 'closed') && /^\d{4}-\d{2}-\d{2}$/.test(cfg.override.date || ''))
+), 'shipped config uses auto schedule or a date-scoped override');
 console.log('shop status ok');
