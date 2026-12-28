@@ -1,18 +1,43 @@
 (function(){
 'use strict';
-if(typeof module!=='undefined'&&module.exports&&typeof document==='undefined'){module.exports={appUrl:appUrl,shopStatus:shopStatus};return}
+if(typeof module!=='undefined'&&module.exports&&typeof document==='undefined'){module.exports={appUrl:appUrl,shopStatus:shopStatus,normLive:normLive};return}
 var $=function(id){return document.getElementById(id)};
 
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
 
-// Live shop status in Asia/Kolkata. A manual override in link-config.json beats the schedule.
-function shopStatus(cfg,now){
+// shop_status/current (Firestore REST, public read) -> {state:'open'|'closed'} ya null.
+// 12 ghante purana doc bharosemand nahi; 21:00 IST par us din ka khula session khud band.
+function normLive(doc,now){
+  if(!doc||!doc.fields)return null;
+  var f=doc.fields;
+  var open=!!(f.open&&f.open.booleanValue);
+  var updatedAt=f.updatedAt&&f.updatedAt.timestampValue?Date.parse(f.updatedAt.timestampValue):0;
+  var sessionStart=f.sessionStart&&f.sessionStart.integerValue?parseInt(f.sessionStart.integerValue,10):0;
+  var t=now||new Date();
+  if(!updatedAt||(t.getTime()-updatedAt)>12*3600*1000)return null;
+  if(!open)return{state:'closed',autoClosed:false};
+  var istNow=new Date(t.getTime()+330*60000);
+  var nowMin=istNow.getUTCHours()*60+istNow.getUTCMinutes();
+  var sIst=sessionStart?new Date(sessionStart+330*60000):null;
+  var sameDay=!!sIst&&sIst.getUTCFullYear()===istNow.getUTCFullYear()&&sIst.getUTCMonth()===istNow.getUTCMonth()&&sIst.getUTCDate()===istNow.getUTCDate();
+  if(sameDay&&nowMin>=21*60)return{state:'closed',autoClosed:true};
+  return{state:'open',autoClosed:false};
+}
+
+// Live shop status in Asia/Kolkata.
+// Order: staff ka fresh status (shop_status/current) > manual override in link-config.json > schedule.
+function shopStatus(cfg,now,live){
   var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',weekday:'short',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(now||new Date());
   var g={};parts.forEach(function(p){g[p.type]=p.value});
   var dn={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[g.weekday];
   var mn=(parseInt(g.hour,10)%24)*60+parseInt(g.minute,10);
   var today=g.year+'-'+g.month+'-'+g.day;
   var ov=cfg.override||{},note=ov.note||'';
+  if(live&&(live.state==='open'||live.state==='closed')){
+    return live.state==='open'
+      ?{open:true,text:'Open now',sub:'Staff ne khola',manual:true}
+      :{open:false,text:'Closed now',sub:'Staff ne band kiya',manual:true};
+  }
   if((ov.state==='open'||ov.state==='closed')&&(!ov.date||ov.date===today)){
     return ov.state==='open'?{open:true,text:'Open now',sub:note||'Dukaan abhi khuli hai',manual:true}:{open:false,text:'Closed now',sub:note||'Dukaan abhi band hai',manual:true};
   }
@@ -82,6 +107,37 @@ Token:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 'Google review':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6z"/></svg>'
 };
 
+function applyStatus(cfg,live){
+  var hrs=cfg.hours||[];
+  if(!hrs.length)return;
+  var st=shopStatus(cfg,new Date(),live);
+  var hs=$('hours-status');
+  if(!hs)return;
+  hs.textContent=st.text;
+  hs.className='hstatus '+(st.open?'open':'closed');
+  var bn=$('status-banner');
+  if(bn){
+    bn.className='status-banner '+(st.open?'open':'closed');
+    bn.innerHTML='<span class="pulse"></span><strong>'+esc(st.text)+'</strong>'+(st.sub?'<span>'+esc(st.sub)+'</span>':'');
+  }
+}
+
+function loadLive(){
+  return fetch('/firebase-applet-config.json',{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(c){
+      if(!c||!c.projectId||!c.apiKey)return null;
+      var u='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(c.projectId)+'/databases/(default)/documents/shop_status/current?key='+encodeURIComponent(c.apiKey);
+      var ctl=window.AbortController?new AbortController():null;
+      var timer=setTimeout(function(){if(ctl)ctl.abort()},2500);
+      return fetch(u,{cache:'no-store',signal:ctl?ctl.signal:undefined})
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(d){clearTimeout(timer);return normLive(d,new Date())})
+        .catch(function(){clearTimeout(timer);return null});
+    })
+    .catch(function(){return null});
+}
+
 fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(cfg){
   document.title=cfg.shop+' - Links';
   $('tagline').textContent=cfg.tagline;
@@ -108,7 +164,7 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
   });
   var hrs=cfg.hours||[];
   if(hrs.length){
-    var st=shopStatus(cfg,new Date());
+    var st=shopStatus(cfg,new Date(),null);
     var hs=$('hours-status');
     hs.textContent=st.text;
     hs.className='hstatus '+(st.open?'open':'closed');
@@ -118,6 +174,7 @@ fetch('link-config.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;r
     $('hours-list').innerHTML=hrs.map(function(h){
       return '<li class="hrow"><strong>'+esc(h.d)+'</strong><span>'+esc(h.t)+'</span></li>';
     }).join('');
+    loadLive().then(function(live){ if(live) applyStatus(cfg,live); });
   } else {
     $('hours').style.display='none';
   }
