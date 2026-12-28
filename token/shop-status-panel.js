@@ -1,6 +1,7 @@
 /* ==========================================================================
    QR page ka Staff panel — dukaan khuli/band karne ka ek-tap switch.
-   Flow: Staff button -> mobile chuno -> WhatsApp OTP -> panel.
+   Flow: Staff button -> staff chuno (list worker /staff/list se) -> WhatsApp OTP
+   (number server staff list se nikalta hai, client sirf staffId bhejta hai) -> panel.
    Status Firestore ke shop_status/current doc me jata hai (public read),
    website aur live-status pill usi ko padhte hain.
    ========================================================================== */
@@ -8,8 +9,6 @@ import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
-  normalizeMobile,
-  maskMobile,
   normalizeShopStatus,
   watchShopStatus,
   writeShopStatus,
@@ -93,20 +92,6 @@ async function fetchStaffList() {
   return data.staff;
 }
 
-/* Server sirf masked number deta hai. OTP verify aaj phone leta hai, isliye
-   masked number se phone public staff file me dhoondhte hain (wo file worker ka
-   fallback bhi hai). Naya staff jo file me nahi hai, uske liye saaf message. */
-async function phoneForMasked(masked) {
-  try {
-    const res = await fetch('/data/staff-allowlist.json', { cache: 'no-store' });
-    const data = await res.json();
-    const hit = (data.staff || []).find((s) => maskMobile(s.phone) === masked);
-    return hit ? normalizeMobile(hit.phone) : '';
-  } catch (err) {
-    return '';
-  }
-}
-
 function renderChoose(body) {
   body.replaceChildren();
   body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर चुनें'));
@@ -150,26 +135,15 @@ function renderChoose(body) {
 
 async function chooseStaff(body, row) {
   if (busy) return;
-  busy = true;
-  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${row.masked || ''})`));
-  const phone = await phoneForMasked(row.masked);
-  busy = false;
-  if (!phone) {
-    body.replaceChildren(
-      el('p', 'ssp-lead', 'यह स्टाफ अभी लॉगिन के लिए तैयार नहीं है।'),
-      el('p', 'ssp-note', 'दुकान के मालिक से कहें कि नंबर स्टाफ सूची में जोड़ दें।')
-    );
-    return;
-  }
-  sendOtp(body, { phone, label: row.name, staffId: row.id });
+  sendOtp(body, row);
 }
 
 async function sendOtp(body, staff) {
   if (busy) return;
   busy = true;
-  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${maskMobile(staff.phone)})`));
-  if (staff.label) body.append(el('p', 'ssp-note', staff.label));
-  const result = await requestOtpGuarded({ phone: staff.phone, staffId: staff.staffId, purpose: 'login' });
+  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${staff.masked || ''})`));
+  if (staff.name) body.append(el('p', 'ssp-note', staff.name));
+  const result = await requestOtpGuarded({ staffId: staff.id, purpose: 'login' });
   busy = false;
   if (result.status !== 'allowed') {
     renderError(body, result);
@@ -189,7 +163,7 @@ function renderError(body, result) {
 
 function renderOtp(body, staff) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', maskMobile(staff.phone)));
+  body.append(el('p', 'ssp-lead', staff.masked || staff.name || ''));
   body.append(el('p', 'ssp-note', T.otpHint));
 
   const input = el('input', 'ssp-otp');
@@ -212,7 +186,7 @@ function renderOtp(body, staff) {
     submit.disabled = true;
     submit.textContent = T.verifying;
     error.hidden = true;
-    const res = await verifyOtpGuarded({ phone: staff.phone, purpose: 'login', otp: input.value.trim() });
+    const res = await verifyOtpGuarded({ staffId: staff.id, purpose: 'login', otp: input.value.trim() });
     if (res.status !== 'verified' || !res.customToken) {
       busy = false;
       submit.disabled = false;
