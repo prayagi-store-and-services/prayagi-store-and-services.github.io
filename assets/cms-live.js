@@ -3,6 +3,7 @@
  * /closures) and updates the static homepage gracefully with zero PII exposure.
  * Falls back cleanly to static HTML when offline or when Firestore docs do not exist yet.
  */
+import { holdActiveServer, holdText } from '../firebase/token-hold.js';
 import {
   doc,
   getDoc,
@@ -178,16 +179,22 @@ function renderQueueSummary(statusData, closures) {
   const summary = document.createElement('div');
   summary.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;';
 
+  /* Owner order 28 Dec 2026: 16:00 se pehle token number kisi ko nahi dikhna
+     chahiye - board par bhi nahi. Isliye hold ke dauran waiting/issued ginti
+     chhup jati hai (usme hold wale token bhi shamil hain); "abhi bulaya gaya"
+     wahi rehta hai kyunki wo pehle bulaaye gaye token hain. */
+  const hold = holdActiveServer(statusData?.updatedAt);
+  const holdCopy = holdText(isEn ? 'en' : 'hi');
   const cards = isEn
     ? [
         ['Now Calling', lastCalled > 0 ? `#${lastCalled}` : '—'],
-        ['Waiting', String(waiting)],
-        ['Issued Today', String(issued)],
+        ['Waiting', hold ? '—' : String(waiting)],
+        ['Issued Today', hold ? '—' : String(issued)],
       ]
     : [
         ['अभी बुलाया गया', lastCalled > 0 ? `#${lastCalled}` : '—'],
-        ['प्रतीक्षा में', String(waiting)],
-        ['आज के कुल टोकन', String(issued)],
+        ['प्रतीक्षा में', hold ? '—' : String(waiting)],
+        ['आज के कुल टोकन', hold ? '—' : String(issued)],
       ];
   for (const [label, value] of cards) {
     const box = document.createElement('div');
@@ -210,6 +217,13 @@ function renderQueueSummary(statusData, closures) {
     link.textContent = isEn ? 'Get your live token or view queue →' : 'अपना लाइव टोकन लें या कतार देखें →';
     link.style.fontWeight = '700';
     boardNote.appendChild(link);
+    if (hold) {
+      const holdLine = document.createElement('p');
+      holdLine.className = 'file-caption';
+      holdLine.style.margin = '8px 0 0';
+      holdLine.textContent = holdCopy.lead;
+      boardNote.appendChild(holdLine);
+    }
   }
 }
 

@@ -31,6 +31,30 @@ export function holdActive(nowMs = Date.now(), untilIso = HOLD_UNTIL_ISO) {
   return Number(nowMs) < until;
 }
 
+/** Firestore Timestamp / Date / number ko ms me badlo (server ka likha hua samay). */
+export function timeMs(value) {
+  if (value == null) return 0;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  if (typeof value.toMillis === 'function') {
+    const ms = Number(value.toMillis());
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (typeof value.toDate === 'function') {
+    const ms = Number(value.toDate().getTime());
+    return Number.isFinite(ms) ? ms : 0;
+  }
+  if (value instanceof Date) return value.getTime();
+  return 0;
+}
+
+/** Hold ka faisla server ke samay par: serverMs mile to wahi, warna device ka clock.
+ *  Server ka samay thoda peeche bhi ho to hold lamba chalta hai - kabhi number
+ *  jaldi nahi khulta. */
+export function holdActiveServer(serverValue, nowMs = Date.now(), untilIso = HOLD_UNTIL_ISO) {
+  const serverMs = timeMs(serverValue);
+  return holdActive(serverMs > 0 ? serverMs : nowMs, untilIso);
+}
+
 /** Language ke hisaab se hold ka text. */
 export function holdText(lang) {
   return String(lang || '').toLowerCase() === 'en' ? HOLD_TEXT.en : HOLD_TEXT.hi;

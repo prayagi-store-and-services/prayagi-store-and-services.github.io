@@ -37,7 +37,7 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
-import { holdActive, holdText } from '../firebase/token-hold.js';
+import { holdActiveServer, holdText } from '../firebase/token-hold.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -523,12 +523,14 @@ async function handleIssueWalkIn(e) {
     const tokenRef = doc(db, 'tokens', tokenId);
     const queueRef = doc(db, 'queue_status', d.date);
 
+    let serverStamp = 0;
     const res = await runTransaction(db, async (tx) => {
       if (d.mobile) {
         const existing = await tx.get(tokenRef);
         if (existing.exists()) return { existing: true, token: existing.data() };
       }
       const qSnap = await tx.get(queueRef);
+      serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
       const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
       const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
       const docData = {
@@ -565,12 +567,13 @@ async function handleIssueWalkIn(e) {
     /* Owner order 28 Dec 2026: 16:00 se pehle counter par bhi number nahi
        batate - number system me kram se surakshit hai, customer ko 4:00 baje
        milega. WhatsApp slip bhi hold ke dauran nahi jati. */
-    const hold = holdActive(Date.now());
-    if (res.existing) {
+    const hold = holdActiveServer(serverStamp);
+    const holdCopy = holdText('hi');
+    if (hold) {
+      /* Hold ke dauran purana token bhi number nahi dikhata. */
+      setMsg('tok-msg', `${holdCopy.badge} — ${holdCopy.lead} (${res.token.name || ''})`, 'ok');
+    } else if (res.existing) {
       setMsg('tok-msg', `Existing token #${res.token.tokenNumber}`, 'ok');
-    } else if (hold) {
-      const h = holdText('hi');
-      setMsg('tok-msg', `${h.badge} — ${h.lead} (${res.token.name})`, 'ok');
     } else {
       setMsg('tok-msg', `Issued token #${res.token.tokenNumber}`, 'ok');
     }
