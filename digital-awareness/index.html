@@ -18,7 +18,6 @@
 <meta name="twitter:image" content="https://prayagi-store-and-services.github.io/digital-awareness/assets/prayagi-emblem.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06203f">
-<script src="https://www.fast2sms.com/widget/otp-js?v=1.0.5" defer></script>
 <style>
 @font-face{font-family:'Poppins';src:url('assets/fonts/poppins-600.woff2') format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:'Poppins';src:url('assets/fonts/poppins-700.woff2') format('woff2');font-weight:700;font-display:swap}
@@ -1278,6 +1277,7 @@ async function noteViolation(){
 
 
 function showExam(attempt){
+  try { if (typeof dropOtpWidget === 'function') dropOtpWidget(); } catch (e) {}
   /* server ki ghadi ka offset: client ki ghadi aage/peeche ho to bhi countdown sahi rahe */
   S.offset = (typeof attempt.serverNow === 'number' && attempt.serverNow > 0)
     ? (attempt.serverNow - Date.now()) : 0;
@@ -1453,6 +1453,23 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
       box.innerHTML = '<span style="color:#8a4b00">नंबर डालकर आगे के <b>Verify</b> बटन से WhatsApp OTP सत्यापित करें।</span>';
     }
   }
+  /* widget sirf registration screen par load hota hai (exam page par third-party script nahi) */
+  function ensureOtpWidget(){
+    if (!OTP_NEEDED) return;
+    if (document.getElementById('f2sOtpScript')) return;
+    const sc = document.createElement('script');
+    sc.id = 'f2sOtpScript';
+    sc.src = 'https://www.fast2sms.com/widget/otp-js?v=1.0.5';
+    sc.defer = true;
+    document.head.appendChild(sc);
+  }
+  function dropOtpWidget(){
+    const sc = document.getElementById('f2sOtpScript');
+    if (sc) sc.remove();
+    document.querySelectorAll('iframe[src*="fast2sms"], [data-f2s-otp-btn]').forEach((e) => e.remove());
+  }
+  if (OTP_NEEDED) setTimeout(ensureOtpWidget, 400);
+
   document.addEventListener('f2s:verified', () => {
     OTP_OK = readMobile();
     paintOtpState();
