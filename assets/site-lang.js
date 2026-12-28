@@ -123,10 +123,11 @@ function applyHeroHeading(lang) {
 
   h1.replaceChildren();
   if (lang === 'en') {
-    h1.appendChild(document.createTextNode('Digital Services & Document Help '));
+    /* SEO: English mode me bhi H1 me "CSC Jan Seva Kendra, Naini, Prayagraj" rahe. */
+    h1.appendChild(document.createTextNode('CSC Jan Seva Kendra, Naini, Prayagraj '));
     const hl = document.createElement('span');
     hl.className = 'hl';
-    hl.textContent = 'All in One Place';
+    hl.textContent = 'Digital Services & Document Help — All in One Place';
     h1.appendChild(hl);
   } else {
     for (const node of saved.htmlNodes) {
@@ -156,7 +157,7 @@ export function applySiteLanguage(lang) {
     originals.set(document.head, { title: document.title });
   }
   document.title = isEn
-    ? 'Prayagi Store & Services | PAN, CSC Services & Print — Naini, Prayagraj'
+    ? 'CSC Jan Seva Kendra, Naini, Prayagraj — Prayagi Store & Services | PAN, CSC Services & Print'
     : originals.get(document.head).title;
 
   for (const [sel, enText] of TEXT_SELECTORS) {
