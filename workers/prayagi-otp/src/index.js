@@ -862,9 +862,20 @@ async function handlePasswordReset(req, env) {
 
 async function handleVerify(req, env, ip) {
   const body = await readJson(req);
-  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  let phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   const purpose = String(body?.purpose || '').trim();
   const otp = String(body?.otp || '').trim();
+
+  /* Staff login verify: number client se nahi, staff list se (send ke jaisa hi).
+     staffId aaya to usi se resolve, warna purana phone (list me ho tab hi). */
+  if (purpose === 'login') {
+    const staff = await resolveStaff(env, body);
+    if (!staff) {
+      await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_not_staff' });
+      return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+    }
+    phone = staff.phone;
+  }
 
   if (!PHONE_RE.test(phone) || !PURPOSES.has(purpose) || !OTP_RE.test(otp)) {
     return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
