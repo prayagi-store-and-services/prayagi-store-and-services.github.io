@@ -11,17 +11,61 @@
  * allowed / blocked, a wait time and a request id.
  */
 
+import staffAllowlist from '../../../data/staff-allowlist.json' with { type: 'json' };
+
+/* Staff allowlist ek hi file se aati hai (data/staff-allowlist.json) — site bhi
+   wahi file padhti hai. Yahan sirf lookup ke liye map banta hai. */
+const STAFF = new Map(
+  (staffAllowlist.staff || []).map((entry) => [String(entry.phone).replace(/\D/g, '').slice(-10), entry])
+);
+
+function staffFor(phone) {
+  return STAFF.get(String(phone || '').replace(/\D/g, '').slice(-10)) || null;
+}
+
+const NOT_STAFF_MESSAGE_HI = 'Ye number staff list me nahi hai.';
+
 const LIMITS = {
   phoneCooldownSeconds: 60,
   phoneWindowMinutes: 15,
   phoneWindowMax: 3,
   phoneDailyMax: 5,
   phoneVerifyFailMax: 5,
-  phoneVerifyBlockMinutes: 30,
+  phoneVerifyBlockMinutes: 10,
   ipWindowMinutes: 10,
   ipWindowMax: 5,
   ipDailyMax: 20,
+  /* Staff login OTP par alag (kade) send limits — owner order 26 Dec 2026. */
+  staffPhoneWindowMinutes: 10,
+  staffIpWindowMinutes: 60,
+  staffIpWindowMax: 10,
   globalDailyMax: 200,
+  /* Verify attempts: OTP check se PEHLE ginte hain (reel ka fix).
+     4-digit OTP ke 10,000 combination hote hain, isliye bina ginti ke bot
+     seconds me tod deta hai. Ye teen seemayein alag-alag attack shape rokhti hain. */
+  verifyWindowMinutes: 10,
+  verifyPhoneWindowMax: 5,
+  verifyIpWindowMax: 20,
+  verifyDailyMax: 40,
+};
+
+/* Lockout par user ko saaf batao ki kitni der baad try karna hai. */
+const VERIFY_LOCK_MESSAGE_HI = 'Bahut zyada galat koshish. 10 minute baad dobara koshish karein.';
+const VERIFY_DAILY_MESSAGE_HI = 'Aaj OTP ki koshish ki seema puri ho gayi. Kal dobara koshish karein.';
+
+/* Password hashing (owner order 26 Dec 2026): PBKDF2-SHA256, per-user random
+   salt, constant-time compare. Iterations env se aate hain kyunki Cloudflare
+   free tier par CPU time seemit hai — deploy ke waqt PBKDF2_ITERATIONS set karo.
+   Plaintext password kabhi log/analytics/error me nahi jata. */
+/* Password: PBKDF2 browser me chalta hai (600k iterations — free-tier CPU bachane
+   ke liye). Worker tak sirf derived key aati hai; worker usko PEPPER ke saath HMAC
+   karke store karta hai. Plaintext password worker tak aata hi nahi.
+   PEPPER Worker secret (env.PASSWORD_PEPPER) me — KV me kabhi nahi. */
+const PASSWORD = {
+  derivedBytes: 32,
+  failMax: 5,
+  blockMinutes: 10,
+  otpMarkerTtlSeconds: 600,
 };
 
 const PURPOSES = new Set(['login', 'token', 'appointment']);
@@ -45,6 +89,75 @@ const now = () => Math.floor(Date.now() / 1000);
 const dayKey = () => new Date().toISOString().slice(0, 10);
 const maskPhone = (p) => (p ? p.slice(0, 2) + 'XXXXXX' + p.slice(-2) : '');
 const maskIp = (ip) => (ip ? ip.split('.').slice(0, 2).join('.') + '.x.x' : '');
+
+function b64FromBytes(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
+function bytesFromB64(text) {
+  const binary = atob(String(text || ''));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function passwordPepper(env) {
+  return String(env?.PASSWORD_PEPPER || '').trim();
+}
+
+function isDerivedKey(value) {
+  const text = String(value || '');
+  if (!text || text.length < 20) return false;
+  try {
+    return bytesFromB64(text).length === PASSWORD.derivedBytes;
+  } catch {
+    return false;
+  }
+}
+
+/* Constant-time compare — verifier dono taraf same length (b64 HMAC). */
+function sameSecret(a, b) {
+  const x = String(a || '');
+  const y = String(b || '');
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i += 1) {
+    diff |= (x.charCodeAt(i) || 0) ^ (y.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+function derivedProblem(derived) {
+  return isDerivedKey(derived) ? '' : 'bad_derived_key';
+}
+
+/* Server-side verifier: HMAC-SHA256(derivedKey, PEPPER). KV dump hone par bhi
+   pepper ke bina verify nahi ho sakta. */
+async function derivedVerifier(env, derivedKey) {
+  const pepper = passwordPepper(env);
+  if (!pepper) throw new Error('PASSWORD_PEPPER missing');
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(pepper),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, bytesFromB64(derivedKey));
+  return b64FromBytes(new Uint8Array(sig));
+}
+
+/* Per-user salt. Staff ke liye random (stored); ajnabi number par bhi salt banti
+   hai taaki response shape same rahe. */
+async function saltForPhone(env, phone) {
+  const record = await env.OTP_KV.get(`staff_salt:${phone}`, { type: 'json' });
+  if (record && record.salt) return record.salt;
+  const fresh = b64FromBytes(crypto.getRandomValues(new Uint8Array(16)));
+  await env.OTP_KV.put(`staff_salt:${phone}`, JSON.stringify({ salt: fresh }), { expirationTtl: 90 * 24 * 3600 });
+  return fresh;
+}
 
 function base64UrlEncodeBytes(bytes) {
   let binary = '';
@@ -138,7 +251,7 @@ function recent(list, windowSeconds, at) {
  * Checks every limit in the order the owner asked for.
  * Returns { allowed: true } or { allowed: false, reason, waitSeconds }.
  */
-async function checkLimits(env, phone, ip) {
+async function checkLimits(env, phone, ip, purpose) {
   const at = now();
 
   const phoneKey = `p:${phone}`;
@@ -159,12 +272,14 @@ async function checkLimits(env, phone, ip) {
     return { allowed: false, reason: 'phone_cooldown', waitSeconds: LIMITS.phoneCooldownSeconds - (at - last) };
   }
 
-  const windowSends = recent(sends, LIMITS.phoneWindowMinutes * 60, at);
+  const isStaffLogin = purpose === 'login';
+  const phoneWindowMinutes = isStaffLogin ? LIMITS.staffPhoneWindowMinutes : LIMITS.phoneWindowMinutes;
+  const windowSends = recent(sends, phoneWindowMinutes * 60, at);
   if (windowSends.length >= LIMITS.phoneWindowMax) {
     return {
       allowed: false,
       reason: 'phone_window',
-      waitSeconds: LIMITS.phoneWindowMinutes * 60 - (at - Math.min(...windowSends)),
+      waitSeconds: phoneWindowMinutes * 60 - (at - Math.min(...windowSends)),
     };
   }
 
@@ -180,12 +295,14 @@ async function checkLimits(env, phone, ip) {
   const ipState = (await env.OTP_KV.get(ipKey, { type: 'json' })) || { sends: [] };
   const ipSends = recent(ipState.sends || [], 24 * 3600, at);
 
-  const ipWindow = recent(ipSends, LIMITS.ipWindowMinutes * 60, at);
-  if (ipWindow.length >= LIMITS.ipWindowMax) {
+  const ipWindowMinutes = isStaffLogin ? LIMITS.staffIpWindowMinutes : LIMITS.ipWindowMinutes;
+  const ipWindowMax = isStaffLogin ? LIMITS.staffIpWindowMax : LIMITS.ipWindowMax;
+  const ipWindow = recent(ipSends, ipWindowMinutes * 60, at);
+  if (ipWindow.length >= ipWindowMax) {
     return {
       allowed: false,
       reason: 'ip_window',
-      waitSeconds: LIMITS.ipWindowMinutes * 60 - (at - Math.min(...ipWindow)),
+      waitSeconds: ipWindowMinutes * 60 - (at - Math.min(...ipWindow)),
     };
   }
   if (ipSends.length >= LIMITS.ipDailyMax) {
@@ -215,7 +332,14 @@ async function handleSend(req, env, ip) {
     return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
   }
 
-  const check = await checkLimits(env, phone, ip);
+  /* Staff login OTP sirf allowlisted numbers par — OTP bhejne se PEHLE check,
+     warna ajnabi number par OTP chala jata hai. */
+  if (purpose === 'login' && !staffFor(phone)) {
+    await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'not_staff' });
+    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+  }
+
+  const check = await checkLimits(env, phone, ip, purpose);
   if (!check.allowed) {
     await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'blocked', reason: check.reason });
     return json({ status: 'blocked', reason: check.reason, waitSeconds: check.waitSeconds }, 429, env);
@@ -288,6 +412,225 @@ async function handleSend(req, env, ip) {
   return json({ status: 'allowed', waitSeconds: LIMITS.phoneCooldownSeconds, requestId: provider.requestId }, 200, env);
 }
 
+/* Number allowlist me hai ya nahi — OTP bhejne se pehle preview ke liye.
+   Naam/role sirf allowlisted number par hi lautate hain. */
+async function handleStaffCheck(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) {
+    return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
+  }
+  const staff = staffFor(phone);
+  if (!staff) {
+    await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'staff_check_failed' });
+    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+  }
+  return json(
+    { status: 'ok', name: staff.name, role: staff.role, phone: maskPhone(phone) },
+    200,
+    env
+  );
+}
+
+/* ---------------------------------------------------------------------------
+   Staff password (email+password route ka base). Firebase Auth me password
+   nahi jata — hash yahan KV me rehta hai: staff_auth:<phone>
+   { salt, hash, iterations, updatedAt }
+   --------------------------------------------------------------------------- */
+async function staffOtpMarker(env, phone) {
+  return (await env.OTP_KV.get(`staff_otp:${phone}`, { type: 'json' })) || null;
+}
+
+async function readPasswordRecord(env, phone) {
+  return (await env.OTP_KV.get(`staff_auth:${phone}`, { type: 'json' })) || null;
+}
+
+async function writePasswordRecord(env, phone, derivedKey) {
+  const verifier = await derivedVerifier(env, derivedKey);
+  const record = { verifier, updatedAt: now(), iterations: Number(env?.PBKDF2_ITERATIONS || 600000) };
+  await env.OTP_KV.put(`staff_auth:${phone}`, JSON.stringify(record));
+  return record;
+}
+
+/* Password kitni der me galat try hui — 5 galat par 10 min block. */
+async function passwordFailState(env, phone) {
+  const at = now();
+  const key = `pwfail:${phone}`;
+  const state = (await env.OTP_KV.get(key, { type: 'json' })) || { fails: 0, blockedUntil: 0 };
+  return { at, key, state };
+}
+
+async function notePasswordFail(env, phone) {
+  const { at, key, state } = await passwordFailState(env, phone);
+  const fails = Number(state.fails || 0) + 1;
+  const blockedUntil = fails >= PASSWORD.failMax ? at + PASSWORD.blockMinutes * 60 : Number(state.blockedUntil || 0);
+  await env.OTP_KV.put(key, JSON.stringify({ fails, blockedUntil }), {
+    expirationTtl: PASSWORD.blockMinutes * 60 + 3600,
+  });
+  return { fails, blockedUntil };
+}
+
+async function clearPasswordFails(env, phone) {
+  await env.OTP_KV.delete(`pwfail:${phone}`);
+}
+
+async function verifyPasswordRecord(env, phone, derivedKey) {
+  const record = await readPasswordRecord(env, phone);
+  if (!record) return { ok: false, reason: 'password_not_set' };
+  const verifier = await derivedVerifier(env, derivedKey);
+  return { ok: sameSecret(verifier, record.verifier), record };
+}
+
+/* Salt + iterations: browser isi se PBKDF2 (600k) chalata hai. Plaintext
+   password worker tak kabhi nahi aata. */
+async function handlePasswordSalt(req, env, url) {
+  let phone = '';
+  if (req.method === 'GET') {
+    phone = String(url.searchParams.get('phone') || '');
+  } else {
+    const body = await readJson(req);
+    phone = String(body?.phone || '');
+  }
+  phone = phone.replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) {
+    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  }
+  const salt = await saltForPhone(env, phone);
+  return json(
+    { status: 'ok', salt, iterations: Number(env?.PBKDF2_ITERATIONS || 600000), algorithm: 'PBKDF2-SHA256' },
+    200,
+    env
+  );
+}
+
+/* GET jaise state check ke liye POST — password hai ya nahi (sirf allowlisted). */
+async function handlePasswordState(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const record = await readPasswordRecord(env, phone);
+  return json({ status: 'ok', set: Boolean(record), updatedAt: record ? record.updatedAt : 0 }, 200, env);
+}
+
+/* Pehli baar password set karna — sirf OTP ke baad (marker worker khud lagata hai). */
+async function handlePasswordSet(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const derived = String(body?.derived || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = derivedProblem(derived);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+  if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  const existing = await readPasswordRecord(env, phone);
+  if (existing) return json({ status: 'blocked', reason: 'password_exists' }, 409, env);
+  await writePasswordRecord(env, phone, derived);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'password_set' });
+  return json({ status: 'ok', set: true }, 200, env);
+}
+
+/* Email+password login ka pehla hissa: password verify (5 galat → 10 min). */
+async function handlePasswordVerify(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const derived = String(body?.derived || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!isDerivedKey(derived)) return json({ status: 'blocked', reason: 'bad_derived_key' }, 400, env);
+  if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
+
+  const { at, state } = await passwordFailState(env, phone);
+  if (state.blockedUntil && at < state.blockedUntil) {
+    return json(
+      { status: 'blocked', reason: 'password_blocked', waitSeconds: state.blockedUntil - at, message: '5 galat koshish. 10 minute baad try karein.' },
+      429,
+      env
+    );
+  }
+  const result = await verifyPasswordRecord(env, phone, derived);
+  if (result.reason === 'password_not_set') {
+    return json({ status: 'blocked', reason: 'password_not_set', waitSeconds: 0 }, 409, env);
+  }
+  if (!result.ok) {
+    const fail = await notePasswordFail(env, phone);
+    await logLine(env, { at, phone: maskPhone(phone), decision: 'password_wrong', fails: fail.fails });
+    return json(
+      {
+        status: 'blocked',
+        reason: fail.fails >= PASSWORD.failMax ? 'password_blocked' : 'password_wrong',
+        waitSeconds: fail.fails >= PASSWORD.failMax ? PASSWORD.blockMinutes * 60 : 0,
+      },
+      401,
+      env
+    );
+  }
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at, phone: maskPhone(phone), decision: 'password_ok' });
+  return json({ status: 'ok', next: 'otp' }, 200, env);
+}
+
+/* Change: purana password + naya password + OTP marker (dono zaroori). */
+async function handlePasswordChange(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const oldDerived = String(body?.oldDerived || '');
+  const newDerived = String(body?.newDerived || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = derivedProblem(newDerived);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+  if (!isDerivedKey(oldDerived)) return json({ status: 'blocked', reason: 'bad_derived_key' }, 400, env);
+  if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
+
+  const { at, state } = await passwordFailState(env, phone);
+  if (state.blockedUntil && at < state.blockedUntil) {
+    return json({ status: 'blocked', reason: 'password_blocked', waitSeconds: state.blockedUntil - at }, 429, env);
+  }
+  const result = await verifyPasswordRecord(env, phone, oldDerived);
+  if (!result.ok) {
+    const fail = await notePasswordFail(env, phone);
+    return json(
+      { status: 'blocked', reason: fail.fails >= PASSWORD.failMax ? 'password_blocked' : 'password_wrong', waitSeconds: fail.fails >= PASSWORD.failMax ? PASSWORD.blockMinutes * 60 : 0 },
+      401,
+      env
+    );
+  }
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  await writePasswordRecord(env, phone, newDerived);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at, phone: maskPhone(phone), decision: 'password_changed' });
+  return json({ status: 'ok', changed: true }, 200, env);
+}
+
+/* Reset: purana password NAHI chahiye — sirf OTP marker + naya password. */
+async function handlePasswordReset(req, env) {
+  const body = await readJson(req);
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  const newDerived = String(body?.newDerived || '');
+  if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
+  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  const problem = derivedProblem(newDerived);
+  if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
+  if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
+  if (!(await staffOtpMarker(env, phone))) {
+    return json({ status: 'blocked', reason: 'otp_required', message: 'Pehle WhatsApp OTP verify karein.' }, 403, env);
+  }
+  await writePasswordRecord(env, phone, newDerived);
+  await env.OTP_KV.delete(`staff_otp:${phone}`);
+  await clearPasswordFails(env, phone);
+  await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'password_reset' });
+  return json({ status: 'ok', reset: true }, 200, env);
+}
+
 async function handleVerify(req, env, ip) {
   const body = await readJson(req);
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
@@ -315,6 +658,60 @@ async function handleVerify(req, env, ip) {
     return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
   }
 
+  /* --- Attempt budget: OTP check se PEHLE ------------------------------
+     Har verify koshish (sahi ya galat) pehle ginti me aati hai, phir provider
+     ko bheji jaati hai. Isse parallel requests ka burst bhi nahi bachta, aur
+     resend (/otp/send) in counters ko chhoota nahi. */
+  const attempts = recent(phoneState.attempts || [], 24 * 3600, at);
+  const ipvKey = `ipv:${ip}:${dayKey()}`;
+  const ipvState = (await env.OTP_KV.get(ipvKey, { type: 'json' })) || { attempts: [] };
+  const ipAttempts = recent(ipvState.attempts || [], 24 * 3600, at);
+  const windowAttempts = recent(attempts, LIMITS.verifyWindowMinutes * 60, at);
+  const ipWindowAttempts = recent(ipAttempts, LIMITS.verifyWindowMinutes * 60, at);
+  const waitFor = (list) =>
+    Math.max(1, LIMITS.verifyWindowMinutes * 60 - (at - Math.min(...list)));
+
+  if (attempts.length >= LIMITS.verifyDailyMax) {
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_daily_cap', attempts: attempts.length });
+    return json(
+      { status: 'blocked', reason: 'phone_daily_verify', waitSeconds: 0, message: VERIFY_DAILY_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  if (windowAttempts.length >= LIMITS.verifyPhoneWindowMax) {
+    const until = at + LIMITS.verifyWindowMinutes * 60;
+    await env.OTP_KV.put(
+      phoneKey,
+      JSON.stringify({ ...phoneState, attempts, fails: Number(phoneState.fails || 0), blockedUntil: until }),
+      { expirationTtl: 24 * 3600 + 3600 }
+    );
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_locked', attempts: windowAttempts.length });
+    return json(
+      { status: 'blocked', reason: 'phone_verify_blocked', waitSeconds: waitFor(windowAttempts), message: VERIFY_LOCK_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  if (ipWindowAttempts.length >= LIMITS.verifyIpWindowMax) {
+    await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verify_ip_locked', attempts: ipWindowAttempts.length });
+    return json(
+      { status: 'blocked', reason: 'ip_verify_blocked', waitSeconds: waitFor(ipWindowAttempts), message: VERIFY_LOCK_MESSAGE_HI },
+      429,
+      env
+    );
+  }
+  /* Koshish pehle reserve karo, phir provider ko bhejo. */
+  const attemptsWithThis = [...attempts, at];
+  await env.OTP_KV.put(
+    phoneKey,
+    JSON.stringify({ ...phoneState, sends: phoneState.sends || [], attempts: attemptsWithThis }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
+  await env.OTP_KV.put(ipvKey, JSON.stringify({ attempts: [...ipAttempts, at] }), {
+    expirationTtl: 24 * 3600 + 3600,
+  });
+
   let provider = { ok: false, status: 0, message: '' };
   try {
     const res = await fetch('https://www.fast2sms.com/dev/otp/verify', {
@@ -329,12 +726,11 @@ async function handleVerify(req, env, ip) {
   }
 
   if (!provider.ok) {
+    /* Lock lagana ab attempt-window ka kaam hai (upar), yahan sirf ginti. */
     const fails = Number(phoneState.fails || 0) + 1;
-    const blockedUntil =
-      fails >= LIMITS.phoneVerifyFailMax ? at + LIMITS.phoneVerifyBlockMinutes * 60 : Number(phoneState.blockedUntil || 0);
     await env.OTP_KV.put(
       phoneKey,
-      JSON.stringify({ ...phoneState, fails, blockedUntil }),
+      JSON.stringify({ ...phoneState, attempts: attemptsWithThis, fails, blockedUntil: Number(phoneState.blockedUntil || 0) }),
       { expirationTtl: 24 * 3600 + 3600 }
     );
     await logLine(env, {
@@ -370,9 +766,22 @@ async function handleVerify(req, env, ip) {
     return json({ status: 'blocked', reason: 'auth_not_configured', waitSeconds: 0 }, 503, env);
   }
 
-  await env.OTP_KV.put(phoneKey, JSON.stringify({ sends: phoneState.sends || [], fails: 0, blockedUntil: 0 }), {
-    expirationTtl: 24 * 3600 + 3600,
-  });
+  /* Sahi OTP: phone ka attempt budget saaf — asli customer lock nahi rehta. */
+  await env.OTP_KV.put(
+    phoneKey,
+    JSON.stringify({ sends: phoneState.sends || [], attempts: [], fails: 0, blockedUntil: 0 }),
+    { expirationTtl: 24 * 3600 + 3600 }
+  );
+  /* Staff login OTP verify hua — 10 minute ke liye marker, taaki password
+     set/reset/change sirf OTP ke baad hi ho sake (server par enforce). */
+  if (purpose === 'login') {
+    await env.OTP_KV.put(
+      `staff_otp:${phone}`,
+      JSON.stringify({ at, ip: maskIp(ip) }),
+      { expirationTtl: PASSWORD.otpMarkerTtlSeconds }
+    );
+  }
+
   await logLine(env, { at, phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'verified' });
   return json({ status: 'verified', waitSeconds: 0, customToken }, 200, env);
 }
@@ -384,6 +793,9 @@ export default {
     const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS(env) });
+    if (req.method === 'GET' && url.pathname === '/staff/password/salt') {
+      return handlePasswordSalt(req, env, url);
+    }
     if (req.method !== 'POST') return json({ status: 'blocked', reason: 'method_not_allowed', waitSeconds: 0 }, 405, env);
 
     const origin = req.headers.get('Origin') || '';
@@ -392,6 +804,13 @@ export default {
       return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
     }
 
+    if (url.pathname === '/staff/check') return handleStaffCheck(req, env);
+    if (url.pathname === '/staff/password/salt') return handlePasswordSalt(req, env, url);
+    if (url.pathname === '/staff/password/state') return handlePasswordState(req, env);
+    if (url.pathname === '/staff/password/set') return handlePasswordSet(req, env);
+    if (url.pathname === '/staff/password/verify') return handlePasswordVerify(req, env);
+    if (url.pathname === '/staff/password/change') return handlePasswordChange(req, env);
+    if (url.pathname === '/staff/password/reset') return handlePasswordReset(req, env);
     if (url.pathname === '/otp/send') return handleSend(req, env, ip);
     if (url.pathname === '/notify/token') return handleNotifyToken(req, env, ip);
     if (url.pathname === '/otp/verify') return handleVerify(req, env, ip);
