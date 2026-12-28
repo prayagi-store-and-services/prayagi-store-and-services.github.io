@@ -299,11 +299,16 @@ async function loadPublicMeta() {
 
 async function dispatchWhatsappAndRecord(db, tokenId, tokenNumber, rawMobile, consent, lang) {
   try {
+    // Worker /notify/token verified Firebase ID token maangta hai (OTP ke baad user signed-in hota hai).
+    const { auth } = await getFirebase();
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : '';
+    if (!idToken) return;
     const result = await sendTokenWhatsappNotification({
       tokenNumber,
       mobile: rawMobile,
       consent,
       lang,
+      idToken,
       config: WHATSAPP_CONFIG,
     });
     await updateDoc(doc(db, 'tokens', tokenId), {
