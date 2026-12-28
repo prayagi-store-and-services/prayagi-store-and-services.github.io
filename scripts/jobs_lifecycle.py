@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Visibility rules for the jobs feed (Deepak's rule, 28 Dec 2026).
+
+Nothing is deleted when a vacancy goes stale. Every item keeps its place in
+data/jobs.json and only its `status` changes, so a vacancy that later gets an
+admit card or a result can come back to the site with the same URL:
+
+  active    shown on /jobs/ and it has its own page
+  hidden    still stored, not shown: its last date is over (or it aged out of
+            its window) and no update has arrived for it yet
+
+An admit card or a result that belongs to a hidden vacancy makes that vacancy
+active again. A vacancy is the same vacancy when the board and at least two
+significant words of the headline match — deliberately strict: a wrong pairing
+would put one exam's admit card on another exam's page.
+
+Also keeps the feed's storage bounded: hidden items older than KEEP_HIDDEN_DAYS
+are dropped, which is the only place an item is ever removed.
+"""
+import datetime
+import re
+
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+# how long an item stays on the site, counted from the date the board printed
+KEEP_DAYS = {'job': 30, 'admit': 21, 'result': 21}
+KEEP_HIDDEN_DAYS = 180
+UPDATE_CATS = ('admit', 'result')
+
+STOP = {
+    'rectt', 'test', 'post', 'posts', 'government', 'ministry', 'recruitment',
+    'online', 'form', 'result', 'final', 'card', 'admit', 'examination', 'the',
+    'various', 'under', 'india', 'notice', 'corrigendum', 'addendum', 'apply',
+    'dated', 'advertisement', 'भर्ती', 'सूचना', 'विज्ञप्ति', 'पदों', 'पर', 'के',
+}
+GENERIC = {'combined', 'grade', 'level', 'posts', 'various', 'direct', 'sahayak'}
+
+
+def tokens(title):
+    t = title.lower()
+    t = re.sub(r'\b(19|20)\d{2}\b', ' ', t)
+    t = re.sub(r'\b\d+\b', ' ', t)
+    return {w for w in re.findall(r'[a-z0-9\u0900-\u097f]{5,}', t)
+            if w not in STOP and w not in GENERIC}
+
+
+def same_vacancy(a, b):
+    """Same board, and at least two significant words in common."""
+    if a.get('org') != b.get('org'):
+        return False
+    return len(tokens(a['title']) & tokens(b['title'])) >= 2
+
+
+def last_date(item):
+    """The board's own closure date, when its portal printed one (IBPS does)."""
+    for row in (item.get('verify') or {}).get('dates') or []:
+        label = row.get('label', '').lower()
+        if 'closure' in label or 'last date' in label:
+            m = re.search(r'(\d{2})/(\d{2})/(\d{4})', row.get('value', ''))
+            if m:
+                return f'{m.group(3)}-{m.group(2)}-{m.group(1)}'
+    return None
+
+
+def age_days(item, today):
+    ref = item.get('published') or item['first_seen'][:10]
+    try:
+        return (today - datetime.date.fromisoformat(ref)).days
+    except ValueError:
+        return 0
+
+
+def stamp(store, now):
+    """Set status / status_reason / expires_on / updates on every stored item."""
+    today = datetime.date.fromisoformat(now[:10])
+    items = store['items']
+
+    for it in items:
+        it['expires_on'] = last_date(it)
+        it['updates'] = []
+
+    # which items carry an update for which vacancy
+    for upd in [i for i in items if i['category'] in UPDATE_CATS]:
+        for vac in [i for i in items if i['category'] == 'job']:
+            if same_vacancy(vac, upd):
+                vac['updates'].append(upd['id'])
+                upd['parent'] = vac['id']
+
+    for it in items:
+        days = age_days(it, today)
+        window = KEEP_DAYS[it['category']]
+        fresh_update = [u for u in it.get('updates', [])]
+        over = bool(it['expires_on'] and today.isoformat() > it['expires_on'])
+        stale = over or days > window
+        if it['category'] in UPDATE_CATS:
+            it['status'] = 'active' if days <= window else 'hidden'
+            it['status_reason'] = '' if days <= window else f'{days} दिन पुरानी'
+        elif stale and not fresh_update:
+            it['status'] = 'hidden'
+            it['status_reason'] = ('आवेदन की अंतिम तिथि निकल गई' if over
+                                   else f'{days} दिन पुरानी, कोई नया अपडेट नहीं')
+        else:
+            it['status'] = 'active'
+            it['status_reason'] = 'नया अपडेट आया' if (stale and fresh_update) else ''
+    return items
+
+
+def trim(store, now):
+    """The only removal in the feed: hidden items nobody updated for months."""
+    today = datetime.date.fromisoformat(now[:10])
+    keep = []
+    for it in store['items']:
+        if it.get('status') == 'hidden' and age_days(it, today) > KEEP_HIDDEN_DAYS:
+            continue
+        keep.append(it)
+    store['items'] = keep
+    return store
+
+
+def visible(store):
+    return [i for i in store['items'] if i.get('status', 'active') == 'active']
