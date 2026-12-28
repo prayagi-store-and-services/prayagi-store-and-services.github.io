@@ -1,7 +1,7 @@
 /* Owner order 28 Dec 2026: 16:00 IST se pehle token number nahi dikhana. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, timeMs } from '../firebase/token-hold.js';
+import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, parseServerClock, timeMs } from '../firebase/token-hold.js';
 
 const UNTIL = Date.parse(HOLD_UNTIL_ISO);
 
@@ -74,4 +74,20 @@ test('hold window ke token: 14:15-16:00 wale held, pehle wale nahi', () => {
   assert.equal(inHoldWindow(new Date(from - 60000), now), false);   // 14:15 se pehle - normal
   assert.equal(inHoldWindow(new Date(Date.parse('2026-12-28T16:30:00+05:30')), now), false);
   assert.equal(inHoldWindow(new Date(from + 60000), Date.parse('2026-12-28T16:01:00+05:30')), false); // hold khatam
+});
+
+test('Apps Script board jawab se server samay (IST)', () => {
+  assert.equal(parseServerClock('2026-12-28', '03:05 PM'), Date.parse('2026-12-28T15:05:00+05:30'));
+  assert.equal(parseServerClock('2026-12-28', '04:01 PM'), Date.parse('2026-12-28T16:01:00+05:30'));
+  assert.equal(parseServerClock('2026-12-28', '12:30 AM'), Date.parse('2026-12-28T00:30:00+05:30'));
+  assert.equal(parseServerClock('2026-12-28', '12:30 PM'), Date.parse('2026-12-28T12:30:00+05:30'));
+  assert.equal(parseServerClock('', '03:05 PM'), 0);
+  assert.equal(parseServerClock('2026-12-28', 'kal'), 0);
+});
+
+test('16:05 par: server clock se hold band', () => {
+  const serverMs = parseServerClock('2026-12-28', '04:05 PM');
+  assert.equal(holdActiveServer(serverMs), false);
+  const beforeMs = parseServerClock('2026-12-28', '03:59 PM');
+  assert.equal(holdActiveServer(beforeMs), true);
 });
