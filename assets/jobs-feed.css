@@ -21,3 +21,92 @@
   .jobs-tab { font-size: 12.5px; padding: 7px 10px; }
   .jobs-foot { font-size: 11px; }
 }
+
+/* ---------- sarkari-style two-level jobs pages (list + one page per notice) */
+.crumbs { font-size: 12.5px; color: #5b6b7a; margin: 4px 0 10px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.crumbs a { color: #12365c; text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.sr-card { background: #fff; border: 1px solid #dce5ec; border-radius: 14px; padding: 18px; }
+.sr-card-list { padding: 18px 18px 22px; }
+.sr-h1 { font-size: 25px; line-height: 1.3; margin: 8px 0 4px; color: #12365c; }
+.sr-card-list .sr-h1 { text-align: center; font-size: 27px; margin: 6px 0 6px; }
+.sr-sub { margin: 0 0 14px; font-size: 13.5px; color: #5b6b7a; }
+.sr-lede { margin: 0 auto 12px; max-width: 62ch; text-align: center; font-size: 14px; color: #3d5268; line-height: 1.6; }
+.sr-head { display: block; background: #12365c; color: #fff; font-size: 15px; font-weight: 800; letter-spacing: .2px;
+  padding: 9px 12px; border-radius: 8px; margin: 22px 0 10px; }
+.sr-head .sr-n { float: right; font-weight: 700; opacity: .8; font-size: 13px; }
+.sr-table, .sr-links { width: 100%; border-collapse: collapse; border: 1px solid #cdd9e4; border-radius: 8px; overflow: hidden; font-size: 14px; }
+.sr-table th, .sr-table td, .sr-links th, .sr-links td { padding: 9px 12px; border-bottom: 1px solid #e4ecf3; text-align: left; vertical-align: top; }
+.sr-table tbody tr:last-child th, .sr-table tbody tr:last-child td,
+.sr-links tbody tr:last-child th, .sr-links tbody tr:last-child td { border-bottom: 0; }
+.sr-table tbody th { width: 38%; background: #f4f8fc; font-weight: 700; color: #24384c; }
+.sr-table thead th { background: #eaf1f8; font-weight: 800; color: #12365c; font-size: 13px; }
+.sr-table tbody tr:nth-child(even) td { background: #fbfdff; }
+.sr-strong { font-weight: 700; color: #12365c; }
+.sr-links th { width: 46%; background: #f4f8fc; font-weight: 700; color: #24384c; }
+.sr-links th .sr-en, .sr-table th .sr-en { display: block; font-weight: 600; font-size: 11.5px; color: #6b7c8d; }
+.sr-click { font-weight: 800; color: #0b4ea2; text-decoration: none; border-bottom: 1px solid #b9cde8; }
+.sr-click:hover { color: #b3261e; border-bottom-color: #e0b4b0; }
+.sr-file { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; color: #8a4b00;
+  background: #ffe9cc; border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+.sr-caption { font-size: 12px; color: #5b6b7a; margin: 8px 0 0; }
+.sr-note { background: #fff8e1; border: 1px solid #f0c36d; border-radius: 10px; padding: 12px 14px; margin: 18px 0 0;
+  font-size: 13.5px; line-height: 1.6; color: #5c4406; }
+.sr-warn { background: #fdecea; border: 1px solid #e6b0aa; border-radius: 10px; padding: 12px 14px; margin: 12px 0 0;
+  font-size: 13.5px; line-height: 1.6; color: #7a1c14; }
+.sr-back { margin: 16px 0 0; font-size: 13.5px; }
+.sr-back a { color: #12365c; font-weight: 700; text-decoration: none; }
+.sr-list { list-style: none; margin: 0; padding: 0; border: 1px solid #cdd9e4; border-radius: 10px; overflow: hidden; }
+.sr-row + .sr-row { border-top: 1px solid #e4ecf3; }
+.sr-row > a { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: center;
+  padding: 11px 12px; text-decoration: none; color: inherit; background: #fff; }
+.sr-row > a:hover { background: #f4f9ff; }
+.sr-date { font-size: 12.5px; font-weight: 800; color: #b3261e; line-height: 1.35; }
+.sr-date em { display: block; font-style: normal; font-weight: 700; font-size: 10.5px; color: #5b6b7a; letter-spacing: .2px; }
+.sr-title { display: block; font-size: 14.5px; line-height: 1.45; color: #0b4ea2; font-weight: 700; }
+.sr-row > a:hover .sr-title { text-decoration: underline; }
+.sr-meta { display: block; margin-top: 3px; font-size: 12px; color: #5b6b7a; }
+.sr-go { font-size: 12.5px; font-weight: 800; color: #12365c; white-space: nowrap; }
+@media (max-width: 640px) {
+  .sr-card { padding: 14px; }
+  .sr-h1, .sr-card-list .sr-h1 { font-size: 21px; }
+  .sr-head { font-size: 14px; margin: 18px 0 8px; }
+  .sr-row > a { grid-template-columns: 1fr auto; gap: 4px 10px; padding: 11px 10px; }
+  .sr-date { grid-column: 1 / -1; display: flex; gap: 8px; align-items: baseline; }
+  .sr-date em { display: inline; }
+  .sr-go { display: none; }
+  .sr-table, .sr-links { font-size: 13.5px; }
+  .sr-table tbody th, .sr-links th { width: 44%; }
+  .sr-table th, .sr-table td, .sr-links th, .sr-links td { padding: 8px 9px; }
+}
+@media (max-width: 380px) {
+  .sr-table tbody th, .sr-links th { display: block; width: auto; border-bottom: 0; padding-bottom: 2px; }
+  .sr-table tbody td, .sr-links td { display: block; padding-top: 0; }
+}
+.sr-direct { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 800; color: #146c39; text-decoration: none; }
+.sr-direct:hover { text-decoration: underline; }
+.sr-parent { margin: 14px 0 0; font-size: 13px; color: #3d5268; }
+.sr-parent a { color: #0b4ea2; font-weight: 700; text-decoration: none; }
+.sr-parent a:hover { text-decoration: underline; }
+/* the four things a candidate looks for first */
+.sr-highlight { background: #fffdf5; border: 2px solid #e8b64c; border-radius: 12px; padding: 4px 14px 12px; margin: 14px 0 4px; }
+.sr-highlight h2 { font-size: 16px; margin: 10px 0 8px; color: #7a4b00; letter-spacing: .2px; }
+.sr-highlight ul { list-style: none; margin: 0; padding: 0; }
+.sr-highlight li { display: grid; grid-template-columns: 104px 1fr; gap: 10px; padding: 7px 0; border-top: 1px dashed #eddcb4; font-size: 14px; }
+.sr-highlight li:first-child { border-top: 0; }
+.hi-k { font-weight: 800; color: #7a4b00; }
+.hi-v { color: #2f3d4a; line-height: 1.5; }
+.hi-off .hi-v { color: #6b5a33; }
+.hi-off .hi-v a { color: #0b4ea2; font-weight: 700; }
+.hi-src { margin: 8px 0 0; font-size: 11.5px; color: #7a6a45; }
+.hi-src a { color: #0b4ea2; }
+.tool-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.tool-chip { display: inline-block; font-size: 13px; font-weight: 700; color: #12365c; background: #eef5fc;
+  border: 1px solid #c9dcee; border-radius: 999px; padding: 8px 13px; text-decoration: none; }
+.tool-chip:hover { background: #e2eefb; }
+.tool-chip.is-more { background: #12365c; color: #fff; border-color: #12365c; }
+@media (max-width: 640px) {
+  .sr-highlight li { grid-template-columns: 84px 1fr; gap: 8px; font-size: 13.5px; }
+  .tool-chip { font-size: 12.5px; padding: 7px 11px; }
+}
+.sr-table td .sr-en { display: block; font-weight: 600; font-size: 11.5px; color: #6b7c8d; margin-top: 2px; }
