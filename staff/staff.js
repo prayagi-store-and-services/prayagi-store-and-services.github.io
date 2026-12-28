@@ -325,7 +325,9 @@ async function syncQueueCounter(dateKey, tokens) {
     nextNumber: maxNum + 1,
     lastCalled: calledNum,
     waitingCount,
-    todayOpen: true,
+    todayOpen: selectedDayQueue && selectedDayQueue.date === dateKey
+      ? selectedDayQueue.todayOpen !== false
+      : true,
     updatedAt: serverTimestamp(),
   }, { merge: true });
 }
@@ -415,6 +417,66 @@ async function announceTokenOnce(t, btn) {
   if (!res || !res.ok) say(announceErrorText((res && res.reason) || 'error', getLang()), 'bad');
 }
 
+/* Owner order 28 Dec 2026: staff "आज बंद" dabaye to queue_status/{date}.todayOpen=false
+   ho jaye — sirf text nahi, asli Firestore gate band. Kal khud normal. */
+async function setDayQueueOpen(dateKey, open) {
+  const { db } = await getFirebase();
+  const list = allTokens.filter((t) => t.date === dateKey);
+  const maxNum = list.reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const calledNum = list.filter((t) => t.status === 'called').reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const waitingCount = list.filter((t) => t.status === 'waiting').length;
+  await setDoc(doc(db, 'queue_status', dateKey), {
+    date: dateKey,
+    nextNumber: maxNum + 1,
+    lastCalled: calledNum,
+    waitingCount,
+    todayOpen: Boolean(open),
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+}
+
+function todayQueueClosed() {
+  const key = formatIstDate();
+  return Boolean(selectedDayQueue && selectedDayQueue.date === key && selectedDayQueue.todayOpen === false);
+}
+
+function mountDayOpenButton() {
+  const csv = $('tok-csv');
+  if (!csv || document.getElementById('tok-open-toggle')) return;
+  const btn = el('button', '', 'p-btn p-btn-ghost p-btn-sm');
+  btn.type = 'button';
+  btn.id = 'tok-open-toggle';
+  btn.onclick = async () => {
+    const closed = todayQueueClosed();
+    const ok = await confirmAction({
+      title: closed ? 'आज का टोकन खोलें' : 'आज का टोकन बंद करें',
+      message: closed
+        ? 'आज फिर से ऑनलाइन टोकन शुरू होंगे।'
+        : 'आज के लिए ऑनलाइन टोकन बंद हो जाएंगे — काउंटर पर टोकन चलते रहेंगे। कल अपने आप खुल जाएंगे।',
+      confirmLabel: tr('confirm'),
+      cancelLabel: 'Back',
+      danger: !closed,
+    });
+    if (!ok) return;
+    btn.disabled = true;
+    try {
+      await setDayQueueOpen(formatIstDate(), closed);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `queue_status/${formatIstDate()}`);
+    }
+    btn.disabled = false;
+    paintDayOpenButton();
+  };
+  csv.parentElement.insertBefore(btn, csv);
+  paintDayOpenButton();
+}
+
+function paintDayOpenButton() {
+  const btn = document.getElementById('tok-open-toggle');
+  if (!btn) return;
+  btn.textContent = todayQueueClosed() ? 'आज का टोकन खोलें' : 'आज का टोकन बंद करें';
+}
+
 function paintTokens() {
   const qStr = ($('tok-search')?.value || '').trim().toLowerCase();
   const box = $('tok-list');
@@ -433,6 +495,8 @@ function paintTokens() {
   const sumEl = $('tok-summary');
   if (sumEl) sumEl.textContent = tr('summaryFmt')(summarizeTokens(allTokens));
   mountHoldWhatsappButton();
+  mountDayOpenButton();
+  paintDayOpenButton();
 
   box.replaceChildren();
   if (!filtered.length) {
