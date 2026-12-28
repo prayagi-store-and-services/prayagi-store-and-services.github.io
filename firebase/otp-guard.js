@@ -57,6 +57,8 @@ export function formatOtpReasonHi(reason, waitSeconds = 0) {
       return 'OTP galat ya samapt ho chuka hai. Kripya dobara jaanchein.';
     case 'invalid_input':
       return 'Kripya 10 ank ka sahi mobile number (6 se 9 se shuru) daalein.';
+    case 'not_staff':
+      return 'Yeh number staff list me nahi hai. Dukaan ke maalik se number judwaayein.';
     case 'not_configured':
       return 'WhatsApp OTP abhi chalu nahi hai. Kripya Google login ya counter ka upyog karein.';
     case 'provider_failed':

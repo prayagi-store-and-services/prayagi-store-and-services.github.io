@@ -8,6 +8,7 @@ import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
+  STAFF_MOBILES,
   maskMobile,
   normalizeShopStatus,
   watchShopStatus,
@@ -78,46 +79,32 @@ function buildShell() {
 
 function renderChoose(body) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर डालें'));
-  body.append(el('p', 'ssp-note', 'OTP WhatsApp par aayega. Sirf registered staff numbers par.'));
+  body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर चुनें'));
+  body.append(el('p', 'ssp-note', 'सिर्फ़ पहले से जुड़े स्टाफ नंबर यहाँ दिखते हैं। OTP उसी नंबर पर WhatsApp पर आएगा।'));
 
-  const input = el('input', 'ssp-otp');
-  input.type = 'tel';
-  input.inputMode = 'numeric';
-  input.autocomplete = 'tel';
-  input.maxLength = 10;
-  input.setAttribute('aria-label', 'स्टाफ का मोबाइल नंबर');
-  input.placeholder = '10 अंकों का नंबर';
+  const list = el('div', 'ssp-staff-list');
+  list.setAttribute('role', 'list');
 
-  const submit = el('button', 'ssp-primary', T.send);
-  submit.type = 'button';
-  const error = el('p', 'ssp-error');
-  error.hidden = true;
-
-  const go = () => {
-    const phone = String(input.value || '').replace(/\D/g, '').slice(-10);
-    if (!/^[6-9][0-9]{9}$/.test(phone)) {
-      error.textContent = '10 अंकों का सही मोबाइल नंबर डालें।';
-      error.hidden = false;
-      return;
-    }
-    error.hidden = true;
-    sendOtp(body, { phone });
-  };
-
-  submit.addEventListener('click', go);
-  input.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') go();
+  STAFF_MOBILES.forEach((staff) => {
+    const btn = el('button', 'ssp-staff', null);
+    btn.type = 'button';
+    btn.setAttribute('role', 'listitem');
+    const name = el('span', 'ssp-staff-name', staff.label);
+    const num = el('span', 'ssp-staff-num', maskMobile(staff.phone));
+    btn.append(name, num);
+    btn.addEventListener('click', () => sendOtp(body, { phone: staff.phone, label: staff.label }));
+    list.append(btn);
   });
 
-  body.append(input, submit, error);
-  setTimeout(() => input.focus(), 50);
+  const hint = el('p', 'ssp-note', 'अपना नंबर सूची में नहीं है? दुकान के मालिक से नंबर जुड़वाएँ।');
+  body.append(list, hint);
 }
 
 async function sendOtp(body, staff) {
   if (busy) return;
   busy = true;
   body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${maskMobile(staff.phone)})`));
+  if (staff.label) body.append(el('p', 'ssp-note', staff.label));
   const result = await requestOtpGuarded({ phone: staff.phone, purpose: 'login' });
   busy = false;
   if (result.status !== 'allowed') {
