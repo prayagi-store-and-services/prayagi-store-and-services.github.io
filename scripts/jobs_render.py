@@ -192,6 +192,28 @@ def click(url, label='Click Here'):
             f'rel="noopener noreferrer">{label}</a>')
 
 
+def reg_dates(it):
+    """(start, last) exactly as the board printed them, or '' when it printed none."""
+    v = it.get('verify') or {}
+    start = last = ''
+    for row in v.get('dates') or []:
+        label = row.get('label', '').lower()
+        value = (row.get('value') or '').strip()
+        if not start and ('commencement' in label or 'start' in label or 'शुरू' in row.get('label', '')):
+            start = value
+        if not last and ('closure' in label or 'last date' in label or 'अंतिम' in row.get('label', '')):
+            last = value
+    if not last and it.get('expires_on'):
+        last = day(it['expires_on'])
+    return start, last
+
+
+def short_dt(value):
+    """'23/12/2026 08:00 AM' -> '23/12/2026' for the compact list line."""
+    m = re.match(r'(\d{2}/\d{2}/\d{4})', value or '')
+    return m.group(1) if m else (value or '')
+
+
 def list_row(it):
     """A row of the list page: date | notice name | Click Here.
 
@@ -205,9 +227,16 @@ def list_row(it):
     post = post_of(it)
     if post:
         meta.append(f'{post["count"]} पद')
+    start, last = reg_dates(it)
+    notice = short_date(published) if published else '—'
+    line_one = (f'सूचना तारीख: {esc(notice)} · '
+                f'आवेदन शुरू: {esc(short_dt(start)) if start else "—"}')
+    line_two = f'अंतिम तिथि: {esc(short_dt(last)) if last else "—"}'
     return (f'<tr><td class="srk-date" style="min-width:78px">{date_cell}</td>'
             f'<td style="text-align:left"><a href="{esc(it["id"])}/">{esc(title_of(it))}</a>'
-            f'<div class="srk-small">{" · ".join(meta)}</div></td>'
+            f'<div class="srk-small">{" · ".join(meta)}</div>'
+            f'<div class="srk-dates">{line_one}</div>'
+            f'<div class="srk-dates">{line_two}</div></td>'
             f'<td style="min-width:92px"><a class="srk-click" href="{esc(it["id"])}/">Click Here</a></td></tr>')
 
 
@@ -265,9 +294,12 @@ def detail_body(store, it):
         short.append(('कुल पद (notification से)', esc(facts['posts'])))
     if it.get('published'):
         short.append(('सूचना तारीख', esc(day(it['published']))))
-    last = facts.get('last_date') or (day(it['expires_on']) if it.get('expires_on') else '')
+    reg_start, reg_last = reg_dates(it)
+    last = facts.get('last_date') or reg_last
+    if reg_start:
+        short.append(('आवेदन शुरू', f'<strong>{esc(short_dt(reg_start))}</strong>'))
     if last:
-        short.append(('आवेदन की अंतिम तिथि', f'<strong>{esc(last)}</strong>'))
+        short.append(('आवेदन की अंतिम तिथि', f'<strong>{esc(short_dt(last))}</strong>'))
     short.append(('स्रोत', esc(host_of(it['url']))))
 
     dates = v.get('dates') or []
@@ -348,6 +380,8 @@ def list_body(store, items, counts, generated):
     tabs_html = '<div class="srk-tabs">'
     tabs_html += f'<a class="on" href="/jobs/">सभी ({total})</a>'
     for key, label in GROUP:
+        if not counts.get(key):
+            continue   # an empty tab reads as "data hai, par dikh nahi raha"
         tabs_html += f'<a href="/jobs/#{key}">{esc(label)} ({counts[key]})</a>'
     tabs_html += '</div>'
     return f"""
