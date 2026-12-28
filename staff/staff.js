@@ -37,6 +37,7 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
+import { holdActive, holdText } from '../firebase/token-hold.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -561,14 +562,25 @@ async function handleIssueWalkIn(e) {
       return { existing: false, token: docData };
     });
 
-    setMsg('tok-msg', res.existing ? `Existing token #${res.token.tokenNumber}` : `Issued token #${res.token.tokenNumber}`, 'ok');
+    /* Owner order 28 Dec 2026: 16:00 se pehle counter par bhi number nahi
+       batate - number system me kram se surakshit hai, customer ko 4:00 baje
+       milega. WhatsApp slip bhi hold ke dauran nahi jati. */
+    const hold = holdActive(Date.now());
+    if (res.existing) {
+      setMsg('tok-msg', `Existing token #${res.token.tokenNumber}`, 'ok');
+    } else if (hold) {
+      const h = holdText('hi');
+      setMsg('tok-msg', `${h.badge} — ${h.lead} (${res.token.name})`, 'ok');
+    } else {
+      setMsg('tok-msg', `Issued token #${res.token.tokenNumber}`, 'ok');
+    }
     $('t-name').value = '';
     $('t-mobile').value = '';
     $('t-note').value = '';
     if ($('t-consent')) $('t-consent').checked = false;
 
     // WhatsApp jaankari — token ban jaane ke baad, fail hone par token par koi asar nahi.
-    if (!res.existing && d.mobile && consentGiven) {
+    if (!res.existing && d.mobile && consentGiven && !hold) {
       notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile, consent: consentGiven });
     }
   } catch (err) {
