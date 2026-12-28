@@ -20,6 +20,8 @@ import {
   DEFAULT_SERVICES,
   DEFAULT_SITE_CONTENT,
   formatIstDate,
+  dayOverrideState,
+  fetchDayOverride,
   isShopOpenNow,
   makeGuestTokenDocId,
   nextOpenDays,
@@ -155,6 +157,7 @@ const COPY = {
 const $ = (id) => document.getElementById(id);
 let closures = [];
 let siteContent = DEFAULT_SITE_CONTENT;
+let dayOverride = null;
 let queueSnapUnsub = null;
 let selectedDayQueue = null;
 let otpAnim = null;
@@ -249,8 +252,9 @@ function paintStats() {
   $('stat-called').textContent = called > 0 ? `#${called}` : '—';
   $('stat-waiting').textContent = String(waiting);
 
-  const openState = isShopOpenNow(siteContent);
-  const closedToday = closures.some((c) => c.date === formatIstDate());
+  const openState = isShopOpenNow(siteContent, new Date(), dayOverride);
+  const closedToday = closures.some((c) => c.date === formatIstDate())
+    || dayOverrideState(dayOverride, formatIstDate()) === 'closed';
   const shopEl = $('stat-shop');
   if (closedToday || !openState.open) {
     shopEl.textContent = closedToday ? tr('closedToday') : tr('closedNow');
@@ -292,6 +296,8 @@ async function loadPublicMeta() {
   } catch {
     console.info('Using default schedule meta.');
   }
+  /* Owner ka manual override (aaj band/khula) — schedule se upar. */
+  dayOverride = await fetchDayOverride();
   renderDays();
   paintStats();
   const activeDay = $('day').value || formatIstDate();
