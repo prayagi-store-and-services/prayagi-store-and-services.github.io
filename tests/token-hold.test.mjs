@@ -1,7 +1,7 @@
 /* Owner order 28 Dec 2026: 16:00 IST se pehle token number nahi dikhana. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { HOLD_UNTIL_ISO, holdActive, holdActiveServer, holdText, timeMs } from '../firebase/token-hold.js';
+import { HOLD_FROM_ISO, HOLD_UNTIL_ISO, holdActive, holdActiveServer, holdText, inHoldWindow, parseDateHeader, timeMs } from '../firebase/token-hold.js';
 
 const UNTIL = Date.parse(HOLD_UNTIL_ISO);
 
@@ -52,4 +52,26 @@ test('timeMs: number, Date aur Firestore Timestamp', () => {
   assert.equal(timeMs({ toDate: () => new Date(4000) }), 4000);
   assert.equal(timeMs(null), 0);
   assert.equal(timeMs('kal'), 0);
+});
+
+test('HTTP Date header parse (server ka abhi)', () => {
+  const ms = parseDateHeader('Mon, 28 Dec 2026 09:26:53 GMT');
+  assert.equal(ms, Date.parse('2026-12-28T09:26:53Z'));
+  assert.equal(parseDateHeader(''), 0);
+  assert.equal(parseDateHeader('garbage'), 0);
+});
+
+test('16:00 ke baad: server 16:05 + purana queue stamp -> hold band, number turant dikhe', () => {
+  const staleStamp = Date.parse('2026-12-28T15:40:00+05:30');   // queue ka purana updatedAt
+  const serverNow = Date.parse('2026-12-28T16:05:00+05:30');     // asli abhi
+  assert.equal(holdActiveServer(serverNow || staleStamp), false);
+});
+
+test('hold window ke token: 14:15-16:00 wale held, pehle wale nahi', () => {
+  const now = Date.parse('2026-12-28T15:00:00+05:30');
+  const from = Date.parse(HOLD_FROM_ISO);
+  assert.equal(inHoldWindow(new Date(from + 60000), now), true);
+  assert.equal(inHoldWindow(new Date(from - 60000), now), false);   // 14:15 se pehle - normal
+  assert.equal(inHoldWindow(new Date(Date.parse('2026-12-28T16:30:00+05:30')), now), false);
+  assert.equal(inHoldWindow(new Date(from + 60000), Date.parse('2026-12-28T16:01:00+05:30')), false); // hold khatam
 });
