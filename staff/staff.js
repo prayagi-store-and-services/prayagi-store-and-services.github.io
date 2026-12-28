@@ -37,7 +37,7 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
-import { createdInHoldWindow, fetchServerNowMs, holdActiveServer, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
+import { createdInHoldWindow, fetchServerNowMs, holdActiveServer, holdSendText, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -328,46 +328,61 @@ async function syncQueueCounter(dateKey, tokens) {
 /* Owner order (main ka default, 28 Dec 2026): 4:00 ke hold tokens ko WhatsApp
    bhejne ka ek button. Hold window me bane tokens ko normal slip jati hai;
    dobara dabane par duplicate nahi (whatsappStatus === 'sent' wale chhod dete hain). */
+/* TODO: hold window abhi 14:15-16:00 hardcoded hai (token-hold.js). Aage koi
+   naya hold lagana ho to wahi window badalni hogi. */
 function mountHoldWhatsappButton() {
   const host = document.getElementById('tok-summary');
-  if (!host || document.getElementById('hold-wa-btn')) return;
-  const btn = el('button', '4:00 ke hold tokens ko WhatsApp bhejo', 'p-btn p-btn-teal p-btn-sm');
-  btn.type = 'button';
-  btn.id = 'hold-wa-btn';
-  btn.style.marginTop = '10px';
-  const out = el('p', '', 'p-hint');
-  out.id = 'hold-wa-msg';
+  if (!host) return;
+  const pending = allTokens.filter((t) => createdInHoldWindow(t.createdAt) && t.whatsappStatus !== 'sent');
+  let btn = document.getElementById('hold-wa-btn');
+  let out = document.getElementById('hold-wa-msg');
+  if (!pending.length) {
+    /* Bhejne layak kuch nahi - khali button chipka na rahe. */
+    if (btn) btn.remove();
+    if (out) out.remove();
+    return;
+  }
+  if (!btn) {
+    btn = el('button', '4:00 ke hold tokens ko WhatsApp bhejo', 'p-btn p-btn-teal p-btn-sm');
+    btn.type = 'button';
+    btn.id = 'hold-wa-btn';
+    btn.style.marginTop = '10px';
+    host.parentElement.insertBefore(btn, host.nextSibling);
+  }
+  if (!out) {
+    out = el('p', '', 'p-hint');
+    out.id = 'hold-wa-msg';
+    host.parentElement.insertBefore(out, btn.nextSibling);
+  }
+  btn.textContent = `4:00 ke hold tokens ko WhatsApp bhejo (${pending.length})`;
   btn.onclick = async () => {
     btn.disabled = true;
     out.textContent = 'Bhej rahe hain…';
     try {
       const { db } = await getFirebase();
-      const pending = allTokens.filter((t) => createdInHoldWindow(t.createdAt)
-        && t.whatsappStatus !== 'sent'
-        && t.mobile
-        && String(t.mobile).replace(/\D/g, '').length === 10);
       let sent = 0;
       let failed = 0;
+      let skipped = 0;
+      let firstReason = '';
       for (const t of pending) {
-        try {
-          await notifyTokenOnWhatsapp({ db, tokenId: t.id, token: t, mobile: t.mobile, consent: Boolean(t.consent) });
-          sent += 1;
-        } catch (e) {
+        const res = await notifyTokenOnWhatsapp({
+          db, tokenId: t.id, token: t, mobile: t.mobile, consent: Boolean(t.consent),
+        });
+        if (res.status === 'sent') sent += 1;
+        else if (res.status === 'skipped') skipped += 1;
+        else {
           failed += 1;
+          if (!firstReason) firstReason = res.reason || '';
         }
       }
-      out.textContent = failed
-        ? `${sent} messages bheje, ${failed} fail`
-        : `${sent} messages bheje`;
+      out.textContent = holdSendText({ sent, failed, skipped, firstReason });
       paintTokens();
     } catch (e) {
-      out.textContent = 'Messages nahi ja sake, dobara koshish karein.';
+      out.textContent = '0 bheje — kuch gadbad hui, dobara koshish karein';
     } finally {
       btn.disabled = false;
     }
   };
-  host.parentElement.insertBefore(btn, host.nextSibling);
-  host.parentElement.insertBefore(out, btn.nextSibling);
 }
 
 function paintTokens() {
@@ -514,13 +529,14 @@ function istTimeNow() {
  * Fire-and-forget: token ka status isse nahi badalta; result token doc me likh diya jaata hai.
  */
 async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile, consent }) {
+  /* Status wapas deta hai: 'sent' | 'failed' | 'skipped' (reason ke saath), taaki
+     caller sach gine - jhoota success kabhi na dikhe. */
   try {
     // Worker /notify/token sirf verified staff token leta hai (public site me secret nahi).
     const { auth } = await getFirebase();
     const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : '';
     if (!idToken) {
-      console.warn('whatsapp notify skipped: staff session token nahi mila');
-      return;
+      return { status: 'skipped', reason: 'staff_session' };
     }
     const when = [token.date || '', istTimeNow()].filter(Boolean).join(' ').trim() + ' IST';
     const record = await sendTokenWhatsappNotification({
@@ -532,25 +548,29 @@ async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile, consent }) {
       service: token.serviceName || '',
       when,
     });
-    if (record && record.whatsappStatus) {
-      try {
-        await updateDoc(doc(db, 'tokens', tokenId), {
-          whatsappStatus: record.whatsappStatus,
-          whatsappTime: record.whatsappTime || '',
-          whatsappTemplate: record.whatsappTemplate || '',
-          whatsappMessageId: record.whatsappMessageId || '',
-          whatsappReason: record.whatsappReason || '',
-          updatedAt: serverTimestamp(),
-        });
-      } catch (e) {
-        console.warn('whatsapp status write failed', e?.code || '');
-      }
-      if (record.whatsappStatus === 'failed') {
-        setMsg('tok-msg', `Token #${token.tokenNumber} bana; WhatsApp nahi gaya (${record.whatsappReason || 'reason pata nahi'})`, 'bad');
-      }
+    if (!record || !record.whatsappStatus) {
+      return { status: 'failed', reason: 'no_response' };
     }
+    try {
+      await updateDoc(doc(db, 'tokens', tokenId), {
+        whatsappStatus: record.whatsappStatus,
+        whatsappTime: record.whatsappTime || '',
+        whatsappTemplate: record.whatsappTemplate || '',
+        whatsappMessageId: record.whatsappMessageId || '',
+        whatsappReason: record.whatsappReason || '',
+        updatedAt: serverTimestamp(),
+      });
+    } catch (e) {
+      console.warn('whatsapp status write failed', e?.code || '');
+    }
+    if (record.whatsappStatus === 'failed') {
+      setMsg('tok-msg', `Token #${token.tokenNumber} bana; WhatsApp nahi gaya (${record.whatsappReason || 'reason pata nahi'})`, 'bad');
+      return { status: 'failed', reason: record.whatsappReason || 'failed' };
+    }
+    return { status: 'sent', reason: '' };
   } catch (e) {
     console.warn('whatsapp notify failed', e?.message || '');
+    return { status: 'failed', reason: 'error' };
   }
 }
 
