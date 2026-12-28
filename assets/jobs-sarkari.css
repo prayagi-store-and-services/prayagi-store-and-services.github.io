@@ -24,6 +24,8 @@
 .srk .srk-tabs a.on { background: #000080; color: #fff; }
 .srk .srk-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #982704; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
 .srk .srk-small { font-size: 12px; color: #444; }
+.srk .srk-dates { font-size: 12px; color: #111; margin-top: 2px; line-height: 1.45; overflow-wrap: anywhere; }
+.srk .srk-dates b { color: #982704; }
 .srk .srk-cta { border: 1px solid #000; padding: 10px; text-align: center; font-size: 13.5px; margin: 16px 0 0; }
 .srk .srk-cta a { color: #ff0000; font-weight: 700; text-decoration: none; }
 @media (max-width: 640px) {
