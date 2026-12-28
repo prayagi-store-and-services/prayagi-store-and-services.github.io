@@ -100,11 +100,13 @@ function resolveEndpoint(config, pathKey) {
 
 export async function requestOtpGuarded({
   phone,
+  staffId,
   purpose,
   config = OTP_CONFIG,
   fetchImpl = globalThis.fetch,
 }) {
   const cleanPhone = String(phone || '').trim();
+  const cleanStaffId = String(staffId || '').trim();
   const cleanPurpose = String(purpose || '').trim();
   const allowed = Array.isArray(config?.allowedPurposes)
     ? config.allowedPurposes
@@ -136,7 +138,9 @@ export async function requestOtpGuarded({
     const { res, data } = await postJsonWithTimeout(
       fetchImpl,
       endpoint,
-      { phone: cleanPhone, purpose: cleanPurpose },
+      cleanStaffId
+        ? { phone: cleanPhone, purpose: cleanPurpose, staffId: cleanStaffId }
+        : { phone: cleanPhone, purpose: cleanPurpose },
       timeoutMs
     );
     const requestId = safeId(data?.requestId);
