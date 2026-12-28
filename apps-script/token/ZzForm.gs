@@ -637,7 +637,7 @@ var ZZ_BLOCK_HTML = '<style>\n'
 var ZZ_SERVICES = [
   { id: 'pan', name: 'PAN कार्ड सेवा', amount: '₹150' },
   { id: 'voter', name: 'Voter ID सेवा', amount: '₹50' },
-  { id: 'voter-form6', name: 'नया वोटर आईडी रजिस्ट्रेशन (Form 6)', amount: '₹100' },
+  { id: 'voter-form6', name: 'नया वोटर आईडी रजिस्ट्रेशन (Form 6)', amount: '₹100 (सेवा शुल्क)' },
   { id: 'voter-print-plain', name: 'Voter ID — plain printout', amount: '₹10' },
   { id: 'voter-print-lam', name: 'Voter ID — laminated card', amount: '₹50' },
   { id: 'voter-print-pvc', name: 'Voter ID — Smart/PVC card', amount: '₹100' },
