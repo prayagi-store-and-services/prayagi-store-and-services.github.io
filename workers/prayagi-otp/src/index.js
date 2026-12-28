@@ -23,6 +23,135 @@ function staffFor(phone) {
   return STAFF.get(String(phone || '').replace(/\D/g, '').slice(-10)) || null;
 }
 
+/* ---------------------------------------------------------------------------
+   Staff list (owner order 28 Dec 2026): number client se nahi aata.
+   Ek hi list: Firestore `staff_allowlist` (owner staff UI se manage karta hai -
+   name, mobile, category, active). Worker service-account token se padhta hai.
+   Firestore na mile to repo ki data/staff-allowlist.json fallback hai, taaki
+   staff login kabhi na toote.
+   --------------------------------------------------------------------------- */
+const STAFF_CACHE = { at: 0, list: [] };
+const OAUTH_CACHE = { at: 0, token: '', exp: 0 };
+
+function maskMobile(phone) {
+  const p = String(phone || '').replace(/\D/g, '').slice(-10);
+  return p.length === 10 ? p.slice(0, 2) + 'XXXXXX' + p.slice(-2) : '';
+}
+
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text)));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/* Public id: number se banaya gaya, par wapas number nahi nikalta. */
+async function staffIdFor(phone) {
+  return 's_' + (await sha256Hex('prayagi-staff:' + String(phone).replace(/\D/g, '').slice(-10))).slice(0, 12);
+}
+
+async function googleAccessToken(env, scope) {
+  const at = now();
+  if (OAUTH_CACHE.token && OAUTH_CACHE.exp > at + 60) return OAUTH_CACHE.token;
+  const email = String(env?.FIREBASE_CLIENT_EMAIL || '').trim();
+  const pem = String(env?.FIREBASE_PRIVATE_KEY || '').trim();
+  if (!email || !pem) return '';
+  const header = base64UrlEncodeJson({ alg: 'RS256', typ: 'JWT' });
+  const payload = base64UrlEncodeJson({ iss: email, scope, aud: 'https://oauth2.googleapis.com/token', iat: at, exp: at + 3600 });
+  const input = `${header}.${payload}`;
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    pemToArrayBuffer(pem),
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(input));
+  const assertion = `${input}.${base64UrlEncodeBytes(new Uint8Array(sig))}`;
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body:
+      'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') +
+      '&assertion=' + encodeURIComponent(assertion),
+  });
+  const data = await res.json().catch(() => ({}));
+  const token = String(data?.access_token || '');
+  if (!token) return '';
+  OAUTH_CACHE.token = token;
+  OAUTH_CACHE.at = at;
+  OAUTH_CACHE.exp = at + Number(data?.expires_in || 3600);
+  return token;
+}
+
+/* Firestore staff_allowlist -> [{ id, phone, name, category, email }].
+   Sirf active + mobile wale. 60s cache (per isolate). */
+async function readStaffList(env) {
+  const at = now();
+  if (STAFF_CACHE.list.length && at - STAFF_CACHE.at < 60) return STAFF_CACHE.list;
+  const project = firebaseProjectId(env);
+  let list = [];
+  try {
+    const token = await googleAccessToken(env, 'https://www.googleapis.com/auth/datastore');
+    if (token && project) {
+      const res = await fetch(
+        `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/staff_allowlist?pageSize=100`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        list = (data?.documents || [])
+          .map((doc) => {
+            const f = doc?.fields || {};
+            const str = (k) => String((f[k] && f[k].stringValue) || '').trim();
+            const active = f.active ? f.active.booleanValue === true : false;
+            return {
+              email: str('email'),
+              name: str('name'),
+              category: str('category'),
+              phone: str('mobile').replace(/\D/g, '').slice(-10),
+              active,
+            };
+          })
+          .filter((s) => s.active && PHONE_RE.test(s.phone));
+      }
+    }
+  } catch {
+    /* fallback niche */
+  }
+  if (!list.length) {
+    list = (staffAllowlist.staff || [])
+      .map((s) => ({
+        email: '',
+        name: String(s.name || ''),
+        category: String(s.role || ''),
+        phone: String(s.phone || '').replace(/\D/g, '').slice(-10),
+        active: true,
+      }))
+      .filter((s) => PHONE_RE.test(s.phone));
+  }
+  for (const s of list) s.id = await staffIdFor(s.phone);
+  STAFF_CACHE.at = at;
+  STAFF_CACHE.list = list;
+  return list;
+}
+
+async function staffForPhone(env, phone) {
+  const p = String(phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(p)) return null;
+  const list = await readStaffList(env);
+  return list.find((s) => s.phone === p) || null;
+}
+
+/* staffId pehle, phone sirf backward compatibility ke liye (site purana
+   version bhej raha ho). Number hamesha list se hi aata hai. */
+async function resolveStaff(env, body) {
+  const staffId = String(body?.staffId || '').trim();
+  const list = await readStaffList(env);
+  if (staffId) return list.find((s) => s.id === staffId) || null;
+  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  if (!PHONE_RE.test(phone)) return null;
+  return list.find((s) => s.phone === phone) || null;
+}
+
 const NOT_STAFF_MESSAGE_HI = 'Ye number staff list me nahi hai.';
 
 const LIMITS = {
@@ -409,18 +538,22 @@ async function logLine(env, entry) {
 
 async function handleSend(req, env, ip) {
   const body = await readJson(req);
-  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
+  let phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   const purpose = String(body?.purpose || '').trim();
+
+  /* Staff login OTP: number client se nahi, staff list se. staffId aaya ho to
+     usi se resolve, warna purana phone (sirf tab jab wo list me ho). */
+  if (purpose === 'login') {
+    const staff = await resolveStaff(env, body);
+    if (!staff) {
+      await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'not_staff' });
+      return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
+    }
+    phone = staff.phone;
+  }
 
   if (!PHONE_RE.test(phone) || !PURPOSES.has(purpose)) {
     return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
-  }
-
-  /* Staff login OTP sirf allowlisted numbers par — OTP bhejne se PEHLE check,
-     warna ajnabi number par OTP chala jata hai. */
-  if (purpose === 'login' && !staffFor(phone)) {
-    await logLine(env, { at: now(), phone: maskPhone(phone), ip: maskIp(ip), purpose, decision: 'not_staff' });
-    return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
   }
 
   const check = await checkLimits(env, phone, ip, purpose);
@@ -500,17 +633,27 @@ async function handleSend(req, env, ip) {
    Naam/role sirf allowlisted number par hi lautate hain. */
 async function handleStaffCheck(req, env) {
   const body = await readJson(req);
-  const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
-  if (!PHONE_RE.test(phone)) {
-    return json({ status: 'blocked', reason: 'bad_request', waitSeconds: 0 }, 400, env);
-  }
-  const staff = staffFor(phone);
+  const staff = await resolveStaff(env, body);
   if (!staff) {
-    await logLine(env, { at: now(), phone: maskPhone(phone), decision: 'staff_check_failed' });
+    await logLine(env, { at: now(), decision: 'staff_check_failed' });
     return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI, waitSeconds: 0 }, 403, env);
   }
   return json(
-    { status: 'ok', name: staff.name, role: staff.role, phone: maskPhone(phone) },
+    { status: 'ok', id: staff.id, name: staff.name, role: staff.category || 'staff', phone: maskMobile(staff.phone) },
+    200,
+    env
+  );
+}
+
+/* Login screen ke liye list: sirf id, naam aur masked number. Poora number
+   ya email kabhi bahar nahi jaata. */
+async function handleStaffList(req, env) {
+  const list = await readStaffList(env);
+  return json(
+    {
+      status: 'ok',
+      staff: list.map((s) => ({ id: s.id, name: s.name, masked: maskMobile(s.phone) })),
+    },
     200,
     env
   );
@@ -577,7 +720,7 @@ async function handlePasswordSalt(req, env, url) {
   }
   phone = phone.replace(/\D/g, '').slice(-10);
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) {
+  if (!(await staffForPhone(env, phone))) {
     return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   }
   const salt = await saltForPhone(env, phone);
@@ -593,7 +736,7 @@ async function handlePasswordState(req, env) {
   const body = await readJson(req);
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!(await staffForPhone(env, phone))) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   const record = await readPasswordRecord(env, phone);
   return json({ status: 'ok', set: Boolean(record), updatedAt: record ? record.updatedAt : 0 }, 200, env);
 }
@@ -604,7 +747,7 @@ async function handlePasswordSet(req, env) {
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   const derived = String(body?.derived || '');
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!(await staffForPhone(env, phone))) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   const problem = derivedProblem(derived);
   if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
   if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
@@ -625,7 +768,7 @@ async function handlePasswordVerify(req, env) {
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   const derived = String(body?.derived || '');
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!(await staffForPhone(env, phone))) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   if (!isDerivedKey(derived)) return json({ status: 'blocked', reason: 'bad_derived_key' }, 400, env);
   if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
 
@@ -666,7 +809,7 @@ async function handlePasswordChange(req, env) {
   const oldDerived = String(body?.oldDerived || '');
   const newDerived = String(body?.newDerived || '');
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!(await staffForPhone(env, phone))) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   const problem = derivedProblem(newDerived);
   if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
   if (!isDerivedKey(oldDerived)) return json({ status: 'blocked', reason: 'bad_derived_key' }, 400, env);
@@ -701,7 +844,7 @@ async function handlePasswordReset(req, env) {
   const phone = String(body?.phone || '').replace(/\D/g, '').slice(-10);
   const newDerived = String(body?.newDerived || '');
   if (!PHONE_RE.test(phone)) return json({ status: 'blocked', reason: 'bad_request' }, 400, env);
-  if (!staffFor(phone)) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
+  if (!(await staffForPhone(env, phone))) return json({ status: 'blocked', reason: 'not_staff', message: NOT_STAFF_MESSAGE_HI }, 403, env);
   const problem = derivedProblem(newDerived);
   if (problem) return json({ status: 'blocked', reason: problem }, 400, env);
   if (!passwordPepper(env)) return json({ status: 'blocked', reason: 'not_configured' }, 503, env);
@@ -888,6 +1031,7 @@ export default {
       return json({ status: 'blocked', reason: 'bad_origin', waitSeconds: 0 }, 403, env);
     }
 
+    if (url.pathname === '/staff/list') return handleStaffList(req, env);
     if (url.pathname === '/staff/check') return handleStaffCheck(req, env);
     if (url.pathname === '/staff/password/salt') return handlePasswordSalt(req, env, url);
     if (url.pathname === '/staff/password/state') return handlePasswordState(req, env);
@@ -928,7 +1072,7 @@ async function handleNotifyToken(req, env, ip) {
   const phone = String(pick('mobile') || pick('to')).replace(/\D/g, '').slice(-10);
 
   /* Staff kisi bhi number ko bhej sakta hai; aam signed-in user sirf apne hi number ko. */
-  if (!staffFor(callerPhone) && phone !== callerPhone) {
+  if (!(await staffForPhone(env, callerPhone)) && phone !== callerPhone) {
     return json({ status: 'blocked', reason: 'forbidden_number' }, 403, env);
   }
 
