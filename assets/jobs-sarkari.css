@@ -1,0 +1,44 @@
+/* Jobs pages — layout and visual style copied from the reference site's own
+   pattern (navy table headers, bordered tables, red headings, centred text).
+   Only the content is ours. */
+.srk { font-family: Arial, Helvetica, "Noto Sans Devanagari", sans-serif; color: #111; }
+.srk-wrap { max-width: 1000px; margin: 0 auto; padding: 10px 10px 30px; }
+.srk h1 { font-size: 22px; text-align: center; color: #b30000; margin: 12px 0 6px; line-height: 1.35; }
+.srk h2 { font-size: 17px; text-align: center; color: #000; margin: 6px 0 12px; line-height: 1.4; }
+.srk .srk-crumb { font-size: 12px; color: #333; text-align: center; margin: 6px 0 10px; }
+.srk .srk-crumb a { color: #0000ee; text-decoration: none; }
+.srk table { width: 100%; border-collapse: collapse; margin: 0 0 14px; }
+.srk table td, .srk table th { border: 1px solid #000; padding: 6px 8px; font-size: 14px; text-align: center; vertical-align: middle;
+  overflow-wrap: anywhere; word-break: break-word; }
+.srk table th { background: #000080; color: #fff; font-weight: 700; }
+.srk .srk-head td { background: #000080; color: #fff; font-weight: 700; font-size: 14.5px; }
+.srk .srk-left td { text-align: left; }
+.srk a { color: #0000ee; }
+.srk a.srk-click { color: #ff0000; font-weight: 700; text-decoration: none; }
+.srk a.srk-click:hover { text-decoration: underline; }
+.srk .srk-date { font-weight: 700; color: #111; }
+.srk .srk-note { font-size: 13px; color: #333; margin: 4px 0 14px; text-align: center; }
+.srk .srk-tabs { text-align: center; margin: 8px 0 16px; font-size: 14px; }
+.srk .srk-tabs a { display: inline-block; margin: 0 6px 6px; padding: 5px 12px; border: 1px solid #000080; color: #000080; text-decoration: none; font-weight: 700; }
+.srk .srk-tabs a.on { background: #000080; color: #fff; }
+.srk .srk-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #982704; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+.srk .srk-small { font-size: 12px; color: #444; }
+.srk .srk-cta { border: 1px solid #000; padding: 10px; text-align: center; font-size: 13.5px; margin: 16px 0 0; }
+.srk .srk-cta a { color: #ff0000; font-weight: 700; text-decoration: none; }
+@media (max-width: 640px) {
+  .srk-wrap { padding: 8px 6px 24px; }
+  .srk h1 { font-size: 19px; }
+  .srk h2 { font-size: 15px; }
+  /* stacked tables: every cell is its own line, so nothing can be cut off */
+  .srk table, .srk tbody, .srk tr, .srk td, .srk th { display: block; width: auto !important; }
+  .srk table { border: 0; margin-bottom: 12px; }
+  .srk tr { border: 1px solid #000; border-bottom: 0; }
+  .srk tr:last-child { border-bottom: 1px solid #000; }
+  .srk td, .srk th { border: 0; border-bottom: 1px solid #bbb; text-align: left; font-size: 13px; padding: 6px 8px; }
+  .srk tr td:last-child, .srk tr th:last-child { border-bottom: 0; }
+  .srk .srk-head td { text-align: center; border-bottom: 0; }
+  .srk table tr > td:first-child:not(:only-child) { background: #f2f2f2; font-weight: 700; }
+  .srk .srk-head td, .srk thead th { background: #000080; color: #fff; }
+  .srk thead { display: none; }   /* each row already carries its own label */
+  .srk tbody { display: block; }
+}
