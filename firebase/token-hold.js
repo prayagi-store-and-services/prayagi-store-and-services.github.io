@@ -131,3 +131,28 @@ export function createdInHoldWindow(createdValue) {
   const created = timeMs(createdValue);
   return created >= from && created < until;
 }
+
+/** Button ka sach wala summary: jhootha success kabhi nahi. */
+export function holdSendText({ sent = 0, failed = 0, skipped = 0, firstReason = '' } = {}) {
+  const s = Number(sent) || 0;
+  const f = Number(failed) || 0;
+  const k = Number(skipped) || 0;
+  if (!s && !f) {
+    if (k && !firstReason) return `0 bheje — sab pehle ja chuke hain (${k} skip)`;
+    const why = firstReason === 'staff_session'
+      ? 'staff login/session check karein'
+      : (firstReason ? `wajah: ${firstReason}` : 'bhejne layak kuch nahi mila');
+    return `0 bheje — ${why}`;
+  }
+  const parts = [`${s} bheje`, `${f} fail`];
+  if (k) parts.push(`${k} skip (pehle ja chuke)`);
+  let text = parts.join(', ');
+  /* Ek bhi na gaya to asli wajah saaf likho. */
+  if (!s) {
+    const why = firstReason === 'staff_session'
+      ? 'staff login/session check karein'
+      : (firstReason ? `wajah: ${firstReason}` : 'wajah pata nahi');
+    text += ` — ${why}`;
+  }
+  return text;
+}
