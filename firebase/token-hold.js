@@ -122,3 +122,12 @@ export function inHoldWindow(createdValue, nowMs = Date.now()) {
   const created = timeMs(createdValue);
   return created >= from && created < until;
 }
+
+/** Token hold window (14:15-16:00) me bana? - abhi ka samay dekhe bina. */
+export function createdInHoldWindow(createdValue) {
+  const from = Date.parse(HOLD_FROM_ISO);
+  const until = Date.parse(HOLD_UNTIL_ISO);
+  if (!Number.isFinite(from) || !Number.isFinite(until)) return false;
+  const created = timeMs(createdValue);
+  return created >= from && created < until;
+}
