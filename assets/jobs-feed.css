@@ -1,0 +1,23 @@
+/* नौकरी और अपडेट — jobs / admit card / result feed (data/jobs.json) */
+.jobs-panel { background: #fff; border: 1px solid #dce5ec; border-radius: 16px; padding: 18px; }
+.jobs-panel .panel-head { margin-bottom: 4px; }
+.jobs-panel h1 { font-size: 26px; margin: 6px 0 4px; }
+.jobs-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+.jobs-tab { font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid #d7e3ee; background: #f4f8fc; color: #1b3f66; text-decoration: none; line-height: 1.2; }
+.jobs-tab.is-on { background: #12365c; color: #fff; border-color: #12365c; }
+.jobs-tab .n { opacity: .65; }
+.job-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; padding: 2px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; }
+.tag-job { background: #e1f5e6; color: #146c39; }
+.tag-admit { background: #ffe9cc; color: #8a4b00; }
+.tag-result { background: #e3ecfa; color: #1a4a86; }
+.jobs-meta { display: block; margin-top: 3px; font-size: 12.5px; color: #4c6076; }
+.jobs-foot { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid #e6edf3; font-size: 11.5px; color: #5b6b7a; }
+.jobs-cta { background: #e5f3e8; border: 1px solid #aacdb2; border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+.jobs-cta h3 { margin: 0 0 6px; font-size: 17px; }
+.jobs-cta p { margin: 0 0 10px; font-size: 13.5px; color: #24463a; }
+.jobs-empty { background: #f7fafc; border: 1px dashed #cfdde9; border-radius: 12px; padding: 14px; font-size: 13.5px; color: #4c6076; }
+@media (max-width: 700px) {
+  .jobs-panel { padding: 14px; }
+  .jobs-tab { font-size: 12.5px; padding: 7px 10px; }
+  .jobs-foot { font-size: 11px; }
+}
