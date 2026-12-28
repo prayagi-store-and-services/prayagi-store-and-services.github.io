@@ -1,0 +1,3 @@
+
+# python bytecode from scripts/ (run by the jobs workflow)
+__pycache__/
