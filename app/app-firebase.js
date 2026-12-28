@@ -21,6 +21,8 @@ import {
   DEFAULT_SITE_CONTENT,
   formatIstDate,
   isSafeUrl,
+  dayOverrideState,
+  fetchDayOverride,
   isShopOpenNow,
   liveAnnouncements,
   makeGuestTokenDocId,
@@ -122,6 +124,16 @@ const $ = (id) => document.getElementById(id);
 let activeTab = 'home';
 let currentUser = null;
 let siteContent = DEFAULT_SITE_CONTENT;
+let dayOverride = null;
+
+/* Owner ka manual override (link-config.json) sabse pehle. */
+function shopClosedToday() {
+  return closures.some((c) => c.date === formatIstDate())
+    || dayOverrideState(dayOverride, formatIstDate()) === 'closed';
+}
+function shopOpenNow() {
+  return isShopOpenNow(siteContent, new Date(), dayOverride).open && !shopClosedToday();
+}
 let closures = [];
 let todayQueue = { date: formatIstDate(), nextNumber: 1, lastCalled: 0, waitingCount: 0 };
 let lastIssuedToken = null;
@@ -146,8 +158,8 @@ function updateChrome() {
 
   const stateEl = $('shop-state');
   if (stateEl) {
-    const open = isShopOpenNow(siteContent).open;
-    const closedToday = closures.some((c) => c.date === formatIstDate());
+    const open = isShopOpenNow(siteContent, new Date(), dayOverride).open;
+    const closedToday = shopClosedToday();
     const isOpenNow = open && !closedToday;
     stateEl.textContent = closedToday ? tr('closedToday') : open ? tr('openNow') : tr('closedNow');
     stateEl.classList.toggle('is-closed', !isOpenNow);
@@ -162,7 +174,7 @@ function makeStatsStrip() {
     [tr('nextToken'), `#${todayQueue.nextNumber ?? 1}`, ''],
     [tr('nowCalling'), (todayQueue.lastCalled ?? 0) > 0 ? `#${todayQueue.lastCalled}` : '—', 'is-teal'],
     [tr('waiting'), String(todayQueue.waitingCount ?? 0), ''],
-    [isShopOpenNow(siteContent).open ? tr('openNow') : tr('closedNow'), closures.some((c) => c.date === formatIstDate()) ? '✕' : (isShopOpenNow(siteContent).open ? '●' : '○'), isShopOpenNow(siteContent).open ? 'is-teal' : 'is-red'],
+    [shopOpenNow() ? tr('openNow') : tr('closedNow'), shopClosedToday() ? '✕' : (shopOpenNow() ? '●' : '○'), shopOpenNow() ? 'is-teal' : 'is-red'],
   ];
   for (const [label, value, cls] of items) {
     const box = el('div', undefined, 'p-stat');
@@ -490,6 +502,10 @@ async function init() {
   const hashTab = (window.location.hash || '').replace(/^#/, '');
   if (['home', 'token', 'updates', 'account'].includes(hashTab)) activeTab = hashTab;
 
+  render();
+
+  /* Manual override pehle: warna pehla render schedule par "khuli hai" dikha dega. */
+  dayOverride = await fetchDayOverride();
   render();
 
   try {

@@ -14,6 +14,8 @@ import {
 import { getFirebase } from '../firebase/core.js';
 import {
   DEFAULT_SITE_CONTENT,
+  dayOverrideState,
+  fetchDayOverride,
   formatIstDate,
   isShopOpenNow,
   liveAnnouncements,
@@ -23,6 +25,7 @@ import {
 import { getLang } from '../firebase/ui.js';
 
 let lastCmsData = null;
+let dayOverride = null;
 let lastStatusData = null;
 let lastClosures = [];
 
@@ -70,20 +73,26 @@ function applySeasonHours(content) {
   }
 
   const isEn = getLang() === 'en';
-  const openInfo = isShopOpenNow(content);
+  const openInfo = isShopOpenNow(content, new Date(), dayOverride);
   const openPill = document.getElementById('open-now');
   const openText = document.getElementById('open-now-text');
   if (openPill && openText) {
     if (openInfo.open) {
       openPill.classList.add('is-open');
       openPill.classList.remove('is-closed');
-      openText.textContent = isEn ? `Open now (until ${openInfo.closesAt})` : `अभी खुला है (${openInfo.closesAt} तक)`;
+      openText.textContent = openInfo.closesAt
+        ? (isEn ? `Open now (until ${openInfo.closesAt})` : `अभी खुला है (${openInfo.closesAt} तक)`)
+        : (isEn ? 'Open now' : 'अभी खुला है');
     } else {
       openPill.classList.add('is-closed');
       openPill.classList.remove('is-open');
       openText.textContent = isEn
-        ? (openInfo.reason === 'sunday' ? 'Closed today (Sunday)' : 'Closed right now')
-        : (openInfo.reason === 'sunday' ? 'आज रविवार — बंद' : 'अभी बंद है');
+        ? (openInfo.reason === 'sunday'
+            ? 'Closed today (Sunday)'
+            : (openInfo.reason === 'override' ? 'Shop closed today' : 'Closed right now'))
+        : (openInfo.reason === 'sunday'
+            ? 'आज रविवार — बंद'
+            : (openInfo.reason === 'override' ? 'आज दुकान बंद है' : 'अभी बंद है'));
     }
   }
 }
@@ -167,7 +176,8 @@ function renderQueueSummary(statusData, closures) {
 
   const isEn = getLang() === 'en';
   const todayKey = formatIstDate();
-  const isClosedToday = closures.some((c) => c.date === todayKey) || statusData?.todayOpen === false;
+  const isClosedToday = closures.some((c) => c.date === todayKey) || statusData?.todayOpen === false
+    || dayOverrideState(dayOverride, todayKey) === 'closed';
   const upcoming = nextOpenDays(closures, 1, new Date(), getLang());
 
   if (nextAvail && upcoming.length) {
@@ -244,6 +254,16 @@ function renderQueueSummary(statusData, closures) {
 }
 
 async function init() {
+  /* Manual override (link-config.json) — schedule se pehle owner ka faisla.
+     Load hote hi status dobara paint karo, warna pehla paint purane schedule par
+     ho chuka hota hai aur "khuli hai" chip chipki reh jati hai. */
+  fetchDayOverride().then((ov) => {
+    dayOverride = ov;
+    if (!dayOverride) return;
+    if (lastCmsData) applyCmsContent(lastCmsData);
+    else applySeasonHours(DEFAULT_SITE_CONTENT);
+    renderQueueSummary(lastStatusData, lastClosures);
+  });
   refreshServerTime();
   setInterval(refreshServerTime, 5 * 60 * 1000);
   try {
