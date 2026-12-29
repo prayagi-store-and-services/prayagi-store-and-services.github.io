@@ -809,6 +809,8 @@ function gatedLookup(id){
     }
     drawQr(merged.verify.url);
     renderCert(document, merged);
+    const mv = document.getElementById('mVerify');
+    if (mv) mv.href = 'https://prayagi-store-and-services.github.io/digital-awareness/verify/?id=' + encodeURIComponent(merged.cert.id);
   }
 })();
 
@@ -838,6 +840,6 @@ function gatedLookup(id){
 
 
 
-<div class="mbar"><b>प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)</b><button id="mPrint" type="button">प्रिंट / PDF सेव</button></div>
+<div class="mbar"><b>प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)</b><span style="display:flex;gap:8px"><a id="mVerify" href="../verify/" style="border-radius:10px;padding:10px 12px;background:#fff;color:#06203f;font:800 12.5px/1 'Noto Sans Devanagari',system-ui,sans-serif;text-decoration:none">सत्यापित करें</a><button id="mPrint" type="button">प्रिंट / PDF सेव</button></span></div>
 </body>
 </html>
