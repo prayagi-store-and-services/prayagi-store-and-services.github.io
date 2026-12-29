@@ -421,3 +421,38 @@ a { color: #0f5c92; }
   .p-topbar-actions { margin-left: 0; width: 100%; justify-content: space-between; }
   .p-token-num { font-size: 2.7rem; }
 }
+
+/* Smooth fade-in and pulse transition effects for live queue status badges and indicators */
+@keyframes pFadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pPulseGlow {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.04); opacity: 0.85; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes pLiveDot {
+  0% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(24, 122, 76, 0.6); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(24, 122, 76, 0); }
+  100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(24, 122, 76, 0); }
+}
+
+.p-stat, .p-badge, .p-stat-value {
+  animation: pFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: transform 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+.p-stat-value.pulse, .p-badge.pulse {
+  animation: pPulseGlow 0.4s ease-in-out;
+}
+.live-indicator {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--p-teal, #187a4c);
+  animation: pLiveDot 2s infinite ease-in-out;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+

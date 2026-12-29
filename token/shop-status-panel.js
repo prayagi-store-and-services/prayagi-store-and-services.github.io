@@ -1,6 +1,7 @@
 /* ==========================================================================
    QR page ka Staff panel — dukaan khuli/band karne ka ek-tap switch.
-   Flow: Staff button -> mobile chuno -> WhatsApp OTP -> panel.
+   Flow: Staff button -> staff chuno (list worker /staff/list se) -> WhatsApp OTP
+   (number server staff list se nikalta hai, client sirf staffId bhejta hai) -> panel.
    Status Firestore ke shop_status/current doc me jata hai (public read),
    website aur live-status pill usi ko padhte hain.
    ========================================================================== */
@@ -8,7 +9,6 @@ import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
-  maskMobile,
   normalizeShopStatus,
   watchShopStatus,
   writeShopStatus,
@@ -27,8 +27,8 @@ const T = {
   verifying: 'सत्यापित हो रहा है…',
   saved: 'स्टेटस सेव हो गया',
   autoNote: 'समय निकलने के 1 घंटे बाद स्टेटस खुद बंद हो जाता है।',
-  staff: 'स्टाफ',
-  title: 'दुकान का स्टेटस',
+  staff: 'Staff',
+  title: 'दुकान का स्टेटस (Staff)',
   signOut: 'बंद करें',
 };
 
@@ -76,49 +76,74 @@ function buildShell() {
   return overlay;
 }
 
+/* Staff list server se aati hai (worker /staff/list, Firestore staff_allowlist se).
+   Hardcoded list nahi: naya staff jodte hi yahan dikhega. */
+async function fetchStaffList() {
+  const url = `${OTP_CONFIG.endpointUrl}/staff/list`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error('staff_list_failed');
+  const data = await res.json();
+  if (!Array.isArray(data.staff)) throw new Error('staff_list_bad');
+  return data.staff;
+}
+
 function renderChoose(body) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर डालें'));
-  body.append(el('p', 'ssp-note', 'OTP WhatsApp par aayega. Sirf registered staff numbers par.'));
+  body.append(el('p', 'ssp-lead', 'अपना स्टाफ नंबर चुनें'));
+  body.append(el('p', 'ssp-note', 'सिर्फ़ पहले से जुड़े स्टाफ नंबर यहाँ दिखते हैं। OTP उसी नंबर पर WhatsApp पर आएगा।'));
 
-  const input = el('input', 'ssp-otp');
-  input.type = 'tel';
-  input.inputMode = 'numeric';
-  input.autocomplete = 'tel';
-  input.maxLength = 10;
-  input.setAttribute('aria-label', 'स्टाफ का मोबाइल नंबर');
-  input.placeholder = '10 अंकों का नंबर';
+  const list = el('div', 'ssp-staff-list');
+  list.setAttribute('role', 'list');
+  const status = el('p', 'ssp-note', 'स्टाफ सूची लोड हो रही है…');
+  body.append(list, status);
 
-  const submit = el('button', 'ssp-primary', T.send);
-  submit.type = 'button';
-  const error = el('p', 'ssp-error');
-  error.hidden = true;
-
-  const go = () => {
-    const phone = String(input.value || '').replace(/\D/g, '').slice(-10);
-    if (!/^[6-9][0-9]{9}$/.test(phone)) {
-      error.textContent = '10 अंकों का सही मोबाइल नंबर डालें।';
-      error.hidden = false;
+  const render = (staff) => {
+    list.replaceChildren();
+    if (!staff.length) {
+      status.textContent = 'स्टाफ सूची खाली है। दुकान के मालिक से नंबर जुड़वाएँ।';
       return;
     }
-    error.hidden = true;
-    sendOtp(body, { phone });
+    status.textContent = '';
+    staff.forEach((row) => {
+      const btn = el('button', 'ssp-staff', null);
+      btn.type = 'button';
+      btn.setAttribute('role', 'listitem');
+      btn.append(el('span', 'ssp-staff-name', row.name || 'Staff'));
+      btn.append(el('span', 'ssp-staff-num', row.masked || ''));
+      btn.addEventListener('click', () => chooseStaff(body, row));
+      list.append(btn);
+    });
+    body.append(el('p', 'ssp-note', 'अपना नंबर सूची में नहीं है? दुकान के मालिक से नंबर जुड़वाएँ।'));
   };
 
-  submit.addEventListener('click', go);
-  input.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter') go();
-  });
+  fetchStaffList()
+    .then(render)
+    .catch(() => {
+      list.replaceChildren();
+      status.textContent = 'स्टाफ सूची लोड नहीं हुई, दोबारा कोशिश करें।';
+      const retry = el('button', 'ssp-primary', 'दोबारा कोशिश करें');
+      retry.type = 'button';
+      retry.addEventListener('click', () => renderChoose(body));
+      body.append(retry);
+    });
+}
 
-  body.append(input, submit, error);
-  setTimeout(() => input.focus(), 50);
+async function chooseStaff(body, row) {
+  if (busy) return;
+  sendOtp(body, row);
 }
 
 async function sendOtp(body, staff) {
   if (busy) return;
   busy = true;
-  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${maskMobile(staff.phone)})`));
-  const result = await requestOtpGuarded({ phone: staff.phone, purpose: 'login' });
+  body.replaceChildren(el('p', 'ssp-lead', `${T.sending} (${staff.masked || ''})`));
+  if (staff.name) body.append(el('p', 'ssp-note', staff.name));
+  const result = await requestOtpGuarded({ staffId: staff.id, purpose: 'login' });
   busy = false;
   if (result.status !== 'allowed') {
     renderError(body, result);
@@ -138,7 +163,7 @@ function renderError(body, result) {
 
 function renderOtp(body, staff) {
   body.replaceChildren();
-  body.append(el('p', 'ssp-lead', maskMobile(staff.phone)));
+  body.append(el('p', 'ssp-lead', staff.masked || staff.name || ''));
   body.append(el('p', 'ssp-note', T.otpHint));
 
   const input = el('input', 'ssp-otp');
@@ -161,7 +186,7 @@ function renderOtp(body, staff) {
     submit.disabled = true;
     submit.textContent = T.verifying;
     error.hidden = true;
-    const res = await verifyOtpGuarded({ phone: staff.phone, purpose: 'login', otp: input.value.trim() });
+    const res = await verifyOtpGuarded({ staffId: staff.id, purpose: 'login', otp: input.value.trim() });
     if (res.status !== 'verified' || !res.customToken) {
       busy = false;
       submit.disabled = false;

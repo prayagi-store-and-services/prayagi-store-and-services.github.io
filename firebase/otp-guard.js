@@ -57,6 +57,8 @@ export function formatOtpReasonHi(reason, waitSeconds = 0) {
       return 'OTP galat ya samapt ho chuka hai. Kripya dobara jaanchein.';
     case 'invalid_input':
       return 'Kripya 10 ank ka sahi mobile number (6 se 9 se shuru) daalein.';
+    case 'not_staff':
+      return 'Yeh number staff list me nahi hai. Dukaan ke maalik se number judwaayein.';
     case 'not_configured':
       return 'WhatsApp OTP abhi chalu nahi hai. Kripya Google login ya counter ka upyog karein.';
     case 'provider_failed':
@@ -96,19 +98,27 @@ function resolveEndpoint(config, pathKey) {
   return `${base}${suffix}`;
 }
 
+/* Staff login me number server (worker /staff/list) se aata hai, isliye client
+   staffId bhejta hai aur phone bhejna zaroori nahi. Staff id ka shape:
+   worker s_<12 hex> deta hai. */
+const STAFF_ID_RE = /^s_[a-z0-9]{6,40}$/i;
+
 export async function requestOtpGuarded({
   phone,
+  staffId,
   purpose,
   config = OTP_CONFIG,
   fetchImpl = globalThis.fetch,
 }) {
   const cleanPhone = String(phone || '').trim();
+  const cleanStaffId = String(staffId || '').trim();
   const cleanPurpose = String(purpose || '').trim();
   const allowed = Array.isArray(config?.allowedPurposes)
     ? config.allowedPurposes
     : ['login', 'token', 'appointment'];
 
-  if (!INDIAN_MOBILE_RE.test(cleanPhone) || !allowed.includes(cleanPurpose)) {
+  const staffLogin = cleanPurpose === 'login' && STAFF_ID_RE.test(cleanStaffId);
+  if ((!staffLogin && !INDIAN_MOBILE_RE.test(cleanPhone)) || !allowed.includes(cleanPurpose)) {
     return {
       status: 'blocked',
       reason: 'invalid_input',
@@ -134,7 +144,9 @@ export async function requestOtpGuarded({
     const { res, data } = await postJsonWithTimeout(
       fetchImpl,
       endpoint,
-      { phone: cleanPhone, purpose: cleanPurpose },
+      staffLogin
+        ? { purpose: cleanPurpose, staffId: cleanStaffId }
+        : { phone: cleanPhone, purpose: cleanPurpose },
       timeoutMs
     );
     const requestId = safeId(data?.requestId);
@@ -172,19 +184,22 @@ export async function requestOtpGuarded({
 
 export async function verifyOtpGuarded({
   phone,
+  staffId,
   purpose,
   otp,
   config = OTP_CONFIG,
   fetchImpl = globalThis.fetch,
 }) {
   const cleanPhone = String(phone || '').trim();
+  const cleanStaffId = String(staffId || '').trim();
   const cleanPurpose = String(purpose || '').trim();
   const cleanOtp = String(otp || '').trim();
   const allowed = Array.isArray(config?.allowedPurposes)
     ? config.allowedPurposes
     : ['login', 'token', 'appointment'];
 
-  if (!INDIAN_MOBILE_RE.test(cleanPhone) || !allowed.includes(cleanPurpose)) {
+  const staffLogin = cleanPurpose === 'login' && STAFF_ID_RE.test(cleanStaffId);
+  if ((!staffLogin && !INDIAN_MOBILE_RE.test(cleanPhone)) || !allowed.includes(cleanPurpose)) {
     return {
       status: 'blocked',
       reason: 'invalid_input',
@@ -219,7 +234,9 @@ export async function verifyOtpGuarded({
     const { res, data } = await postJsonWithTimeout(
       fetchImpl,
       endpoint,
-      { phone: cleanPhone, purpose: cleanPurpose, otp: cleanOtp },
+      staffLogin
+        ? { purpose: cleanPurpose, staffId: cleanStaffId, otp: cleanOtp }
+        : { phone: cleanPhone, purpose: cleanPurpose, otp: cleanOtp },
       timeoutMs
     );
     const requestId = safeId(data?.requestId);

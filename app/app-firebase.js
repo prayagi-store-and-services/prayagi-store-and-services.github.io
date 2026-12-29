@@ -21,6 +21,8 @@ import {
   DEFAULT_SITE_CONTENT,
   formatIstDate,
   isSafeUrl,
+  dayOverrideState,
+  fetchDayOverride,
   isShopOpenNow,
   liveAnnouncements,
   makeGuestTokenDocId,
@@ -28,6 +30,8 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { createGoogleSignInButton, el, getLang, mountLangToggle } from '../firebase/ui.js';
+import { TOKEN_DAY_LIMIT } from '../firebase/token-quota.js';
+import { bumpTokenCount, readTokenCount } from '../firebase/token-counter.js';
 
 const COPY = {
   hi: {
@@ -72,6 +76,7 @@ const COPY = {
     noBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
     logout: 'लॉग आउट',
     errFields: 'कृपया नाम, 10 अंकों का मोबाइल और सेवा सही भरें।',
+    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -115,6 +120,7 @@ const COPY = {
     noBookings: 'No appointments yet.',
     logout: 'Sign out',
     errFields: 'Please enter name, valid 10-digit mobile, and service.',
+    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued — please come to the counter.',
   },
 };
 
@@ -122,6 +128,16 @@ const $ = (id) => document.getElementById(id);
 let activeTab = 'home';
 let currentUser = null;
 let siteContent = DEFAULT_SITE_CONTENT;
+let dayOverride = null;
+
+/* Owner ka manual override (link-config.json) sabse pehle. */
+function shopClosedToday() {
+  return closures.some((c) => c.date === formatIstDate())
+    || dayOverrideState(dayOverride, formatIstDate()) === 'closed';
+}
+function shopOpenNow() {
+  return isShopOpenNow(siteContent, new Date(), dayOverride).open && !shopClosedToday();
+}
 let closures = [];
 let todayQueue = { date: formatIstDate(), nextNumber: 1, lastCalled: 0, waitingCount: 0 };
 let lastIssuedToken = null;
@@ -146,8 +162,8 @@ function updateChrome() {
 
   const stateEl = $('shop-state');
   if (stateEl) {
-    const open = isShopOpenNow(siteContent).open;
-    const closedToday = closures.some((c) => c.date === formatIstDate());
+    const open = isShopOpenNow(siteContent, new Date(), dayOverride).open;
+    const closedToday = shopClosedToday();
     const isOpenNow = open && !closedToday;
     stateEl.textContent = closedToday ? tr('closedToday') : open ? tr('openNow') : tr('closedNow');
     stateEl.classList.toggle('is-closed', !isOpenNow);
@@ -162,7 +178,7 @@ function makeStatsStrip() {
     [tr('nextToken'), `#${todayQueue.nextNumber ?? 1}`, ''],
     [tr('nowCalling'), (todayQueue.lastCalled ?? 0) > 0 ? `#${todayQueue.lastCalled}` : '—', 'is-teal'],
     [tr('waiting'), String(todayQueue.waitingCount ?? 0), ''],
-    [isShopOpenNow(siteContent).open ? tr('openNow') : tr('closedNow'), closures.some((c) => c.date === formatIstDate()) ? '✕' : (isShopOpenNow(siteContent).open ? '●' : '○'), isShopOpenNow(siteContent).open ? 'is-teal' : 'is-red'],
+    [shopOpenNow() ? tr('openNow') : tr('closedNow'), shopClosedToday() ? '✕' : (shopOpenNow() ? '●' : '○'), shopOpenNow() ? 'is-teal' : 'is-red'],
   ];
   for (const [label, value, cls] of items) {
     const box = el('div', undefined, 'p-stat');
@@ -326,6 +342,15 @@ function renderToken(view) {
       const tokenRef = doc(db, 'tokens', tokenId);
       const queueRef = doc(db, 'queue_status', d.date);
 
+      /* 3 token per din per mobile (owner order 29 Dec 2026). Counter na mile
+         (rules deploy nahi hui) to check skip - token rukna nahi chahiye. */
+      const alreadyUsed = await readTokenCount(db, d.date, d.mobile);
+      if (alreadyUsed !== null && alreadyUsed >= TOKEN_DAY_LIMIT) {
+        msg.textContent = tr('errTokenLimit');
+        msg.className = 'p-msg is-bad';
+        return;
+      }
+
       const tok = await runTransaction(db, async (tx) => {
         const ex = await tx.get(tokenRef);
         if (ex.exists()) return ex.data();
@@ -359,6 +384,7 @@ function renderToken(view) {
         }
         return docData;
       });
+      bumpTokenCount(db, d.date, d.mobile);
       lastIssuedToken = tok;
       render();
     } catch {
@@ -490,6 +516,10 @@ async function init() {
   const hashTab = (window.location.hash || '').replace(/^#/, '');
   if (['home', 'token', 'updates', 'account'].includes(hashTab)) activeTab = hashTab;
 
+  render();
+
+  /* Manual override pehle: warna pehla render schedule par "khuli hai" dikha dega. */
+  dayOverride = await fetchDayOverride();
   render();
 
   try {

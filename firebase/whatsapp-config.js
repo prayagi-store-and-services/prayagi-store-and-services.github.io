@@ -17,7 +17,7 @@ export const WHATSAPP_CONFIG = Object.freeze({
   // Public HTTPS endpoint URL of the deployed Cloudflare Worker (empty until live).
   // Example: 'https://prayagi-whatsapp-notify.<your-subdomain>.workers.dev'
   // When setting this value, also add ONLY that exact origin to connect-src in /token/index.html.
-  endpointUrl: '',
+  endpointUrl: 'https://prayagi-otp.deepak-kushwaha5276.workers.dev',
 
   // Verified Fast2SMS WhatsApp Business sender shown to customers.
   senderName: 'Prayagi Store And Services',
@@ -25,7 +25,14 @@ export const WHATSAPP_CONFIG = Object.freeze({
 
   // Approved template name and its ordered variable keys (no prices, promises, or links).
   templateName: 'prayagi_booking_confirmation',
-  templateVariables: Object.freeze(['tokenNumber', 'shopName', 'counterLine']),
+  // Fast2SMS Message ID 36987 (approved, English, Utility, 4 variables):
+  //   {{1}} customer name, {{2}} service name, {{3}} date + time, {{4}} token number.
+  templateVariables: Object.freeze(['name', 'service', 'when', 'tokenNumber']),
+  // Appointment-booking message keeps its own variables (separate template on the provider).
+  bookingTemplateVariables: Object.freeze(['tokenNumber', 'shopName', 'counterLine']),
+
+  // Path appended to `endpointUrl` for the token notification route on the Worker.
+  notifyPath: '/notify/token',
   counterLine: 'This token is for the counter.',
   counterLineHi: 'यह टोकन काउंटर पर दिखाने के लिए है।',
   bookingCounterLine: 'Appointment request saved; confirmation comes by email too.',

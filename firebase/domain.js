@@ -24,6 +24,7 @@ export const DEFAULT_SERVICES = Object.freeze([
   { id: '14', name: 'Domicile Certificate', nameEn: 'Domicile Certificate', amount: '₹100' },
   { id: '15', name: 'PM उज्ज्वला 3.0 (फॉर्म भरना)', nameEn: 'PM Ujjwala 3.0 (form help)', amount: '₹100 (फॉर्म भरने का शुल्क)' },
   { id: '16', name: 'CM कमल योजना (फॉर्म भरना)', nameEn: 'CM Kamal Yojana (form help)', amount: '₹50 (केंद्र शुल्क)' },
+  { id: '17', name: 'नया वोटर आईडी रजिस्ट्रेशन (Form 6)', nameEn: 'New Voter ID Registration (Form 6)', amount: '₹100 (सेवा शुल्क)' },
 ]);
 
 /* Emergency (same-day, less than 1.5 h) booking charge.
@@ -147,7 +148,34 @@ export function formatDisplayDate(dateKey, lang = 'hi') {
   });
 }
 
-export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date()) {
+/* link/link-config.json ka manual override — owner ka ek din ka faisla.
+   state: auto | open | closed; date: YYYY-MM-DD (khaali = har din).
+   Sirf usi din lagta hai, agle din apne aap normal schedule. */
+export function dayOverrideState(override, todayKey = formatIstDate()) {
+  if (!override || typeof override !== 'object') return null;
+  const state = String(override.state || '').trim().toLowerCase();
+  if (state !== 'open' && state !== 'closed') return null;
+  const date = String(override.date || '').trim();
+  if (date && date !== todayKey) return null;
+  return state;
+}
+
+/* Override config ko padho. Fail ho to null — page purane schedule par chalta hai. */
+export async function fetchDayOverride() {
+  try {
+    const res = await fetch('/link/link-config.json', { cache: 'no-store' });
+    if (!res.ok) return null;
+    const cfg = await res.json();
+    return cfg && typeof cfg === 'object' && cfg.override ? cfg.override : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date(), override = null) {
+  const forced = dayOverrideState(override, formatIstDate(now));
+  if (forced === 'closed') return { open: false, reason: 'override' };
+  if (forced === 'open') return { open: true, closesAt: '', reason: 'override' };
   const ist = new Date(now.getTime() + 330 * 60000);
   const day = ist.getUTCDay();
   const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
@@ -199,10 +227,15 @@ export function makeGuestTokenDocId(dateKey) {
   return `${dateKey}_g_${rand}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 }
 
-export function makeTokenDocId(dateKey, mobile) {
+/* Staff token ka doc id. Ek mobile se din me 3 token tak ho sakte hain (29 Dec 2026),
+   isliye pehla token purana id (`date_mobile`) hi rakhta hai aur doosra/teesra `_2`/`_3`
+   suffix lete hain - purane token aur unke test waise hi chalte rahein. */
+export function makeTokenDocId(dateKey, mobile, seq = 1) {
   const cleaned = cleanMobile(mobile);
   if (isValidMobile(cleaned)) {
-    return `${dateKey}_${cleaned}`.replace(/[^a-zA-Z0-9_-]/g, '');
+    const n = Number.isFinite(Number(seq)) ? Math.trunc(Number(seq)) : 1;
+    const suffix = n > 1 ? `_${n}` : '';
+    return `${dateKey}_${cleaned}${suffix}`.replace(/[^a-zA-Z0-9_-]/g, '');
   }
   return makeGuestTokenDocId(dateKey);
 }
@@ -412,6 +445,8 @@ export function summarizeTokens(tokens = []) {
   let called = 0;
   let completed = 0;
   let cancelled = 0;
+  let pending = 0;
+  let noShow = 0;
   let paidCount = 0;
   let paidEstimate = 0;
 
@@ -422,12 +457,14 @@ export function summarizeTokens(tokens = []) {
     else if (t.status === 'called') called++;
     else if (t.status === 'completed') completed++;
     else if (t.status === 'cancelled') cancelled++;
+    else if (t.status === 'pending') pending++;
+    else if (t.status === 'no_show') noShow++;
     if (t.paid) {
       paidCount++;
       paidEstimate += parseEstimatedFee(t.amount);
     }
   }
-  return { total, waiting, called, completed, cancelled, paidCount, paidEstimate };
+  return { total, waiting, called, completed, cancelled, pending, noShow, paidCount, paidEstimate };
 }
 
 function csvCell(val) {
@@ -438,7 +475,7 @@ function csvCell(val) {
 }
 
 export function tokensToCsv(tokens = []) {
-  const header = ['Date', 'Token', 'Name', 'Mobile', 'Service', 'Fee', 'Status', 'Paid', 'Source', 'Note'];
+  const header = ['Date', 'Token', 'Name', 'Mobile', 'Service', 'Fee', 'Status', 'Paid', 'Source', 'Note', 'Remark'];
   const rows = [header.join(',')];
   for (const t of (Array.isArray(tokens) ? tokens : [])) {
     if (!t) continue;
@@ -453,6 +490,7 @@ export function tokensToCsv(tokens = []) {
       t.paid ? 'Paid' : 'Unpaid',
       t.source || '',
       t.note || '',
+      t.remark || '',
     ].map(csvCell).join(','));
   }
   return rows.join('\n');
@@ -486,4 +524,3 @@ export function buildWhatsAppSlipUrl(token, lang = 'hi') {
   const to = mobile.length === 10 ? `91${mobile}` : '';
   return to ? `https://wa.me/${to}?text=${text}` : `https://wa.me/?text=${text}`;
 }
-

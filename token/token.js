@@ -20,12 +20,17 @@ import {
   DEFAULT_SERVICES,
   DEFAULT_SITE_CONTENT,
   formatIstDate,
+  dayOverrideState,
+  fetchDayOverride,
   isShopOpenNow,
   makeGuestTokenDocId,
   nextOpenDays,
   validateTokenInput,
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
+import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
+import { TOKEN_DAY_LIMIT } from '../firebase/token-quota.js';
+import { bumpTokenCount, readTokenCount } from '../firebase/token-counter.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -96,6 +101,7 @@ const COPY = {
     otpVerifiedMsg: 'मोबाइल सत्यापित हो गया — अब "टोकन लें" दबाएँ।',
     errOtpTokenMissing: 'OTP सत्यापित हुआ, लेकिन लॉगिन टोकन नहीं मिला। कृपया नया OTP लेकर फिर कोशिश करें।',
     errIssue: 'टोकन नहीं बन सका। कृपया दोबारा कोशिश करें।',
+    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन ऑनलाइन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -148,12 +154,14 @@ const COPY = {
     otpVerifiedMsg: 'Mobile verified — now press "Get Token".',
     errOtpTokenMissing: 'OTP verified, but the login token was not returned. Please request a new OTP and try again.',
     errIssue: 'Could not issue token. Please try again.',
+    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued online — please come to the counter.',
   },
 };
 
 const $ = (id) => document.getElementById(id);
 let closures = [];
 let siteContent = DEFAULT_SITE_CONTENT;
+let dayOverride = null;
 let queueSnapUnsub = null;
 let selectedDayQueue = null;
 let otpAnim = null;
@@ -240,6 +248,23 @@ function renderDays() {
   }
 }
 
+/* Chuna hua din override se band hai to "टोकन लें" button band karo aur
+   wahi line dikhao jo Firestore closure par dikhti hai. */
+function paintDayClosure() {
+  const btn = $('go');
+  const daySel = $('day');
+  if (!btn || !daySel) return;
+  const closed = dayOverrideState(dayOverride, daySel.value) === 'closed';
+  if (closed) {
+    btn.disabled = true;
+    setMsg('msg', tr('errQueueClosed'), 'bad');
+  } else if (btn.disabled && !btn.dataset.busy) {
+    btn.disabled = false;
+    const node = $('msg');
+    if (node && node.textContent === tr('errQueueClosed')) setMsg('msg', '', '');
+  }
+}
+
 function paintStats() {
   const next = selectedDayQueue?.nextNumber ?? 1;
   const called = selectedDayQueue?.lastCalled ?? 0;
@@ -248,8 +273,9 @@ function paintStats() {
   $('stat-called').textContent = called > 0 ? `#${called}` : '—';
   $('stat-waiting').textContent = String(waiting);
 
-  const openState = isShopOpenNow(siteContent);
-  const closedToday = closures.some((c) => c.date === formatIstDate());
+  const openState = isShopOpenNow(siteContent, new Date(), dayOverride);
+  const closedToday = closures.some((c) => c.date === formatIstDate())
+    || dayOverrideState(dayOverride, formatIstDate()) === 'closed';
   const shopEl = $('stat-shop');
   if (closedToday || !openState.open) {
     shopEl.textContent = closedToday ? tr('closedToday') : tr('closedNow');
@@ -291,6 +317,9 @@ async function loadPublicMeta() {
   } catch {
     console.info('Using default schedule meta.');
   }
+  /* Owner ka manual override (aaj band/khula) — schedule se upar. */
+  dayOverride = await fetchDayOverride();
+  paintDayClosure();
   renderDays();
   paintStats();
   const activeDay = $('day').value || formatIstDate();
@@ -299,11 +328,16 @@ async function loadPublicMeta() {
 
 async function dispatchWhatsappAndRecord(db, tokenId, tokenNumber, rawMobile, consent, lang) {
   try {
+    // Worker /notify/token verified Firebase ID token maangta hai (OTP ke baad user signed-in hota hai).
+    const { auth } = await getFirebase();
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : '';
+    if (!idToken) return;
     const result = await sendTokenWhatsappNotification({
       tokenNumber,
       mobile: rawMobile,
       consent,
       lang,
+      idToken,
       config: WHATSAPP_CONFIG,
     });
     await updateDoc(doc(db, 'tokens', tokenId), {
@@ -419,6 +453,12 @@ async function handleIssue(e) {
   }
 
   const data = check.value;
+  /* Owner ka manual band (link-config override) — us din online token band. */
+  if (dayOverrideState(dayOverride, data.date) === 'closed') {
+    setMsg('msg', tr('errQueueClosed'), 'bad');
+    btn.disabled = false;
+    return;
+  }
   const otpLive = isOtpGateConfigured();
 
   // Step B: require OTP verification once OTP endpoint is configured.
@@ -464,10 +504,23 @@ async function handleIssue(e) {
     }
 
     let outcome = null;
+    let serverStamp = 0;
     try {
+      /* 3 token per din per mobile (owner order 29 Dec 2026). Counter na mile
+         (rules deploy nahi hui) to check skip - token rukna nahi chahiye. */
+      const alreadyUsed = await readTokenCount(db, data.date, data.mobile);
+      if (alreadyUsed !== null && alreadyUsed >= TOKEN_DAY_LIMIT) {
+        setMsg('msg', tr('errTokenLimit'), 'bad');
+        return;
+      }
       outcome = await runTransaction(db, async (tx) => {
         const qSnap = await tx.get(queueRef);
+        serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
         if (qSnap.exists() && qSnap.data()?.todayOpen === false) {
+          throw new Error('QUEUE_CLOSED');
+        }
+        /* Owner ka aaj ka band (link-config override) — transaction ke andar bhi. */
+        if (dayOverrideState(dayOverride, data.date) === 'closed') {
           throw new Error('QUEUE_CLOSED');
         }
         const curNext = qSnap.exists() ? qSnap.data().nextNumber : 1;
@@ -533,14 +586,34 @@ async function handleIssue(e) {
     setMsg('msg', '', '');
     $('token-panel').hidden = true;
     $('result-panel').hidden = false;
-    $('res-badge').textContent = tr('resReady');
-    $('res-token').textContent = `#${outcome.token.tokenNumber}`;
-    $('res-service').textContent = outcome.token.serviceName;
-    $('res-meta').textContent = `${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`;
-    const waLink = $('wa-slip');
-    if (waLink) waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
 
-    if (initialWa.shouldSend) {
+    /* Owner order 28 Dec 2026: 16:00 se pehle token number customer ko nahi
+       dikhta. Number system me kram se surakshit rehta hai (isliye 16:00 ke
+       baad koi skip ya duplicate nahi), bas screen par "4:00 baje" dikhta hai
+       aur WhatsApp slip bhi nahi jati - usme number hota hai. */
+    /* Server ka asli "abhi" - queue doc ka updatedAt purana ho sakta hai. */
+    const serverNowMs = await fetchServerNowMs();
+    const hold = holdActiveServer(serverNowMs || serverStamp);
+    const holdCopy = holdText(getLang());
+    $('res-badge').textContent = hold ? holdCopy.badge : tr('resReady');
+    $('res-token').textContent = hold ? holdCopy.big : `#${outcome.token.tokenNumber}`;
+    $('res-service').textContent = outcome.token.serviceName;
+    $('res-meta').textContent = hold
+      ? `${holdCopy.lead} · ${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`
+      : `${outcome.token.date} · ${outcome.token.name} · ${outcome.token.amount || ''}`;
+    const waLink = $('wa-slip');
+    if (waLink) {
+      if (hold) {
+        waLink.hidden = true;
+      } else {
+        waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
+      }
+    }
+
+    /* Counter best effort - token ban chuka hai, ye fail ho to koi asar nahi. */
+    bumpTokenCount(db, data.date, data.mobile);
+
+    if (initialWa.shouldSend && !hold) {
       dispatchWhatsappAndRecord(db, tokenId, outcome.token.tokenNumber, data.mobile, consent, getLang());
     }
   } catch {
@@ -582,7 +655,7 @@ async function init() {
   });
 
   $('service').addEventListener('change', updateFee);
-  $('day').addEventListener('change', () => subscribeQueue($('day').value));
+  $('day').addEventListener('change', () => { paintDayClosure(); subscribeQueue($('day').value); });
   $('token-form').addEventListener('submit', handleIssue);
   $('print-slip').addEventListener('click', () => {
     if (window.PrintBrand) window.PrintBrand.ensure('token-slip');

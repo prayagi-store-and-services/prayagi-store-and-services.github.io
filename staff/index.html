@@ -11,6 +11,7 @@
 <link rel="icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="../firebase/portal.css">
 <link rel="stylesheet" href="../firebase/staff-login.css">
+<link rel="stylesheet" href="../assets/shop-status.css">
 </head>
 <body class="p-body">
 <header class="p-topbar">
@@ -80,6 +81,18 @@
 
     <!-- TOKENS TAB -->
     <section data-panel="tokens">
+      <div class="p-card" id="shop-status-card">
+        <div class="p-between">
+          <h2>दुकान का स्टेटस (Open / Closed)</h2>
+          <span class="p-badge" id="ssc-badge">—</span>
+        </div>
+        <p class="p-item-meta" id="ssc-line">स्टेटस लोड हो रहा है…</p>
+        <p class="p-item-meta" id="ssc-by"></p>
+        <div class="p-row" style="margin-top:10px">
+          <button type="button" class="p-btn p-btn-primary" id="ssc-btn">दुकान खोलें / बंद करें</button>
+        </div>
+        <p class="p-hint">एक बार खोलने पर दुकान 21:00 बजे अपने आप बंद दिखेगी; बीच में कभी भी बंद कर सकते हैं। अगले दिन सुबह 9:30 पर घड़ी के हिसाब से खुल जाएगी। पहली बार स्टाफ नंबर पर WhatsApp OTP आएगा।</p>
+      </div>
       <div class="p-stats">
         <div class="p-stat"><span class="p-stat-label" data-i18n="statNext">अगला टोकन</span><span class="p-stat-value" id="tok-next">#1</span></div>
         <div class="p-stat"><span class="p-stat-label" data-i18n="statCalled">अभी कॉल किया</span><span class="p-stat-value is-teal" id="tok-called">—</span></div>
@@ -98,15 +111,27 @@
         <form id="tok-form" class="p-form" novalidate style="margin-top:12px">
           <div class="p-form-grid">
             <div class="p-field"><label for="t-name" data-i18n="lblName">नाम</label><input id="t-name" maxlength="60" required></div>
-            <div class="p-field"><label for="t-mobile" data-i18n="lblMobileOpt">मोबाइल (वैकल्पिक, 10 अंक)</label><input id="t-mobile" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक"></div>
+            <div class="p-field"><label for="t-mobile" data-i18n="lblMobileOpt">मोबाइल (वैकल्पिक, 10 अंक)</label><input id="t-mobile" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक"><p class="p-hint" id="t-quota"></p></div>
             <div class="p-field"><label for="t-service" data-i18n="lblService">सेवा</label><select id="t-service" required></select></div>
             <div class="p-field"><label for="t-note" data-i18n="lblNote">नोट (वैकल्पिक)</label><input id="t-note" maxlength="120"></div>
+          </div>
+          <div class="p-row" style="margin-top:10px">
+            <label for="t-consent" class="p-item-meta" style="display:flex;gap:8px;align-items:flex-start;cursor:pointer">
+              <input id="t-consent" type="checkbox" style="margin-top:3px">
+              <span>मोबाइल नंबर भरा है तो इस टोकन की जानकारी WhatsApp पर भेजने की अनुमति है।</span>
+            </label>
           </div>
           <div class="p-row">
             <button type="submit" class="p-btn p-btn-teal" id="t-submit" data-i18n="btnIssue">टोकन जारी करें</button>
           </div>
           <p class="p-msg" id="tok-msg" role="status"></p>
         </form>
+      </div>
+
+      <div class="p-card" id="tok-pending-card" hidden style="border-top:4px solid #ff9800">
+        <h2 data-i18n="pendingTitle">पेंडिंग टोकन (काम अधूरा)</h2>
+        <p class="p-hint" data-i18n="pendingHint">अगले दिन सबसे पहले चलेंगे — नया नंबर लेने की ज़रूरत नहीं।</p>
+        <div id="tok-pending" class="p-list"></div>
       </div>
 
       <div class="p-card">
@@ -284,7 +309,10 @@
 
 <script src="../assets/live-clock.js" defer></script>
 <script src="../upload-guard.js"></script>
+<script src="boot-guard.js" defer></script>
 <script type="module" src="staff.js"></script>
+<script type="module" src="../token/shop-status-panel.js"></script>
+<script type="module" src="shop-status-card.js"></script>
 <script type="module" src="../firebase/staff-login.js"></script>
 </body>
 </html>

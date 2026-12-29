@@ -22,6 +22,7 @@ import {
   requestWorkspaceAccess,
   watchAuthState,
 } from '../firebase/core.js';
+import { sendTokenWhatsappNotification } from '../firebase/whatsapp-notify.js';
 import {
   buildWhatsAppSlipUrl,
   canAccessStaff,
@@ -29,6 +30,7 @@ import {
   DEFAULT_SERVICES,
   formatIstDate,
   isValidMobile,
+  makeGuestTokenDocId,
   makeTokenDocId,
   normalizeEmail,
   summarizeTokens,
@@ -36,6 +38,10 @@ import {
   validateBookingInput,
   validateTokenInput,
 } from '../firebase/domain.js';
+import { createdInHoldWindow, fetchServerNowMs, holdActiveServer, holdSendText, holdText, inHoldWindow, timeMs } from '../firebase/token-hold.js';
+import { announceErrorText, speakToken } from '../firebase/token-announce.js';
+import { TOKEN_DAY_LIMIT, nextTokenSeq, tokenQuotaState } from '../firebase/token-quota.js';
+import { bumpTokenCount } from '../firebase/token-counter.js';
 import {
   confirmAction,
   createGoogleSignInButton,
@@ -76,6 +82,9 @@ const COPY = {
     signInBtn: 'Google से साइन इन करें',
     deniedTitle: 'एक्सेस प्रतिबंधित है',
     deniedDesc: 'यह ईमेल अभी स्टाफ allowlist में सक्रिय नहीं है। कृपया मालिक से अपना Google ईमेल जुड़वाएँ।',
+    deniedRules: 'अनुमति नहीं मिली — Firestore rules publish करना बाकी है। मालिक के publish करने के बाद दोबारा कोशिश करें।',
+    deniedTimeout: 'अनुमति की जाँच समय पर पूरी नहीं हो पाई। नेटवर्क जाँचें और दोबारा कोशिश करें।',
+    tokensDenied: 'टोकन सूची नहीं खुल पाई — Firestore rules publish होना बाकी है।',
     goCustomer: 'ग्राहक खाता खोलें',
     logout: 'लॉग आउट',
     openAnnounce: 'आवाज़ स्क्रीन',
@@ -143,6 +152,8 @@ const COPY = {
     taskToggleConfirm: 'Google Task की स्थिति बदलें?',
     taskDeleteConfirm: 'यह Google Task हटाएँ?',
     call: 'कॉल करें',
+    announce: 'आवाज़ में सुनाएँ',
+    announceSpeaking: '🔊 बोल रहा है…',
     complete: 'पूर्ण',
     paidBtn: 'Paid मार्क',
     unpaidBtn: 'Unpaid',
@@ -151,7 +162,34 @@ const COPY = {
     deleteBtn: 'हटाएँ',
     btnCsv: 'CSV डाउनलोड',
     waSlip: 'WhatsApp',
-    summaryFmt: (s) => `पूर्ण: ${s.completed} · रद्द: ${s.cancelled} · Paid: ${s.paidCount} (अनुमानित ₹${s.paidEstimate})`,
+    pendingBtn: 'पेंडिंग',
+    noShowBtn: 'नो शो',
+    statusPending: 'पेंडिंग',
+    statusNoShow: 'नो शो',
+    statusCarried: 'ले जाया',
+    pendingTitle: 'पेंडिंग टोकन (काम अधूरा)',
+    pendingHint: 'अगले दिन सबसे पहले चलेंगे — नया नंबर लेने की ज़रूरत नहीं।',
+    carryNow: 'आज टोकन दो',
+    carryBadge: (n) => `पिछला #${n}`,
+    pendingDone: (n) => `#${n} पेंडिंग में डाल दिया — कारण सहेज लिया।`,
+    noShowDone: (n) => `#${n} नो शो मार्क हुआ — अब नया टोकन लेना होगा।`,
+    carriedDone: (from, to) => `पेंडिंग #${from} का टोकन आज #${to} बना — कतार में सबसे ऊपर।`,
+    remarkTitlePending: 'पेंडिंग में डालें',
+    remarkTitleNoShow: 'नो शो मार्क करें',
+    remarkNotePending: 'कारण लिखें। यह टोकन अगले दिन सबसे पहले चलेगा।',
+    remarkNoteNoShow: 'यह टोकन carry forward नहीं होगा — ग्राहक को नया टोकन लेना होगा।',
+    remarkLabel: 'कारण (ज़रूरी, 120 अक्षर तक)',
+    remarkLabelOpt: 'कारण (वैकल्पिक, 120 अक्षर तक)',
+    remarkRequired: 'पेंडिंग का कारण लिखें।',
+    remarkChips: ['दस्तावेज़ अधूरे', 'ग्राहक बीच में उठ गए', 'काम अगले दिन', 'बैंक/सर्वर दिक्कत'],
+    remarkBack: 'वापस',
+    remarkSavePending: 'पेंडिंग में डालें',
+    remarkSaveNoShow: 'नो शो मार्क करें',
+    remarkLine: 'कारण',
+    quotaFmt: (used, limit) => `इस नंबर से आज ${used}/${limit} टोकन हो चुके हैं`,
+    quotaFull: 'इस मोबाइल से आज 3 टोकन हो चुके हैं। चौथा टोकन नहीं बन सकता — नए सदस्य का अपना नंबर दें।',
+    quotaConfirm: (used, limit) => `इस नंबर से आज ${used}/${limit} टोकन हैं। नया टोकन दें?`,
+    summaryFmt: (s) => `पूर्ण: ${s.completed} · रद्द: ${s.cancelled} · पेंडिंग: ${s.pending} · नो शो: ${s.noShow} · Paid: ${s.paidCount} (अनुमानित ₹${s.paidEstimate})`,
   },
   en: {
     brand: 'Prayagi Staff Dashboard',
@@ -168,6 +206,9 @@ const COPY = {
     signInBtn: 'Sign in with Google',
     deniedTitle: 'Access Restricted',
     deniedDesc: 'This email is not active in the staff allowlist yet. Ask the owner to add your Google email.',
+    deniedRules: 'Permission denied — Firestore rules are not published yet. Retry after the owner publishes them.',
+    deniedTimeout: 'The permission check did not finish in time. Check the network and retry.',
+    tokensDenied: 'Token list could not load — Firestore rules are not published yet.',
     goCustomer: 'Open Customer Account',
     logout: 'Sign out',
     openAnnounce: 'Announcement Screen',
@@ -235,6 +276,8 @@ const COPY = {
     taskToggleConfirm: 'Update Google Task status?',
     taskDeleteConfirm: 'Delete this Google Task?',
     call: 'Call',
+    announce: 'Announce',
+    announceSpeaking: '🔊 Announcing…',
     complete: 'Complete',
     paidBtn: 'Mark Paid',
     unpaidBtn: 'Mark Unpaid',
@@ -243,7 +286,34 @@ const COPY = {
     deleteBtn: 'Delete',
     btnCsv: 'Export CSV',
     waSlip: 'WhatsApp',
-    summaryFmt: (s) => `Completed: ${s.completed} · Cancelled: ${s.cancelled} · Paid: ${s.paidCount} (est. ₹${s.paidEstimate})`,
+    pendingBtn: 'Pending',
+    noShowBtn: 'No Show',
+    statusPending: 'Pending',
+    statusNoShow: 'No Show',
+    statusCarried: 'Carried',
+    pendingTitle: 'Pending tokens (work not finished)',
+    pendingHint: 'These go first the next day — the customer does not take a new number.',
+    carryNow: "Give today's token",
+    carryBadge: (n) => `previous #${n}`,
+    pendingDone: (n) => `#${n} marked pending — reason saved.`,
+    noShowDone: (n) => `#${n} marked no show — a new token will be needed.`,
+    carriedDone: (from, to) => `Pending #${from} is now today's #${to} — top of the queue.`,
+    remarkTitlePending: 'Mark pending',
+    remarkTitleNoShow: 'Mark no show',
+    remarkNotePending: 'Write the reason. This token goes first the next day.',
+    remarkNoteNoShow: 'This token will not carry forward — the customer must take a new token.',
+    remarkLabel: 'Reason (required, up to 120 characters)',
+    remarkLabelOpt: 'Reason (optional, up to 120 characters)',
+    remarkRequired: 'Please write the reason.',
+    remarkChips: ['Documents incomplete', 'Customer left mid-way', 'Work continues next day', 'Bank/server problem'],
+    remarkBack: 'Back',
+    remarkSavePending: 'Mark pending',
+    remarkSaveNoShow: 'Mark no show',
+    remarkLine: 'Reason',
+    quotaFmt: (used, limit) => `${used}/${limit} tokens already issued to this number today`,
+    quotaFull: "This mobile already has 3 tokens today. A fourth token cannot be issued — use the other person's own number.",
+    quotaConfirm: (used, limit) => `${used}/${limit} tokens already issued to this number today. Issue another token?`,
+    summaryFmt: (s) => `Completed: ${s.completed} · Cancelled: ${s.cancelled} · Pending: ${s.pending} · No show: ${s.noShow} · Paid: ${s.paidCount} (est. ₹${s.paidEstimate})`,
   },
 };
 
@@ -252,7 +322,15 @@ let currentUser = null;
 let currentRole = 'guest';
 let tokenUnsub = null;
 let allTokens = [];
+let pendingUnsub = null;
+let allPending = [];
+let serverNowMs = 0;
 let appFolderId = null;
+/* queue_status/{date} ka live doc: "आज बंद" button ka label aur token counter
+   isi se sach leta hai. Pehle yeh variable kabhi declare hi nahi hua tha, isliye
+   todayQueueClosed() page init par ReferenceError deta tha aur spinner atak jata tha. */
+let selectedDayQueue = null;
+let queueUnsub = null;
 
 function tr(k) {
   return COPY[getLang()][k] || COPY.hi[k] || k;
@@ -283,6 +361,7 @@ function applyCopy() {
   const gsiBtn = $('gsi-slot')?.querySelector('.gsi-material-button-contents');
   if (gsiBtn) gsiBtn.textContent = tr('signInBtn');
   paintTokens();
+  paintPending();
 }
 
 function switchTab(name) {
@@ -317,9 +396,440 @@ async function syncQueueCounter(dateKey, tokens) {
     nextNumber: maxNum + 1,
     lastCalled: calledNum,
     waitingCount,
-    todayOpen: true,
+    todayOpen: selectedDayQueue && selectedDayQueue.date === dateKey
+      ? selectedDayQueue.todayOpen !== false
+      : true,
     updatedAt: serverTimestamp(),
   }, { merge: true });
+}
+
+/* Owner order (main ka default, 28 Dec 2026): 4:00 ke hold tokens ko WhatsApp
+   bhejne ka ek button. Hold window me bane tokens ko normal slip jati hai;
+   dobara dabane par duplicate nahi (whatsappStatus === 'sent' wale chhod dete hain). */
+/* TODO: hold window abhi 14:15-16:00 hardcoded hai (token-hold.js). Aage koi
+   naya hold lagana ho to wahi window badalni hogi. */
+function mountHoldWhatsappButton() {
+  const host = document.getElementById('tok-summary');
+  if (!host) return;
+  const pending = allTokens.filter((t) => createdInHoldWindow(t.createdAt) && t.whatsappStatus !== 'sent');
+  let btn = document.getElementById('hold-wa-btn');
+  let out = document.getElementById('hold-wa-msg');
+  if (!pending.length) {
+    /* Bhejne layak kuch nahi - khali button chipka na rahe. */
+    if (btn) btn.remove();
+    if (out) out.remove();
+    return;
+  }
+  if (!btn) {
+    btn = el('button', '4:00 ke hold tokens ko WhatsApp bhejo', 'p-btn p-btn-teal p-btn-sm');
+    btn.type = 'button';
+    btn.id = 'hold-wa-btn';
+    btn.style.marginTop = '10px';
+    host.parentElement.insertBefore(btn, host.nextSibling);
+  }
+  if (!out) {
+    out = el('p', '', 'p-hint');
+    out.id = 'hold-wa-msg';
+    host.parentElement.insertBefore(out, btn.nextSibling);
+  }
+  btn.textContent = `4:00 ke hold tokens ko WhatsApp bhejo (${pending.length})`;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    out.textContent = 'Bhej rahe hain…';
+    try {
+      const { db } = await getFirebase();
+      let sent = 0;
+      let failed = 0;
+      let skipped = 0;
+      let firstReason = '';
+      for (const t of pending) {
+        const res = await notifyTokenOnWhatsapp({
+          db, tokenId: t.id, token: t, mobile: t.mobile, consent: Boolean(t.consent),
+        });
+        if (res.status === 'sent') sent += 1;
+        else if (res.status === 'skipped') skipped += 1;
+        else {
+          failed += 1;
+          if (!firstReason) firstReason = res.reason || '';
+        }
+      }
+      out.textContent = holdSendText({ sent, failed, skipped, firstReason });
+      paintTokens();
+    } catch (e) {
+      out.textContent = '0 bheje — kuch gadbad hui, dobara koshish karein';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+
+/* Announce button (owner order 28 Dec 2026): browser khud token number aur
+   naam bolta hai. Fail hone par card me saaf message - chup-chaap kuch nahi. */
+async function announceTokenOnce(t, btn) {
+  const card = btn.closest('.p-item');
+  const note = card ? card.querySelector('.p-announce-note') : null;
+  const say = (text, kind) => {
+    if (!note) return;
+    note.textContent = text || '';
+    note.className = 'p-msg p-announce-note' + (kind ? ` is-${kind}` : '');
+  };
+  const label = tr('announce');
+  say('');
+  btn.disabled = true;
+  btn.textContent = tr('announceSpeaking');
+  let res;
+  try {
+    res = await speakToken(t, getLang());
+  } catch (err) {
+    res = { ok: false, reason: 'error', error: String((err && err.message) || err) };
+  }
+  btn.disabled = false;
+  btn.textContent = label;
+  if (!res || !res.ok) say(announceErrorText((res && res.reason) || 'error', getLang()), 'bad');
+}
+
+/* Owner order 28 Dec 2026: staff "आज बंद" dabaye to queue_status/{date}.todayOpen=false
+   ho jaye — sirf text nahi, asli Firestore gate band. Kal khud normal. */
+async function setDayQueueOpen(dateKey, open) {
+  const { db } = await getFirebase();
+  const list = allTokens.filter((t) => t.date === dateKey);
+  const maxNum = list.reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const calledNum = list.filter((t) => t.status === 'called').reduce((m, t) => Math.max(m, t.tokenNumber || 0), 0);
+  const waitingCount = list.filter((t) => t.status === 'waiting').length;
+  await setDoc(doc(db, 'queue_status', dateKey), {
+    date: dateKey,
+    nextNumber: maxNum + 1,
+    lastCalled: calledNum,
+    waitingCount,
+    todayOpen: Boolean(open),
+    updatedAt: serverTimestamp(),
+  }, { merge: true });
+}
+
+function todayQueueClosed() {
+  const key = formatIstDate();
+  return Boolean(selectedDayQueue && selectedDayQueue.date === key && selectedDayQueue.todayOpen === false);
+}
+
+function mountDayOpenButton() {
+  const csv = $('tok-csv');
+  if (!csv || document.getElementById('tok-open-toggle')) return;
+  const btn = el('button', '', 'p-btn p-btn-ghost p-btn-sm');
+  btn.type = 'button';
+  btn.id = 'tok-open-toggle';
+  btn.onclick = async () => {
+    const closed = todayQueueClosed();
+    const ok = await confirmAction({
+      title: closed ? 'आज का टोकन खोलें' : 'आज का टोकन बंद करें',
+      message: closed
+        ? 'आज फिर से ऑनलाइन टोकन शुरू होंगे।'
+        : 'आज के लिए ऑनलाइन टोकन बंद हो जाएंगे — काउंटर पर टोकन चलते रहेंगे। कल अपने आप खुल जाएंगे।',
+      confirmLabel: tr('confirm'),
+      cancelLabel: 'Back',
+      danger: !closed,
+    });
+    if (!ok) return;
+    btn.disabled = true;
+    try {
+      await setDayQueueOpen(formatIstDate(), closed);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `queue_status/${formatIstDate()}`);
+    }
+    btn.disabled = false;
+    paintDayOpenButton();
+  };
+  csv.parentElement.insertBefore(btn, csv);
+  paintDayOpenButton();
+}
+
+function paintDayOpenButton() {
+  const btn = document.getElementById('tok-open-toggle');
+  if (!btn) return;
+  btn.textContent = todayQueueClosed() ? 'आज का टोकन खोलें' : 'आज का टोकन बंद करें';
+}
+
+/* ---------- Pending / No Show / carry forward (owner order 29 Dec 2026) ----------
+   Pending = kaam adhura; agle din wahi grahak sabse pehle chalega (kal ka naya
+   number, par queue me sabse upar aur "pichla #N" badge). No Show = grahak aaya
+   hi nahi, carry forward nahi - naya token lena hoga. Remark (karan) token ke
+   saath save hota hai aur panel + CSV dono me dikhta hai. */
+
+function tokenStatusLabel(status) {
+  if (status === 'pending') return tr('statusPending');
+  if (status === 'no_show') return tr('statusNoShow');
+  if (status === 'carried') return tr('statusCarried');
+  return String(status || '');
+}
+
+function carriedFromNumber(t) {
+  const m = String((t && t.carriedFrom) || '').match(/#\s*(\d+)/);
+  return m ? m[1] : '';
+}
+
+/* Sirf wahi fields jo firestore.rules ki allowlist me hain. UI ka naya key
+   chup-chaap write fail karne ke bajaye saaf error de (mass assignment se bachav). */
+const TOKEN_PATCH_KEYS = [
+  'status', 'paid', 'amount', 'note', 'consent', 'remark', 'carriedTo',
+  'whatsappStatus', 'whatsappTime', 'whatsappTemplate', 'whatsappMessageId', 'whatsappReason',
+];
+
+async function updateTokenFields(t, patch) {
+  try {
+    const bad = Object.keys(patch).filter((k) => !TOKEN_PATCH_KEYS.includes(k));
+    if (bad.length) throw new Error(`Token update: ye field allowed nahi hai — ${bad.join(', ')}`);
+    const { db } = await getFirebase();
+    await updateDoc(doc(db, 'tokens', t.id), { ...patch, updatedAt: serverTimestamp() });
+    /* Counter sirf usi din ke liye dobara likho jis din ki list khuli hai -
+       warna pichle din ka queue_status galat ho jayega. */
+    if (t.date && t.date === ($('tok-date')?.value || '')) {
+      const nextList = allTokens.map((x) => (x.id === t.id ? { ...x, ...patch } : x));
+      await syncQueueCounter(t.date, nextList);
+    }
+    return true;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `tokens/${t.id}`);
+    return false;
+  }
+}
+
+/* Karan likhne ki chhoti window. resolve: string (khaali = koi karan nahi) ya null (band). */
+function askRemark({ title, note, required, saveLabel }) {
+  return new Promise((resolve) => {
+    const dialog = el('dialog', undefined, 'p-modal');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.appendChild(el('h3', title, 'p-modal-title'));
+    if (note) dialog.appendChild(el('p', note, 'p-modal-body'));
+    dialog.appendChild(el('label', required ? tr('remarkLabel') : tr('remarkLabelOpt'), 'p-item-meta'));
+
+    const chips = el('div', undefined, 'p-row');
+    chips.style.margin = '8px 0';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.maxLength = 120;
+    input.style.width = '100%';
+    for (const c of (tr('remarkChips') || [])) {
+      const chip = el('button', c, 'p-btn p-btn-ghost p-btn-sm');
+      chip.type = 'button';
+      chip.onclick = () => {
+        input.value = input.value ? `${input.value}, ${c}` : c;
+        input.focus();
+      };
+      chips.appendChild(chip);
+    }
+    if (chips.childElementCount) dialog.appendChild(chips);
+    dialog.appendChild(input);
+
+    const err = el('p', '', 'p-msg is-bad');
+    dialog.appendChild(err);
+
+    const actions = el('div', undefined, 'p-modal-actions');
+    const cancelBtn = el('button', tr('remarkBack'), 'p-btn p-btn-ghost');
+    cancelBtn.type = 'button';
+    const okBtn = el('button', saveLabel || tr('confirm'), 'p-btn p-btn-primary');
+    okBtn.type = 'button';
+    actions.append(cancelBtn, okBtn);
+    dialog.appendChild(actions);
+
+    const close = (val) => {
+      try { dialog.close(); } catch {}
+      dialog.remove();
+      resolve(val);
+    };
+    cancelBtn.onclick = () => close(null);
+    okBtn.onclick = () => {
+      const remark = input.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (required && !remark) {
+        err.textContent = tr('remarkRequired');
+        input.focus();
+        return;
+      }
+      close(remark);
+    };
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    input.focus();
+  });
+}
+
+async function markPending(t) {
+  const remark = await askRemark({
+    title: `${tr('remarkTitlePending')} — #${t.tokenNumber} ${t.name}`,
+    note: tr('remarkNotePending'),
+    required: true,
+    saveLabel: tr('remarkSavePending'),
+  });
+  if (remark === null) return;
+  const ok = await updateTokenFields(t, { status: 'pending', remark });
+  if (ok) setMsg('tok-msg', tr('pendingDone')(t.tokenNumber), 'ok');
+}
+
+async function markNoShow(t) {
+  const remark = await askRemark({
+    title: `${tr('remarkTitleNoShow')} — #${t.tokenNumber} ${t.name}`,
+    note: tr('remarkNoteNoShow'),
+    required: false,
+    saveLabel: tr('remarkSaveNoShow'),
+  });
+  if (remark === null) return;
+  const patch = { status: 'no_show' };
+  if (remark) patch.remark = remark;
+  const ok = await updateTokenFields(t, patch);
+  if (ok) setMsg('tok-msg', tr('noShowDone')(t.tokenNumber), 'ok');
+}
+
+/* Call = status called + turant awaaz (ek hi baar: status badalte hi button chala jata hai).
+   Awaaz fail ho to token par koi asar nahi - sirf saaf message. */
+async function callToken(t, btn) {
+  if (btn) btn.disabled = true;
+  const ok = await updateTokenFields(t, { status: 'called' });
+  if (!ok) {
+    if (btn) btn.disabled = false;
+    return;
+  }
+  const res = await speakToken({ ...t, status: 'called' }, getLang());
+  if (!res || !res.ok) {
+    const text = announceErrorText((res && res.reason) || 'error', getLang());
+    setMsg('tok-msg', text, 'bad');
+    const live = document.querySelector(`.p-item[data-token-id="${t.id}"] .p-announce-note`);
+    if (live) live.textContent = text;
+  }
+}
+
+async function subscribePendingTokens() {
+  if (pendingUnsub) { pendingUnsub(); pendingUnsub = null; }
+  const { db } = await getFirebase();
+  pendingUnsub = onSnapshot(
+    query(collection(db, 'tokens'), where('status', '==', 'pending'), limit(50)),
+    (snap) => {
+      allPending = snap.docs.map((d) => d.data())
+        .sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))
+          || (a.tokenNumber || 0) - (b.tokenNumber || 0));
+      paintPending();
+    },
+    (err) => handleFirestoreError(err, OperationType.LIST, 'tokens')
+  );
+}
+
+function paintPending() {
+  const box = $('tok-pending');
+  const card = $('tok-pending-card');
+  if (!box || !card) return;
+  const today = formatIstDate();
+  const list = allPending.filter((t) => t.date !== today);
+  card.hidden = list.length === 0;
+  box.replaceChildren();
+  if (!list.length) return;
+  for (const t of list) {
+    const item = el('div', undefined, 'p-item');
+    item.style.borderLeft = '4px solid #ff9800';
+    const head = el('div', undefined, 'p-item-head');
+    head.appendChild(el('span', `${tr('carryBadge')(t.tokenNumber)} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
+    const badges = el('div', undefined, 'p-row');
+    badges.appendChild(el('span', tr('statusPending'), 'p-badge is-warn'));
+    badges.appendChild(el('span', t.date || '', 'p-badge'));
+    head.appendChild(badges);
+    item.appendChild(head);
+    item.appendChild(el('div', `${t.serviceName || ''}${t.amount ? ' · ' + t.amount : ''}`, 'p-item-meta'));
+    if (t.remark) {
+      const rl = el('div', `${tr('remarkLine')}: ${t.remark}`, 'p-msg is-info');
+      rl.style.marginTop = '8px';
+      item.appendChild(rl);
+    }
+    const actions = el('div', undefined, 'p-row');
+    actions.style.marginTop = '10px';
+    const bCarry = el('button', tr('carryNow'), 'p-btn p-btn-primary p-btn-sm');
+    bCarry.type = 'button';
+    bCarry.onclick = () => carryForwardPending(t, bCarry);
+    const bNo = el('button', tr('noShowBtn'), 'p-btn p-btn-ghost p-btn-sm');
+    bNo.type = 'button';
+    bNo.onclick = () => markNoShow(t);
+    actions.append(bCarry, bNo);
+    item.appendChild(actions);
+    box.appendChild(item);
+  }
+}
+
+/* Pending token ko aaj ke queue me sabse upar le aao: aaj ka naya number,
+   priority = true, aur "pichla #N" yaad rahe. Ye naya customer nahi hai,
+   isliye 3-token ginti me nahi aata. */
+async function carryForwardPending(p, btn) {
+  if (btn) btn.disabled = true;
+  const today = formatIstDate();
+  try {
+    const { db } = await getFirebase();
+    const queueRef = doc(db, 'queue_status', today);
+    const tokenId = makeGuestTokenDocId(today);
+    const tokenRef = doc(db, 'tokens', tokenId);
+    const res = await runTransaction(db, async (tx) => {
+      const qSnap = await tx.get(queueRef);
+      const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
+      const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
+      const keepOpen = qSnap.exists() ? qSnap.data().todayOpen !== false : true;
+      const docData = {
+        id: tokenId,
+        tokenNumber: nextNum,
+        name: p.name,
+        mobile: p.mobile || '',
+        serviceId: p.serviceId,
+        serviceName: p.serviceName,
+        amount: p.amount || '',
+        date: today,
+        note: p.note || '',
+        consent: Boolean(p.consent),
+        status: 'waiting',
+        paid: false,
+        priority: true,
+        carriedFrom: `${p.date} #${p.tokenNumber}`,
+        remark: p.remark || '',
+        source: 'staff',
+        issuedByEmail: currentUser.email || '',
+        userId: currentUser.uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      tx.set(tokenRef, docData);
+      tx.set(queueRef, {
+        date: today,
+        nextNumber: nextNum + 1,
+        lastCalled: qSnap.exists() ? qSnap.data().lastCalled : 0,
+        waitingCount: waitCnt + 1,
+        todayOpen: keepOpen,
+        updatedAt: serverTimestamp(),
+      });
+      return docData;
+    });
+    await updateTokenFields(p, { status: 'carried', carriedTo: tokenId });
+    setMsg('tok-msg', tr('carriedDone')(p.tokenNumber, res.tokenNumber), 'ok');
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `tokens/${today}`);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* Form me mobile daalte hi "is number se aaj x/3" - staff ko pehle hi pata rahe. */
+async function paintQuotaHint() {
+  const hint = $('t-quota');
+  if (!hint) return;
+  const mobile = cleanMobile($('t-mobile')?.value || '');
+  if (!isValidMobile(mobile)) {
+    hint.textContent = '';
+    hint.className = 'p-hint';
+    return;
+  }
+  const date = $('tok-date')?.value || formatIstDate();
+  try {
+    const { db } = await getFirebase();
+    const snap = await getDocs(query(collection(db, 'tokens'), where('date', '==', date), where('mobile', '==', mobile)));
+    const used = snap.docs.filter((x) => (x.data().status || '') !== 'cancelled').length;
+    const state = tokenQuotaState(used);
+    hint.textContent = state.full ? tr('quotaFull') : tr('quotaFmt')(state.used, state.limit);
+    hint.className = state.full ? 'p-msg is-bad' : 'p-hint';
+  } catch (err) {
+    hint.textContent = '';
+    hint.className = 'p-hint';
+  }
 }
 
 function paintTokens() {
@@ -339,6 +849,9 @@ function paintTokens() {
   $('tok-total').textContent = String(allTokens.length);
   const sumEl = $('tok-summary');
   if (sumEl) sumEl.textContent = tr('summaryFmt')(summarizeTokens(allTokens));
+  mountHoldWhatsappButton();
+  mountDayOpenButton();
+  paintDayOpenButton();
 
   box.replaceChildren();
   if (!filtered.length) {
@@ -348,10 +861,15 @@ function paintTokens() {
 
   for (const t of filtered) {
     const card = el('div', undefined, 'p-item');
+    card.dataset.tokenId = t.id;
     const head = el('div', undefined, 'p-item-head');
-    head.appendChild(el('span', `#${t.tokenNumber} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
+    /* Hold window me bane token ka number list me bhi nahi dikhta. */
+    const held = inHoldWindow(t.createdAt, serverNowMs || Date.now());
+    const numLabel = held ? '4:00' : `#${t.tokenNumber}`;
+    head.appendChild(el('span', `${numLabel} · ${t.name}${t.mobile ? ` (${t.mobile})` : ''}`, 'p-item-title'));
     const badges = el('div', undefined, 'p-row');
-    badges.appendChild(el('span', t.status, `p-badge ${t.status === 'completed' ? 'is-ok' : t.status === 'cancelled' ? 'is-bad' : t.status === 'called' ? 'is-warn' : ''}`));
+    badges.appendChild(el('span', tokenStatusLabel(t.status), `p-badge ${t.status === 'completed' ? 'is-ok' : (t.status === 'cancelled' || t.status === 'no_show') ? 'is-bad' : (t.status === 'called' || t.status === 'pending') ? 'is-warn' : ''}`));
+    if (t.carriedFrom) badges.appendChild(el('span', tr('carryBadge')(carriedFromNumber(t)), 'p-badge is-warn'));
     badges.appendChild(el('span', t.paid ? 'Paid' : 'Unpaid', `p-badge ${t.paid ? 'is-ok' : 'is-warn'}`));
     if (t.whatsappStatus) {
       const waMap = getLang() === 'en'
@@ -367,33 +885,47 @@ function paintTokens() {
     head.appendChild(badges);
     card.appendChild(head);
     card.appendChild(el('div', `${t.serviceName}${t.amount ? ' · ' + t.amount : ''}${t.note ? ' · ' + t.note : ''}`, 'p-item-meta'));
+    if (t.remark) {
+      const rl = el('div', `${tr('remarkLine')}: ${t.remark}`, 'p-msg is-info');
+      rl.style.marginTop = '8px';
+      card.appendChild(rl);
+    }
 
     const actions = el('div', undefined, 'p-row');
-    /* Sirf wahi fields jo rules ki allowlist me hain. UI ka naya key chup-chaap
-       write fail karne ke bajaye saaf error de (mass assignment se bachav). */
-    const TOKEN_PATCH_KEYS = [
-      'status', 'paid', 'amount', 'note', 'consent',
-      'whatsappStatus', 'whatsappTime', 'whatsappTemplate', 'whatsappMessageId', 'whatsappReason'
-    ];
-    const update = async (patch) => {
-      try {
-        const bad = Object.keys(patch).filter((k) => !TOKEN_PATCH_KEYS.includes(k));
-        if (bad.length) throw new Error(`Token update: ye field allowed nahi hai — ${bad.join(', ')}`);
-        const { db } = await getFirebase();
-        await updateDoc(doc(db, 'tokens', t.id), { ...patch, updatedAt: serverTimestamp() });
-        const nextList = allTokens.map((x) => (x.id === t.id ? { ...x, ...patch } : x));
-        await syncQueueCounter(t.date, nextList);
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `tokens/${t.id}`);
-      }
-    };
+    /* Update module-level helper se - pending list bhi wahi use karti hai
+       (same allowlist, same error, par ab success/fail wapas milta hai). */
+    const update = (patch) => updateTokenFields(t, patch);
 
     if (t.status === 'waiting') {
-      const bCall = el('button', tr('call'), 'p-btn p-btn-primary p-btn-sm');
-      bCall.onclick = () => update({ status: 'called' });
-      actions.appendChild(bCall);
+      if (!held) {
+        /* Owner order 29 Dec 2026: Call dabate hi awaaz bhi - alag button dabana nahi.
+           Ek hi baar: status called hote hi ye button list se hat jata hai. */
+        const bCall = el('button', tr('call'), 'p-btn p-btn-primary p-btn-sm');
+        bCall.type = 'button';
+        bCall.onclick = () => callToken(t, bCall);
+        actions.appendChild(bCall);
+      }
     }
-    if (t.status !== 'completed' && t.status !== 'cancelled') {
+    /* Call alag rahega; uske saath alag Announce button - sirf awaaz, koi data write nahi. */
+    const canAnnounce = !held && (t.status === 'waiting' || t.status === 'called');
+    if (canAnnounce) {
+      const bAnnounce = el('button', tr('announce'), 'p-btn p-btn-ghost p-btn-sm');
+      bAnnounce.type = 'button';
+      bAnnounce.onclick = () => announceTokenOnce(t, bAnnounce);
+      actions.appendChild(bAnnounce);
+    }
+    /* Pending aur No Show sirf un token par jo abhi chal rahe hain. */
+    if (t.status === 'waiting' || t.status === 'called') {
+      const bPending = el('button', tr('pendingBtn'), 'p-btn p-btn-ghost p-btn-sm');
+      bPending.type = 'button';
+      bPending.onclick = () => markPending(t);
+      actions.appendChild(bPending);
+      const bNoShow = el('button', tr('noShowBtn'), 'p-btn p-btn-ghost p-btn-sm');
+      bNoShow.type = 'button';
+      bNoShow.onclick = () => markNoShow(t);
+      actions.appendChild(bNoShow);
+    }
+    if (!['completed', 'cancelled', 'pending', 'no_show', 'carried'].includes(t.status)) {
       const bDone = el('button', tr('complete'), 'p-btn p-btn-teal p-btn-sm');
       bDone.onclick = () => update({ status: 'completed' });
       actions.appendChild(bDone);
@@ -406,7 +938,7 @@ function paintTokens() {
     bWa.target = '_blank';
     bWa.rel = 'noopener noreferrer';
     actions.appendChild(bWa);
-    if (t.status !== 'cancelled') {
+    if (t.status !== 'cancelled' && t.status !== 'carried') {
       const bCancel = el('button', tr('cancel'), 'p-btn p-btn-ghost p-btn-sm');
       bCancel.onclick = async () => {
         const ok = await confirmAction({
@@ -421,6 +953,7 @@ function paintTokens() {
       actions.appendChild(bCancel);
     }
     card.appendChild(actions);
+    if (canAnnounce) card.appendChild(el('div', '', 'p-msg p-announce-note'));
     box.appendChild(card);
   }
 }
@@ -430,16 +963,118 @@ async function subscribeTokensForDate(dateKey) {
     tokenUnsub();
     tokenUnsub = null;
   }
+  subscribeQueueStatus(dateKey);
   const { db } = await getFirebase();
   const q = query(collection(db, 'tokens'), where('date', '==', dateKey), limit(150));
   tokenUnsub = onSnapshot(
     q,
     (snap) => {
-      allTokens = snap.docs.map((d) => d.data()).sort((a, b) => (a.tokenNumber || 0) - (b.tokenNumber || 0));
+      /* Pending se aaye (priority) token queue me sabse upar. */
+      allTokens = snap.docs.map((d) => d.data()).sort((a, b) =>
+        (Number(b.priority === true) - Number(a.priority === true)) || ((a.tokenNumber || 0) - (b.tokenNumber || 0)));
+      if (!serverNowMs) {
+        fetchServerNowMs().then((ms) => { if (ms) { serverNowMs = ms; paintTokens(); } }).catch(() => {});
+      }
       paintTokens();
     },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'tokens')
+    (err) => {
+      /* Rules publish hone tak permission-denied aata hai: page zinda rahe, saaf
+         message dikhe, aur console me structured detail bhi rahe. */
+      const box = $('tok-list');
+      if (box) box.replaceChildren(el('div', tr('tokensDenied'), 'p-empty'));
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'tokens');
+      } catch (e) {
+        /* handleFirestoreError sirf console detail ke liye - message upar dikh chuka */
+      }
+    }
   );
+}
+
+/* "आज बंद" button ke liye queue_status/{date} ka live snapshot. Read fail ho
+   (rules publish pending) to button apne default label par rehta hai - page kabhi
+   nahi rukta. */
+async function subscribeQueueStatus(dateKey) {
+  if (queueUnsub) {
+    queueUnsub();
+    queueUnsub = null;
+  }
+  selectedDayQueue = null;
+  try {
+    const { db } = await getFirebase();
+    queueUnsub = onSnapshot(
+      doc(db, 'queue_status', dateKey),
+      (snap) => {
+        selectedDayQueue = snap.exists() ? { date: dateKey, ...snap.data() } : null;
+        paintDayOpenButton();
+      },
+      (err) => {
+        console.info('queue_status read skipped:', (err && err.code) || err);
+      }
+    );
+  } catch (err) {
+    console.info('queue_status read skipped:', (err && err.message) || err);
+  }
+}
+
+function istTimeNow() {
+  try {
+    return new Date().toLocaleTimeString('en-IN', {
+      timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Token banane ke baad customer ko WhatsApp par jaankari bhejta hai.
+ * Fire-and-forget: token ka status isse nahi badalta; result token doc me likh diya jaata hai.
+ */
+async function notifyTokenOnWhatsapp({ db, tokenId, token, mobile, consent }) {
+  /* Status wapas deta hai: 'sent' | 'failed' | 'skipped' (reason ke saath), taaki
+     caller sach gine - jhoota success kabhi na dikhe. */
+  try {
+    // Worker /notify/token sirf verified staff token leta hai (public site me secret nahi).
+    const { auth } = await getFirebase();
+    const idToken = auth?.currentUser ? await auth.currentUser.getIdToken() : '';
+    if (!idToken) {
+      return { status: 'skipped', reason: 'staff_session' };
+    }
+    const when = [token.date || '', istTimeNow()].filter(Boolean).join(' ').trim() + ' IST';
+    const record = await sendTokenWhatsappNotification({
+      tokenNumber: token.tokenNumber,
+      mobile,
+      consent: Boolean(consent),
+      idToken,
+      name: token.name || '',
+      service: token.serviceName || '',
+      when,
+    });
+    if (!record || !record.whatsappStatus) {
+      return { status: 'failed', reason: 'no_response' };
+    }
+    try {
+      await updateDoc(doc(db, 'tokens', tokenId), {
+        whatsappStatus: record.whatsappStatus,
+        whatsappTime: record.whatsappTime || '',
+        whatsappTemplate: record.whatsappTemplate || '',
+        whatsappMessageId: record.whatsappMessageId || '',
+        whatsappReason: record.whatsappReason || '',
+        updatedAt: serverTimestamp(),
+      });
+    } catch (e) {
+      console.warn('whatsapp status write failed', e?.code || '');
+    }
+    if (record.whatsappStatus === 'failed') {
+      setMsg('tok-msg', `Token #${token.tokenNumber} bana; WhatsApp nahi gaya (${record.whatsappReason || 'reason pata nahi'})`, 'bad');
+      return { status: 'failed', reason: record.whatsappReason || 'failed' };
+    }
+    return { status: 'sent', reason: '' };
+  } catch (e) {
+    console.warn('whatsapp notify failed', e?.message || '');
+    return { status: 'failed', reason: 'error' };
+  }
 }
 
 async function handleIssueWalkIn(e) {
@@ -457,22 +1092,47 @@ async function handleIssueWalkIn(e) {
     return;
   }
   const d = check.value;
+  const consentGiven = Boolean($('t-consent')?.checked);
   const btn = $('t-submit');
   btn.disabled = true;
   try {
     const { db } = await getFirebase();
-    const tokenId = makeTokenDocId(d.date, d.mobile);
+    /* 3 token per din per mobile (owner order 29 Dec 2026). Staff pehle asli
+       tokens ginta hai, isliye aaj se pehle bane token bhi gine jate hain. */
+    let used = 0;
+    let takenSeq = 0;
+    if (d.mobile) {
+      const usedSnap = await getDocs(query(collection(db, 'tokens'), where('date', '==', d.date), where('mobile', '==', d.mobile)));
+      used = usedSnap.docs.filter((x) => (x.data().status || '') !== 'cancelled').length;
+      /* Doc id ke liye saare doc ginte hain (cancelled bhi) - taaki naya token
+         kabhi purane doc par na likhe. */
+      takenSeq = usedSnap.docs.length;
+      if (used >= TOKEN_DAY_LIMIT) {
+        setMsg('tok-msg', tr('quotaFull'), 'bad');
+        return;
+      }
+      if (used > 0) {
+        const goAhead = await confirmAction({
+          title: tr('quotaFmt')(used, TOKEN_DAY_LIMIT),
+          message: tr('quotaConfirm')(used, TOKEN_DAY_LIMIT),
+          confirmLabel: tr('confirm'),
+          cancelLabel: tr('remarkBack'),
+        });
+        if (!goAhead) return;
+      }
+    }
+    const tokenId = makeTokenDocId(d.date, d.mobile, nextTokenSeq(takenSeq));
     const tokenRef = doc(db, 'tokens', tokenId);
     const queueRef = doc(db, 'queue_status', d.date);
 
+    let serverStamp = 0;
     const res = await runTransaction(db, async (tx) => {
-      if (d.mobile) {
-        const existing = await tx.get(tokenRef);
-        if (existing.exists()) return { existing: true, token: existing.data() };
-      }
       const qSnap = await tx.get(queueRef);
+      serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
       const nextNum = qSnap.exists() ? qSnap.data().nextNumber : 1;
       const waitCnt = qSnap.exists() ? qSnap.data().waitingCount : 0;
+      /* Counter walk-in se "aaj band" chup-chaap khula na ho. */
+      const keepOpen = qSnap.exists() ? qSnap.data().todayOpen !== false : true;
       const docData = {
         id: tokenId,
         tokenNumber: nextNum,
@@ -483,7 +1143,7 @@ async function handleIssueWalkIn(e) {
         amount: d.amount,
         date: d.date,
         note: d.note,
-        consent: false,
+        consent: consentGiven,
         status: 'waiting',
         paid: false,
         source: 'staff',
@@ -498,16 +1158,38 @@ async function handleIssueWalkIn(e) {
         nextNumber: nextNum + 1,
         lastCalled: qSnap.exists() ? qSnap.data().lastCalled : 0,
         waitingCount: waitCnt + 1,
-        todayOpen: true,
+        todayOpen: keepOpen,
         updatedAt: serverTimestamp(),
       });
       return { existing: false, token: docData };
     });
 
-    setMsg('tok-msg', res.existing ? `Existing token #${res.token.tokenNumber}` : `Issued token #${res.token.tokenNumber}`, 'ok');
+    /* Owner order 28 Dec 2026: 16:00 se pehle counter par bhi number nahi
+       batate - number system me kram se surakshit hai, customer ko 4:00 baje
+       milega. WhatsApp slip bhi hold ke dauran nahi jati. */
+    serverNowMs = await fetchServerNowMs();
+    const hold = holdActiveServer(serverNowMs || serverStamp);
+    const holdCopy = holdText('hi');
+    if (hold) {
+      /* Hold ke dauran purana token bhi number nahi dikhata. */
+      setMsg('tok-msg', `${holdCopy.badge} — ${holdCopy.lead} (${res.token.name || ''})`, 'ok');
+    } else {
+      setMsg('tok-msg', `Issued token #${res.token.tokenNumber}`, 'ok');
+    }
     $('t-name').value = '';
     $('t-mobile').value = '';
     $('t-note').value = '';
+    paintQuotaHint();
+    if ($('t-consent')) $('t-consent').checked = false;
+
+    /* Counter baad me, best effort - rules deploy na ho to bhi token banta rahe
+       (29 Dec ka sabak). Fail ho to sirf console warning. */
+    if (d.mobile) bumpTokenCount(db, d.date, d.mobile);
+
+    // WhatsApp jaankari — token ban jaane ke baad, fail hone par token par koi asar nahi.
+    if (d.mobile && consentGiven && !hold) {
+      notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile, consent: consentGiven });
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'tokens');
   } finally {
@@ -952,6 +1634,10 @@ async function init() {
 
   $('tok-date').addEventListener('change', () => subscribeTokensForDate($('tok-date').value));
   $('tok-search').addEventListener('input', paintTokens);
+  $('t-mobile')?.addEventListener('input', () => {
+    clearTimeout(window._quotaT);
+    window._quotaT = setTimeout(paintQuotaHint, 350);
+  });
   $('tok-form').addEventListener('submit', handleIssueWalkIn);
   $('book-form').addEventListener('submit', handleBookingSubmit);
   $('cal-refresh').addEventListener('click', loadCalendarEvents);
@@ -1080,7 +1766,9 @@ async function init() {
 
   applyCopy();
 
-  await watchAuthState(({ user, role }) => {
+  await watchAuthState(({ user, role, roleError }) => {
+    /* Boot guard ko signal: permission check settle ho gaya, spinner band karo. */
+    if (window.staffBootGuard) window.staffBootGuard.ready();
     $('loading-line').hidden = true;
     currentUser = user;
     currentRole = role;
@@ -1094,7 +1782,21 @@ async function init() {
       $('auth-gate').hidden = true;
       $('denied-gate').hidden = false;
       $('staff-app').hidden = true;
-      $('denied-email').textContent = user.email || '';
+      $('denied-email').textContent = user.email || user.phoneNumber || '';
+      /* Role check fail hua (rules/timeout) ya user sach me allowlist me nahi -
+         dono me se sach wala message dikhao, chup-chaap spinner nahi. */
+      let why = $('denied-why');
+      if (!why) {
+        why = document.createElement('p');
+        why.id = 'denied-why';
+        why.className = 'p-msg is-bad';
+        $('denied-email')?.insertAdjacentElement('afterend', why);
+      }
+      if (why) {
+        const rulesProblem = roleError === 'permission-denied' || roleError === 'read-failed';
+        why.hidden = !roleError;
+        why.textContent = roleError ? tr(rulesProblem ? 'deniedRules' : 'deniedTimeout') : '';
+      }
       return;
     }
     $('auth-gate').hidden = true;
@@ -1105,7 +1807,18 @@ async function init() {
     $('who-role').textContent = role.toUpperCase();
     $('tab-admin').hidden = role !== 'owner';
     subscribeTokensForDate($('tok-date').value);
+    subscribePendingTokens();
   });
 }
 
-init();
+/* init kabhi chup-chaap fail na ho: spinner hamesha ke liye na ghoome, error
+   screen par dikhe (console me detail). */
+init().catch((err) => {
+  console.error('Staff dashboard init failed:', err);
+  if (window.staffBootGuard) {
+    window.staffBootGuard.fail((err && err.message) || 'JS error');
+  } else {
+    const line = $('loading-line');
+    if (line) line.hidden = true;
+  }
+});

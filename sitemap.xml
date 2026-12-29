@@ -1,29 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://prayagi-store-and-services.github.io/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/tools/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/tools/resume/</loc></url>
-  <url><loc>https://prayagi-store-and-services.github.io/tools/photo-name.html</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/news/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/privacy.html</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/terms.html</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/eco/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/hub/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/kbc/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/privacy/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/guardian/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/player/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/trikaal/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/bspn/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/charge/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/netra-hub/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/KBC/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/prayagi-Privacy-/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/meet-the-team/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/portfolio.html</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/cm-kamal-yojana/</loc></url>
-<url><loc>https://prayagi-store-and-services.github.io/ujjwala/</loc></url>
-
+  <url><loc>https://prayagi-store-and-services.github.io/</loc><lastmod>2026-12-28</lastmod><priority>1.0</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/jobs/</loc><lastmod>2026-12-28</lastmod><priority>0.9</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/news/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/important-websites/</loc><lastmod>2026-12-28</lastmod><priority>0.7</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/tools/</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/tools/resume/</loc><priority>0.5</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/tools/photo-name.html</loc><priority>0.5</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/cm-kamal-yojana/</loc><lastmod>2026-12-28</lastmod><priority>0.7</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/ujjwala/</loc><lastmod>2026-12-28</lastmod><priority>0.7</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/digital-awareness/</loc><lastmod>2026-12-28</lastmod><priority>0.6</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/digital-awareness/learn/</loc><priority>0.5</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/digital-awareness/verify/</loc><priority>0.4</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/digital-awareness/certificate.html</loc><priority>0.4</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/house-number/</loc><priority>0.6</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/sir-list/</loc><priority>0.6</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/ac260/</loc><priority>0.6</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/token/</loc><priority>0.6</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/link/</loc><lastmod>2026-12-28</lastmod><priority>0.5</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/portfolio.html</loc><priority>0.4</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/privacy.html</loc><priority>0.3</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/terms.html</loc><priority>0.3</priority></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/eco/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/hub/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/kbc/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/privacy/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/guardian/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/player/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/trikaal/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/bspn/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-eco/app/charge/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/netra-hub/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/KBC/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netra/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/prayagi-Privacy-/</loc></url>
+  <url><loc>https://prayagi-store-and-services.github.io/meet-the-team/</loc></url>
 </urlset>

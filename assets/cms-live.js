@@ -3,6 +3,7 @@
  * /closures) and updates the static homepage gracefully with zero PII exposure.
  * Falls back cleanly to static HTML when offline or when Firestore docs do not exist yet.
  */
+import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
 import {
   doc,
   getDoc,
@@ -13,6 +14,8 @@ import {
 import { getFirebase } from '../firebase/core.js';
 import {
   DEFAULT_SITE_CONTENT,
+  dayOverrideState,
+  fetchDayOverride,
   formatIstDate,
   isShopOpenNow,
   liveAnnouncements,
@@ -22,6 +25,7 @@ import {
 import { getLang } from '../firebase/ui.js';
 
 let lastCmsData = null;
+let dayOverride = null;
 let lastStatusData = null;
 let lastClosures = [];
 
@@ -69,20 +73,26 @@ function applySeasonHours(content) {
   }
 
   const isEn = getLang() === 'en';
-  const openInfo = isShopOpenNow(content);
+  const openInfo = isShopOpenNow(content, new Date(), dayOverride);
   const openPill = document.getElementById('open-now');
   const openText = document.getElementById('open-now-text');
   if (openPill && openText) {
     if (openInfo.open) {
       openPill.classList.add('is-open');
       openPill.classList.remove('is-closed');
-      openText.textContent = isEn ? `Open now (until ${openInfo.closesAt})` : `अभी खुला है (${openInfo.closesAt} तक)`;
+      openText.textContent = openInfo.closesAt
+        ? (isEn ? `Open now (until ${openInfo.closesAt})` : `अभी खुला है (${openInfo.closesAt} तक)`)
+        : (isEn ? 'Open now' : 'अभी खुला है');
     } else {
       openPill.classList.add('is-closed');
       openPill.classList.remove('is-open');
       openText.textContent = isEn
-        ? (openInfo.reason === 'sunday' ? 'Closed today (Sunday)' : 'Closed right now')
-        : (openInfo.reason === 'sunday' ? 'आज रविवार — बंद' : 'अभी बंद है');
+        ? (openInfo.reason === 'sunday'
+            ? 'Closed today (Sunday)'
+            : (openInfo.reason === 'override' ? 'Shop closed today' : 'Closed right now'))
+        : (openInfo.reason === 'sunday'
+            ? 'आज रविवार — बंद'
+            : (openInfo.reason === 'override' ? 'आज दुकान बंद है' : 'अभी बंद है'));
     }
   }
 }
@@ -145,6 +155,18 @@ function applyCmsContent(data) {
   applyAnnouncements(content);
 }
 
+let serverNowMs = 0;
+
+function refreshServerTime() {
+  fetchServerNowMs().then((ms) => {
+    if (!ms) return;
+    serverNowMs = ms;
+    /* Server ka samay aane ke baad board dobara paint karo - warna pehla paint
+       purane stamp par ho chuka hota hai aur hold chipka reh jata hai. */
+    if (lastStatusData) renderQueueSummary(lastStatusData, lastClosures);
+  }).catch(() => {});
+}
+
 function renderQueueSummary(statusData, closures) {
   const boardRows = document.getElementById('board-rows');
   const boardNote = document.getElementById('board-note');
@@ -154,7 +176,8 @@ function renderQueueSummary(statusData, closures) {
 
   const isEn = getLang() === 'en';
   const todayKey = formatIstDate();
-  const isClosedToday = closures.some((c) => c.date === todayKey) || statusData?.todayOpen === false;
+  const isClosedToday = closures.some((c) => c.date === todayKey) || statusData?.todayOpen === false
+    || dayOverrideState(dayOverride, todayKey) === 'closed';
   const upcoming = nextOpenDays(closures, 1, new Date(), getLang());
 
   if (nextAvail && upcoming.length) {
@@ -178,16 +201,22 @@ function renderQueueSummary(statusData, closures) {
   const summary = document.createElement('div');
   summary.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;';
 
+  /* Owner order 28 Dec 2026: 16:00 se pehle token number kisi ko nahi dikhna
+     chahiye - board par bhi nahi. Isliye hold ke dauran waiting/issued ginti
+     chhup jati hai (usme hold wale token bhi shamil hain); "abhi bulaya gaya"
+     wahi rehta hai kyunki wo pehle bulaaye gaye token hain. */
+  const hold = holdActiveServer(serverNowMs || statusData?.updatedAt);
+  const holdCopy = holdText(isEn ? 'en' : 'hi');
   const cards = isEn
     ? [
         ['Now Calling', lastCalled > 0 ? `#${lastCalled}` : '—'],
-        ['Waiting', String(waiting)],
-        ['Issued Today', String(issued)],
+        ['Waiting', hold ? '—' : String(waiting)],
+        ['Issued Today', hold ? '—' : String(issued)],
       ]
     : [
         ['अभी बुलाया गया', lastCalled > 0 ? `#${lastCalled}` : '—'],
-        ['प्रतीक्षा में', String(waiting)],
-        ['आज के कुल टोकन', String(issued)],
+        ['प्रतीक्षा में', hold ? '—' : String(waiting)],
+        ['आज के कुल टोकन', hold ? '—' : String(issued)],
       ];
   for (const [label, value] of cards) {
     const box = document.createElement('div');
@@ -210,10 +239,33 @@ function renderQueueSummary(statusData, closures) {
     link.textContent = isEn ? 'Get your live token or view queue →' : 'अपना लाइव टोकन लें या कतार देखें →';
     link.style.fontWeight = '700';
     boardNote.appendChild(link);
+    if (hold) {
+      /* Hindi pehle (counter par Hindi bolne wale customer), English chhoti line neeche. */
+      const holdHi = document.createElement('p');
+      holdHi.style.cssText = 'margin:10px 0 0;font-weight:700;color:#12365c;';
+      holdHi.textContent = holdText('hi').lead;
+      const holdEn = document.createElement('p');
+      holdEn.className = 'file-caption';
+      holdEn.style.cssText = 'margin:4px 0 0;font-size:12px;';
+      holdEn.textContent = holdText('en').lead;
+      boardNote.append(holdHi, holdEn);
+    }
   }
 }
 
 async function init() {
+  /* Manual override (link-config.json) — schedule se pehle owner ka faisla.
+     Load hote hi status dobara paint karo, warna pehla paint purane schedule par
+     ho chuka hota hai aur "khuli hai" chip chipki reh jati hai. */
+  fetchDayOverride().then((ov) => {
+    dayOverride = ov;
+    if (!dayOverride) return;
+    if (lastCmsData) applyCmsContent(lastCmsData);
+    else applySeasonHours(DEFAULT_SITE_CONTENT);
+    renderQueueSummary(lastStatusData, lastClosures);
+  });
+  refreshServerTime();
+  setInterval(refreshServerTime, 5 * 60 * 1000);
   try {
     const { db } = await getFirebase();
     const todayKey = formatIstDate();

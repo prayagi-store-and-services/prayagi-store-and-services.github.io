@@ -15,6 +15,8 @@ const tokenHtml = fs.readFileSync('token/index.html', 'utf8');
 const siteCss = fs.readFileSync('assets/site-2026.css', 'utf8');
 const staffHtml = fs.readFileSync('staff/index.html', 'utf8');
 const staffJs = fs.readFileSync('staff/staff.js', 'utf8');
+const appJs = fs.readFileSync('app/app-firebase.js', 'utf8');
+const counterJs = fs.readFileSync('firebase/token-counter.js', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 const linkJs = fs.readFileSync('link/link.js', 'utf8');
 const linkCfg = JSON.parse(fs.readFileSync('link/link-config.json', 'utf8'));
@@ -51,6 +53,35 @@ assert(/function isOtpGateLive\(\)/.test(rules), 'firestore.rules defines Step A
 assert(/function isValidIndianMobile\(m\)[\s\S]*\^\[6-9\]\[0-9\]\{9\}\$/.test(rules), 'firestore.rules enforces 10-digit 6-9 mobile pattern');
 assert(/existsAfter\(\/databases\/\$\(database\)\/documents\/tokens\/\$\(tokenId\)\)/.test(rules), 'queue_status requires atomic token creation');
 assert(/resource\.data\.todayOpen == true/.test(rules), 'queue_status customer updates require open queue');
+/* Owner order 29 Dec 2026: pending / no show / remark / 3 token per mobile per day. */
+assert(/match \/token_counts\/\{countId\}/.test(rules), 'rules me 3-token counter collection hai');
+assert(/request\.resource\.data\.count <= 3/.test(rules), 'counter 3 se upar nahi ja sakta');
+/* 29 Dec 2026 security audit: pehle yahan getAfter(...).count <= 3 tha, jo
+   hamesha sach hota tha (counter 3 se upar ja hi nahi sakta) - 4th token rules se
+   kabhi nahi rukta tha. Ab maujooda counter value dekhi jati hai. */
+assert(/get\(\/databases\/\$\(database\)\/documents\/token_counts\/\$\(request\.resource\.data\.date \+ '_' \+ request\.resource\.data\.mobile\)\)\.data\.count < 3/.test(rules),
+  '3-token limit rule me sach me lagti hai (count < 3)');
+assert(!/getAfter\(\/databases\/\$\(database\)\/documents\/token_counts/.test(rules),
+  'purana always-true getAfter check wapas nahi aaya');
+/* token_counts par auth: public poisoning band. */
+assert(/allow get: if isSignedIn\(\) && isValidId\(countId\)/.test(rules), 'counter padhne ke liye login chahiye');
+assert(!/allow get: if true;\s*\n\s*allow list: if isStaff\(\);/.test(rules), 'counter public read nahi hai');
+assert(/isOtpVerifiedFor\(request\.resource\.data\.mobile\) \|\| isStaffOtp\(\) \|\| isStaff\(\)/.test(rules),
+  'counter likhne par staff/OTP auth lagti hai (doosre ke number ka counter koi nahi chhed sakta)');
+assert(/'pending', 'no_show', 'carried'/.test(rules), 'naye status rules me allowed hain');
+assert(/hasOnly\(\['status', 'paid', 'note', 'remark', 'carriedTo', 'updatedAt'\]\)/.test(rules), 'staff update allowlist me remark/carriedTo hai');
+assert(/status: 'pending'/.test(staffJs) && /status: 'no_show'/.test(staffJs), 'staff panel pending aur no show likhta hai');
+assert(/askRemark\(/.test(staffJs), 'pending par karan (remark) poocha jata hai');
+assert(/callToken\(t, bCall\)/.test(staffJs), 'Call button par awaaz khud bajti hai');
+assert(/carriedFrom:/.test(staffJs), 'pending token agle din carry forward hota hai');
+assert(/bumpTokenCount\(db/.test(tokenJs) && /bumpTokenCount\(db/.test(appJs) && /bumpTokenCount\(db/.test(staffJs),
+  'counter token banne ke baad likha jata hai (best effort)');
+assert(/readTokenCount/.test(tokenJs) && /readTokenCount/.test(appJs), 'limit counter padh ke lagti hai');
+/* 29 Dec 2026 ka sabak: rules deploy hone se pehle counter write fail hui aur
+   token transaction ke andar hone se naya token hi nahi bana. Counter ab
+   transaction ke andar nahi hona chahiye. */
+assert(!/tx\.set\(countRef/.test(tokenJs + appJs + staffJs), 'counter token transaction ke andar nahi hai');
+assert(/catch \(err\) \{[\s\S]{0,120}token count write failed/.test(counterJs), 'counter fail ho to token par asar nahi (warning)');
 
 // --- link-in-bio page: still the old token app, unchanged ---
 assert(linkCfg.token === TOKEN_URL + '?src=website', 'link-config carries the token URL with src=website');

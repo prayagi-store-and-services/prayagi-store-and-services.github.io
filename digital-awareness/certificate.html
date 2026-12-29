@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>डिजिटल जागरूकता प्रमाण पत्र — Prayagi Store &amp; Services (CSC)</title>
+<meta name="description" content="अपना प्रयागी डिजिटल जागरूकता प्रमाण पत्र देखें और डाउनलोड करें — नाम, पिता का नाम, स्कोर, प्रमाण पत्र आईडी और QR सत्यापन के साथ।">
+<link rel="canonical" href="https://prayagi-store-and-services.github.io/digital-awareness/certificate.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="प्रयागी स्टोर एंड सर्विसेज (CSC)">
+<meta property="og:locale" content="hi_IN">
+<meta property="og:title" content="डिजिटल जागरूकता प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)">
+<meta property="og:description" content="अपना प्रयागी डिजिटल जागरूकता प्रमाण पत्र देखें और डाउनलोड करें — नाम, पिता का नाम, स्कोर, प्रमाण पत्र आईडी और QR सत्यापन के साथ।">
+<meta property="og:url" content="https://prayagi-store-and-services.github.io/digital-awareness/certificate.html">
+<meta property="og:image" content="https://prayagi-store-and-services.github.io/digital-awareness/assets/prayagi-emblem.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="डिजिटल जागरूकता प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)">
+<meta name="twitter:description" content="अपना प्रयागी डिजिटल जागरूकता प्रमाण पत्र देखें और डाउनलोड करें — नाम, पिता का नाम, स्कोर, प्रमाण पत्र आईडी और QR सत्यापन के साथ।">
+<meta name="twitter:image" content="https://prayagi-store-and-services.github.io/digital-awareness/assets/prayagi-emblem.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:'Poppins';src:url('assets/fonts/poppins-600.woff2') format('woff2');font-weight:600;font-display:block}
+@font-face{font-family:'Poppins';src:url('assets/fonts/poppins-700.woff2') format('woff2');font-weight:700;font-display:block}
+@font-face{font-family:'Poppins';src:url('assets/fonts/poppins-800.woff2') format('woff2');font-weight:800;font-display:block}
+@font-face{font-family:'Noto Sans Devanagari';src:url('assets/fonts/noto-sans-devanagari.woff2') format('woff2');font-weight:100 900;font-display:block}
+
+:root{
+  --navy-900:#06203f;
+  --navy-800:#0a2b57;
+  --navy-700:#103a70;
+  --navy-ink:#0b2c55;
+  --gold:#c79a2e;
+  --gold-2:#e0b94f;
+  --gold-lt:#f0d68e;
+  --gold-pale:#fbf1d8;
+  --cream:#fdfaf1;
+  --saffron:#f5821f;
+  --green:#0e7a33;
+  --green-dk:#0b5f27;
+  --hi:'Noto Sans Devanagari','Noto Sans',sans-serif;
+  --en:'Poppins','Noto Sans',sans-serif;
+}
+
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0;background:#e7e4dd;font-family:var(--en)}
+body{display:flex;justify-content:center;padding:18px 0}
+.page{
+  position:relative;width:297mm;height:210mm;overflow:hidden;background:var(--cream);
+  color:var(--navy-ink);
+}
+@media print{
+  body{padding:0;background:#fff;display:block}
+  .page{box-shadow:none;margin:0}
+}
+.page{box-shadow:0 6px 26px rgba(0,0,0,.18)}
+/* mobile: A4 page 297mm chaudi hai — 390px screen par kata hua dikhta tha aur
+   download tak pahunch nahi hota tha. Screen par scale, print par poora. */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:10px;
+  padding:9px 12px;background:rgba(6,32,63,.97);color:#fff;align-items:center;justify-content:space-between}
+.mbar b{font:700 12px/1.35 'Noto Sans Devanagari',system-ui,sans-serif}
+.mbar button{border:0;border-radius:10px;padding:10px 14px;background:#c79a2e;color:#06203f;
+  font:800 13px/1 'Noto Sans Devanagari',system-ui,sans-serif}
+@media screen and (max-width:1000px){.mbar{display:flex} body{padding-bottom:64px}}
+@media print{.mbar{display:none !important} #cert{transform:none !important;margin:0 !important} body{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important}}
+
+/* ---------- decorative frame ---------- */
+.frame{position:absolute;inset:5.3px;border:2.6px solid var(--gold);border-radius:9px;pointer-events:none}
+.frame::after{content:'';position:absolute;inset:4.4px;border:1.1px solid var(--gold-2);border-radius:5px}
+.corner{position:absolute;width:52px;height:52px;pointer-events:none;z-index:6}
+.c-tl{left:7px;top:7px}
+.c-tr{right:7px;top:7px;transform:scaleX(-1)}
+.c-bl{left:7px;bottom:7px;transform:scaleY(-1)}
+.c-br{right:7px;bottom:7px;transform:scale(-1,-1)}
+
+/* ---------- header ---------- */
+.hdr-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hdr{position:absolute;left:0;top:0;width:1110px;height:200px}
+.csc{
+  position:absolute;left:22px;top:46px;width:167px;height:101px;background:#fff;border-radius:17px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 1px 0 rgba(0,0,0,.22);
+}
+.csc .mark{font:800 56px/1 var(--en);letter-spacing:-3px;color:#173f86;margin-top:-3px}
+.csc .mark i{font-style:normal;color:#8d8d8d}
+.csc .sub{font:700 9.2px/1 var(--en);color:#173f86;margin-top:4px;letter-spacing:.1px}
+.vline{position:absolute;width:1.3px;
+  background:linear-gradient(180deg,rgba(240,214,142,0),var(--gold-lt) 15%,var(--gold-lt) 85%,rgba(240,214,142,0))}
+.v1{left:191px;top:50px;height:96px}
+.v2{left:344px;top:26px;height:130px}
+.emblem{position:absolute;left:204px;top:10px;width:120px;height:120px}
+.emblem img{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.wordmark{position:absolute;left:150px;top:128px;width:228px;text-align:center;color:#fff}
+.wordmark .w1{font:800 21px/1 var(--en);letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.wordmark .w2{font:600 8.6px/1 var(--en);letter-spacing:2.2px;margin-top:3px;opacity:.95}
+.wordmark .w3{font:600 6.6px/1 var(--en);letter-spacing:.2px;margin-top:6px;opacity:.85}
+.titles{position:absolute;left:367px;top:19px;width:610px;color:#fff}
+.titles h1{font:800 29px/1.22 var(--hi);margin:0;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.titles h2{font:700 24px/1.22 var(--en);margin:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.addr{display:flex;gap:6px;align-items:flex-start;margin:6px 0 0;font:600 14px/1.34 var(--hi);color:#fff}
+.addr svg{flex:0 0 auto;margin-top:3px}
+.ids{display:flex;align-items:center;gap:8px;margin-top:6px;font:700 12.6px/1 var(--hi);color:#fff}
+.ids .pill{background:#ffd23f;color:#0b2c55;border-radius:4px;padding:3.5px 9px;font:800 13px/1 var(--hi)}
+.ids .sep{color:rgba(255,255,255,.55);font-weight:600}
+.ph{background:rgba(255,210,63,.30);border-bottom:1px dashed rgba(255,210,63,.95);border-radius:2px;padding:0 3px}
+/* ---------- hero (title / name) ---------- */
+.hero{position:absolute;left:0;top:0;width:1122.52px}
+.plaque{position:absolute;left:257px;top:199px;width:586px;height:68px}
+.plaque svg{position:absolute;inset:0;width:100%;height:100%}
+.plaque .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1px}
+.plaque .t1{font:800 33px/1.05 var(--hi);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.plaque .t2{font:700 19.5px/1.2 var(--en);color:#fff;margin-top:3px}
+.laurel{position:absolute;top:212px;width:64px;height:96px}
+.laurel.l{left:196px}
+.laurel.r{left:846px;transform:scaleX(-1)}
+
+.certify{position:absolute;left:257px;top:294px;width:586px;text-align:center}
+.certify .hi{font:800 23px/1.2 var(--hi);color:var(--navy-ink)}
+.certify .en{font:700 13.4px/1.2 var(--en);color:var(--navy-ink);margin-top:2px}
+
+.namebox{position:absolute;left:256px;top:336px;width:587px;height:64px}
+.namebox .hex{position:absolute;inset:0;width:100%;height:100%}
+.namebox .nm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font:800 31px/1 var(--hi);color:var(--navy-ink);letter-spacing:.6px;padding:0 34px;text-align:center}
+.orn{position:absolute;top:14px;width:54px;height:40px;color:var(--gold)}
+.orn.l{left:-52px}
+.orn.r{right:-52px;transform:scaleX(-1)}
+
+.father{position:absolute;left:256px;top:418px;width:587px;text-align:center;white-space:nowrap;
+  font:700 13.6px/1 var(--hi);color:var(--navy-ink)}
+.father b{font-weight:800;border-bottom:1.6px solid #7d8ca1;padding:0 26px 3px;margin-left:6px;color:var(--navy-ink)}
+
+.sentence{position:absolute;left:196px;top:443px;width:706px;text-align:center}
+.sentence .hi{font:700 14.2px/1.35 var(--hi);color:var(--navy-ink)}
+.sentence .en{font:600 11.8px/1.35 var(--en);color:var(--navy-ink);margin-top:2px}
+
+/* ---------- stats row ---------- */
+.stats{position:absolute;left:35px;top:498px;width:855px;height:63px;
+  border:1.7px dashed var(--gold);border-radius:11px;display:flex;background:rgba(255,255,255,.5)}
+.stat{flex:1;position:relative;padding:8px 9px 0;min-width:0}
+.stat+.stat::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:1px;background:var(--gold-2)}
+.stat .top{display:flex;gap:5px;align-items:center;height:24px}
+.stat .ic{flex:0 0 auto;color:var(--navy-ink)}
+.stat .lbl{font:800 10.2px/1.1 var(--hi);color:var(--navy-ink);white-space:nowrap}
+.stat .lbl em{display:block;font:700 9.8px/1.1 var(--en);font-style:normal;white-space:nowrap}
+.stat .val{margin-top:5px;height:20px;background:#fff;border:1px solid #b6c4d6;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font:700 10.8px/1 var(--en);color:var(--navy-ink);padding:0 4px}
+
+/* ---------- topics ---------- */
+.topics{position:absolute;left:37px;top:626px;width:702px;height:75px;
+  border:1.7px dashed var(--gold);border-radius:10px;background:rgba(255,255,255,.55);
+  display:flex;padding:18px 6px 5px}
+.topic{flex:1;position:relative;text-align:center;padding:0 2px;min-width:0}
+.topic+.topic::before{content:'';position:absolute;left:0;top:1px;bottom:1px;width:1px;background:var(--gold-2)}
+.topic .ic{height:22px;display:flex;align-items:center;justify-content:center;color:var(--navy-ink)}
+.topic .tx{font:800 9.3px/1.16 var(--hi);color:var(--navy-ink);margin-top:3px}
+.greenpill{position:absolute;left:388px;transform:translateX(-50%);top:597px;height:26px;padding:0 18px;
+  background:linear-gradient(180deg,#17803a,#0b5f27);color:#fff;border-radius:13px;z-index:3;
+  display:flex;align-items:center;font:800 12.6px/1 var(--hi);white-space:nowrap;
+  box-shadow:0 1px 2px rgba(0,0,0,.25)}
+
+/* ---------- QR panel ---------- */
+.qrpanel{position:absolute;left:900px;top:261px;width:200px;height:300px;
+  background:linear-gradient(180deg,#fffdf6,#fdf6e2);border:2.4px solid var(--gold);border-radius:12px;
+  padding:8px;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+.qrhead{background:linear-gradient(180deg,#0e3468,#06203f);color:#fff;border-radius:7px;padding:5px 4px;text-align:center}
+.qrhead .hi{font:800 11.4px/1.15 var(--hi)}
+.qrhead .en{font:700 9.8px/1.15 var(--en)}
+.qrbox{margin:8px auto 0;width:150px;height:150px;border:1.5px dashed #9aa7b8;border-radius:4px;
+  display:flex;align-items:center;justify-content:center;background:#fff}
+.qrbox img{width:134px;height:134px;display:block}
+.qrhint{text-align:center;font:800 10.2px/1.25 var(--hi);color:var(--navy-ink);margin-top:6px}
+.qrhint em{display:block;font:700 9.6px/1.25 var(--en);font-style:normal}
+.qrurl{margin-top:5px;border:1.6px solid #ffd23f;background:#fffdf2;border-radius:6px;padding:4px 5px;
+  text-align:center;font:700 8.4px/1.4 var(--en);color:#1a4fa0;text-decoration:underline;
+  overflow-wrap:anywhere;white-space:pre-line}
+
+/* ---------- signature + seal ---------- */
+.sign{position:absolute;left:775px;top:562px;width:160px;text-align:center}
+.sign .sigimg{height:42px;width:42px;object-fit:contain;display:block;margin:0 auto 5px;
+  border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 1px rgba(11,44,85,.18)}
+.sign .l1{font:800 10.2px/1.25 var(--hi);color:var(--navy-ink)}
+.sign .l2{font:700 9.4px/1.25 var(--en);color:var(--navy-ink)}
+.sign .l3{font:600 9px/1.25 var(--en);color:var(--navy-ink)}
+.seal{position:absolute;left:955px;top:558px;width:138px;height:138px}
+
+/* ---------- footer ---------- */
+.footer{position:absolute;left:26px;top:706px;right:26px;height:73px;border-radius:5px;overflow:hidden}
+.foot-svg{position:absolute;inset:0;width:100%;height:100%}
+.disc{position:absolute;left:16px;top:0;bottom:0;width:64%;display:flex;align-items:center;gap:10px;color:#fff}
+.disc .i{width:23px;height:23px;border-radius:50%;background:#fff;color:#0a2b57;display:flex;align-items:center;
+  justify-content:center;font:800 15px/1 Georgia,serif;flex:0 0 auto}
+.disc .hi{font:700 11.4px/1.3 var(--hi)}
+.disc .en{font:600 10.2px/1.3 var(--en)}
+
+/* ---------- watermark ---------- */
+.wm{position:absolute;left:10px;top:252px;width:230px;text-align:center;opacity:.06;pointer-events:none}
+.wm img{width:142px;height:142px;display:block;margin:0 auto;filter:grayscale(1) brightness(.45)}
+.wm .t1{font:800 25px/1 var(--en);letter-spacing:1px;color:#7d94b3;margin-top:1px}
+.wm .t2{font:600 7.4px/1 var(--en);letter-spacing:1.6px;color:#7d94b3;margin-top:3px}
+
+/* ---------- tokens / screen-only helpers ---------- */
+.ph2{background:#fff3cd;border-bottom:1px dashed #b8860b;border-radius:2px;padding:0 3px}
+@media screen{.page{outline:1px solid #cfc9bd}}
+
+</style>
+</head>
+<body>
+
+<!-- certificate download gate: mobile + certificate ID -->
+<div id="gate" class="gate" hidden>
+  <div class="gatecard">
+    <h2>प्रमाण पत्र डाउनलोड करें</h2>
+    <p>लॉगिन करें — मोबाइल नंबर और आपकी 6 अंकों की लॉगिन ID।</p>
+    <label for="g-mob">मोबाइल नंबर</label>
+    <input id="g-mob" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर">
+    <label for="g-id">लॉगिन ID (6 अंक)</label>
+    <input id="g-id" type="tel" inputmode="numeric" maxlength="6" placeholder="जैसे 483921" style="letter-spacing:3px">
+    <div class="gerr" id="g-err"></div>
+    <button id="g-go">प्रमाण पत्र खोलें</button>
+    <a class="gback" href="../">‹ वापस</a>
+  </div>
+</div>
+<style>
+body.gating{background:#e9e3d4}
+body.gating #cert{visibility:hidden}
+.gate{position:fixed;inset:0;background:rgba(6,32,63,.55);display:flex;align-items:center;justify-content:center;
+  z-index:9999;padding:18px;font-family:'Noto Sans Devanagari',system-ui,sans-serif}
+.gate[hidden]{display:none!important}
+.gatecard{background:#fff;border-radius:16px;max-width:400px;width:100%;padding:22px 20px;
+  box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.gatecard h2{font:800 19px/1.35 'Noto Sans Devanagari',sans-serif;color:#06203f;margin:0 0 6px}
+.gatecard p{font:600 13.5px/1.6 'Noto Sans Devanagari',sans-serif;color:#6b6a63;margin:0 0 16px}
+.gatecard label{display:block;font:700 12.5px/1.4 'Noto Sans Devanagari',sans-serif;color:#0b2c55;margin:10px 0 5px}
+.gatecard input{width:100%;border:1.5px solid #d8d2c1;border-radius:10px;padding:11px 12px;font:700 15px/1.3 'Poppins',sans-serif}
+.gatecard input:focus{outline:none;border-color:#c79a2e;box-shadow:0 0 0 3px rgba(199,154,46,.18)}
+.gatecard button{width:100%;margin-top:16px;border:0;border-radius:11px;padding:13px;cursor:pointer;
+  font:800 15px/1 'Noto Sans Devanagari',sans-serif;color:#fff;background:linear-gradient(180deg,#103a70,#06203f)}
+.gatecard .gerr{font:700 12.5px/1.5 'Noto Sans Devanagari',sans-serif;color:#b3261e;margin-top:10px;min-height:18px}
+.gatecard .gback{display:inline-block;margin-top:12px;font:700 12.5px/1 'Noto Sans Devanagari',sans-serif;
+  color:#1a4fa0;text-decoration:none}
+</style>
+<div class="page" id="cert">
+
+  <!-- ============ decorative frame ============ -->
+  <div class="frame"></div>
+  <svg class="corner c-tl" viewBox="0 0 52 52" aria-hidden="true"><path d="M3 38 A 35 35 0 0 1 38 3" fill="none" stroke="#c79a2e" stroke-width="3.4"/><path d="M3 28 A 25 25 0 0 1 28 3" fill="none" stroke="#e0b94f" stroke-width="1.5"/><path d="M15 15 c -4.6 0 -7 3 -7 6.4 c 0 4.2 4.4 6.2 7.2 3.6 c 2.4 -2.2 .8 -6 -2 -6" fill="none" stroke="#c79a2e" stroke-width="2" stroke-linecap="round"/><circle cx="4.2" cy="45" r="1.9" fill="#c79a2e"/><circle cx="45" cy="4.2" r="1.9" fill="#c79a2e"/><circle cx="10" cy="42" r="1.2" fill="#e0b94f"/><circle cx="42" cy="10" r="1.2" fill="#e0b94f"/></svg>
+  <svg class="corner c-tr" viewBox="0 0 52 52" aria-hidden="true"><path d="M3 38 A 35 35 0 0 1 38 3" fill="none" stroke="#c79a2e" stroke-width="3.4"/><path d="M3 28 A 25 25 0 0 1 28 3" fill="none" stroke="#e0b94f" stroke-width="1.5"/><path d="M15 15 c -4.6 0 -7 3 -7 6.4 c 0 4.2 4.4 6.2 7.2 3.6 c 2.4 -2.2 .8 -6 -2 -6" fill="none" stroke="#c79a2e" stroke-width="2" stroke-linecap="round"/><circle cx="4.2" cy="45" r="1.9" fill="#c79a2e"/><circle cx="45" cy="4.2" r="1.9" fill="#c79a2e"/><circle cx="10" cy="42" r="1.2" fill="#e0b94f"/><circle cx="42" cy="10" r="1.2" fill="#e0b94f"/></svg>
+  <svg class="corner c-bl" viewBox="0 0 52 52" aria-hidden="true"><path d="M3 38 A 35 35 0 0 1 38 3" fill="none" stroke="#c79a2e" stroke-width="3.4"/><path d="M3 28 A 25 25 0 0 1 28 3" fill="none" stroke="#e0b94f" stroke-width="1.5"/><path d="M15 15 c -4.6 0 -7 3 -7 6.4 c 0 4.2 4.4 6.2 7.2 3.6 c 2.4 -2.2 .8 -6 -2 -6" fill="none" stroke="#c79a2e" stroke-width="2" stroke-linecap="round"/><circle cx="4.2" cy="45" r="1.9" fill="#c79a2e"/><circle cx="45" cy="4.2" r="1.9" fill="#c79a2e"/><circle cx="10" cy="42" r="1.2" fill="#e0b94f"/><circle cx="42" cy="10" r="1.2" fill="#e0b94f"/></svg>
+  <svg class="corner c-br" viewBox="0 0 52 52" aria-hidden="true"><path d="M3 38 A 35 35 0 0 1 38 3" fill="none" stroke="#c79a2e" stroke-width="3.4"/><path d="M3 28 A 25 25 0 0 1 28 3" fill="none" stroke="#e0b94f" stroke-width="1.5"/><path d="M15 15 c -4.6 0 -7 3 -7 6.4 c 0 4.2 4.4 6.2 7.2 3.6 c 2.4 -2.2 .8 -6 -2 -6" fill="none" stroke="#c79a2e" stroke-width="2" stroke-linecap="round"/><circle cx="4.2" cy="45" r="1.9" fill="#c79a2e"/><circle cx="45" cy="4.2" r="1.9" fill="#c79a2e"/><circle cx="10" cy="42" r="1.2" fill="#e0b94f"/><circle cx="42" cy="10" r="1.2" fill="#e0b94f"/></svg>
+
+  <!-- ============ header band ============ -->
+  <svg class="hdr-svg" viewBox="0 0 1122.52 793.7" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="navyGrad" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#14417c"/><stop offset=".45" stop-color="#0a2b57"/><stop offset="1" stop-color="#061e3d"/>
+      </linearGradient>
+      <clipPath id="navyClip"><path d="M 21.3,7.0 H 1101.3 A 9.0,9.0 0 0 1 1110.3,16.0 V 124.0 C 1102.1,126.2 1037.1,133.3 1000.0,137.0 C 962.9,140.7 940.0,143.0 900.0,146.0 C 860.0,149.0 806.7,152.0 760.0,155.0 C 713.3,158.0 660.0,160.5 620.0,164.0 C 580.0,167.5 550.0,171.7 520.0,176.0 C 490.0,180.3 465.0,185.7 440.0,190.0 C 415.0,194.3 393.3,200.5 370.0,202.0 C 346.7,203.5 321.7,201.7 300.0,199.0 C 278.3,196.3 261.7,190.5 240.0,186.0 C 218.3,181.5 195.0,176.7 170.0,172.0 C 145.0,167.3 118.3,161.3 90.0,158.0 C 61.7,154.7 15.0,153.0 0.0,152.0 L 12.3,16.0 A 9.0,9.0 0 0 1 21.3,7.0 Z"/></clipPath>
+      <clipPath id="photoClip"><rect x="868" y="7" width="242" height="150"/></clipPath>
+      <linearGradient id="photoFade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#0a2b57" stop-opacity="1"/>
+        <stop offset=".55" stop-color="#0a2b57" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="M 21.3,7.0 H 1101.3 A 9.0,9.0 0 0 1 1110.3,16.0 V 124.0 C 1102.1,126.2 1037.1,133.3 1000.0,137.0 C 962.9,140.7 940.0,143.0 900.0,146.0 C 860.0,149.0 806.7,152.0 760.0,155.0 C 713.3,158.0 660.0,160.5 620.0,164.0 C 580.0,167.5 550.0,171.7 520.0,176.0 C 490.0,180.3 465.0,185.7 440.0,190.0 C 415.0,194.3 393.3,200.5 370.0,202.0 C 346.7,203.5 321.7,201.7 300.0,199.0 C 278.3,196.3 261.7,190.5 240.0,186.0 C 218.3,181.5 195.0,176.7 170.0,172.0 C 145.0,167.3 118.3,161.3 90.0,158.0 C 61.7,154.7 15.0,153.0 0.0,152.0 L 12.3,16.0 A 9.0,9.0 0 0 1 21.3,7.0 Z" fill="url(#navyGrad)"/>
+    <g clip-path="url(#navyClip)">
+      <g clip-path="url(#photoClip)">
+        <image href="assets/sangam-photo.png" x="868" y="7" width="242" height="150" preserveAspectRatio="xMidYMid slice"/>
+      </g>
+      <rect x="868" y="7" width="168" height="160" fill="url(#photoFade)"/>
+    </g>
+    <path d="M 0.0,152.0 C 15.0,153.0 61.7,154.7 90.0,158.0 C 118.3,161.3 145.0,167.3 170.0,172.0 C 195.0,176.7 218.3,181.5 240.0,186.0 C 261.7,190.5 278.3,196.3 300.0,199.0 C 321.7,201.7 346.7,203.5 370.0,202.0 C 393.3,200.5 415.0,194.3 440.0,190.0 C 465.0,185.7 490.0,180.3 520.0,176.0 C 550.0,171.7 580.0,167.5 620.0,164.0 C 660.0,160.5 713.3,158.0 760.0,155.0 C 806.7,152.0 860.0,149.0 900.0,146.0 C 940.0,143.0 962.9,140.7 1000.0,137.0 C 1037.1,133.3 1102.1,126.2 1122.5,124.0 L 1122.5,139.2 C 1102.1,141.4 1037.1,148.7 1000.0,152.5 C 962.9,156.2 940.0,158.6 900.0,161.7 C 860.0,164.8 806.7,167.9 760.0,171.0 C 713.3,174.1 660.0,176.7 620.0,180.3 C 580.0,183.9 550.0,188.1 520.0,192.5 C 490.0,196.9 465.0,202.3 440.0,206.7 C 415.0,211.0 393.3,217.3 370.0,218.8 C 346.7,220.4 321.7,218.6 300.0,216.0 C 278.3,213.3 261.7,207.5 240.0,203.1 C 218.3,198.6 195.0,193.8 170.0,189.2 C 145.0,184.6 118.3,178.7 90.0,175.4 C 61.7,172.1 15.0,170.6 0.0,169.6 Z" fill="#f5821f"/>
+    <path d="M 0.0,169.6 C 15.0,170.6 61.7,172.1 90.0,175.4 C 118.3,178.7 145.0,184.6 170.0,189.2 C 195.0,193.8 218.3,198.6 240.0,203.1 C 261.7,207.5 278.3,213.3 300.0,216.0 C 321.7,218.6 346.7,220.4 370.0,218.8 C 393.3,217.3 415.0,211.0 440.0,206.7 C 465.0,202.3 490.0,196.9 520.0,192.5 C 550.0,188.1 580.0,183.9 620.0,180.3 C 660.0,176.7 713.3,174.1 760.0,171.0 C 806.7,167.9 860.0,164.8 900.0,161.7 C 940.0,158.6 962.9,156.2 1000.0,152.5 C 1037.1,148.7 1102.1,141.4 1122.5,139.2 L 1122.5,144.9 C 1102.1,147.1 1037.1,154.5 1000.0,158.3 C 962.9,162.0 940.0,164.4 900.0,167.6 C 860.0,170.7 806.7,173.8 760.0,177.0 C 713.3,180.1 660.0,182.8 620.0,186.4 C 580.0,190.0 550.0,194.2 520.0,198.7 C 490.0,203.1 465.0,208.5 440.0,212.9 C 415.0,217.3 393.3,223.5 370.0,225.1 C 346.7,226.7 321.7,224.9 300.0,222.3 C 278.3,219.7 261.7,213.9 240.0,209.5 C 218.3,205.1 195.0,200.3 170.0,195.7 C 145.0,191.1 118.3,185.2 90.0,181.9 C 61.7,178.7 15.0,177.2 0.0,176.2 Z" fill="#ffffff"/>
+    <path d="M 0.0,176.2 C 15.0,177.2 61.7,178.7 90.0,181.9 C 118.3,185.2 145.0,191.1 170.0,195.7 C 195.0,200.3 218.3,205.1 240.0,209.5 C 261.7,213.9 278.3,219.7 300.0,222.3 C 321.7,224.9 346.7,226.7 370.0,225.1 C 393.3,223.5 415.0,217.3 440.0,212.9 C 465.0,208.5 490.0,203.1 520.0,198.7 C 550.0,194.2 580.0,190.0 620.0,186.4 C 660.0,182.8 713.3,180.1 760.0,177.0 C 806.7,173.8 860.0,170.7 900.0,167.6 C 940.0,164.4 962.9,162.0 1000.0,158.3 C 1037.1,154.5 1102.1,147.1 1122.5,144.9 L 1122.5,162.0 C 1102.1,164.3 1037.1,171.8 1000.0,175.7 C 962.9,179.5 940.0,182.0 900.0,185.2 C 860.0,188.4 806.7,191.7 760.0,194.9 C 713.3,198.2 660.0,201.0 620.0,204.7 C 580.0,208.4 550.0,212.7 520.0,217.2 C 490.0,221.7 465.0,227.2 440.0,231.6 C 415.0,236.1 393.3,242.4 370.0,244.0 C 346.7,245.6 321.7,243.9 300.0,241.4 C 278.3,238.8 261.7,233.1 240.0,228.7 C 218.3,224.3 195.0,219.6 170.0,215.1 C 145.0,210.6 118.3,204.7 90.0,201.5 C 61.7,198.3 15.0,196.9 0.0,196.0 Z" fill="#0e7a33"/>
+  </svg>
+
+  <div class="hdr">
+    <div class="csc" id="cscBox">
+      <div class="mark">C<i>S</i>C</div>
+      <div class="sub">Common Services Center</div>
+    </div>
+    <div class="vline v1" id="cscVline"></div>
+    <div class="emblem"><img src="assets/prayagi-emblem.png" alt=""></div>
+    <div class="wordmark">
+      <div class="w1">PRAYAGI</div>
+      <div class="w2">— STORE AND SERVICES —</div>
+      <div class="w3">Digital Services | Retail Goods | Trusted Partner</div>
+    </div>
+    <div class="vline v2"></div>
+
+    <div class="titles">
+      <h1>{{shop.nameHi}}</h1>
+      <h2>{{shop.nameEn}}</h2>
+      <div class="addr">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 22s7-6.4 7-12A7 7 0 0 0 5 10c0 5.6 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <div>{{shop.address1}}<br>{{shop.address2}}</div>
+      </div>
+      <div class="ids">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        <span>Udyam: {{shop.udyam}}</span>
+        <span class="sep">|</span>
+        <span>IRCTC: {{shop.irctc}}</span>
+        <span class="sep" id="cscIdWrap">|</span>
+        <svg id="cscIdIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.5-1.3 1.6-2 3-2s2.5.7 3 2"/><path d="M14 10h5M14 13.5h5"/></svg>
+        <span class="pill" id="cscIdPill">CSC ID: {{shop.cscId}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ watermark ============ -->
+  <div class="wm" aria-hidden="true">
+    <img src="assets/prayagi-emblem.png" alt="">
+    <div class="t1">PRAYAGI</div>
+    <div class="t2">— STORE AND SERVICES —</div>
+  </div>
+
+  <!-- ============ hero ============ -->
+  <div class="hero">
+    <svg class="laurel l" viewBox="0 0 62 92" aria-hidden="true"><path d="M 0.0,86.0 C 1.0,82.3 3.7,71.0 6.0,64.0 C 8.3,57.0 11.3,50.3 14.0,44.0 C 16.7,37.7 19.3,31.7 22.0,26.0 C 24.7,20.3 27.7,14.3 30.0,10.0 C 32.3,5.7 35.0,1.7 36.0,0.0" fill="none" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0.0" cy="86.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-62 0.0 86.0)"/><ellipse cx="0.0" cy="86.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(242 0.0 86.0)"/><ellipse cx="3.8" cy="72.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-58 3.8 72.2)"/><ellipse cx="3.8" cy="72.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(238 3.8 72.2)"/><ellipse cx="8.0" cy="59.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-54 8.0 59.0)"/><ellipse cx="8.0" cy="59.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(234 8.0 59.0)"/><ellipse cx="13.0" cy="46.5" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-49 13.0 46.5)"/><ellipse cx="13.0" cy="46.5" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(229 13.0 46.5)"/><ellipse cx="18.0" cy="35.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-45 18.0 35.0)"/><ellipse cx="18.0" cy="35.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(225 18.0 35.0)"/><ellipse cx="23.0" cy="24.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-41 23.0 24.0)"/><ellipse cx="23.0" cy="24.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(221 23.0 24.0)"/><ellipse cx="28.0" cy="14.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-36 28.0 14.0)"/><ellipse cx="28.0" cy="14.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(216 28.0 14.0)"/><ellipse cx="32.2" cy="6.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-32 32.2 6.2)"/><ellipse cx="32.2" cy="6.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(212 32.2 6.2)"/><ellipse cx="36.0" cy="0.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-28 36.0 0.0)"/><ellipse cx="36.0" cy="0.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(208 36.0 0.0)"/></svg>
+    <svg class="laurel r" viewBox="0 0 62 92" aria-hidden="true"><path d="M 0.0,86.0 C 1.0,82.3 3.7,71.0 6.0,64.0 C 8.3,57.0 11.3,50.3 14.0,44.0 C 16.7,37.7 19.3,31.7 22.0,26.0 C 24.7,20.3 27.7,14.3 30.0,10.0 C 32.3,5.7 35.0,1.7 36.0,0.0" fill="none" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0.0" cy="86.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-62 0.0 86.0)"/><ellipse cx="0.0" cy="86.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(242 0.0 86.0)"/><ellipse cx="3.8" cy="72.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-58 3.8 72.2)"/><ellipse cx="3.8" cy="72.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(238 3.8 72.2)"/><ellipse cx="8.0" cy="59.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-54 8.0 59.0)"/><ellipse cx="8.0" cy="59.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(234 8.0 59.0)"/><ellipse cx="13.0" cy="46.5" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-49 13.0 46.5)"/><ellipse cx="13.0" cy="46.5" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(229 13.0 46.5)"/><ellipse cx="18.0" cy="35.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-45 18.0 35.0)"/><ellipse cx="18.0" cy="35.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(225 18.0 35.0)"/><ellipse cx="23.0" cy="24.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-41 23.0 24.0)"/><ellipse cx="23.0" cy="24.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(221 23.0 24.0)"/><ellipse cx="28.0" cy="14.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-36 28.0 14.0)"/><ellipse cx="28.0" cy="14.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(216 28.0 14.0)"/><ellipse cx="32.2" cy="6.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-32 32.2 6.2)"/><ellipse cx="32.2" cy="6.2" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(212 32.2 6.2)"/><ellipse cx="36.0" cy="0.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(-28 36.0 0.0)"/><ellipse cx="36.0" cy="0.0" rx="12.5" ry="4.6" fill="url(#goldGrad)" transform="rotate(208 36.0 0.0)"/></svg>
+
+    <div class="plaque">
+      <svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 26,2 C 6,18 6,52 26,68 L 574,68 C 594,52 594,18 574,2 Z" fill="#c79a2e"/>
+        <path d="M 30,5.5 C 12,20 12,50 30,64.5 L 570,64.5 C 588,50 588,20 570,5.5 Z" fill="url(#navyGrad)"/>
+        <path d="M 30,5.5 C 12,20 12,50 30,64.5 L 570,64.5 C 588,50 588,20 570,5.5 Z" fill="none" stroke="#f0d68e" stroke-width=".9" opacity=".85"/>
+      </svg>
+      <div class="txt">
+        <div class="t1">डिजिटल जागरूकता प्रमाण पत्र</div>
+        <div class="t2">Digital Awareness Certificate</div>
+      </div>
+    </div>
+
+    <div class="certify">
+      <div class="hi">यह प्रमाणित किया जाता है कि</div>
+      <div class="en">This is to certify that</div>
+    </div>
+
+    <div class="namebox">
+      <svg class="hex" viewBox="0 0 590 68" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hexFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fdf3d6"/><stop offset=".5" stop-color="#fffdf6"/><stop offset="1" stop-color="#fbeecb"/>
+          </linearGradient>
+        </defs>
+        <path d="M 34,1.6 H 556 L 588.4,34 L 556,66.4 H 34 L 1.6,34 Z" fill="url(#hexFill)" stroke="#c79a2e" stroke-width="3"/>
+        <path d="M 37.5,5 H 553 L 583,34 L 553,63 H 37.5 L 7,34 Z" fill="none" stroke="#e8c674" stroke-width="1"/>
+      </svg>
+      <svg class="orn l" viewBox="0 0 44 36" aria-hidden="true"><path d="M2 18 C 10 8 22 6 32 11 C 38 14 41 18 42 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M33 11 c 5 -3 8 -1 8 2.6 c 0 3.4 -4 5 -6.4 2.8 c -1.8 -1.7 -.6 -4.4 1.8 -4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13 13 c 0 -5 3 -7.4 6.2 -6.6 c 3 .7 3.6 4.6 1 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M13 23 c 0 5 3 7.4 6.2 6.6 c 3 -.7 3.6 -4.6 1 -6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="42" cy="18" r="2.2" fill="currentColor"/></svg>
+      <svg class="orn r" viewBox="0 0 44 36" aria-hidden="true"><path d="M2 18 C 10 8 22 6 32 11 C 38 14 41 18 42 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M33 11 c 5 -3 8 -1 8 2.6 c 0 3.4 -4 5 -6.4 2.8 c -1.8 -1.7 -.6 -4.4 1.8 -4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M13 13 c 0 -5 3 -7.4 6.2 -6.6 c 3 .7 3.6 4.6 1 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M13 23 c 0 5 3 7.4 6.2 6.6 c 3 -.7 3.6 -4.6 1 -6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="42" cy="18" r="2.2" fill="currentColor"/></svg>
+      <div class="nm">{{candidate.name}}</div>
+    </div>
+
+    <div class="father">पिता का नाम / Father's Name :<b>{{candidate.fatherName}}</b></div>
+
+    <div class="sentence">
+      <div class="hi">ने “डिजिटल जागरूकता ऑनलाइन क्विज़” में सहभागिता की तथा निर्धारित मानक के अनुसार उत्तीर्ण हुए।</div>
+      <div class="en">has participated in the “Digital Awareness Online Quiz” and has passed as per the prescribed criteria.</div>
+    </div>
+  </div>
+
+  <!-- ============ stats ============ -->
+  <div class="stats">
+    <div class="stat">
+      <div class="top">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2.2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c.5-1.4 1.6-2.1 3-2.1s2.5.7 3 2.1"/><path d="M14 10h5M14 13.5h5"/></svg>
+        <div class="lbl">प्रमाण पत्र आईडी<em>Certificate ID</em></div>
+      </div>
+      <div class="val">{{cert.id}}</div>
+    </div>
+    <div class="stat">
+      <div class="top">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2.2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M7 14h3M14 14h3M7 17.5h3M14 17.5h3"/></svg>
+        <div class="lbl">जारी करने की तिथि<em>Issue Date</em></div>
+      </div>
+      <div class="val">{{cert.issueDate}}</div>
+    </div>
+    <div class="stat">
+      <div class="top">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20V13M10 20V8.5M16 20V4"/><path d="M2 20h20"/></svg>
+        <div class="lbl">प्राप्तांक<em>Score</em></div>
+      </div>
+      <div class="val">{{cert.score}} / {{cert.total}}</div>
+    </div>
+    <div class="stat">
+      <div class="top">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="16" r="2.6"/><path d="M19 5L5 19"/></svg>
+        <div class="lbl">प्रतिशत<em>Percentage</em></div>
+      </div>
+      <div class="val">{{cert.percent}} %</div>
+    </div>
+    <div class="stat">
+      <div class="top">
+        <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="9" r="5.4"/><path d="M8.6 13.6L7 21.5l5-2.5 5 2.5-1.6-7.9"/></svg>
+        <div class="lbl">समग्र टिप्पणी<em>Overall Remark</em></div>
+      </div>
+      <div class="val">{{cert.remark}}</div>
+    </div>
+  </div>
+
+  <!-- ============ topics ============ -->
+  <div class="topics">
+    <div class="topic">
+      <div class="ic"><svg width="26" height="16" viewBox="0 0 40 22"><text x="0" y="16" font-family="Poppins,sans-serif" font-size="17" font-weight="800" font-style="italic" fill="#0b2c55">UPI</text><path d="M31 4l6 7-6 7" fill="none" stroke="#f5821f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="tx">UPI एवं<br>ऑनलाइन सुरक्षा</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="20" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"/></svg></div>
+      <div class="tx">OTP और<br>फ्रॉड से बचाव</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6.5 3h3l1.8 4.6-2.3 1.4a11.5 11.5 0 0 0 5.5 5.5l1.4-2.3L20.5 14v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 4.2 2 2 0 0 1 6.5 3z"/></svg></div>
+      <div class="tx"><b style="font-size:11px">1930</b> साइबर क्राइम<br>हेल्पलाइन</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="24" height="22" viewBox="0 0 26 24"><circle cx="13" cy="6.4" r="2.9" fill="none" stroke="#f5821f" stroke-width="1.8"/><g stroke="#f5821f" stroke-width="1.5" stroke-linecap="round"><path d="M13 1.4v1.6M13 9.8v1.6M8.4 6.4H7M19 6.4h-1.4M9.9 3.3l1.1 1.1M15 8.4l1.1 1.1M16.1 3.3L15 4.4M11 8.4L9.9 9.5"/></g><rect x="4" y="13" width="18" height="9" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 16.5h7M7 19h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="tx">आधार व<br>DigiLocker<br>की सुरक्षा</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="21" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 2.6l7.2 2.7v6.2c0 4.4-3 8-7.2 9.9-4.2-1.9-7.2-5.5-7.2-9.9V5.3z"/><path d="M8.8 11.6l2.2 2.2 4.2-4.2"/></svg></div>
+      <div class="tx">मजबूत<br>पासवर्ड</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="6.4" r="3.1"/><path d="M2 17.4c0-3.3 2.7-5.6 6-5.6s6 2.3 6 5.6"/><circle cx="19" cy="7.4" r="2.6"/><path d="M16.8 12.4c2.8-.3 5.4 1.9 5.4 5"/></svg></div>
+      <div class="tx">सोशल मीडिया<br>गोपनीयता</div>
+    </div>
+    <div class="topic">
+      <div class="ic"><svg width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.4 5h12.4v13.6H5.6a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M15.8 8.4h3.4a1.4 1.4 0 0 1 1.4 1.4v6.4a2.4 2.4 0 0 1-2.4 2.4"/><path d="M6.4 8.6h6.4M6.4 11.6h6.4M6.4 14.6h4.2" stroke-width="1.5" stroke-linecap="round"/></svg></div>
+      <div class="tx">फर्जी खबर<br>(Fake News)<br>की पहचान</div>
+    </div>
+  </div>
+  <div class="greenpill">क्विज़ का विषय / Quiz Topic</div>
+
+  <!-- ============ QR panel ============ -->
+  <aside class="qrpanel">
+    <div class="qrhead">
+      <div class="hi">सत्यापन हेतु QR स्कैन करें</div>
+      <div class="en">Scan to Verify</div>
+    </div>
+    <div class="qrbox"><img id="qr" src="assets/qr-sample.svg" alt="QR"></div>
+    <div class="qrhint">या इस लिंक पर जाएँ<em>Or verify at:</em></div>
+    <div class="qrurl">{{verify.short}}</div>
+  </aside>
+
+  <!-- ============ signature + seal ============ -->
+  <div class="sign">
+    <img class="sigimg" src="assets/prayagi-emblem.png" alt="">
+    <div class="l1">प्रमाणित — प्रयागी स्टोर एंड सर्विसेज</div>
+    <div class="l2">Verified — Prayagi Store &amp; Services</div>
+  </div>
+
+  <svg class="seal" id="sealMark" viewBox="0 0 150 150" aria-hidden="true">
+    <circle cx="75" cy="75" r="70" fill="none" stroke="#0b2c55" stroke-width="2.6"/>
+    <circle cx="75" cy="75" r="64" fill="none" stroke="#0b2c55" stroke-width="1"/>
+    <text x="75" y="56" text-anchor="middle" font-family="Noto Sans Devanagari" font-size="15" font-weight="800" fill="#0b2c55">प्रयागी</text>
+    <text x="75" y="70" text-anchor="middle" font-family="Noto Sans Devanagari" font-size="12.4" font-weight="700" fill="#0b2c55">स्टोर एंड सर्विसेज</text>
+    <text x="75" y="86" text-anchor="middle" font-family="Poppins" font-size="12" font-weight="700" fill="#0b2c55">(CSC)</text>
+    <text x="75" y="103" text-anchor="middle" font-family="Noto Sans Devanagari" font-size="9.4" font-weight="600" fill="#0b2c55">(दुकान मुद्रा /</text>
+    <text x="75" y="115" text-anchor="middle" font-family="Poppins" font-size="9.2" font-weight="600" fill="#0b2c55">Shop Seal)</text>
+  </svg>
+
+  <!-- ============ footer ============ -->
+  <div class="footer">
+    <svg class="foot-svg" viewBox="0 0 1070 73" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="1070" height="73" rx="5" fill="url(#navyGrad)"/>
+      <path d="M 806,0 H 1070 V 73 H 728 Z" fill="#f45500"/>
+      <path d="M 728,73 H 1070 V 55 L 782,58 Z" fill="#0e7a33"/>
+      <g fill="#ffffff">
+        <path d="M 736 56 v-9 a6 6 0 0 1 12 0 v9 z"/>
+        <path d="M 754 56 v-16 a7 7 0 0 1 14 0 v16 z"/>
+        <path d="M 774 56 v-7 a5 5 0 0 1 10 0 v7 z"/>
+        <path d="M 788 56 v-22 l 5 -13 l 5 13 v22 z"/>
+        <path d="M 804 56 v-13 a6 6 0 0 1 12 0 v13 z"/>
+        <path d="M 820 56 v-8 a5 5 0 0 1 10 0 v8 z"/>
+        <path d="M 834 56 v-18 a7 7 0 0 1 14 0 v18 z"/>
+        <path d="M 854 56 v-7 a5 5 0 0 1 10 0 v7 z"/>
+      </g>
+      <g fill="none" stroke="#ffffff" stroke-linecap="round">
+        <path d="M 878 56 H 1014" stroke-width="2.2"/>
+        <path d="M 884 56 Q 913 27 942 56" stroke-width="2.1"/>
+        <path d="M 950 56 Q 979 32 1008 56" stroke-width="2.1"/>
+        <path d="M 892 56 v-13M 901 56 v-19M 911 56 v-21M 921 56 v-19M 930 56 v-13" stroke-width="1.5"/>
+        <path d="M 958 56 v-12M 968 56 v-17M 978 56 v-18M 988 56 v-17M 998 56 v-12" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <div class="disc">
+      <div class="i">i</div>
+      <div>
+        <div class="hi">यह सरकारी प्रमाण पत्र नहीं है। यह Prayagi Store &amp; Services (CSC) द्वारा जारी डिजिटल जागरूकता प्रमाण पत्र है।</div>
+        <div class="en">This is not a government certificate. Issued by Prayagi Store &amp; Services (CSC).</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- site loader: ?data=<base64 json>  ya  ?id=PSSC-...  ya  default sample -->
+<script src="assets/qrcode.js"></script>
+<script src="backend.config.js"></script>
+<script>
+/* backend adapter: local (preview) ya supabase (production). Certificate page par
+   sirf ?id= lookup ke liye chahiye; ?data= wale certificate ko iski zaroorat nahi. */
+(function () {
+  var m = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode) || 'local';
+  document.write('<scr' + 'ipt src="backend.' + m + '.js"><\/scr' + 'ipt>');
+})();
+</script>
+<script>
+const VERIFY_BASE = 'https://prayagi-store-and-services.github.io/digital-awareness/verify/?id=';
+const CERT_KEY = 'prayagi.certs';
+
+const FALLBACK = {
+  shop: {
+    nameHi: "प्रयागी स्टोर एंड सर्विसेज (CSC)",
+    nameEn: "Prayagi Store & Services (CSC)",
+    address1: "Shop No. 2, Vinod Mahra Market, Sangam Road",
+    address2: "Near Arail Primary School, Naini, Prayagraj 211008",
+    udyam: "UDYAM-UP-03-0000443",
+    irctc: "WCSCEGL91252",
+    cscId: "162944010017"
+  },
+  flags: { csc: true },
+  candidate: { name: "सुनील कुमार यादव", fatherName: "श्री रामलाल यादव", mobileMasked: "+91 98XXXXXX21" },
+  cert: { id: "PSSC-2026-0001", issueDate: "27 दिसंबर 2026", score: 21, total: 25, percent: 84, remark: "बहुत अच्छा — उत्तीर्ण" },
+  verify: {}
+};
+
+function certResolve(path, data) {
+  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), data);
+}
+
+function renderCert(root, data) {
+  const walker = document.createTreeWalker(root.body || root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((n) => {
+    if (n.nodeValue.indexOf("{{") === -1) return;
+    n.nodeValue = n.nodeValue.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, k) => {
+      const v = certResolve(k, data);
+      return v == null ? m : String(v);
+    });
+  });
+  /* Shop Seal: abhi nahi (asli mohar ki photo nahi hai). Asli photo aane par
+     flags.seal = true karne se wapas aa jayega. */
+  if (!(data.flags && data.flags.seal === true)) {
+    const seal = document.getElementById("sealMark");
+    if (seal) seal.style.display = "none";
+  }
+
+  /* CSC box + CSC ID optional (flag se) — CSC ID na dene par band ho sakta hai */
+  const cscOn = !(data.flags && data.flags.csc === false);
+  if (!cscOn) {
+    ["cscBox", "cscVline", "cscIdWrap", "cscIdIcon", "cscIdPill"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    });
+  }
+
+  /* सहभागिता प्रमाण पत्र (29 Dec, Deepak): pass ho ya na ho, jisne exam diya
+     usko certificate. Marks/percentage/grade nahi dikhte — sirf ID, date aur
+     "भाग लिया" wali baat. */
+  /* Defensive: agar record me kind na aaye aur score/percent khaali hon to
+     participation maano — kabhi bhi fail hone wale ke certificate par
+     "उत्तीर्ण" nahi chhapna chahiye. */
+  const isPart = data.kind === 'participation' ||
+    (!data.kind && data.cert && (data.cert.score == null || data.cert.percent == null));
+  if (isPart) {
+    const t1 = document.querySelector('.txt .t1');
+    const t2 = document.querySelector('.txt .t2');
+    if (t1) t1.textContent = 'सहभागिता प्रमाण पत्र';
+    if (t2) t2.textContent = 'Digital Awareness — Participation Certificate';
+    const shi = document.querySelector('.sentence .hi');
+    const sen = document.querySelector('.sentence .en');
+    if (shi) shi.textContent = 'ने “डिजिटल जागरूकता ऑनलाइन क्विज़” में सहभागिता की।';
+    if (sen) sen.textContent = 'has participated in the “Digital Awareness Online Quiz”.';
+    const cells = document.querySelectorAll('.stats .stat');
+    /* 3 = प्राप्तांक, 4 = प्रतिशत — सहभागिता में marks nahi */
+    [2, 3].forEach((i) => { if (cells[i]) cells[i].style.display = 'none'; });
+    /* remark server se aaye ya na aaye — participation par "उत्तीर्ण" kabhi nahi */
+    if (cells[4]) { const v = cells[4].querySelector('.val'); if (v) v.textContent = 'सहभागिता — परीक्षा में भाग लिया'; }
+    const stats = document.querySelector('.stats');
+    if (stats) stats.style.gridTemplateColumns = 'repeat(3, 1fr)';
+  }
+
+  const qr = document.getElementById("qr");
+  if (qr && data.verify && data.verify.url) qr.alt = data.verify.url;
+  document.title = ((data.kind === 'participation' || (!data.kind && data.cert && (data.cert.score == null || data.cert.percent == null)))
+    ? "डिजिटल जागरूकता सहभागिता प्रमाण पत्र — " : "डिजिटल जागरूकता प्रमाण पत्र — ") + (data.candidate ? data.candidate.name : "");
+}
+
+function merge(base, over) {
+  const out = Array.isArray(base) ? base.slice() : Object.assign({}, base);
+  if (!over) return out;
+  Object.keys(over).forEach((k) => {
+    const v = over[k];
+    if (v && typeof v === "object" && !Array.isArray(v) && base && typeof base[k] === "object") {
+      out[k] = merge(base[k], v);
+    } else { out[k] = v; }
+  });
+  return out;
+}
+
+function b64decodeJson(s) {
+  try {
+    const b = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(b, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  } catch (e) { return null; }
+}
+
+function fromLocalStorage(id) {
+  try {
+    const list = JSON.parse(localStorage.getItem(CERT_KEY) || "[]");
+    return list.find((c) => c.id === id) || null;
+  } catch (e) { return null; }
+}
+
+function isProd() {
+  return !!(window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode === 'supabase');
+}
+
+/* production me certificate server se aata hai (koi static registry nahi) */
+async function fromServer(id) {
+  if (!isProd() || !window.Backend || !window.Backend.verifyCert) return null;
+  try {
+    const c = await window.Backend.verifyCert(id);
+    if (!c) return null;
+    return {
+      name: c.name, fatherName: c.fatherName, id: c.id, issueDate: c.issueDate,
+      score: c.score, total: c.total, percent: c.percent,
+      remark: c.remark || ((c.grade || '') + ' — उत्तीर्ण')
+    };
+  } catch (e) { return null; }
+}
+
+async function fromRegistry(id) {
+  if (isProd()) return null;      /* deploy par ye static preview file nahi hoti */
+  try {
+    const r = await fetch("../data/certificates.json", { cache: "no-store" });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return (j.certs || []).find((c) => c.id === id) || null;
+  } catch (e) { return null; }
+}
+
+function drawQr(url) {
+  const img = document.getElementById("qr");
+  if (!img || typeof qrcode !== "function") return;
+  try {
+    const q = qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    img.src = q.createDataURL(6, 2);
+  } catch (e) { /* fallback: qr-sample.svg hi rahega */ }
+}
+
+/* certificate page ka boot.
+   P0 audit (29 Dec): production me
+   - sample (FALLBACK) certificate bilkul band — server se record na mile to
+     kuch bhi "asli dikhne wala" nahi chhapta
+   - ?data= sirf certificate ID batane ke liye padha jata hai; naam/score/date
+     sab authoritative database se aate hain (client ka bheja hua data nahi)
+   - login + ownership: certificateFor() server par login ID check karta hai,
+     aur jo certificate khula hai wahi candidate ka hona chahiye
+   - server fail par saaf "अभी नहीं खुल सका" — jhoota "nakli" nahi */
+function normaliseId(s){ return String(s || '').trim().toUpperCase(); }
+
+function dataCertId(b64){
+  const d = b64decodeJson(b64);
+  return (d && d.cert && d.cert.id) ? String(d.cert.id) : null;
+}
+
+function showCertError(kind, onRetry){
+  const map = {
+    missing:      ['प्रमाण पत्र संख्या नहीं मिली', 'जिस लिंक से आप आए हैं उसमें प्रमाण पत्र संख्या नहीं है। परीक्षा पेज से दोबारा डाउनलोड करें।'],
+    bad_login:    ['लॉगिन सही नहीं है', 'मोबाइल नंबर या 6 अंकों की लॉगिन ID सही नहीं है।'],
+    no_cert:      ['प्रमाण पत्र अभी नहीं बना', 'परीक्षा में भाग लेने पर प्रमाण पत्र बनता है — पास होना ज़रूरी नहीं। पहले परीक्षा पेज पर लॉगिन करके देखें।'],
+    unauthorized: ['यह प्रमाण पत्र आपका नहीं है', 'सिर्फ अपना ही प्रमाण पत्र डाउनलोड किया जा सकता है।'],
+    unavailable:  ['प्रमाण पत्र अभी नहीं खुल सका', 'सर्वर से संपर्क नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें। इसका मतलब यह नहीं कि प्रमाण पत्र नकली है।']
+  };
+  const m = map[kind] || map.unavailable;
+  const old = document.getElementById('certErrBox');
+  if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'certErrBox';
+  box.setAttribute('role', 'alert');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f2efe7;display:flex;align-items:center;justify-content:center;padding:24px';
+  box.innerHTML =
+    '<div style="max-width:460px;background:#fff;border:1px solid #e3dcc9;border-radius:16px;padding:22px;text-align:center">' +
+      '<div style="font:800 19px/1.4 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#06203f">' + m[0] + '</div>' +
+      '<p style="font:600 14px/1.6 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#6b6a63;margin:10px 0 0">' + m[1] + '</p>' +
+      (kind === 'unavailable' ? '<button id="certRetry" style="margin-top:16px;border:0;border-radius:11px;padding:12px 18px;background:#0a2b57;color:#fff;font:800 14px/1 \'Noto Sans Devanagari\',system-ui,sans-serif">फिर कोशिश करें</button>' : '') +
+      '<div style="margin-top:14px;font:600 11.5px/1.6 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#8b8778">यह प्रमाण पत्र सरकारी नहीं है — प्रयागी स्टोर एंड सर्विसेज (CSC) द्वारा जारी।</div>' +
+    '</div>';
+  document.body.appendChild(box);
+  const rb = document.getElementById('certRetry');
+  if (rb) rb.onclick = () => { box.remove(); if (onRetry) onRetry(); };
+}
+
+function recToCertData(rec){
+  return {
+    candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
+    kind: rec.kind || null,   /* kind na ho to renderCert score dekhkar decide karta hai */
+    cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
+            percent: rec.percent, remark: rec.remark || ((rec.grade || '') + ' — उत्तीर्ण') }
+  };
+}
+
+async function trySessionCert(){
+  if (!window.Backend || !window.Backend.me) return { state: 'need_login' };
+  const mob = window.Backend.me();
+  const lid = window.Backend.loginId ? window.Backend.loginId() : null;
+  if (!mob || !lid) return { state: 'need_login' };
+  try {
+    const rec = await window.Backend.certificateFor(mob);
+    if (rec && !rec.error && rec.id) return { state: 'ok', rec: rec };
+    if (rec && rec.error === 'not_registered') return { state: 'no_cert' };
+    return { state: 'need_login' };
+  } catch (e) {
+    if (e && e.kind === 'auth') return { state: 'need_login' };
+    return { state: 'unavailable' };
+  }
+}
+
+/* login gate: mobile + 6 ank login ID (server par verify hota hai) */
+function gatedLookup(id){
+  const gate = document.getElementById('gate');
+  const inpId = document.getElementById('g-id');
+  const inpMob = document.getElementById('g-mob');
+  const err = document.getElementById('g-err');
+  const known = (window.Backend && window.Backend.me) ? window.Backend.me() : null;
+  if (known) inpMob.value = known;
+  return new Promise((resolve) => {
+    gate.hidden = false;
+    document.body.classList.add('gating');
+    const netDown = (e) => e && (e.kind === 'network' || e.kind === 'offline' || e.kind === 'timeout');
+    async function attempt(){
+      const mob = (inpMob.value || '').replace(/\D/g, '');
+      const lid = (inpId.value || '').replace(/\D/g, '');
+      err.textContent = '';
+      if (mob.length !== 10){ err.textContent = '10 अंकों का मोबाइल नंबर डालें।'; return; }
+      if (lid.length !== 6){ err.textContent = '6 अंकों की लॉगिन ID डालें।'; return; }
+      let login = null, rec = null;
+      try {
+        if (window.Backend && window.Backend.loginWithId) login = await window.Backend.loginWithId(mob, lid);
+      } catch (e) {
+        if (netDown(e)){ err.textContent = 'सर्वर से संपर्क नहीं हो पाया — फिर कोशिश करें।'; return; }
+      }
+      if (!login || login.error){
+        err.textContent = (login && login.error === 'blocked')
+          ? '5 गलत कोशिश के बाद 15 मिनट का रोक है। थोड़ी देर बाद कोशिश करें।'
+          : 'मोबाइल नंबर या लॉगिन ID सही नहीं है।';
+        return;
+      }
+      try { rec = await window.Backend.certificateFor(mob); }
+      catch (e) {
+        if (netDown(e)){ err.textContent = 'सर्वर से संपर्क नहीं हो पाया — फिर कोशिश करें।'; return; }
+      }
+      gate.hidden = true;
+      document.body.classList.remove('gating');
+      if (!rec || rec.error) resolve({ state: 'no_cert' });
+      else resolve({ state: 'ok', rec: rec });
+    }
+    document.getElementById('g-go').onclick = attempt;
+    inpMob.addEventListener('keydown', (e) => { if (e.key === 'Enter') attempt(); });
+    inpId.addEventListener('keydown', (e) => { if (e.key === 'Enter') attempt(); });
+  });
+}
+
+(async function boot() {
+  const p = new URLSearchParams(location.search);
+  const prod = isProd();
+  const wantedRaw = p.get('id') || dataCertId(p.get('data'));
+  const wanted = wantedRaw ? normaliseId(wantedRaw) : null;
+  let data = null;
+
+  /* ---------- preview (mode: local) — demo raasta waisa hi ---------- */
+  if (!prod) {
+    if (p.get('data')) data = b64decodeJson(p.get('data'));
+    if (!data && wanted) {
+      const reg = await fromRegistry(wanted);
+      const rec = reg || fromLocalStorage(wanted);
+      if (rec) data = { candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
+                        cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
+                                percent: rec.percent, remark: rec.remark } };
+    }
+    paint(merge(FALLBACK, data));
+    return;
+  }
+
+  /* ---------- production ---------- */
+  if (!wanted){ showCertError('missing'); return; }
+
+  let rec = null;
+  const ses = await trySessionCert();
+  if (ses.state === 'ok') rec = ses.rec;
+  else if (ses.state === 'unavailable'){ showCertError('unavailable', () => location.reload()); return; }
+  else if (ses.state === 'no_cert'){ showCertError('no_cert'); return; }
+  else {
+    const g = await gatedLookup(wanted);
+    if (g.state !== 'ok'){ showCertError(g.state); return; }
+    rec = g.rec;
+  }
+
+  if (normaliseId(rec.id) !== wanted){ showCertError('unauthorized'); return; }
+  paint(recToCertData(rec));
+
+  /* ---------- ek hi jagah render ---------- */
+  function paint(certData){
+    const merged = merge(FALLBACK, certData);
+    merged.verify = merged.verify || {};
+    merged.verify.url = VERIFY_BASE + merged.cert.id;
+    try {
+      const u = new URL(merged.verify.url);
+      merged.verify.short = u.host + '\n' + u.pathname.replace(/^\//, '').replace(/\/$/, '');
+    } catch (e) {
+      merged.verify.short = merged.verify.url;
+    }
+    drawQr(merged.verify.url);
+    renderCert(document, merged);
+    const mv = document.getElementById('mVerify');
+    if (mv) mv.href = 'https://prayagi-store-and-services.github.io/digital-awareness/verify/?id=' + encodeURIComponent(merged.cert.id);
+  }
+})();
+
+/* mobile fit: page ko screen me poora dikhao (kata hua nahi) */
+(function certFit(){
+  var page = document.getElementById('cert');
+  if (!page) return;
+  function fit(){
+    var avail = Math.max(240, window.innerWidth - 16);
+    var w = page.offsetWidth || 1123;
+    var s = Math.min(1, avail / w);
+    page.style.transformOrigin = 'top left';
+    page.style.transform = 'scale(' + s + ')';
+    page.style.margin = '8px auto 0';
+    document.body.style.display = 'block';        /* flex centering se left edge kat jata tha */
+    document.body.style.padding = '0';
+    document.body.style.height = (page.offsetHeight * s + 24) + 'px';
+    document.body.style.overflowX = 'hidden';
+  }
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 250); setTimeout(fit, 900);
+  var b = document.getElementById('mPrint');
+  if (b) b.onclick = function(){ window.print(); };
+})();
+</script>
+
+
+
+<div class="mbar"><b>प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)</b><span style="display:flex;gap:8px"><a id="mVerify" href="../verify/" style="border-radius:10px;padding:10px 12px;background:#fff;color:#06203f;font:800 12.5px/1 'Noto Sans Devanagari',system-ui,sans-serif;text-decoration:none">सत्यापित करें</a><button id="mPrint" type="button">प्रिंट / PDF सेव</button></span></div>
+</body>
+</html>

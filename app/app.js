@@ -284,9 +284,13 @@
       box.innerHTML = '<p class="small">सेवा सूची अभी नहीं आई। दुकान पर पूछें या वेबसाइट देखें।</p>';
       return;
     }
-    var pick = ['pan-new', 'voter-new', 'passport-normal', 'irctc-sl'];
+    /* Voter id: naya server id `voter-form6` hai (PR #218). Purana `voter-new`
+       tab tak rakha hai jab tak token Apps Script deploy na ho jaye - warna
+       deploy se pehle app ke home se Voter card gayab ho jata. */
+    var pick = ['pan-new', 'voter-form6', 'voter-new', 'passport-normal', 'irctc-sl'];
     var ICONS = {
       'pan-new': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>',
+      'voter-form6': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12l2.5 2.5L16 9"/>',
       'voter-new': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12l2.5 2.5L16 9"/>',
       'passport-normal': '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M8 18h8"/>',
       'irctc-sl': '<rect x="6" y="3" width="12" height="13" rx="2"/><path d="M6 10h12M9 20l1.5-4M15 20l-1.5-4"/>'
@@ -359,9 +363,13 @@
       box.innerHTML = '<p class="small">सेवा सूची अभी नहीं आई। दुकान पर पूछें या वेबसाइट देखें।</p>';
       return;
     }
-    var pick = ['pan-new', 'voter-new', 'passport-normal', 'irctc-sl'];
+    /* Voter id: naya server id `voter-form6` hai (PR #218). Purana `voter-new`
+       tab tak rakha hai jab tak token Apps Script deploy na ho jaye - warna
+       deploy se pehle app ke home se Voter card gayab ho jata. */
+    var pick = ['pan-new', 'voter-form6', 'voter-new', 'passport-normal', 'irctc-sl'];
     var ICONS = {
       'pan-new': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h6M7 14h4"/>',
+      'voter-form6': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12l2.5 2.5L16 9"/>',
       'voter-new': '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12l2.5 2.5L16 9"/>',
       'passport-normal': '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="3"/><path d="M8 18h8"/>',
       'irctc-sl': '<rect x="6" y="3" width="12" height="13" rx="2"/><path d="M6 10h12M9 20l1.5-4M15 20l-1.5-4"/>'
@@ -540,20 +548,30 @@
     };
   }
 
+  /* Owner order 28 Dec 2026: 16:00 IST se pehle token number app par bhi nahi
+     dikhana. Number system me kram se surakshit rehta hai. */
+  var HOLD_UNTIL_MS = Date.parse('2026-12-28T16:00:00+05:30');
+  function holdNow() {
+    return Number.isFinite(HOLD_UNTIL_MS) && Date.now() < HOLD_UNTIL_MS;
+  }
+
   function paintTokenDone(r) {
     clear(view);
+    var hold = holdNow();
     var box = el('div');
     box.innerHTML =
       '<div class="hero hero-ok">' +
-      '<p class="hero-eyebrow">टोकन पक्का हो गया</p>' +
-      '<div class="token-no">' + esc(r.token) + '</div>' +
+      '<p class="hero-eyebrow">' + (hold ? 'आपका नंबर ले लिया गया है' : 'टोकन पक्का हो गया') + '</p>' +
+      '<div class="token-no">' + (hold ? '4:00 बजे' : esc(r.token)) + '</div>' +
       '<p class="hero-sub">' + esc(r.dayLabel || 'आज') + ' · ' + esc(r.serviceName || '') + '</p></div>' +
       '<div class="card"><div class="kv"><b>नाम</b><span>' + esc(r.name || session.name) + '</span></div>' +
       '<div class="kv"><b>मोबाइल</b><span>' + esc(maskMobile(r.mobile || session.mobile)) + '</span></div>' +
       '<div class="kv"><b>शुल्क</b><span>' + esc(r.amount || '') + ' — दुकान पर देना है</span></div>' +
       '<div class="kv"><b>काउंटर</b><span>नैनी, प्रयागराज</span></div></div>' +
       (r.locationChecked ? '' : '<div class="note warn">स्थान की जाँच नहीं हुई — दुकान काउंटर पर पुष्टि करेगी।</div>') +
-      '<div class="note">यही नंबर काउंटर पर बताएँ। कागज़ या परची की ज़रूरत नहीं।</div>' +
+      (hold
+        ? '<div class="note">4:00 बजे आपका टोकन नंबर अपने आप बन जाएगा। आपका नंबर क्रम में सुरक्षित है — दुबारा फॉर्म भरने की ज़रूरत नहीं।</div>'
+        : '<div class="note">यही नंबर काउंटर पर बताएँ। कागज़ या परची की ज़रूरत नहीं।</div>') +
       '<button class="btn ghost mt-2" id="done_home">होम पर जाएँ</button>';
     view.appendChild(box);
     $('done_home').onclick = function () { go('home'); };

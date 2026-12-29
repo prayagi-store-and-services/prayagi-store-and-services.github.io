@@ -158,6 +158,7 @@ export async function mountStaffLogin(doc = document) {
     step: 'choose',
     method: '',
     phone: '',
+    staffId: '',
     name: '',
     role: 'staff',
     tries: freshTries(),
@@ -291,7 +292,7 @@ export async function mountStaffLogin(doc = document) {
       state.busy = false;
       const out = resolveStaffCheck(res);
       if (out.step === 'preview') {
-        go('preview', { name: out.name, role: out.role, error: '' });
+        go('preview', { name: out.name, role: out.role, staffId: out.id, error: '' });
       } else {
         setError(out.error === 'not_staff' ? 'errNotStaff' : 'errCheck');
       }
@@ -309,7 +310,8 @@ export async function mountStaffLogin(doc = document) {
     const send = async () => {
       state.busy = true;
       render();
-      const res = await requestOtpGuarded({ phone: normalizePhone(state.phone), purpose: 'login' });
+      /* Number server staff list se nikalta hai: staffId bhejte hain, phone nahi. */
+      const res = await requestOtpGuarded({ staffId: state.staffId, phone: normalizePhone(state.phone), purpose: 'login' });
       state.busy = false;
       if (res.status === 'sent' || res.status === 'ok') {
         state.resendUntil = Date.now() + RESEND_SECONDS * 1000;
@@ -397,7 +399,7 @@ export async function mountStaffLogin(doc = document) {
     if (state.busy) return;
     state.busy = true;
     render();
-    const res = await verifyOtpGuarded({ phone: normalizePhone(state.phone), purpose: 'login', otp: code });
+    const res = await verifyOtpGuarded({ staffId: state.staffId, phone: normalizePhone(state.phone), purpose: 'login', otp: code });
     const out = resolveOtpVerify(res, triesAt(state.tries));
     state.tries = out.tries;
     state.busy = false;

@@ -160,3 +160,15 @@
     to { transform: none; opacity: 1; }
   }
 }
+
+/* Staff chunne ki list — number type nahi, pehle se jude numbers me se select. */
+.ssp-staff-list { display: grid; gap: 8px; margin: 12px 0 10px; }
+.ssp-staff {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; padding: 12px 14px; border: 1px solid #c5d4e2; border-radius: 10px;
+  background: #f7fafc; font: inherit; color: #12365c; text-align: left; cursor: pointer;
+}
+.ssp-staff:hover { background: #eef5fb; border-color: #9dbcd8; }
+.ssp-staff:focus-visible { outline: 2px solid #1976d2; outline-offset: 2px; }
+.ssp-staff-name { font-weight: 700; }
+.ssp-staff-num { font-variant-numeric: tabular-nums; letter-spacing: .5px; color: #4c6076; }
