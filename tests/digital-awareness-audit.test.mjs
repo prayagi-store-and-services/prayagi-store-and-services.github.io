@@ -88,6 +88,11 @@ test('backend: finishAttempt does not forget the attempt by itself', () => {
   assert.equal(fn.includes('forget()'), false, 'only the result page may clear the attempt id');
 });
 
+test('certificate: kind missing + koi score nahi => participation (pass default nahi)', () => {
+  assert.match(cert, /const isPart = data\.kind === 'participation' \|\|/);
+  assert.match(cert, /data\.cert\.score == null \|\| data\.cert\.percent == null/);
+});
+
 test('leaderboard: top 10 page + RPC, aur verify link prominent', () => {
   const lb = fs.readFileSync(path.join(DA, 'leaderboard/index.html'), 'utf8');
   assert.match(lb, /leaderboard\/index\.html|/); /* placeholder */
