@@ -555,9 +555,28 @@ function renderCert(root, data) {
     });
   }
 
+  /* सहभागिता प्रमाण पत्र (29 Dec, Deepak): pass ho ya na ho, jisne exam diya
+     usko certificate. Marks/percentage/grade nahi dikhte — sirf ID, date aur
+     "भाग लिया" wali baat. */
+  if (data.kind === 'participation') {
+    const t1 = document.querySelector('.txt .t1');
+    const t2 = document.querySelector('.txt .t2');
+    if (t1) t1.textContent = 'सहभागिता प्रमाण पत्र';
+    if (t2) t2.textContent = 'Digital Awareness — Participation Certificate';
+    const shi = document.querySelector('.sentence .hi');
+    const sen = document.querySelector('.sentence .en');
+    if (shi) shi.textContent = 'ने “डिजिटल जागरूकता ऑनलाइन क्विज़” में सहभागिता की।';
+    if (sen) sen.textContent = 'has participated in the “Digital Awareness Online Quiz”.';
+    const cells = document.querySelectorAll('.stats .stat');
+    /* 3 = प्राप्तांक, 4 = प्रतिशत — सहभागिता में marks nahi */
+    [2, 3].forEach((i) => { if (cells[i]) cells[i].style.display = 'none'; });
+    const stats = document.querySelector('.stats');
+    if (stats) stats.style.gridTemplateColumns = 'repeat(3, 1fr)';
+  }
+
   const qr = document.getElementById("qr");
   if (qr && data.verify && data.verify.url) qr.alt = data.verify.url;
-  document.title = "डिजिटल जागरूकता प्रमाण पत्र — " + (data.candidate ? data.candidate.name : "");
+  document.title = ((data.kind === 'participation') ? "डिजिटल जागरूकता सहभागिता प्रमाण पत्र — " : "डिजिटल जागरूकता प्रमाण पत्र — ") + (data.candidate ? data.candidate.name : "");
 }
 
 function merge(base, over) {
@@ -646,7 +665,7 @@ function showCertError(kind, onRetry){
   const map = {
     missing:      ['प्रमाण पत्र संख्या नहीं मिली', 'जिस लिंक से आप आए हैं उसमें प्रमाण पत्र संख्या नहीं है। परीक्षा पेज से दोबारा डाउनलोड करें।'],
     bad_login:    ['लॉगिन सही नहीं है', 'मोबाइल नंबर या 6 अंकों की लॉगिन ID सही नहीं है।'],
-    no_cert:      ['प्रमाण पत्र अभी नहीं बना', 'परीक्षा पास करने पर प्रमाण पत्र बनता है। पहले परीक्षा पेज पर लॉगिन करके देखें।'],
+    no_cert:      ['प्रमाण पत्र अभी नहीं बना', 'परीक्षा में भाग लेने पर प्रमाण पत्र बनता है — पास होना ज़रूरी नहीं। पहले परीक्षा पेज पर लॉगिन करके देखें।'],
     unauthorized: ['यह प्रमाण पत्र आपका नहीं है', 'सिर्फ अपना ही प्रमाण पत्र डाउनलोड किया जा सकता है।'],
     unavailable:  ['प्रमाण पत्र अभी नहीं खुल सका', 'सर्वर से संपर्क नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें। इसका मतलब यह नहीं कि प्रमाण पत्र नकली है।']
   };
@@ -672,6 +691,7 @@ function showCertError(kind, onRetry){
 function recToCertData(rec){
   return {
     candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
+    kind: rec.kind || 'pass',
     cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
             percent: rec.percent, remark: rec.remark || ((rec.grade || '') + ' — उत्तीर्ण') }
   };

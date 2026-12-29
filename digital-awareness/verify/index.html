@@ -214,6 +214,7 @@ function renderUnauthorized(id){
 }
 
 function renderFound(c){
+  if (c.kind === 'participation') return renderParticipation(c);
   const grade = c.grade || '';
   $('#out').innerHTML =
     '<div class="card">'+
@@ -232,6 +233,28 @@ function renderFound(c){
         '<button class="btn" id="copyBtn">लिंक कॉपी करें</button>'+
       '</div>'+
       '<p class="note" style="margin:12px 0 0;font-size:12.5px;color:#6b6a63">गोपनीयता के लिए नाम आंशिक दिखाया गया है। प्रमाण पत्र डाउनलोड करने के लिए परीक्षा पेज पर मोबाइल नंबर और लॉगिन ID डालें।</p>'+
+    '</div>';
+  $('#copyBtn').onclick = async () => {
+    const link = VERIFY_PAGE + c.id;
+    try { await navigator.clipboard.writeText(link); $('#copyBtn').textContent = 'कॉपी हो गया'; }
+    catch(e){ prompt('लिंक कॉपी करें:', link); }
+  };
+}
+
+/* सहभागिता प्रमाण पत्र: marks nahi dikhte, sirf "भाग लिया" */
+function renderParticipation(c){
+  $('#out').innerHTML =
+    '<div class="card">'+
+      '<div class="banner ok"><div class="ico">✓</div><div>सहभागिता प्रमाण पत्र मान्य है'+
+      '<small>यह प्रमाण पत्र प्रयागी स्टोर एंड सर्विसेज (CSC) के रिकॉर्ड में दर्ज है।</small></div></div>'+
+      '<div class="rows">'+
+        '<div class="row"><div class="k">नाम</div><div class="v">'+esc(maskName(c.name))+'</div></div>'+
+        '<div class="row"><div class="k">प्रमाण पत्र संख्या</div><div class="v mono">'+esc(c.id)+'</div></div>'+
+        '<div class="row"><div class="k">जारी दिनांक</div><div class="v">'+esc(c.issueDate)+'</div></div>'+
+        '<div class="row" style="border-bottom:0"><div class="k">प्रकार</div><div class="v">'+esc(c.remark || 'सहभागिता — परीक्षा में भाग लिया')+'</div></div>'+
+      '</div>'+
+      '<div class="actions"><button class="btn" id="copyBtn">लिंक कॉपी करें</button></div>'+
+      '<p class="note" style="margin:12px 0 0;font-size:12.5px;color:#6b6a63">सहभागिता प्रमाण पत्र में अंक नहीं दिखाए जाते। गोपनीयता के लिए नाम आंशिक दिखाया गया है।</p>'+
     '</div>';
   $('#copyBtn').onclick = async () => {
     const link = VERIFY_PAGE + c.id;

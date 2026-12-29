@@ -88,6 +88,21 @@ test('backend: finishAttempt does not forget the attempt by itself', () => {
   assert.equal(fn.includes('forget()'), false, 'only the result page may clear the attempt id');
 });
 
+test('participation certificate: server kind ke hisaab se render hota hai', () => {
+  assert.match(cert, /data\.kind === 'participation'/);
+  assert.match(cert, /सहभागिता प्रमाण पत्र/);
+  assert.match(verify, /renderParticipation/);
+  assert.match(verify, /सहभागिता प्रमाण पत्र मान्य है/);
+  assert.match(idx, /id="partCertBtn"/);
+  assert.match(idx, /certificateFor\(Backend\.me\(\)\)/);
+});
+
+test('backend: registration record login ID ke bina nahi maangta', () => {
+  const body = backend.slice(backend.indexOf('async function getRegistration'));
+  const fn = body.slice(0, body.indexOf('async function choosePath'));
+  assert.match(fn, /p_login_id: loginId\(\)/, 'get_registration must send the login id');
+});
+
 test('backend: verify_cert separates not-found from outage', () => {
   const body = backend.slice(backend.indexOf('async function verifyCert'));
   const fn = body.slice(0, body.indexOf('async function certificateFor'));
