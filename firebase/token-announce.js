@@ -1,8 +1,9 @@
-/* Token announce (owner order 28 Dec 2026, 16:57):
- * The staff list keeps the "Call" button and gets a separate "Announce" button.
- * Staff click -> the browser itself speaks "<token number>, <name>".
- *   - name ho to: "टोकन नंबर 12, राम कुमार"
- *   - naam na ho to sirf: "टोकन नंबर 12" (chup-chaap kuch na hona mana hai)
+/* Token announce (owner order 28 Dec 2026, 16:57; text badla 29 Dec 2026):
+ * "Call" dabane par bhi awaaz khud aati hai, aur "Announce" button usi text ko
+ * dobara bolta hai - dono jagah ek hi vaakya.
+ *   - name ho to: "टोकन नंबर 12, राम कुमार, आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।"
+ *   - naam na ho to: "टोकन नंबर 12, आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।"
+ *   (chup-chaap kuch na hona mana hai)
  * Free only: browser ka apna speech engine. Koi paid TTS, koi API call nahi.
  * Kuch bhi fail ho to yahan se saaf reason wapas aata hai, UI use dikhata hai.
  */
@@ -17,8 +18,14 @@ export function announceText(token, lang = 'hi') {
   if (!num) return '';
   const name = token && typeof token.name === 'string' ? token.name.replace(/\s+/g, ' ').trim() : '';
   const en = lang === 'en';
-  if (en) return name ? `Token number ${num}, ${name}` : `Token number ${num}`;
-  return name ? `टोकन नंबर ${num}, ${name}` : `टोकन नंबर ${num}`;
+  if (en) {
+    return name
+      ? `Token number ${num}, ${name}, your number is up. Please come to the counter.`
+      : `Token number ${num}, your number is up. Please come to the counter.`;
+  }
+  return name
+    ? `टोकन नंबर ${num}, ${name}, आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।`
+    : `टोकन नंबर ${num}, आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।`;
 }
 
 /** Hindi voice mile to wahi, warna null (utterance apni bhasha se bolegi). */

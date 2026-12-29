@@ -15,6 +15,7 @@ const tokenHtml = fs.readFileSync('token/index.html', 'utf8');
 const siteCss = fs.readFileSync('assets/site-2026.css', 'utf8');
 const staffHtml = fs.readFileSync('staff/index.html', 'utf8');
 const staffJs = fs.readFileSync('staff/staff.js', 'utf8');
+const appJs = fs.readFileSync('app/app-firebase.js', 'utf8');
 const rules = fs.readFileSync('firestore.rules', 'utf8');
 const linkJs = fs.readFileSync('link/link.js', 'utf8');
 const linkCfg = JSON.parse(fs.readFileSync('link/link-config.json', 'utf8'));
@@ -51,6 +52,17 @@ assert(/function isOtpGateLive\(\)/.test(rules), 'firestore.rules defines Step A
 assert(/function isValidIndianMobile\(m\)[\s\S]*\^\[6-9\]\[0-9\]\{9\}\$/.test(rules), 'firestore.rules enforces 10-digit 6-9 mobile pattern');
 assert(/existsAfter\(\/databases\/\$\(database\)\/documents\/tokens\/\$\(tokenId\)\)/.test(rules), 'queue_status requires atomic token creation');
 assert(/resource\.data\.todayOpen == true/.test(rules), 'queue_status customer updates require open queue');
+/* Owner order 29 Dec 2026: pending / no show / remark / 3 token per mobile per day. */
+assert(/match \/token_counts\/\{countId\}/.test(rules), 'rules me 3-token counter collection hai');
+assert(/request\.resource\.data\.count <= 3/.test(rules), 'counter 3 se upar nahi ja sakta');
+assert(/getAfter\(\/databases\/\$\(database\)\/documents\/token_counts/.test(rules), 'token banne par counter check hota hai');
+assert(/'pending', 'no_show', 'carried'/.test(rules), 'naye status rules me allowed hain');
+assert(/hasOnly\(\['status', 'paid', 'note', 'remark', 'carriedTo', 'updatedAt'\]\)/.test(rules), 'staff update allowlist me remark/carriedTo hai');
+assert(/status: 'pending'/.test(staffJs) && /status: 'no_show'/.test(staffJs), 'staff panel pending aur no show likhta hai');
+assert(/askRemark\(/.test(staffJs), 'pending par karan (remark) poocha jata hai');
+assert(/callToken\(t, bCall\)/.test(staffJs), 'Call button par awaaz khud bajti hai');
+assert(/carriedFrom:/.test(staffJs), 'pending token agle din carry forward hota hai');
+assert(/token_counts/.test(tokenJs) && /token_counts/.test(appJs), 'website aur app bhi counter likhte hain');
 
 // --- link-in-bio page: still the old token app, unchanged ---
 assert(linkCfg.token === TOKEN_URL + '?src=website', 'link-config carries the token URL with src=website');
