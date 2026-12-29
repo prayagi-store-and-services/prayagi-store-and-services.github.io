@@ -363,6 +363,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <div class="n1">प्रयागी स्टोर एंड सर्विसेज (CSC)</div>
     <div class="n2">Prayagi Store &amp; Services (CSC)</div>
   </div>
+  <a class="backhome" href="../">← मुख्य वेबसाइट</a>
   <div class="right">
     <div>
       <div class="rt1">डिजिटल जागरूकता ऑनलाइन क्विज़</div>
@@ -371,6 +372,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <img class="photo" src="assets/sangam-photo.png" alt="">
   </div>
 </div></header>
+<div class="mclock" id="mClock" aria-live="off"><span class="lbl">समय</span><span id="mClockTxt">100:00</span></div>
 
 <div class="app no-rail" id="app">
 
@@ -502,6 +504,12 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <div class="stat time" id="timeCard"><div class="ic">◷</div><div><div class="k">शेष समय (Time Left)</div><div class="v" id="timer">100:00</div></div></div>
       </div>
 
+      <div class="savebar" id="saveBar" hidden>
+        <span class="dot" id="saveDot"></span>
+        <span id="saveText">—</span>
+        <button class="nbtn" id="saveRetry" type="button" hidden>दोबारा कोशिश</button>
+      </div>
+
       <div style="display:flex;justify-content:flex-end;margin:0 0 6px">
         <button class="nbtn" id="langToggle" style="width:auto;padding:6px 14px;font:800 12px/1 var(--hi)">EN</button>
       </div>
@@ -563,6 +571,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
           <button class="choicecard" id="choiceLearn">
             <b>पहले सीखें</b>
             <span>6 छोटे विषय, हर एक 2 मिनट का। पढ़ने के बाद परीक्षा दें।</span>
+            <span class="choicewarn">ध्यान दें: यह चुनने पर परीक्षा 24 घंटे बाद खुलेगी (या जब सभी 6 विषय पूरे हो जाएँ) — आज तुरंत परीक्षा नहीं दे पाएँगे।</span>
           </button>
           <button class="choicecard primary" id="choiceExam">
             <b>सीधे परीक्षा दें</b>
@@ -594,7 +603,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <h2>स्टाफ — ब्लॉक प्रबंधन</h2>
         <div id="adminGate">
           <p class="lead">यह स्क्रीन केवल दुकान के स्टाफ के लिए है।</p>
-          <p style="font:700 12.5px/1.5 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px">
+          <p id="demoPinNote" style="font:700 12.5px/1.5 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px">
             डेमो — यह पिन केवल डेमो के लिए है। लाइव साइट पर पिन सर्वर पर रहेगा और स्टाफ लॉगिन के पीछे होगा।
           </p>
           <label class="flabel">स्टाफ पिन</label>
@@ -697,6 +706,14 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 </div>
 
 <!-- page chhupa ho to exam ruka hua -->
+<div class="guard" id="netGuard">
+  <div class="box">
+    <h3 id="ngTitle">—</h3>
+    <p id="ngBody">—</p>
+    <div class="btnrow"><button class="btn ghost" id="ngClose">बाद में</button><button class="btn" id="ngOk">फिर कोशिश करें</button></div>
+  </div>
+</div>
+
 <div class="guard" id="pauseGuard">
   <div class="box">
     <h3>परीक्षा रोकी गई है</h3>
@@ -714,9 +731,18 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
   <span style="width:8px;height:8px;border-radius:50%;background:#c79a2e;display:inline-block"></span>
   डेमो — अभी लाइव नहीं
 </div>
-<script src="assets/demo-seed.js"></script>
 <script src="questions.js"></script>
 <script src="backend.config.js"></script>
+<script>
+/* demo seed sirf preview (mode: local) me load hota hai. Live par kisi ke
+   localStorage me nakli certificate (PSSC-2026-0001) nahi daalta. */
+(function () {
+  if ((window.BACKEND_CONFIG || {}).mode !== 'local') return;
+  var s = document.createElement('script');
+  s.src = 'assets/demo-seed.js';
+  document.head.appendChild(s);
+})();
+</script>
 <script>
 /* adapter chuno: backend.config.js ka mode -> backend.<mode>.js
    Preview = local (stub). Production = supabase. Naya platform (worker) jodna ho
@@ -767,6 +793,8 @@ function paintTimer(){
   if (el) el.textContent = mmss(left);
   const card = $('#timeCard');
   if (card) card.classList.toggle('warn', left <= 300);
+  const mc = $('#mClock'), mt = $('#mClockTxt');
+  if (mc && mt){ mt.textContent = mmss(left); mc.classList.toggle('warn', left <= 300); }
   return left;
 }
 function startTimer(){
@@ -775,16 +803,88 @@ function startTimer(){
 }
 function stopTimer(){ if (S.tick){ clearInterval(S.tick); S.tick = null; } }
 
-/* ---------------- persistence ---------------- */
-function persist(){
-  try {
-    const p = Backend.saveAnswers(S.attempt.id, {
-      answers: S.attempt.answers, locked: S.attempt.locked, seen: S.attempt.seen,
-      marked: S.attempt.marked, index: S.i
-    });
-    if (p && p.catch) p.catch(() => {});
-  } catch (e) {}
+/* ---------------- persistence (sirf server-confirm par "सेव") ----------------
+   P0 audit: pehle save fail hone par kuch nahi hota tha (chup-chaap nigal liya
+   jata tha). Ab:
+   - teen haal dikhte hain: सेव हो रहा / सेव हो गया / सेव नहीं हुआ
+   - bounded retry, exponential backoff (6 koshish tak)
+   - rev counter: har save apna revision le kar jata hai, server use state ke
+     andar rakhta hai — out-of-order save purana snapshot wapas nahi likhta
+   - "सेव हो गया" sirf tab jab server ne 200 diya ho
+*/
+const SAVE = { rev: 0, ackedRev: 0, state: 'idle', tries: 0, timer: null, inflight: false, pending: null, lastError: null };
+
+function setSaveState(state, info){
+  SAVE.state = state;
+  const bar = $('#saveBar'), txt = $('#saveText'), btn = $('#saveRetry');
+  if (!bar || !txt) return;
+  if (state === 'idle'){ bar.hidden = true; return; }
+  bar.hidden = false;
+  bar.className = 'savebar ' + state;
+  if (state === 'saving'){ txt.textContent = 'उत्तर सर्वर पर सेव हो रहे हैं…'; if (btn) btn.hidden = true; }
+  else if (state === 'saved'){ txt.textContent = 'उत्तर सर्वर पर सेव हो गए'; if (btn) btn.hidden = true; }
+  else {
+    const w = (info && info.retryIn) ? info.retryIn : 0;
+    txt.textContent = w
+      ? 'उत्तर सेव नहीं हुए — ' + w + ' सेकंड में दोबारा कोशिश'
+      : 'उत्तर सेव नहीं हुए — नेटवर्क जाँचें और दोबारा कोशिश करें';
+    if (btn) btn.hidden = false;
+  }
 }
+
+function saveSnapshot(rev){
+  return { answers: S.attempt.answers, locked: S.attempt.locked, seen: S.attempt.seen,
+           marked: S.attempt.marked, index: S.i, rev: rev };
+}
+
+function persist(){
+  if (!S.attempt || !S.attempt.id) return;
+  SAVE.rev++;
+  SAVE.pending = saveSnapshot(SAVE.rev);
+  scheduleSave(120);
+}
+
+function scheduleSave(delay){
+  if (SAVE.timer) clearTimeout(SAVE.timer);
+  SAVE.timer = setTimeout(flushSave, delay);
+}
+
+async function flushSave(){
+  if (SAVE.timer){ clearTimeout(SAVE.timer); SAVE.timer = null; }
+  if (SAVE.inflight || !SAVE.pending || !S.attempt) return;
+  const payload = SAVE.pending;
+  SAVE.pending = null;
+  SAVE.inflight = true;
+  setSaveState('saving');
+  try {
+    const r = await Backend.saveAnswers(S.attempt.id, payload);   /* sirf 200 par resolve */
+    SAVE.ackedRev = Math.max(SAVE.ackedRev, (r && r.rev) || payload.rev);
+    SAVE.tries = 0;
+    if (SAVE.pending) scheduleSave(0); else setSaveState('saved');
+  } catch (e) {
+    SAVE.tries++;
+    if (!SAVE.pending || SAVE.pending.rev < payload.rev) SAVE.pending = payload;
+    SAVE.lastError = e;
+    if (Backend.logEvent) Backend.logEvent('save_failed', { kind: e && e.kind, try: SAVE.tries, rpc: 'save_attempt' });
+    if (SAVE.tries > 6){
+      setSaveState('failed', {});
+    } else {
+      const delay = Math.min(16000, 1000 * Math.pow(2, SAVE.tries - 1));
+      setSaveState('failed', { retryIn: Math.round(delay / 1000) });
+      scheduleSave(delay);
+    }
+  } finally {
+    SAVE.inflight = false;
+  }
+}
+
+(function wireSaveUi(){
+  const b = $('#saveRetry');
+  if (b) b.onclick = () => { SAVE.tries = 0; scheduleSave(0); };
+  window.addEventListener('online', () => {
+    if (SAVE.pending || SAVE.state === 'failed'){ SAVE.tries = 0; scheduleSave(0); }
+  });
+})();
 
 /* ---------------- question render ---------------- */
 /* ---------------- demo badge (live hone par hat jata hai) ---------------- */
@@ -1038,29 +1138,100 @@ function showLocked(info){
   setView('locked');
 }
 
-/* ---------------- submit ---------------- */
-async function doSubmit(auto){
-  if (S.submitting) return;
-  S.submitting = true;
-  stopTimer();
-  disarmGuards();
-  let r;
-  try {
-    r = await Backend.finishAttempt(S.attempt.id, {
-      answers: S.attempt.answers, locked: S.attempt.locked, auto: !!auto
-    });
-  } catch (e) {
-    /* backend fail — exam wapas kholo, data safe hai */
-    S.submitting = false;
-    alert('परीक्षा जमा नहीं हो सकी (नेटवर्क/सर्वर)। कृपया दोबारा सबमिट करें।');
-    startTimer();
-    return;
+/* ---------------- submit (ek hi submission, recoverable) ----------------
+   P0 audit: pehle har fail par alert aata tha aur kuch bhi disk par nahi
+   rakha jata tha. Ab:
+   - ek hi attempt ke liye ek hi submission (naya attempt nahi banta)
+   - payload disk par (prayagi.pendingSub) — page band ho to bhi recovery
+   - network/timeout/5xx par bounded retry; business error par nahi
+   - result disk par cache (prayagi.lastResult) — response kho jaye to bhi mile
+*/
+const SUB_KEY = 'prayagi.pendingSub';
+const RES_KEY = 'prayagi.lastResult';
+function readLocal(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+function writeLocal(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function dropLocal(k){ try { localStorage.removeItem(k); } catch (e) {} }
+
+function setSubmitBusy(on){
+  ['#submitBtn', '#submitBtn2'].forEach((sel) => { const b = $(sel); if (b) b.disabled = !!on; });
+  const b = $('#submitBtn');
+  if (b) b.innerHTML = on ? 'परीक्षा जमा हो रही है…' : 'परीक्षा सबमिट करें<small>जो चुना है वही जाएगा</small>';
+}
+
+async function finishWithRetry(attemptId, payload){
+  const waits = [0, 1500, 3000, 6000, 12000];
+  let lastErr = null;
+  for (let i = 0; i < waits.length; i++){
+    if (waits[i]) await new Promise((r) => setTimeout(r, waits[i]));
+    try {
+      const r = await Backend.finishAttempt(attemptId, payload);
+      if (r && r.error && /already|finished|duplicate|submitted/i.test(String(r.error))) return { alreadySubmitted: true };
+      if (r && r.error) throw Object.assign(new Error(String(r.error)), { kind: 'server', status: 0 });
+      return r;
+    } catch (e) {
+      lastErr = e;
+      const kind = (e && e.kind) || 'server';
+      const st = (e && e.status) || 0;
+      /* 4xx business error par dobara nahi; network/timeout/5xx par haan */
+      if (kind === 'auth' || (kind === 'server' && st >= 400 && st < 500)) break;
+    }
   }
-  if (!r || r.error){ S.submitting = false; alert('परीक्षा जमा नहीं हो सकी। कृपया दोबारा सबमिट करें।'); return; }
-  S.result = r;
-  S.result.candidate = S.attempt.candidate;
-  renderResult();
-  setView('result');
+  throw lastErr || Object.assign(new Error('submit_failed'), { kind: 'server' });
+}
+
+function netGuard(title, body, okLabel, onOk){
+  const g = $('#netGuard');
+  if (!g) return;
+  $('#ngTitle').textContent = title;
+  $('#ngBody').innerHTML = body;
+  $('#ngOk').textContent = okLabel || 'फिर कोशिश करें';
+  $('#ngOk').onclick = () => { g.classList.remove('on'); if (onOk) onOk(); };
+  $('#ngClose').onclick = () => { g.classList.remove('on'); };
+  g.classList.add('on');
+}
+
+async function doSubmit(auto){
+  if (S.submitting || !S.attempt || !S.attempt.id) return;
+  S.submitting = true;
+  setSubmitBusy(true);
+  stopTimer(); disarmGuards();
+  const attemptId = S.attempt.id;
+  const subId = 'sub-' + attemptId + '-' + Date.now();
+  const payload = { answers: S.attempt.answers, locked: S.attempt.locked, auto: !!auto, subId: subId };
+  writeLocal(SUB_KEY, { attemptId: attemptId, auto: !!auto, subId: subId, at: Date.now(),
+                        answers: payload.answers, locked: payload.locked,
+                        candidate: S.attempt.candidate || null });
+  await flushSave();                      /* jo save pending hai, pehle bhejo */
+  try {
+    const r = await finishWithRetry(attemptId, payload);
+    if (r && r.alreadySubmitted){
+      dropLocal(SUB_KEY);
+      if (Backend.clearAttempt) Backend.clearAttempt();
+      S.submitting = false; setSubmitBusy(false);
+      alert('यह परीक्षा पहले ही जमा हो चुकी है। परिणाम और प्रमाण पत्र लॉगिन करके देखें।');
+      if (window.__prayagiUi && window.__prayagiUi.showPanel) window.__prayagiUi.showPanel('loginPanel');
+      return;
+    }
+    writeLocal(RES_KEY, { at: Date.now(), attemptId: attemptId, result: r, candidate: S.attempt.candidate || null });
+    dropLocal(SUB_KEY);
+    if (Backend.clearAttempt) Backend.clearAttempt();
+    S.result = r;
+    S.result.candidate = S.attempt && S.attempt.candidate;
+    S.submitting = false; setSubmitBusy(false);
+    renderResult();
+    setView('result');
+  } catch (e) {
+    S.submitting = false; setSubmitBusy(false);
+    if (Backend.logEvent) Backend.logEvent('submit_failed', { kind: e && e.kind, status: e && e.status, rpc: 'finish_attempt' });
+    setSaveState('failed', {});
+    netGuard('परीक्षा जमा नहीं हो सकी',
+      'आपके उत्तर सुरक्षित हैं। ' + ((e && e.kind === 'offline')
+        ? 'इंटरनेट बंद है — चालू होने पर फिर कोशिश करें।'
+        : 'नेटवर्क या सर्वर की दिक्कत है — थोड़ी देर बाद फिर कोशिश करें।') +
+      '<br><small style="font-weight:600">पेज बंद हो जाए तो भी खुलने पर यही सबमिट दोबारा भेजा जा सकेगा।</small>',
+      'फिर कोशिश करें', () => { doSubmit(auto); });
+    if (paintTimer() > 0) startTimer();
+  }
 }
 
 function renderResult(){
@@ -1287,6 +1458,8 @@ function showExam(attempt){
   attempt.seen = attempt.seen || {};
   attempt.marked = attempt.marked || {};
   S.attempt = attempt;
+  SAVE.rev = 0; SAVE.ackedRev = 0; SAVE.tries = 0; SAVE.pending = null;
+  setSaveState('saved');
   S.i = Math.min(attempt.index || 0, TOTAL-1);
   setView('exam');
   armGuards();
@@ -1317,6 +1490,8 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
     });
     setView('instr');
   }
+
+  window.__prayagiUi = { showPanel: showPanel };   /* submit recovery se login panel kholne ke liye */
 
   function showIdCard(reg, note){
     S.reg = reg;
@@ -1397,7 +1572,13 @@ function closeSheet(){ $('#rail').classList.remove('open'); $('#backdrop').class
       if (r && r.error === 'human_check_required') { askHumanCheck(); return; }
       if (r && r.error) { showLocked(r); return; }
       showExam(r);
-    } catch (e) { alert('प्रश्न पत्र लोड नहीं हुआ। पेज रीफ़्रेश करें।'); }
+    } catch (e) {
+      if (Backend.logEvent) Backend.logEvent('start_failed', { kind: e && e.kind, rpc: 'start_attempt' });
+      netGuard('प्रश्न पत्र लोड नहीं हुआ',
+        ((e && e.kind === 'offline') ? 'इंटरनेट बंद है।' : 'सर्वर से संपर्क नहीं हो पाया।') +
+        ' नया प्रयास शुरू नहीं हुआ है — दोबारा कोशिश करें।',
+        'फिर कोशिश करें', () => startExam(humanToken));
+    }
   }
 
   /* ---------------- exam guards ---------------- */
@@ -1657,6 +1838,8 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     try { st = (Backend.siteState ? (await Backend.siteState()) : { live: false, demo: true }) || st; } catch (e) {}
     const box = $('#siteStatus');
     const btn = $('#goLiveBtn');
+    const dpn = document.getElementById('demoPinNote');
+    if (dpn) dpn.hidden = !!st.live;      /* live par demo-pin warning nahi */
     if (!box) return;
     if (st.live){
       box.innerHTML = '<b style="color:#1d6b2f">साइट लाइव है</b> — डेमो बैज हट गया है, तारीखें लागू हैं।' +
@@ -1901,8 +2084,58 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     return;
   }
 
-  const saved = await Backend.getAttempt();
-  if (saved) { showExam(saved); return; }
+  /* adhoori submission pehle nipटाओ — naya attempt shuru mat karo */
+  const pendingSub = readLocal(SUB_KEY);
+  if (pendingSub && pendingSub.attemptId){
+    const cached = readLocal(RES_KEY);
+    if (cached && cached.attemptId === pendingSub.attemptId && cached.result){
+      dropLocal(SUB_KEY);
+      S.result = cached.result;
+      S.result.candidate = cached.candidate;
+      renderResult(); setView('result');
+      return;
+    }
+    netGuard('परीक्षा जमा होना बाकी है',
+      'पिछली बार सबमिट पूरा नहीं हुआ था। नीचे बटन दबाकर वही सबमिट दोबारा भेजें — आपके उत्तर सुरक्षित हैं।',
+      'सबमिट दोबारा भेजें',
+      async () => {
+        try {
+          const r = await finishWithRetry(pendingSub.attemptId,
+            { answers: pendingSub.answers || {}, locked: pendingSub.locked || {}, auto: !!pendingSub.auto, subId: pendingSub.subId });
+          if (r && !r.alreadySubmitted){
+            writeLocal(RES_KEY, { at: Date.now(), attemptId: pendingSub.attemptId, result: r, candidate: pendingSub.candidate });
+            dropLocal(SUB_KEY);
+            S.result = r; S.result.candidate = pendingSub.candidate;
+            renderResult(); setView('result');
+          } else {
+            dropLocal(SUB_KEY);
+            alert('यह परीक्षा पहले ही जमा हो चुकी है। लॉगिन करके परिणाम देखें।');
+            showPanel('loginPanel');
+          }
+        } catch (e) {
+          if (Backend.logEvent) Backend.logEvent('submit_retry_failed', { kind: e && e.kind, rpc: 'finish_attempt' });
+          alert('अभी भी जमा नहीं हो सकी। नेटवर्क जाँचकर दोबारा कोशिश करें।');
+        }
+      });
+    return;
+  }
+
+  let savedRes = null;
+  try { savedRes = await Backend.getAttempt(); }
+  catch (e) {
+    if (Backend.logEvent) Backend.logEvent('resume_failed', { kind: e && e.kind, rpc: 'get_attempt' });
+    netGuard('सर्वर से संपर्क नहीं हो पाया',
+      'इंटरनेट या सर्वर की दिक्कत है। आपकी परीक्षा और उत्तर सुरक्षित हैं — रीफ़्रेश करके फिर खोलें। नया प्रयास अपने आप नहीं बनेगा।',
+      'रीफ़्रेश करें', () => location.reload());
+    return;
+  }
+  if (savedRes && savedRes.state === 'active') { showExam(savedRes.attempt); return; }
+  if (savedRes && savedRes.state === 'finished') {
+    netGuard('यह परीक्षा जमा हो चुकी है',
+      'परिणाम और प्रमाण पत्र देखने के लिए मोबाइल नंबर और लॉगिन ID से लॉगिन करें।',
+      'लॉगिन करें', () => showPanel('loginPanel'));
+    return;
+  }
 
   /* login: mobile + 6 ank ID compulsory (Q115). Mobile yaad ho to sirf prefill. */
   const mob = Backend.me ? Backend.me() : null;
@@ -1910,6 +2143,38 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   setView('instr');
 })();
 </script>
+<style id="mclockCss">
+/* mobile par exam ka clock: desktop ka stats block chhup jata tha, isliye
+   candidate ko 100 minute ka samay dikhta hi nahi tha. */
+.mclock{display:none}
+@media(max-width:760px){
+  body[data-view="exam"] .mclock{display:flex;position:fixed;top:6px;right:8px;z-index:72;
+    align-items:center;gap:6px;background:#06203f;color:#fff;border-radius:999px;
+    padding:6px 12px;font:800 15px/1 var(--en);letter-spacing:.6px;
+    box-shadow:0 4px 14px rgba(6,32,63,.28)}
+  body[data-view="exam"] .mclock.warn{background:#b3261e}
+  body[data-view="exam"] .mclock .lbl{font:700 10px/1 var(--hi);opacity:.85;letter-spacing:0}
+  body[data-view="exam"] #demoBadge{display:none}
+  body[data-view="exam"] .hdr .right{display:none}
+}
+.backhome{font:700 12px/1 var(--hi);color:#fff;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;
+  text-decoration:none;white-space:nowrap;margin-left:auto}
+.backhome:hover{background:rgba(255,255,255,.24)}
+.choicewarn{display:block;margin-top:8px;font:700 12px/1.5 var(--hi);color:#8c1d18;
+  background:#fdeceb;border:1px solid #f3c9c6;border-radius:9px;padding:7px 9px}
+@media(max-width:760px){.backhome{padding:5px 9px;font-size:11px}}
+</style>
+<style id="savebarCss">
+.savebar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:11px;
+  font:700 12.5px/1.3 var(--hi);border:1px solid var(--line);background:#fff;color:var(--navy-ink)}
+.savebar .dot{width:9px;height:9px;border-radius:50%;background:#c79a2e;flex:0 0 auto}
+.savebar.saved{background:#eaf6ec;border-color:#b9dcc0;color:#0b5f27}
+.savebar.saved .dot{background:#0e7a33}
+.savebar.failed{background:#fdeceb;border-color:#f3c9c6;color:#8c1d18}
+.savebar.failed .dot{background:#b3261e}
+.savebar .nbtn{margin-left:auto;width:auto;padding:6px 10px;font:800 11.5px/1 var(--hi)}
+</style>
 <style id="demoBadgeCss">@media (max-width:640px){#demoBadge{bottom:74px;padding:6px 10px;font-size:10.5px}}</style>
 </body>
 </html>

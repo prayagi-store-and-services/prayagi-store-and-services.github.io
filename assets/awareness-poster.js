@@ -10,7 +10,7 @@
  */
 (function () {
   'use strict';
-  var END = Date.parse('2027-03-31T00:00:00+05:30'); /* 30 March 2027 tak */
+  var END = Date.parse('2027-04-01T00:00:00+05:30'); /* 31 March 2027 tak */
   function show() {
     var el = document.getElementById('awareness-poster');
     if (!el) return;

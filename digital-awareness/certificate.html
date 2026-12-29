@@ -53,6 +53,15 @@ body{display:flex;justify-content:center;padding:18px 0}
   .page{box-shadow:none;margin:0}
 }
 .page{box-shadow:0 6px 26px rgba(0,0,0,.18)}
+/* mobile: A4 page 297mm chaudi hai — 390px screen par kata hua dikhta tha aur
+   download tak pahunch nahi hota tha. Screen par scale, print par poora. */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:10px;
+  padding:9px 12px;background:rgba(6,32,63,.97);color:#fff;align-items:center;justify-content:space-between}
+.mbar b{font:700 12px/1.35 'Noto Sans Devanagari',system-ui,sans-serif}
+.mbar button{border:0;border-radius:10px;padding:10px 14px;background:#c79a2e;color:#06203f;
+  font:800 13px/1 'Noto Sans Devanagari',system-ui,sans-serif}
+@media screen and (max-width:1000px){.mbar{display:flex} body{padding-bottom:64px}}
+@media print{.mbar{display:none !important} #cert{transform:none !important;margin:0 !important} body{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important}}
 
 /* ---------- decorative frame ---------- */
 .frame{position:absolute;inset:5.3px;border:2.6px solid var(--gold);border-radius:9px;pointer-events:none}
@@ -617,91 +626,198 @@ function drawQr(url) {
   } catch (e) { /* fallback: qr-sample.svg hi rahega */ }
 }
 
+/* certificate page ka boot.
+   P0 audit (29 Dec): production me
+   - sample (FALLBACK) certificate bilkul band — server se record na mile to
+     kuch bhi "asli dikhne wala" nahi chhapta
+   - ?data= sirf certificate ID batane ke liye padha jata hai; naam/score/date
+     sab authoritative database se aate hain (client ka bheja hua data nahi)
+   - login + ownership: certificateFor() server par login ID check karta hai,
+     aur jo certificate khula hai wahi candidate ka hona chahiye
+   - server fail par saaf "अभी नहीं खुल सका" — jhoota "nakli" nahi */
+function normaliseId(s){ return String(s || '').trim().toUpperCase(); }
+
+function dataCertId(b64){
+  const d = b64decodeJson(b64);
+  return (d && d.cert && d.cert.id) ? String(d.cert.id) : null;
+}
+
+function showCertError(kind, onRetry){
+  const map = {
+    missing:      ['प्रमाण पत्र संख्या नहीं मिली', 'जिस लिंक से आप आए हैं उसमें प्रमाण पत्र संख्या नहीं है। परीक्षा पेज से दोबारा डाउनलोड करें।'],
+    bad_login:    ['लॉगिन सही नहीं है', 'मोबाइल नंबर या 6 अंकों की लॉगिन ID सही नहीं है।'],
+    no_cert:      ['प्रमाण पत्र अभी नहीं बना', 'परीक्षा पास करने पर प्रमाण पत्र बनता है। पहले परीक्षा पेज पर लॉगिन करके देखें।'],
+    unauthorized: ['यह प्रमाण पत्र आपका नहीं है', 'सिर्फ अपना ही प्रमाण पत्र डाउनलोड किया जा सकता है।'],
+    unavailable:  ['प्रमाण पत्र अभी नहीं खुल सका', 'सर्वर से संपर्क नहीं हो पाया। थोड़ी देर बाद फिर कोशिश करें। इसका मतलब यह नहीं कि प्रमाण पत्र नकली है।']
+  };
+  const m = map[kind] || map.unavailable;
+  const old = document.getElementById('certErrBox');
+  if (old) old.remove();
+  const box = document.createElement('div');
+  box.id = 'certErrBox';
+  box.setAttribute('role', 'alert');
+  box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f2efe7;display:flex;align-items:center;justify-content:center;padding:24px';
+  box.innerHTML =
+    '<div style="max-width:460px;background:#fff;border:1px solid #e3dcc9;border-radius:16px;padding:22px;text-align:center">' +
+      '<div style="font:800 19px/1.4 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#06203f">' + m[0] + '</div>' +
+      '<p style="font:600 14px/1.6 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#6b6a63;margin:10px 0 0">' + m[1] + '</p>' +
+      (kind === 'unavailable' ? '<button id="certRetry" style="margin-top:16px;border:0;border-radius:11px;padding:12px 18px;background:#0a2b57;color:#fff;font:800 14px/1 \'Noto Sans Devanagari\',system-ui,sans-serif">फिर कोशिश करें</button>' : '') +
+      '<div style="margin-top:14px;font:600 11.5px/1.6 \'Noto Sans Devanagari\',system-ui,sans-serif;color:#8b8778">यह प्रमाण पत्र सरकारी नहीं है — प्रयागी स्टोर एंड सर्विसेज (CSC) द्वारा जारी।</div>' +
+    '</div>';
+  document.body.appendChild(box);
+  const rb = document.getElementById('certRetry');
+  if (rb) rb.onclick = () => { box.remove(); if (onRetry) onRetry(); };
+}
+
+function recToCertData(rec){
+  return {
+    candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
+    cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
+            percent: rec.percent, remark: rec.remark || ((rec.grade || '') + ' — उत्तीर्ण') }
+  };
+}
+
+async function trySessionCert(){
+  if (!window.Backend || !window.Backend.me) return { state: 'need_login' };
+  const mob = window.Backend.me();
+  const lid = window.Backend.loginId ? window.Backend.loginId() : null;
+  if (!mob || !lid) return { state: 'need_login' };
+  try {
+    const rec = await window.Backend.certificateFor(mob);
+    if (rec && !rec.error && rec.id) return { state: 'ok', rec: rec };
+    if (rec && rec.error === 'not_registered') return { state: 'no_cert' };
+    return { state: 'need_login' };
+  } catch (e) {
+    if (e && e.kind === 'auth') return { state: 'need_login' };
+    return { state: 'unavailable' };
+  }
+}
+
+/* login gate: mobile + 6 ank login ID (server par verify hota hai) */
+function gatedLookup(id){
+  const gate = document.getElementById('gate');
+  const inpId = document.getElementById('g-id');
+  const inpMob = document.getElementById('g-mob');
+  const err = document.getElementById('g-err');
+  const known = (window.Backend && window.Backend.me) ? window.Backend.me() : null;
+  if (known) inpMob.value = known;
+  return new Promise((resolve) => {
+    gate.hidden = false;
+    document.body.classList.add('gating');
+    const netDown = (e) => e && (e.kind === 'network' || e.kind === 'offline' || e.kind === 'timeout');
+    async function attempt(){
+      const mob = (inpMob.value || '').replace(/\D/g, '');
+      const lid = (inpId.value || '').replace(/\D/g, '');
+      err.textContent = '';
+      if (mob.length !== 10){ err.textContent = '10 अंकों का मोबाइल नंबर डालें।'; return; }
+      if (lid.length !== 6){ err.textContent = '6 अंकों की लॉगिन ID डालें।'; return; }
+      let login = null, rec = null;
+      try {
+        if (window.Backend && window.Backend.loginWithId) login = await window.Backend.loginWithId(mob, lid);
+      } catch (e) {
+        if (netDown(e)){ err.textContent = 'सर्वर से संपर्क नहीं हो पाया — फिर कोशिश करें।'; return; }
+      }
+      if (!login || login.error){
+        err.textContent = (login && login.error === 'blocked')
+          ? '5 गलत कोशिश के बाद 15 मिनट का रोक है। थोड़ी देर बाद कोशिश करें।'
+          : 'मोबाइल नंबर या लॉगिन ID सही नहीं है।';
+        return;
+      }
+      try { rec = await window.Backend.certificateFor(mob); }
+      catch (e) {
+        if (netDown(e)){ err.textContent = 'सर्वर से संपर्क नहीं हो पाया — फिर कोशिश करें।'; return; }
+      }
+      gate.hidden = true;
+      document.body.classList.remove('gating');
+      if (!rec || rec.error) resolve({ state: 'no_cert' });
+      else resolve({ state: 'ok', rec: rec });
+    }
+    document.getElementById('g-go').onclick = attempt;
+    inpMob.addEventListener('keydown', (e) => { if (e.key === 'Enter') attempt(); });
+    inpId.addEventListener('keydown', (e) => { if (e.key === 'Enter') attempt(); });
+  });
+}
+
 (async function boot() {
   const p = new URLSearchParams(location.search);
+  const prod = isProd();
+  const wantedRaw = p.get('id') || dataCertId(p.get('data'));
+  const wanted = wantedRaw ? normaliseId(wantedRaw) : null;
   let data = null;
 
-  if (p.get("data")) data = b64decodeJson(p.get("data"));
-
-  /* ?id= se khulne par login gate: mobile + 6 ank login ID (Q115).
-     Login sahi -> us candidate ka apna certificate. Certificate ID yahan nahi maangte. */
-  async function gatedLookup(id) {
-    const gate = document.getElementById("gate");
-    const inpId = document.getElementById("g-id");
-    const inpMob = document.getElementById("g-mob");
-    const err = document.getElementById("g-err");
-
-    const known = (window.Backend && window.Backend.me) ? window.Backend.me() : null;
-    if (known) inpMob.value = known;
-
-    return new Promise((resolve) => {
-      gate.hidden = false;
-      document.body.classList.add('gating');
-
-      async function attempt() {
-        const mob = (inpMob.value || "").replace(/\D/g, "");
-        const lid = (inpId.value || "").replace(/\D/g, "");
-        err.textContent = "";
-        if (mob.length !== 10) { err.textContent = "10 अंकों का मोबाइल नंबर डालें।"; return; }
-        if (lid.length !== 6) { err.textContent = "6 अंकों की लॉगिन ID डालें।"; return; }
-
-        let login = null, rec = null;
-        try {
-          if (window.Backend && window.Backend.loginWithId) login = await window.Backend.loginWithId(mob, lid);
-          if (login && !login.error && window.Backend.certificateFor) rec = await window.Backend.certificateFor(mob);
-        } catch (e) { rec = null; }
-
-        if (!login || login.error) {
-          err.textContent = (login && login.error === 'blocked')
-            ? "5 गलत कोशिश के बाद 15 मिनट का रोक है। थोड़ी देर बाद कोशिश करें।"
-            : "मोबाइल नंबर या लॉगिन ID सही नहीं है।";
-          return;
-        }
-        if (!rec || rec.error) { err.textContent = "आपका प्रमाण पत्र अभी नहीं बना है।"; return; }
-
-        gate.hidden = true;
-        document.body.classList.remove('gating');
-        resolve(rec);
-      }
-
-      document.getElementById("g-go").onclick = attempt;
-      inpMob.addEventListener("keydown", (e) => { if (e.key === "Enter") attempt(); });
-      inpId.addEventListener("keydown", (e) => { if (e.key === "Enter") attempt(); });
-    });
-  }
-
-  if (!data && p.get("id")) {
-    const rec = await gatedLookup(p.get("id"));
-    if (rec) {
-      data = {
-        candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
-        cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
-                percent: rec.percent, remark: rec.remark || ((rec.grade || "") + " — उत्तीर्ण") }
-      };
+  /* ---------- preview (mode: local) — demo raasta waisa hi ---------- */
+  if (!prod) {
+    if (p.get('data')) data = b64decodeJson(p.get('data'));
+    if (!data && wanted) {
+      const reg = await fromRegistry(wanted);
+      const rec = reg || fromLocalStorage(wanted);
+      if (rec) data = { candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
+                        cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
+                                percent: rec.percent, remark: rec.remark } };
     }
+    paint(merge(FALLBACK, data));
+    return;
   }
 
-  const merged = merge(FALLBACK, data);
-  merged.verify = merged.verify || {};
-  merged.verify.url = VERIFY_BASE + merged.cert.id;
-  /* certificate par chhota saaf link (do line: domain / path); poora URL QR ke andar hai */
-  try {
-    const u = new URL(merged.verify.url);
-    merged.verify.short = u.host + '\n' + u.pathname.replace(/^\//, '').replace(/\/$/, '');
-  } catch (e) {
-    merged.verify.short = merged.verify.url;
-  }
-  drawQr(merged.verify.url);
-  renderCert(document, merged);
+  /* ---------- production ---------- */
+  if (!wanted){ showCertError('missing'); return; }
 
-  if (p.get("print")) {
-    const go = () => setTimeout(() => window.print(), 350);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  let rec = null;
+  const ses = await trySessionCert();
+  if (ses.state === 'ok') rec = ses.rec;
+  else if (ses.state === 'unavailable'){ showCertError('unavailable', () => location.reload()); return; }
+  else if (ses.state === 'no_cert'){ showCertError('no_cert'); return; }
+  else {
+    const g = await gatedLookup(wanted);
+    if (g.state !== 'ok'){ showCertError(g.state); return; }
+    rec = g.rec;
   }
+
+  if (normaliseId(rec.id) !== wanted){ showCertError('unauthorized'); return; }
+  paint(recToCertData(rec));
+
+  /* ---------- ek hi jagah render ---------- */
+  function paint(certData){
+    const merged = merge(FALLBACK, certData);
+    merged.verify = merged.verify || {};
+    merged.verify.url = VERIFY_BASE + merged.cert.id;
+    try {
+      const u = new URL(merged.verify.url);
+      merged.verify.short = u.host + '\n' + u.pathname.replace(/^\//, '').replace(/\/$/, '');
+    } catch (e) {
+      merged.verify.short = merged.verify.url;
+    }
+    drawQr(merged.verify.url);
+    renderCert(document, merged);
+  }
+})();
+
+/* mobile fit: page ko screen me poora dikhao (kata hua nahi) */
+(function certFit(){
+  var page = document.getElementById('cert');
+  if (!page) return;
+  function fit(){
+    var avail = Math.max(240, window.innerWidth - 16);
+    var w = page.offsetWidth || 1123;
+    var s = Math.min(1, avail / w);
+    page.style.transformOrigin = 'top left';
+    page.style.transform = 'scale(' + s + ')';
+    page.style.margin = '8px auto 0';
+    document.body.style.display = 'block';        /* flex centering se left edge kat jata tha */
+    document.body.style.padding = '0';
+    document.body.style.height = (page.offsetHeight * s + 24) + 'px';
+    document.body.style.overflowX = 'hidden';
+  }
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 250); setTimeout(fit, 900);
+  var b = document.getElementById('mPrint');
+  if (b) b.onclick = function(){ window.print(); };
 })();
 </script>
 
 
 
+<div class="mbar"><b>प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)</b><button id="mPrint" type="button">प्रिंट / PDF सेव</button></div>
 </body>
 </html>
