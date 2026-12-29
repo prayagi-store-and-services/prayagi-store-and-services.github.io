@@ -30,6 +30,8 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { createGoogleSignInButton, el, getLang, mountLangToggle } from '../firebase/ui.js';
+import { TOKEN_DAY_LIMIT } from '../firebase/token-quota.js';
+import { bumpTokenCount, readTokenCount } from '../firebase/token-counter.js';
 
 const COPY = {
   hi: {
@@ -74,6 +76,7 @@ const COPY = {
     noBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
     logout: 'लॉग आउट',
     errFields: 'कृपया नाम, 10 अंकों का मोबाइल और सेवा सही भरें।',
+    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -117,6 +120,7 @@ const COPY = {
     noBookings: 'No appointments yet.',
     logout: 'Sign out',
     errFields: 'Please enter name, valid 10-digit mobile, and service.',
+    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued — please come to the counter.',
   },
 };
 
@@ -338,6 +342,15 @@ function renderToken(view) {
       const tokenRef = doc(db, 'tokens', tokenId);
       const queueRef = doc(db, 'queue_status', d.date);
 
+      /* 3 token per din per mobile (owner order 29 Dec 2026). Counter na mile
+         (rules deploy nahi hui) to check skip - token rukna nahi chahiye. */
+      const alreadyUsed = await readTokenCount(db, d.date, d.mobile);
+      if (alreadyUsed !== null && alreadyUsed >= TOKEN_DAY_LIMIT) {
+        msg.textContent = tr('errTokenLimit');
+        msg.className = 'p-msg is-bad';
+        return;
+      }
+
       const tok = await runTransaction(db, async (tx) => {
         const ex = await tx.get(tokenRef);
         if (ex.exists()) return ex.data();
@@ -371,6 +384,7 @@ function renderToken(view) {
         }
         return docData;
       });
+      bumpTokenCount(db, d.date, d.mobile);
       lastIssuedToken = tok;
       render();
     } catch {
