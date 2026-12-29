@@ -575,6 +575,8 @@ function renderCert(root, data) {
     const cells = document.querySelectorAll('.stats .stat');
     /* 3 = प्राप्तांक, 4 = प्रतिशत — सहभागिता में marks nahi */
     [2, 3].forEach((i) => { if (cells[i]) cells[i].style.display = 'none'; });
+    /* remark server se aaye ya na aaye — participation par "उत्तीर्ण" kabhi nahi */
+    if (cells[4]) { const v = cells[4].querySelector('.val'); if (v) v.textContent = 'सहभागिता — परीक्षा में भाग लिया'; }
     const stats = document.querySelector('.stats');
     if (stats) stats.style.gridTemplateColumns = 'repeat(3, 1fr)';
   }
