@@ -29,6 +29,8 @@ import {
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
+import { TOKEN_DAY_LIMIT } from '../firebase/token-quota.js';
+import { bumpTokenCount, readTokenCount } from '../firebase/token-counter.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -99,6 +101,7 @@ const COPY = {
     otpVerifiedMsg: 'मोबाइल सत्यापित हो गया — अब "टोकन लें" दबाएँ।',
     errOtpTokenMissing: 'OTP सत्यापित हुआ, लेकिन लॉगिन टोकन नहीं मिला। कृपया नया OTP लेकर फिर कोशिश करें।',
     errIssue: 'टोकन नहीं बन सका। कृपया दोबारा कोशिश करें।',
+    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन ऑनलाइन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -151,6 +154,7 @@ const COPY = {
     otpVerifiedMsg: 'Mobile verified — now press "Get Token".',
     errOtpTokenMissing: 'OTP verified, but the login token was not returned. Please request a new OTP and try again.',
     errIssue: 'Could not issue token. Please try again.',
+    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued online — please come to the counter.',
   },
 };
 
@@ -502,6 +506,13 @@ async function handleIssue(e) {
     let outcome = null;
     let serverStamp = 0;
     try {
+      /* 3 token per din per mobile (owner order 29 Dec 2026). Counter na mile
+         (rules deploy nahi hui) to check skip - token rukna nahi chahiye. */
+      const alreadyUsed = await readTokenCount(db, data.date, data.mobile);
+      if (alreadyUsed !== null && alreadyUsed >= TOKEN_DAY_LIMIT) {
+        setMsg('msg', tr('errTokenLimit'), 'bad');
+        return;
+      }
       outcome = await runTransaction(db, async (tx) => {
         const qSnap = await tx.get(queueRef);
         serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
@@ -598,6 +609,9 @@ async function handleIssue(e) {
         waLink.href = buildWhatsAppSlipUrl(outcome.token, getLang());
       }
     }
+
+    /* Counter best effort - token ban chuka hai, ye fail ho to koi asar nahi. */
+    bumpTokenCount(db, data.date, data.mobile);
 
     if (initialWa.shouldSend && !hold) {
       dispatchWhatsappAndRecord(db, tokenId, outcome.token.tokenNumber, data.mobile, consent, getLang());

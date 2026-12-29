@@ -1,8 +1,14 @@
 /* Owner order 28 Dec 2026: Call ke saath alag Announce button - token ka naam
- * aur number browser ki apni awaaz me. Fail ho to saaf reason, chup-chaap nahi. */
+ * aur number browser ki apni awaaz me. Fail ho to saaf reason, chup-chaap nahi.
+ * Owner order 29 Dec 2026: Call aur Announce dono par ek hi vaakya -
+ * "… आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।" */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ANNOUNCE_REASONS, announceErrorText, announceText, pickVoice, speakToken } from '../firebase/token-announce.js';
+
+/* Dono button (Call aur Announce) ka ek hi text. */
+const TAIL_HI = ', आपका नंबर आ गया है, कृपया काउंटर पर आ जाइए।';
+const TAIL_EN = ', your number is up. Please come to the counter.';
 
 /* Nakli speech engine: jo bhi speak() me gaya wo record karta hai. */
 function fakeSynth(behaviour = 'end') {
@@ -29,19 +35,19 @@ class FakeUtterance {
 }
 
 test('naam ho to token number aur naam dono bolta hai', () => {
-  assert.equal(announceText({ tokenNumber: 12, name: 'राम कुमार' }, 'hi'), 'टोकन नंबर 12, राम कुमार');
-  assert.equal(announceText({ tokenNumber: 12, name: 'Ram Kumar' }, 'en'), 'Token number 12, Ram Kumar');
+  assert.equal(announceText({ tokenNumber: 12, name: 'राम कुमार' }, 'hi'), `टोकन नंबर 12, राम कुमार${TAIL_HI}`);
+  assert.equal(announceText({ tokenNumber: 12, name: 'Ram Kumar' }, 'en'), `Token number 12, Ram Kumar${TAIL_EN}`);
 });
 
 test('naam na ho to sirf token number - extra comma nahi', () => {
-  assert.equal(announceText({ tokenNumber: 7 }, 'hi'), 'टोकन नंबर 7');
-  assert.equal(announceText({ tokenNumber: 7, name: '' }, 'hi'), 'टोकन नंबर 7');
-  assert.equal(announceText({ tokenNumber: 7, name: '   ' }, 'hi'), 'टोकन नंबर 7');
-  assert.equal(announceText({ tokenNumber: 7, name: null }, 'en'), 'Token number 7');
+  assert.equal(announceText({ tokenNumber: 7 }, 'hi'), `टोकन नंबर 7${TAIL_HI}`);
+  assert.equal(announceText({ tokenNumber: 7, name: '' }, 'hi'), `टोकन नंबर 7${TAIL_HI}`);
+  assert.equal(announceText({ tokenNumber: 7, name: '   ' }, 'hi'), `टोकन नंबर 7${TAIL_HI}`);
+  assert.equal(announceText({ tokenNumber: 7, name: null }, 'en'), `Token number 7${TAIL_EN}`);
 });
 
 test('naam ke extra space ek kar deta hai (awaaz theek aaye)', () => {
-  assert.equal(announceText({ tokenNumber: 3, name: '  सीता   देवी ' }, 'hi'), 'टोकन नंबर 3, सीता देवी');
+  assert.equal(announceText({ tokenNumber: 3, name: '  सीता   देवी ' }, 'hi'), `टोकन नंबर 3, सीता देवी${TAIL_HI}`);
 });
 
 test('number na ho to kuch bolne layak nahi', () => {
@@ -54,9 +60,9 @@ test('speakToken: bol diya to ok true aur sahi text', async () => {
   const synth = fakeSynth('end');
   const res = await speakToken({ tokenNumber: 21, name: 'अनीता' }, 'hi', { synth, Utterance: FakeUtterance });
   assert.equal(res.ok, true);
-  assert.equal(res.text, 'टोकन नंबर 21, अनीता');
+  assert.equal(res.text, `टोकन नंबर 21, अनीता${TAIL_HI}`);
   assert.equal(synth.spoken.length, 1);
-  assert.equal(synth.spoken[0].text, 'टोकन नंबर 21, अनीता');
+  assert.equal(synth.spoken[0].text, `टोकन नंबर 21, अनीता${TAIL_HI}`);
   assert.equal(synth.spoken[0].lang, 'hi-IN');
   assert.equal(synth.spoken[0].voice.lang, 'hi-IN');
   assert.equal(synth.cancelled, 1, 'purani awaaz cancel karke turant bolna chahiye');
@@ -66,7 +72,7 @@ test('speakToken: browser me awaaz hi nahi to unsupported', async () => {
   const res = await speakToken({ tokenNumber: 5, name: 'क' }, 'hi', { synth: null, Utterance: FakeUtterance });
   assert.equal(res.ok, false);
   assert.equal(res.reason, 'unsupported');
-  assert.equal(res.text, 'टोकन नंबर 5, क');
+  assert.equal(res.text, `टोकन नंबर 5, क${TAIL_HI}`);
 });
 
 test('speakToken: engine error de to reason error, chup nahi', async () => {
