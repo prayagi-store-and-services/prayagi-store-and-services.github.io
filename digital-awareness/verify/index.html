@@ -81,7 +81,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
 
   <div class="card">
     <div class="searchrow">
-      <input id="q" type="search" placeholder="PSSC-2026-0001" autocomplete="off" spellcheck="false">
+      <input id="q" type="search" placeholder="PSSC-2026-0001" autocomplete="off" spellcheck="false" aria-label="प्रमाण पत्र संख्या" role="searchbox">
       <button class="btn" id="go">जाँचें</button>
     </div>
     <div class="note" style="margin-top:14px">यह पेज केवल प्रयागी स्टोर एंड सर्विसेज (CSC) द्वारा जारी प्रमाण पत्रों की पुष्टि करता है।</div>
@@ -92,8 +92,16 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
   <div class="foot">प्रयागी स्टोर एंड सर्विसेज (CSC) · डिजिटल जागरूकता कार्यक्रम<br>
   यह सरकारी प्रमाण पत्र नहीं है।</div>
 </div>
-<script src="../assets/demo-seed.js"></script>
 <script src="../backend.config.js"></script>
+<script>
+/* demo seed sirf preview (mode: local) me — live par nahi */
+(function () {
+  if ((window.BACKEND_CONFIG || {}).mode !== 'local') return;
+  var s = document.createElement('script');
+  s.src = '../assets/demo-seed.js';
+  document.head.appendChild(s);
+})();
+</script>
 <script>
 (function () {
   var m = (window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode) || 'local';
