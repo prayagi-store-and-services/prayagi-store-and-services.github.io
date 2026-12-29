@@ -29,7 +29,6 @@ import {
 } from '../firebase/domain.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import { fetchServerNowMs, holdActiveServer, holdText } from '../firebase/token-hold.js';
-import { TOKEN_DAY_LIMIT, tokenCountDocId } from '../firebase/token-quota.js';
 import {
   attachOtpButtonGuard,
   requestOtpGuarded,
@@ -100,7 +99,6 @@ const COPY = {
     otpVerifiedMsg: 'मोबाइल सत्यापित हो गया — अब "टोकन लें" दबाएँ।',
     errOtpTokenMissing: 'OTP सत्यापित हुआ, लेकिन लॉगिन टोकन नहीं मिला। कृपया नया OTP लेकर फिर कोशिश करें।',
     errIssue: 'टोकन नहीं बन सका। कृपया दोबारा कोशिश करें।',
-    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन ऑनलाइन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -153,7 +151,6 @@ const COPY = {
     otpVerifiedMsg: 'Mobile verified — now press "Get Token".',
     errOtpTokenMissing: 'OTP verified, but the login token was not returned. Please request a new OTP and try again.',
     errIssue: 'Could not issue token. Please try again.',
-    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued online — please come to the counter.',
   },
 };
 
@@ -494,7 +491,6 @@ async function handleIssue(e) {
     const tokenId = makeGuestTokenDocId(data.date);
     const tokenRef = doc(db, 'tokens', tokenId);
     const queueRef = doc(db, 'queue_status', data.date);
-    const countRef = doc(db, 'token_counts', tokenCountDocId(data.date, data.mobile));
     const otpVerified = otpLive
       && verifiedOtpState.phone === data.mobile
       && Boolean(verifiedOtpState.uid);
@@ -507,12 +503,6 @@ async function handleIssue(e) {
     let serverStamp = 0;
     try {
       outcome = await runTransaction(db, async (tx) => {
-        /* 3 token per din per mobile (owner order 29 Dec 2026) — counter ek hi transaction me,
-           taaki do request ek saath aane par bhi 4th token na ban jaye. */
-        const cSnap = await tx.get(countRef);
-        const usedNow = cSnap.exists() ? Number(cSnap.data().count) || 0 : 0;
-        if (usedNow >= TOKEN_DAY_LIMIT) return { limit: true };
-        tx.set(countRef, { date: data.date, mobile: data.mobile, count: usedNow + 1, updatedAt: serverTimestamp() });
         const qSnap = await tx.get(queueRef);
         serverStamp = qSnap.exists() ? qSnap.data()?.updatedAt : 0;
         if (qSnap.exists() && qSnap.data()?.todayOpen === false) {
@@ -579,11 +569,6 @@ async function handleIssue(e) {
         return;
       }
       handleFirestoreError(err, OperationType.WRITE, `tokens/${tokenId}`);
-    }
-
-    if (outcome && outcome.limit) {
-      setMsg('msg', tr('errTokenLimit'), 'bad');
-      return;
     }
 
     // Show the token slip immediately — WhatsApp notification never blocks or errors the customer.

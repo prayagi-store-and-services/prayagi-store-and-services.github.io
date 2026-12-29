@@ -111,7 +111,7 @@
         <form id="tok-form" class="p-form" novalidate style="margin-top:12px">
           <div class="p-form-grid">
             <div class="p-field"><label for="t-name" data-i18n="lblName">नाम</label><input id="t-name" maxlength="60" required></div>
-            <div class="p-field"><label for="t-mobile" data-i18n="lblMobileOpt">मोबाइल (वैकल्पिक, 10 अंक)</label><input id="t-mobile" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक"><p class="p-hint" id="t-quota"></p></div>
+            <div class="p-field"><label for="t-mobile" data-i18n="lblMobileOpt">मोबाइल (वैकल्पिक, 10 अंक)</label><input id="t-mobile" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक"></div>
             <div class="p-field"><label for="t-service" data-i18n="lblService">सेवा</label><select id="t-service" required></select></div>
             <div class="p-field"><label for="t-note" data-i18n="lblNote">नोट (वैकल्पिक)</label><input id="t-note" maxlength="120"></div>
           </div>
@@ -126,12 +126,6 @@
           </div>
           <p class="p-msg" id="tok-msg" role="status"></p>
         </form>
-      </div>
-
-      <div class="p-card" id="tok-pending-card" hidden style="border-top:4px solid #ff9800">
-        <h2 data-i18n="pendingTitle">पेंडिंग टोकन (काम अधूरा)</h2>
-        <p class="p-hint" data-i18n="pendingHint">अगले दिन सबसे पहले चलेंगे — नया नंबर लेने की ज़रूरत नहीं।</p>
-        <div id="tok-pending" class="p-list"></div>
       </div>
 
       <div class="p-card">

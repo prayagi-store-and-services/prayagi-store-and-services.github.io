@@ -57,10 +57,6 @@ test('validateTokenInput enforces required fields and deterministic ID', () => {
   assert.equal(res.ok, true);
   assert.equal(res.value.serviceName, 'PAN कार्ड सेवा');
   assert.equal(makeTokenDocId('2026-12-24', '98765 43210'), '2026-12-24_9876543210');
-  /* Ek mobile se din me 3 token (29 Dec 2026): pehla purana id, aage suffix. */
-  assert.equal(makeTokenDocId('2026-12-24', '9876543210', 1), '2026-12-24_9876543210');
-  assert.equal(makeTokenDocId('2026-12-24', '9876543210', 2), '2026-12-24_9876543210_2');
-  assert.equal(makeTokenDocId('2026-12-24', '9876543210', 3), '2026-12-24_9876543210_3');
 });
 
 test('validateBookingInput & buildCalendarEventPayload create valid IST event', () => {
@@ -109,18 +105,10 @@ test('parseEstimatedFee, summarizeTokens, tokensToCsv, and WhatsApp slip URL', (
     { date: '2026-12-24', tokenNumber: 3, name: 'Aman', mobile: '9123456789', serviceName: 'Print out', amount: '₹10', status: 'cancelled', paid: false, source: 'web', note: '' },
   ];
   const s = summarizeTokens(sample);
-  assert.deepEqual(s, { total: 3, waiting: 1, called: 0, completed: 1, cancelled: 1, pending: 0, noShow: 0, paidCount: 1, paidEstimate: 150 });
-  const s2 = summarizeTokens([
-    { status: 'pending', remark: 'आधार कॉपी नहीं लाई', paid: false },
-    { status: 'no_show', paid: false },
-  ]);
-  assert.equal(s2.pending, 1);
-  assert.equal(s2.noShow, 1);
+  assert.deepEqual(s, { total: 3, waiting: 1, called: 0, completed: 1, cancelled: 1, paidCount: 1, paidEstimate: 150 });
 
   const csv = tokensToCsv(sample);
-  assert.match(csv, /^Date,Token,Name,Mobile,Service,Fee,Status,Paid,Source,Note,Remark/);
-  const csvRemark = tokensToCsv([{ date: '2026-12-29', tokenNumber: 7, name: 'राम', status: 'pending', remark: 'दस्तावेज़ अधूरे', paid: false }]);
-  assert.match(csvRemark, /दस्तावेज़ अधूरे/);
+  assert.match(csv, /^Date,Token,Name,Mobile,Service,Fee,Status,Paid,Source,Note/);
   assert.match(csv, /"'=SUM\(A1\)"/); // formula injection neutralized
 
   const waHi = buildWhatsAppSlipUrl(sample[0], 'hi');
