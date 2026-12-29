@@ -143,6 +143,9 @@
   .af-stamp-opt:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(25, 118, 210, .12); }
   .af-note { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
   .af-note.is-warn { color: #7a4b06; background: #fff7e6; border: 1px solid #ffd699; border-radius: 9px; padding: 8px 11px; }
+  .af-extra { display: none; }
+  .af-extra.is-on { display: block; }
+  .af-empty { background: #fff; border-radius: 8px; padding: 26px 18px; text-align: center; color: var(--ink-2); font-size: 13px; }
   .af-type { display: flex; gap: 9px; align-items: flex-start; text-align: left; font: inherit; cursor: pointer; width: 100%;
     border: 1.5px solid var(--hairline); background: #fff; border-radius: 12px; padding: 11px 12px; color: var(--ink); }
   .af-type:hover { border-color: #a9c1d8; background: #f8fbfe; }
@@ -816,11 +819,11 @@
 
   <!-- 29. affidavit (kanooni dastavez) -->
   <article class="tool" id="affidavit" data-tool>
-    <div class="tool-head"><h2>📜 कानूनी दस्तावेज़ (Affidavit) <span class="af-badge">UI प्रीव्यू</span></h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-head"><h2>📜 कानूनी दस्तावेज़ (Affidavit)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
     <div class="tool-box">
       <div class="af-preview-note">
-        <span>👀</span>
-        <span><b>यह अभी सिर्फ़ डिज़ाइन का प्रीव्यू है।</b> सेक्शन कैसा दिखेगा और प्रारूप किस तरह छपेगा, वह दिखाया गया है। राज्य के हिसाब से नियम (कहाँ सिर्फ़ e-stamp, कहाँ दोनों) और अपनी जानकारी से प्रारूप बनना — यह अगले चरण में जुड़ेगा। तब तक "प्रारूप बनाएँ" बंद है; "नमूना प्रिंट करें" से A4 लेआउट देख सकते हैं।</span>
+        <span>📜</span>
+        <span><b>यह प्रारूप सिर्फ़ आपकी दी हुई जानकारी से बनता है।</b> कानूनी सलाह नहीं है — दस्तावेज़ वकील/संबंधित कार्यालय से जाँच कराएँ।</span>
       </div>
 
       <div class="af-step"><span class="af-n">1</span><span>राज्य और स्टाम्प</span></div>
@@ -847,51 +850,68 @@
 
       <div class="af-step"><span class="af-n">3</span><span>अपनी जानकारी भरें</span></div>
       <div class="af-fields">
-        <div class="field"><label for="af-name">आपका नाम</label><input type="text" id="af-name" placeholder="राम कुमार शर्मा" disabled></div>
-        <div class="field"><label for="af-father">पिता / पति का नाम</label><input type="text" id="af-father" placeholder="श्री मोहन लाल शर्मा" disabled></div>
-        <div class="field"><label for="af-age">उम्र (वर्ष)</label><input type="number" id="af-age" placeholder="42" disabled></div>
-        <div class="field"><label for="af-dob">जन्मतिथि <span class="hint">(अगर देनी हो)</span></label><input type="date" id="af-dob" disabled></div>
-        <div class="field"><label for="af-idno">दस्तावेज़ / ID नंबर <span class="hint">(वैकल्पिक)</span></label><input type="text" id="af-idno" placeholder="आधार के आख़िरी 4 अंक" disabled></div>
-        <div class="field"><label for="af-purpose">उद्देश्य <span class="hint">(किस काम के लिए)</span></label><input type="text" id="af-purpose" placeholder="बैंक में नाम सुधार" disabled></div>
+        <div class="field"><label for="af-name">आपका नाम</label><input type="text" id="af-name" placeholder="राम कुमार शर्मा"></div>
+        <div class="field"><label for="af-gender">लिंग</label><select id="af-gender"><option value="m" selected>पुरुष</option><option value="f">महिला</option></select></div>
+        <div class="field"><label for="af-rel">संबंध</label><select id="af-rel"><option value="पुत्र" selected>पुत्र</option><option value="पुत्री">पुत्री</option><option value="पत्नी">पत्नी</option><option value="पति">पति</option></select></div>
+        <div class="field"><label for="af-father">पिता / पति का नाम</label><input type="text" id="af-father" placeholder="मोहन लाल शर्मा"></div>
+        <div class="field"><label for="af-age">उम्र (वर्ष)</label><input type="number" id="af-age" min="1" max="120" placeholder="42"></div>
+        <div class="field"><label for="af-dob">जन्मतिथि <span class="hint">(वैकल्पिक)</span></label><input type="date" id="af-dob"></div>
+        <div class="field"><label for="af-idno">पहचान / ID नंबर <span class="hint">(वैकल्पिक)</span></label><input type="text" id="af-idno" placeholder="आधार के आख़िरी 4 अंक"></div>
+        <div class="field"><label for="af-purpose">उद्देश्य <span class="hint">(किस काम के लिए)</span></label><input type="text" id="af-purpose" placeholder="बैंक में KYC"></div>
       </div>
-      <div class="field"><label for="af-addr">पूरा पता</label><textarea id="af-addr" placeholder="मकान नं. 12, गली नं. 4, नैनी, प्रयागराज, उत्तर प्रदेश — 211008" disabled></textarea></div>
-      <div class="grid-2">
-        <div class="field"><label for="af-place">स्थान</label><input type="text" id="af-place" placeholder="प्रयागराज" disabled></div>
-        <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date" disabled></div>
+      <div class="field"><label for="af-addr">पूरा पता</label><textarea id="af-addr" placeholder="मकान नं. 12, गली नं. 4, नैनी, प्रयागराज, उत्तर प्रदेश — 211008"></textarea></div>
+
+      <div class="af-extra" data-af-for="name">
+        <div class="af-fields">
+          <div class="field"><label for="af-wrong-name">दस्तावेज़ में लिखा नाम <span class="hint">(जो गलत है)</span></label><input type="text" id="af-wrong-name" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-name-doc">किस दस्तावेज़ में</label><input type="text" id="af-name-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="same">
+        <div class="af-fields">
+          <div class="field"><label for="af-same-name1">पहले दस्तावेज़ में नाम</label><input type="text" id="af-same-name1" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-same-doc1">पहला दस्तावेज़</label><input type="text" id="af-same-doc1" placeholder="आधार कार्ड"></div>
+          <div class="field"><label for="af-same-name2">दूसरे दस्तावेज़ में नाम</label><input type="text" id="af-same-name2" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-same-doc2">दूसरा दस्तावेज़</label><input type="text" id="af-same-doc2" placeholder="हाई स्कूल का प्रमाण पत्र"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="dob">
+        <div class="af-fields">
+          <div class="field"><label for="af-correct-dob">सही जन्मतिथि</label><input type="date" id="af-correct-dob"></div>
+          <div class="field"><label for="af-wrong-dob">दस्तावेज़ में दर्ज जन्मतिथि</label><input type="date" id="af-wrong-dob"></div>
+          <div class="field"><label for="af-dob-doc">किस दस्तावेज़ में</label><input type="text" id="af-dob-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="addr">
+        <div class="af-fields">
+          <div class="field"><label for="af-old-addr">दस्तावेज़ में दर्ज पुराना पता</label><input type="text" id="af-old-addr" placeholder="पुराना मकान नं. 8, झूंसी, प्रयागराज"></div>
+          <div class="field"><label for="af-addr-doc">किस दस्तावेज़ में</label><input type="text" id="af-addr-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="lost">
+        <div class="af-fields">
+          <div class="field"><label for="af-lost-doc">कौन सा दस्तावेज़ खोया</label><input type="text" id="af-lost-doc" placeholder="हाई स्कूल की मार्कशीट"></div>
+          <div class="field"><label for="af-lost-when">कब / कहाँ खोया <span class="hint">(वैकल्पिक)</span></label><input type="text" id="af-lost-when" placeholder="जून 2026, प्रयागराज"></div>
+        </div>
+      </div>
+
+      <div class="af-fields" style="margin-top:12px">
+        <div class="field"><label for="af-place">स्थान</label><input type="text" id="af-place" placeholder="प्रयागराज"></div>
+        <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date"></div>
       </div>
 
       <div class="af-step"><span class="af-n">4</span><span>प्रारूप देखें और प्रिंट करें</span></div>
       <div class="row-actions">
-        <button class="btn btn-primary" type="button" disabled>प्रारूप बनाएँ</button>
-        <button class="btn btn-ghost" type="button" id="af-print">नमूना प्रिंट करें (A4)</button>
-        <span class="status" id="af-print-status">अभी नीचे का नमूना प्रारूप छपेगा — अपनी जानकारी से बनने वाला प्रारूप Phase 2 में।</span>
+        <button class="btn btn-primary" type="button" id="af-go">प्रारूप बनाएँ</button>
+        <button class="btn btn-ghost" type="button" id="af-print" disabled>प्रिंट / PDF सेव करें</button>
+        <span class="status" id="af-print-status">जानकारी भरकर पहले प्रारूप बनाएँ।</span>
       </div>
-      <div class="doc-preview">
-        <span class="af-sample-tag">नमूना प्रारूप — उदाहरण: नाम सुधार</span>
-        <div class="af-doc">
-          <div class="af-estamp"><b>ई-स्टाम्प के लिए खाली जगह</b>पेज 1 पर ऊपर 194 mm खाली रहता है — e-stamp हो या सादा स्टाम्प पेपर, वहाँ कुछ नहीं छपता (प्रीव्यू में छोटा दिखाया गया है)</div>
-          <h1>शपथ पत्र</h1>
-          <p class="af-sub2">(नाम सुधार हेतु)</p>
-          <p>मैं, राम कुमार शर्मा, पुत्र श्री मोहन लाल शर्मा, उम्र 42 वर्ष, निवासी मकान नं. 12, गली नं. 4, नैनी, प्रयागराज, उत्तर प्रदेश — 211008, शपथपूर्वक कहता हूँ कि:</p>
-          <ol>
-            <li>मेरा नाम राम कुमार शर्मा है और मेरे सभी दस्तावेज़ों में यही नाम दर्ज है।</li>
-            <li>मेरे आधार कार्ड में मेरा नाम “राम कुमार शर्मा” है, जबकि मेरे हाई स्कूल के प्रमाण पत्र में नाम की वर्तनी “राम कुमार शर्मा” ही है; किसी दस्तावेज़ में नाम की वर्तनी अलग दिखे तो वह मेरा ही है।</li>
-            <li>यह सुधार बैंक में मेरे खाते के KYC के लिए आवश्यक है।</li>
-          </ol>
-          <div class="af-verify">
-            <h2>सत्यापन</h2>
-            <p>मैं, राम कुमार शर्मा, शपथपूर्वक सत्यापित करता हूँ कि ऊपर के कथन 1 और 2 मेरी अपनी जानकारी के अनुसार सही हैं, और शेष कथन मेरे विश्वास के अनुसार सही हैं। यह शपथ पत्र मेरी अपनी इच्छा से लिखा गया है।</p>
-          </div>
-          <div class="af-sign">
-            <div>स्थान: प्रयागराज<br>दिनांक: 29-12-2026</div>
-            <div class="af-r">शपथकर्ता के हस्ताक्षर<br><span class="af-line">______________________</span><br>(राम कुमार शर्मा)</div>
-          </div>
-          <div class="af-notary">
-            <b>नोटरी / शपथ आयुक्त के लिए</b>
-            मेरे सामने शपथ ली गई। &nbsp; दिनांक: <span class="af-line">____________</span><br>
-            शपथ आयुक्त / नोटरी पब्लिक — सील व पंजीकरण संख्या: <span class="af-line">____________</span>
-          </div>
-        </div>
+      <div class="doc-preview" id="af-preview">
+        <div class="af-empty" id="af-empty">ऊपर जानकारी भरकर <strong>“प्रारूप बनाएँ”</strong> दबाएँ — शपथ पत्र यहाँ बनेगा, फिर प्रिंट/PDF निकालें।</div>
       </div>
 
       <div class="af-checklist">
