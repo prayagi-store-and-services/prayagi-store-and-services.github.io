@@ -53,6 +53,15 @@ body{display:flex;justify-content:center;padding:18px 0}
   .page{box-shadow:none;margin:0}
 }
 .page{box-shadow:0 6px 26px rgba(0,0,0,.18)}
+/* mobile: A4 page 297mm chaudi hai — 390px screen par kata hua dikhta tha aur
+   download tak pahunch nahi hota tha. Screen par scale, print par poora. */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;gap:10px;
+  padding:9px 12px;background:rgba(6,32,63,.97);color:#fff;align-items:center;justify-content:space-between}
+.mbar b{font:700 12px/1.35 'Noto Sans Devanagari',system-ui,sans-serif}
+.mbar button{border:0;border-radius:10px;padding:10px 14px;background:#c79a2e;color:#06203f;
+  font:800 13px/1 'Noto Sans Devanagari',system-ui,sans-serif}
+@media screen and (max-width:1000px){.mbar{display:flex} body{padding-bottom:64px}}
+@media print{.mbar{display:none !important} #cert{transform:none !important;margin:0 !important} body{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important}}
 
 /* ---------- decorative frame ---------- */
 .frame{position:absolute;inset:5.3px;border:2.6px solid var(--gold);border-radius:9px;pointer-events:none}
@@ -782,9 +791,33 @@ function gatedLookup(id){
     renderCert(document, merged);
   }
 })();
+
+/* mobile fit: page ko screen me poora dikhao (kata hua nahi) */
+(function certFit(){
+  var page = document.getElementById('cert');
+  if (!page) return;
+  function fit(){
+    var avail = Math.max(240, window.innerWidth - 16);
+    var w = page.offsetWidth || 1123;
+    var s = Math.min(1, avail / w);
+    page.style.transformOrigin = 'top left';
+    page.style.transform = 'scale(' + s + ')';
+    page.style.margin = '8px auto 0';
+    document.body.style.display = 'block';        /* flex centering se left edge kat jata tha */
+    document.body.style.padding = '0';
+    document.body.style.height = (page.offsetHeight * s + 24) + 'px';
+    document.body.style.overflowX = 'hidden';
+  }
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 250); setTimeout(fit, 900);
+  var b = document.getElementById('mPrint');
+  if (b) b.onclick = function(){ window.print(); };
+})();
 </script>
 
 
 
+<div class="mbar"><b>प्रमाण पत्र — प्रयागी स्टोर एंड सर्विसेज (CSC)</b><button id="mPrint" type="button">प्रिंट / PDF सेव</button></div>
 </body>
 </html>

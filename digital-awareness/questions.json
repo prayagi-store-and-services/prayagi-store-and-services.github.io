@@ -1689,22 +1689,22 @@
    "options": [
     {
      "key": "Q058-a",
-     "text": "Biometric Lock",
+     "text": "बायोमेट्रिक लॉक (Biometric Lock)",
      "textEn": "Biometric Lock"
     },
     {
      "key": "Q058-b",
-     "text": "Bluetooth Share",
+     "text": "ब्लूटूथ शेयर (Bluetooth Share)",
      "textEn": "Bluetooth Share"
     },
     {
      "key": "Q058-c",
-     "text": "Screen Brightness",
+     "text": "स्क्रीन ब्राइटनेस (Screen Brightness)",
      "textEn": "Screen Brightness"
     },
     {
      "key": "Q058-d",
-     "text": "Wallpaper Lock",
+     "text": "वॉलपेपर लॉक (Wallpaper Lock)",
      "textEn": "Wallpaper Lock"
     }
    ]

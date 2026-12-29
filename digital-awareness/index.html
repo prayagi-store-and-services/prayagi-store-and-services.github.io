@@ -363,6 +363,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <div class="n1">प्रयागी स्टोर एंड सर्विसेज (CSC)</div>
     <div class="n2">Prayagi Store &amp; Services (CSC)</div>
   </div>
+  <a class="backhome" href="../">← मुख्य वेबसाइट</a>
   <div class="right">
     <div>
       <div class="rt1">डिजिटल जागरूकता ऑनलाइन क्विज़</div>
@@ -371,6 +372,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
     <img class="photo" src="assets/sangam-photo.png" alt="">
   </div>
 </div></header>
+<div class="mclock" id="mClock" aria-live="off"><span class="lbl">समय</span><span id="mClockTxt">100:00</span></div>
 
 <div class="app no-rail" id="app">
 
@@ -569,6 +571,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
           <button class="choicecard" id="choiceLearn">
             <b>पहले सीखें</b>
             <span>6 छोटे विषय, हर एक 2 मिनट का। पढ़ने के बाद परीक्षा दें।</span>
+            <span class="choicewarn">ध्यान दें: यह चुनने पर परीक्षा 24 घंटे बाद खुलेगी (या जब सभी 6 विषय पूरे हो जाएँ) — आज तुरंत परीक्षा नहीं दे पाएँगे।</span>
           </button>
           <button class="choicecard primary" id="choiceExam">
             <b>सीधे परीक्षा दें</b>
@@ -600,7 +603,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
         <h2>स्टाफ — ब्लॉक प्रबंधन</h2>
         <div id="adminGate">
           <p class="lead">यह स्क्रीन केवल दुकान के स्टाफ के लिए है।</p>
-          <p style="font:700 12.5px/1.5 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px">
+          <p id="demoPinNote" style="font:700 12.5px/1.5 var(--hi);color:#8a4b00;background:#fdf3e3;border:1px solid #ecc79f;border-radius:10px;padding:9px 11px">
             डेमो — यह पिन केवल डेमो के लिए है। लाइव साइट पर पिन सर्वर पर रहेगा और स्टाफ लॉगिन के पीछे होगा।
           </p>
           <label class="flabel">स्टाफ पिन</label>
@@ -728,9 +731,18 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,154,46,.18)}
   <span style="width:8px;height:8px;border-radius:50%;background:#c79a2e;display:inline-block"></span>
   डेमो — अभी लाइव नहीं
 </div>
-<script src="assets/demo-seed.js"></script>
 <script src="questions.js"></script>
 <script src="backend.config.js"></script>
+<script>
+/* demo seed sirf preview (mode: local) me load hota hai. Live par kisi ke
+   localStorage me nakli certificate (PSSC-2026-0001) nahi daalta. */
+(function () {
+  if ((window.BACKEND_CONFIG || {}).mode !== 'local') return;
+  var s = document.createElement('script');
+  s.src = 'assets/demo-seed.js';
+  document.head.appendChild(s);
+})();
+</script>
 <script>
 /* adapter chuno: backend.config.js ka mode -> backend.<mode>.js
    Preview = local (stub). Production = supabase. Naya platform (worker) jodna ho
@@ -781,6 +793,8 @@ function paintTimer(){
   if (el) el.textContent = mmss(left);
   const card = $('#timeCard');
   if (card) card.classList.toggle('warn', left <= 300);
+  const mc = $('#mClock'), mt = $('#mClockTxt');
+  if (mc && mt){ mt.textContent = mmss(left); mc.classList.toggle('warn', left <= 300); }
   return left;
 }
 function startTimer(){
@@ -1824,6 +1838,8 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     try { st = (Backend.siteState ? (await Backend.siteState()) : { live: false, demo: true }) || st; } catch (e) {}
     const box = $('#siteStatus');
     const btn = $('#goLiveBtn');
+    const dpn = document.getElementById('demoPinNote');
+    if (dpn) dpn.hidden = !!st.live;      /* live par demo-pin warning nahi */
     if (!box) return;
     if (st.live){
       box.innerHTML = '<b style="color:#1d6b2f">साइट लाइव है</b> — डेमो बैज हट गया है, तारीखें लागू हैं।' +
@@ -2127,6 +2143,28 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
   setView('instr');
 })();
 </script>
+<style id="mclockCss">
+/* mobile par exam ka clock: desktop ka stats block chhup jata tha, isliye
+   candidate ko 100 minute ka samay dikhta hi nahi tha. */
+.mclock{display:none}
+@media(max-width:760px){
+  body[data-view="exam"] .mclock{display:flex;position:fixed;top:6px;right:8px;z-index:72;
+    align-items:center;gap:6px;background:#06203f;color:#fff;border-radius:999px;
+    padding:6px 12px;font:800 15px/1 var(--en);letter-spacing:.6px;
+    box-shadow:0 4px 14px rgba(6,32,63,.28)}
+  body[data-view="exam"] .mclock.warn{background:#b3261e}
+  body[data-view="exam"] .mclock .lbl{font:700 10px/1 var(--hi);opacity:.85;letter-spacing:0}
+  body[data-view="exam"] #demoBadge{display:none}
+  body[data-view="exam"] .hdr .right{display:none}
+}
+.backhome{font:700 12px/1 var(--hi);color:#fff;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 12px;
+  text-decoration:none;white-space:nowrap;margin-left:auto}
+.backhome:hover{background:rgba(255,255,255,.24)}
+.choicewarn{display:block;margin-top:8px;font:700 12px/1.5 var(--hi);color:#8c1d18;
+  background:#fdeceb;border:1px solid #f3c9c6;border-radius:9px;padding:7px 9px}
+@media(max-width:760px){.backhome{padding:5px 9px;font-size:11px}}
+</style>
 <style id="savebarCss">
 .savebar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 12px;border-radius:11px;
   font:700 12.5px/1.3 var(--hi);border:1px solid var(--line);background:#fff;color:var(--navy-ink)}
