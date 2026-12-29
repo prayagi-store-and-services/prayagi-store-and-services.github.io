@@ -88,6 +88,22 @@ test('backend: finishAttempt does not forget the attempt by itself', () => {
   assert.equal(fn.includes('forget()'), false, 'only the result page may clear the attempt id');
 });
 
+test('participation: verify page aur certificate par "उत्तीर्ण" server remark se nahi aata', () => {
+  const partFn = verify.slice(verify.indexOf('function renderParticipation'), verify.indexOf('async function run('));
+  assert.equal(/esc\(c\.remark/.test(partFn), false, 'participation type text must not come from remark');
+  assert.match(partFn, /सहभागिता — परीक्षा में भाग लिया/);
+  const certPart = cert.slice(cert.indexOf("if (isPart) {"), cert.indexOf("const qr = document.getElementById"));
+  assert.match(certPart, /cells\[4\][\s\S]{0,80}सहभागिता — परीक्षा में भाग लिया/);
+});
+
+test('poster badge aur gate ek hi baat kehte hain (30 March)', () => {
+  const home = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const poster = fs.readFileSync(path.join(ROOT, 'assets/awareness-poster.js'), 'utf8');
+  assert.match(home, /अप-?badge[^>]*>|निःशुल्क · 30 मार्च 2027 तक/);
+  assert.match(home, /30 मार्च 2027 तक/);
+  assert.match(poster, /2027-03-31T00:00:00\+05:30/);
+});
+
 test('certificate: kind missing + koi score nahi => participation (pass default nahi)', () => {
   assert.match(cert, /const isPart = data\.kind === 'participation' \|\|/);
   assert.match(cert, /data\.cert\.score == null \|\| data\.cert\.percent == null/);
