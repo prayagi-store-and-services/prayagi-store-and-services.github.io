@@ -1264,7 +1264,9 @@ function renderResult(){
       '<div style="height:10px"></div><button class="btn ghost" id="againBtn">नई परीक्षा दें</button>';
     $('#certBtn').onclick = openCertificate;
   } else {
-    acts.innerHTML = '<button class="btn" id="againBtn">दोबारा प्रयास करें</button>';
+    acts.innerHTML = '<button class="btn" id="againBtn">दोबारा प्रयास करें</button>'+
+      '<div style="height:10px"></div><button class="btn gold" id="partCertBtn">सहभागिता प्रमाण पत्र डाउनलोड करें</button>';
+    $('#partCertBtn').onclick = openPartCert;
   }
   const note = $('#r-note');
   if (r.auto){
@@ -1791,13 +1793,21 @@ $('#warnOk').onclick = () => { $('#warnGuard').classList.remove('on'); };
     if (!reg || !reg.mobile) { alert('पहले लॉगिन करें।'); return; }
     let rec = null;
     try { rec = await Backend.certificateFor(reg.mobile); } catch (e) { rec = null; }
-    if (!rec || rec.error) { alert('आपका प्रमाण पत्र अभी नहीं बना है। परीक्षा पास करने पर बनता है।'); return; }
+    if (!rec || rec.error) { alert('आपका प्रमाण पत्र अभी नहीं बना है। परीक्षा में भाग लेने पर बनता है — पास होना ज़रूरी नहीं।'); return; }
     const payload = { candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
                       result: { score: rec.score, total: rec.total, percent: rec.percent, grade: rec.grade },
                       certId: rec.id, issueDate: rec.issueDate };
     const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
     window.open('certificate.html?data=' + encodeURIComponent(b64), '_blank');
   };
+  /* सहभागिता प्रमाण पत्र: पास न होने पर भी, भाग लेने का प्रमाण */
+  async function openPartCert(){
+    let rec = null;
+    try { rec = await Backend.certificateFor(Backend.me()); } catch (e) { rec = null; }
+    if (!rec || rec.error || !rec.id){ alert('प्रमाण पत्र अभी नहीं खुल सका। थोड़ी देर बाद फिर कोशिश करें।'); return; }
+    window.open('certificate.html?id=' + encodeURIComponent(rec.id), '_blank');
+  }
+
   $('#backSwitch').onclick = () => {
     try { localStorage.removeItem('prayagi.me'); } catch (e) {}
     S.reg = null; S.pendingMobile = null;
