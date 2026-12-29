@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-29T07:25:25+05:30",
+  "generated_at": "2026-12-29T16:29:36+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2026-12-29T07:25:25+05:30",
+      "checked_at": "2026-12-29T16:29:36+05:30",
       "items": 44,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2026-12-29T07:25:25+05:30",
+      "checked_at": "2026-12-29T16:29:36+05:30",
       "items": 11,
       "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2026-12-29T07:25:25+05:30",
-      "items": 24,
+      "checked_at": "2026-12-29T16:29:36+05:30",
+      "items": 25,
       "ok": true
     }
   },
@@ -1821,7 +1821,7 @@
       "updated_at": "2026-12-28T10:31:20+05:30",
       "expires_on": null,
       "updates": [],
-      "parent": "notice-img-0001-20-1-302f9caa-6591-4f12-ba17-4a9f3509d97d-pdf",
+      "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
       "status": "active",
       "status_reason": "official लिंक अभी खुल रहा है",
       "verify": {
@@ -1859,7 +1859,7 @@
       "updated_at": "2026-12-28T10:31:20+05:30",
       "expires_on": null,
       "updates": [],
-      "parent": "notice-img-0001-20-2-9fee29e8-3f95-4e0f-b3d9-361939b7f366-pdf",
+      "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
       "status": "active",
       "status_reason": "",
       "verify": {
@@ -2026,7 +2026,7 @@
       "updated_at": "2026-12-28T10:31:20+05:30",
       "expires_on": null,
       "updates": [],
-      "parent": "notice-img-0001-20-1-302f9caa-6591-4f12-ba17-4a9f3509d97d-pdf",
+      "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
       "status": "active",
       "status_reason": "official लिंक अभी खुल रहा है",
       "verify": {
@@ -2064,7 +2064,7 @@
       "updated_at": "2026-12-28T10:31:20+05:30",
       "expires_on": null,
       "updates": [],
-      "parent": "notice-img-0001-20-1-302f9caa-6591-4f12-ba17-4a9f3509d97d-pdf",
+      "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
       "status": "active",
       "status_reason": "15 कार्यदिवस पूरे, लिंक की जाँच नहीं हो पाई",
       "verify": {
@@ -2507,6 +2507,49 @@
           "ok": true,
           "status": 200,
           "checked_at": "2026-12-29T07:25:30+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "उ0प्र0 सेवाकाल में दिवंगत पुलिस कर्मियों के आश्रितों को मृतक आश्रित के रूप में विभिन्न पदों (उपनिरीक्षक ना0पु0, प्लाटून कमाण्डर, आरक्षी ना0पु0/आरक्षी पी0ए0सी0 आदि) पर सेवायोजन प्रदान करने हेतु अर्हकारी प्रकृति की शारीरिक दक्षता परीक्षा आदि के आयोजन के सम्बन्ध में सूचना / विज्ञप्ति ।",
+      "org": "UP Police भर्ती बोर्ड",
+      "published": "2026-12-29",
+      "url": "https://uppbpb.gov.in/FilesUploaded/Notice/20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2.pdf",
+      "source": "UPPRPB — uppbpb.gov.in",
+      "category": "job",
+      "id": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
+      "first_seen": "2026-12-29T16:29:36+05:30",
+      "updated_at": "2026-12-29T16:29:36+05:30",
+      "expires_on": null,
+      "updates": [
+        "list-1-2-si-2020-213d48b1b7-79ed-4c56-ac69-f1072e647331-pdf",
+        "iroams-com-admitcards-upprpbpeteventadmitcardsiapsimp-index-php",
+        "const-2014-20oct-202026c0201978-124f-4557-9c66-e162a881cb82-pdf",
+        "https-upcons2025-com-finalresultsupconstable-homepage-new-aspx"
+      ],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2026-12-29T16:29:42+05:30",
+        "apply": null,
+        "notice": {
+          "url": "https://uppbpb.gov.in/FilesUploaded/Notice/20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2.pdf",
+          "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2.pdf",
+          "status": 200,
+          "checked_at": "2026-12-29T16:29:42+05:30",
+          "ok": true,
+          "kind": "pdf"
+        },
+        "dates": [],
+        "facts": {},
+        "facts_source": null,
+        "facts_at": "2026-12-29",
+        "website": {
+          "url": "https://uppbpb.gov.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2026-12-29T16:29:42+05:30",
           "kind": "page"
         }
       }
