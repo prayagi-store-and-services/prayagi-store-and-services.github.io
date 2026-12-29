@@ -56,7 +56,18 @@ assert(/resource\.data\.todayOpen == true/.test(rules), 'queue_status customer u
 /* Owner order 29 Dec 2026: pending / no show / remark / 3 token per mobile per day. */
 assert(/match \/token_counts\/\{countId\}/.test(rules), 'rules me 3-token counter collection hai');
 assert(/request\.resource\.data\.count <= 3/.test(rules), 'counter 3 se upar nahi ja sakta');
-assert(/getAfter\(\/databases\/\$\(database\)\/documents\/token_counts/.test(rules), 'token banne par counter check hota hai');
+/* 29 Dec 2026 security audit: pehle yahan getAfter(...).count <= 3 tha, jo
+   hamesha sach hota tha (counter 3 se upar ja hi nahi sakta) - 4th token rules se
+   kabhi nahi rukta tha. Ab maujooda counter value dekhi jati hai. */
+assert(/get\(\/databases\/\$\(database\)\/documents\/token_counts\/\$\(request\.resource\.data\.date \+ '_' \+ request\.resource\.data\.mobile\)\)\.data\.count < 3/.test(rules),
+  '3-token limit rule me sach me lagti hai (count < 3)');
+assert(!/getAfter\(\/databases\/\$\(database\)\/documents\/token_counts/.test(rules),
+  'purana always-true getAfter check wapas nahi aaya');
+/* token_counts par auth: public poisoning band. */
+assert(/allow get: if isSignedIn\(\) && isValidId\(countId\)/.test(rules), 'counter padhne ke liye login chahiye');
+assert(!/allow get: if true;\s*\n\s*allow list: if isStaff\(\);/.test(rules), 'counter public read nahi hai');
+assert(/isOtpVerifiedFor\(request\.resource\.data\.mobile\) \|\| isStaffOtp\(\) \|\| isStaff\(\)/.test(rules),
+  'counter likhne par staff/OTP auth lagti hai (doosre ke number ka counter koi nahi chhed sakta)');
 assert(/'pending', 'no_show', 'carried'/.test(rules), 'naye status rules me allowed hain');
 assert(/hasOnly\(\['status', 'paid', 'note', 'remark', 'carriedTo', 'updatedAt'\]\)/.test(rules), 'staff update allowlist me remark/carriedTo hai');
 assert(/status: 'pending'/.test(staffJs) && /status: 'no_show'/.test(staffJs), 'staff panel pending aur no show likhta hai');
