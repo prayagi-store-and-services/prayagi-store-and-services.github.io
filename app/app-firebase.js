@@ -30,6 +30,7 @@ import {
   validateTokenInput,
 } from '../firebase/domain.js';
 import { createGoogleSignInButton, el, getLang, mountLangToggle } from '../firebase/ui.js';
+import { TOKEN_DAY_LIMIT, tokenCountDocId } from '../firebase/token-quota.js';
 
 const COPY = {
   hi: {
@@ -74,6 +75,7 @@ const COPY = {
     noBookings: 'अभी कोई अपॉइंटमेंट नहीं है।',
     logout: 'लॉग आउट',
     errFields: 'कृपया नाम, 10 अंकों का मोबाइल और सेवा सही भरें।',
+    errTokenLimit: 'इस मोबाइल नंबर से आज 3 टोकन हो चुके हैं। चौथा टोकन नहीं बन सकता — काउंटर पर आएँ।',
   },
   en: {
     brand: 'Prayagi Store & Services',
@@ -117,6 +119,7 @@ const COPY = {
     noBookings: 'No appointments yet.',
     logout: 'Sign out',
     errFields: 'Please enter name, valid 10-digit mobile, and service.',
+    errTokenLimit: 'This mobile number already has 3 tokens today. A fourth token cannot be issued — please come to the counter.',
   },
 };
 
@@ -337,8 +340,14 @@ function renderToken(view) {
       const tokenId = makeGuestTokenDocId(d.date);
       const tokenRef = doc(db, 'tokens', tokenId);
       const queueRef = doc(db, 'queue_status', d.date);
+      const countRef = doc(db, 'token_counts', tokenCountDocId(d.date, d.mobile));
 
       const tok = await runTransaction(db, async (tx) => {
+        /* 3 token per din per mobile (owner order 29 Dec 2026). */
+        const cSnap = await tx.get(countRef);
+        const usedNow = cSnap.exists() ? Number(cSnap.data().count) || 0 : 0;
+        if (usedNow >= TOKEN_DAY_LIMIT) return { limit: true };
+        tx.set(countRef, { date: d.date, mobile: d.mobile, count: usedNow + 1, updatedAt: serverTimestamp() });
         const ex = await tx.get(tokenRef);
         if (ex.exists()) return ex.data();
         const qSnap = await tx.get(queueRef);
@@ -371,6 +380,11 @@ function renderToken(view) {
         }
         return docData;
       });
+      if (tok && tok.limit) {
+        msg.textContent = tr('errTokenLimit');
+        msg.className = 'p-msg is-bad';
+        return;
+      }
       lastIssuedToken = tok;
       render();
     } catch {
