@@ -162,69 +162,126 @@ export function handleFirestoreError(error, operationType, path) {
    data/staff-allowlist.json ki mirror hai. */
 const STAFF_OTP_PHONES = Object.freeze(['9235939809', '9336557781']);
 
+/* Role check kabhi latak kar page na roke: har network/file read par ek saaf
+ * timeout, aur error hamesha ek code ban kar caller tak pahunche. */
+const ROLE_CLAIMS_TIMEOUT_MS = 6000;
+const ROLE_READ_TIMEOUT_MS = 6000;
+const FIREBASE_INIT_TIMEOUT_MS = 8000;
+
+function withTimeout(promise, ms, label) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      const err = new Error(label + ' timed out after ' + ms + 'ms');
+      err.code = 'app/timeout';
+      reject(err);
+    }, ms);
+    Promise.resolve(promise).then(
+      (value) => { if (settled) return; settled = true; clearTimeout(timer); resolve(value); },
+      (error) => { if (settled) return; settled = true; clearTimeout(timer); reject(error); }
+    );
+  });
+}
+
+function roleErrorCode(err) {
+  const code = String((err && (err.code || err.message)) || '');
+  if (code.includes('app/timeout')) return 'timeout';
+  if (code.includes('permission-denied')) return 'permission-denied';
+  return 'read-failed';
+}
+
+/* OTP staff: role SIRF token claims se. Koi Firestore read nahi, isliye rules
+ * publish hone se pehle bhi staff OTP login ka role sahi lagta hai. */
 async function otpStaffRole(user) {
+  let result = null;
   try {
-    const result = await user.getIdTokenResult();
-    const claims = (result && result.claims) || {};
-    const mobile = String(claims.verifiedMobile || '').replace(/\D/g, '').slice(-10);
-    if (claims.otpVerified === true && STAFF_OTP_PHONES.includes(mobile)) {
-      return {
-        role: 'staff',
-        staffDoc: {
-          email: '',
-          name: 'Staff ' + mobile.slice(0, 2) + 'XXXXXX' + mobile.slice(-2),
-          category: 'manager',
-          active: true,
-          mobile,
-        },
-      };
-    }
+    result = await withTimeout(user.getIdTokenResult(), ROLE_CLAIMS_TIMEOUT_MS, 'getIdTokenResult');
   } catch (err) {
-    /* claims na mile to niche wala default hi rahega */
+    console.info('Role check: OTP claims unavailable (' + roleErrorCode(err) + ')');
+    return { error: roleErrorCode(err) };
+  }
+  const claims = (result && result.claims) || {};
+  const mobile = String(claims.verifiedMobile || '').replace(/\D/g, '').slice(-10);
+  if (claims.otpVerified === true && STAFF_OTP_PHONES.includes(mobile)) {
+    return {
+      role: 'staff',
+      staffDoc: {
+        email: '',
+        name: 'Staff ' + mobile.slice(0, 2) + 'XXXXXX' + mobile.slice(-2),
+        category: 'manager',
+        active: true,
+        mobile,
+      },
+    };
   }
   return null;
 }
 
+/* Role resolution kabhi reject nahi karta: hamesha { role, staffDoc, error }.
+ * error sirf tab set hota hai jab check poora na ho paaya (rules/timeout). */
 export async function resolveUserRole(user) {
-  if (!user) return { role: 'guest', staffDoc: null };
+  if (!user) return { role: 'guest', staffDoc: null, error: null };
   if (!user.email) {
     const otpRole = await otpStaffRole(user);
-    return otpRole || { role: 'guest', staffDoc: null };
+    if (otpRole && otpRole.role) return { role: otpRole.role, staffDoc: otpRole.staffDoc, error: null };
+    return { role: 'guest', staffDoc: null, error: (otpRole && otpRole.error) || null };
   }
   const email = normalizeEmail(user.email);
   if (user.emailVerified && isOwnerEmail(email)) {
-    return { role: 'owner', staffDoc: { email, name: user.displayName || 'Owner', category: 'manager', active: true } };
+    return { role: 'owner', staffDoc: { email, name: user.displayName || 'Owner', category: 'manager', active: true }, error: null };
   }
   try {
     const { db } = await getFirebase();
-    const snap = await getDoc(doc(db, 'staff_allowlist', email));
+    const snap = await withTimeout(getDoc(doc(db, 'staff_allowlist', email)), ROLE_READ_TIMEOUT_MS, 'staff_allowlist read');
     if (snap.exists() && snap.data()?.active === true) {
-      return { role: 'staff', staffDoc: snap.data() };
+      return { role: 'staff', staffDoc: snap.data(), error: null };
     }
+    return { role: 'customer', staffDoc: null, error: null };
   } catch (err) {
-    // Expected when non-staff customer checks allowlist
-    console.info('Role check: customer account');
+    const code = roleErrorCode(err);
+    // Non-staff customer par allowlist read deny hona normal hai (rules aisa hi
+    // design hai); timeout ya doosri gadbad asli problem hai.
+    if (code === 'permission-denied') {
+      console.info('Role check: customer account');
+      return { role: 'customer', staffDoc: null, error: null };
+    }
+    console.info('Role check failed:', code);
+    return { role: 'customer', staffDoc: null, error: code };
   }
-  return { role: 'customer', staffDoc: null };
 }
 
 export async function watchAuthState(onReady) {
-  const { auth } = await getFirebase();
+  let auth = null;
+  try {
+    auth = (await withTimeout(getFirebase(), FIREBASE_INIT_TIMEOUT_MS, 'firebase init')).auth;
+  } catch (err) {
+    /* Config/SDK na aaye to bhi page ka spinner na atke - saaf error state. */
+    onReady({ user: null, role: 'guest', staffDoc: null, accessToken: null, roleError: roleErrorCode(err) });
+    return () => {};
+  }
   return onAuthStateChanged(auth, async (user) => {
     if (!user) {
       cachedAccessToken = null;
       workspaceAccessGranted = false;
       if (!isSigningIn) {
-        onReady({ user: null, role: 'guest', staffDoc: null, accessToken: null });
+        onReady({ user: null, role: 'guest', staffDoc: null, accessToken: null, roleError: null });
       }
       return;
     }
-    const { role, staffDoc } = await resolveUserRole(user);
+    let resolved = { role: 'guest', staffDoc: null, error: null };
+    try {
+      resolved = await resolveUserRole(user);
+    } catch (err) {
+      resolved = { role: 'guest', staffDoc: null, error: 'read-failed' };
+    }
     onReady({
       user,
-      role,
-      staffDoc,
+      role: resolved.role,
+      staffDoc: resolved.staffDoc,
       accessToken: workspaceAccessGranted ? cachedAccessToken : null,
+      roleError: resolved.error || null,
     });
   });
 }
