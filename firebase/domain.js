@@ -227,10 +227,15 @@ export function makeGuestTokenDocId(dateKey) {
   return `${dateKey}_g_${rand}`.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 }
 
-export function makeTokenDocId(dateKey, mobile) {
+/* Staff token ka doc id. Ek mobile se din me 3 token tak ho sakte hain (29 Dec 2026),
+   isliye pehla token purana id (`date_mobile`) hi rakhta hai aur doosra/teesra `_2`/`_3`
+   suffix lete hain - purane token aur unke test waise hi chalte rahein. */
+export function makeTokenDocId(dateKey, mobile, seq = 1) {
   const cleaned = cleanMobile(mobile);
   if (isValidMobile(cleaned)) {
-    return `${dateKey}_${cleaned}`.replace(/[^a-zA-Z0-9_-]/g, '');
+    const n = Number.isFinite(Number(seq)) ? Math.trunc(Number(seq)) : 1;
+    const suffix = n > 1 ? `_${n}` : '';
+    return `${dateKey}_${cleaned}${suffix}`.replace(/[^a-zA-Z0-9_-]/g, '');
   }
   return makeGuestTokenDocId(dateKey);
 }
@@ -440,6 +445,8 @@ export function summarizeTokens(tokens = []) {
   let called = 0;
   let completed = 0;
   let cancelled = 0;
+  let pending = 0;
+  let noShow = 0;
   let paidCount = 0;
   let paidEstimate = 0;
 
@@ -450,12 +457,14 @@ export function summarizeTokens(tokens = []) {
     else if (t.status === 'called') called++;
     else if (t.status === 'completed') completed++;
     else if (t.status === 'cancelled') cancelled++;
+    else if (t.status === 'pending') pending++;
+    else if (t.status === 'no_show') noShow++;
     if (t.paid) {
       paidCount++;
       paidEstimate += parseEstimatedFee(t.amount);
     }
   }
-  return { total, waiting, called, completed, cancelled, paidCount, paidEstimate };
+  return { total, waiting, called, completed, cancelled, pending, noShow, paidCount, paidEstimate };
 }
 
 function csvCell(val) {
@@ -466,7 +475,7 @@ function csvCell(val) {
 }
 
 export function tokensToCsv(tokens = []) {
-  const header = ['Date', 'Token', 'Name', 'Mobile', 'Service', 'Fee', 'Status', 'Paid', 'Source', 'Note'];
+  const header = ['Date', 'Token', 'Name', 'Mobile', 'Service', 'Fee', 'Status', 'Paid', 'Source', 'Note', 'Remark'];
   const rows = [header.join(',')];
   for (const t of (Array.isArray(tokens) ? tokens : [])) {
     if (!t) continue;
@@ -481,6 +490,7 @@ export function tokensToCsv(tokens = []) {
       t.paid ? 'Paid' : 'Unpaid',
       t.source || '',
       t.note || '',
+      t.remark || '',
     ].map(csvCell).join(','));
   }
   return rows.join('\n');
@@ -514,4 +524,3 @@ export function buildWhatsAppSlipUrl(token, lang = 'hi') {
   const to = mobile.length === 10 ? `91${mobile}` : '';
   return to ? `https://wa.me/${to}?text=${text}` : `https://wa.me/?text=${text}`;
 }
-
