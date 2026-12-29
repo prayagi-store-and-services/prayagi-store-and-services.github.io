@@ -299,6 +299,12 @@ window.Backend = (function () {
     });
   }
 
+  /* top 10 leaderboard (server par best-score se banti hai, koi mobile nahi) */
+  async function leaderboard() {
+    const r = await rpc('leaderboard', { p_limit: 10 });
+    return Array.isArray(r) ? r : [];
+  }
+
   async function retakeState() {
     return rpc('retake_state', { p_mobile: me() });
   }
@@ -307,6 +313,6 @@ window.Backend = (function () {
            demoCorrectKeys, demoLearnAnswers, verifyCert, certificateFor,
     lookupMobile, loginWithId, requestLoginOtp, verifyLoginOtp, loginId,
            register, getRegistration, choosePath, me, setMe,
-           learningProgress, markTopicRead, checkPractice, retakeState, examAccess,
+           learningProgress, markTopicRead, checkPractice, retakeState, examAccess, leaderboard,
            logEvent, health };
 })();
