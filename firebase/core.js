@@ -155,8 +155,42 @@ export function handleFirestoreError(error, operationType, path) {
   throw new Error(JSON.stringify(errInfo));
 }
 
+/* OTP staff login me email hota hi nahi - pehchan sirf token claims se aati hai
+   (wahi claims jo firestore.rules ka isStaffOtp() maangta hai). Pehle email na
+   hone par seedha "guest" laut jata tha, isliye /staff/ par WhatsApp OTP se
+   login karne ke baad bhi dashboard khulta hi nahi tha. List yahan rules aur
+   data/staff-allowlist.json ki mirror hai. */
+const STAFF_OTP_PHONES = Object.freeze(['9235939809', '9336557781']);
+
+async function otpStaffRole(user) {
+  try {
+    const result = await user.getIdTokenResult();
+    const claims = (result && result.claims) || {};
+    const mobile = String(claims.verifiedMobile || '').replace(/\D/g, '').slice(-10);
+    if (claims.otpVerified === true && STAFF_OTP_PHONES.includes(mobile)) {
+      return {
+        role: 'staff',
+        staffDoc: {
+          email: '',
+          name: 'Staff ' + mobile.slice(0, 2) + 'XXXXXX' + mobile.slice(-2),
+          category: 'manager',
+          active: true,
+          mobile,
+        },
+      };
+    }
+  } catch (err) {
+    /* claims na mile to niche wala default hi rahega */
+  }
+  return null;
+}
+
 export async function resolveUserRole(user) {
-  if (!user || !user.email) return { role: 'guest', staffDoc: null };
+  if (!user) return { role: 'guest', staffDoc: null };
+  if (!user.email) {
+    const otpRole = await otpStaffRole(user);
+    return otpRole || { role: 'guest', staffDoc: null };
+  }
   const email = normalizeEmail(user.email);
   if (user.emailVerified && isOwnerEmail(email)) {
     return { role: 'owner', staffDoc: { email, name: user.displayName || 'Owner', category: 'manager', active: true } };
