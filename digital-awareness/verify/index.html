@@ -105,6 +105,12 @@ const VERIFY_PAGE = 'https://prayagi-store-and-services.github.io/digital-awaren
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+/* P0 audit: pehle server fail aur "certificate nahi mila" ek hi jawab dete the
+   (galat "nakli" ka message). Ab chaar alag haal hain:
+     verified / not_found / unavailable / unauthorized
+   Aur naam poora public nahi dikhta — mask hota hai (privacy). */
+const ST = { VERIFIED: 'verified', NOT_FOUND: 'not_found', UNAVAILABLE: 'unavailable', UNAUTHORIZED: 'unauthorized' };
+
 let REGISTRY = null;
 async function registry(){
   if (REGISTRY) return REGISTRY;
@@ -129,18 +135,31 @@ function isProd(){
   return !!(window.BACKEND_CONFIG && window.BACKEND_CONFIG.mode === 'supabase');
 }
 
+/* naam mask: pehla shabd poora, baaki shabd ka pehla akshar + **** */
+function maskName(n){
+  const parts = String(n||'').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '—';
+  return parts.map((w, i) => i === 0 ? w : (w.length > 1 ? w.charAt(0) + '****' : w)).join(' ');
+}
+
 async function lookup(raw){
   const id = normalise(raw);
-  if (!id) return null;
-  /* production: sirf server se (koi static preview registry nahi) */
+  if (!id) return { state: ST.NOT_FOUND, id: '' };
   if (isProd()){
-    try { return await window.Backend.verifyCert(id); }
-    catch (e) { return null; }
+    if (!window.Backend || !window.Backend.verifyCert) return { state: ST.UNAVAILABLE, id: id, reason: 'config' };
+    const r = await window.Backend.verifyCert(id);      /* {state, cert} — phenkta nahi */
+    if (r && r.state === ST.VERIFIED) return { state: ST.VERIFIED, id: id, cert: r.cert };
+    if (r && r.state === ST.UNAUTHORIZED) return { state: ST.UNAUTHORIZED, id: id };
+    if (r && r.state === ST.NOT_FOUND) return { state: ST.NOT_FOUND, id: id };
+    return { state: ST.UNAVAILABLE, id: id, reason: (r && r.reason) || 'error' };
   }
+  /* preview (mode: local) — static registry + browser ke demo certificates */
   const reg = await registry();
   const found = (reg.certs || []).find(c => normalise(c.id) === id);
-  if (found) return found;
-  return localCert(id);
+  if (found) return { state: ST.VERIFIED, id: id, cert: found };
+  const loc = localCert(id);
+  if (loc) return { state: ST.VERIFIED, id: id, cert: loc };
+  return { state: ST.NOT_FOUND, id: id };
 }
 
 function renderNotFound(id){
@@ -156,6 +175,36 @@ function renderNotFound(id){
     '</div>';
 }
 
+function renderUnavailable(id, reason){
+  $('#out').innerHTML =
+    '<div class="card">'+
+      '<div class="banner no" style="background:#fff8e6;border-color:#f0dfae;color:#6d4f10">'+
+        '<div class="ico" style="background:#c79a2e">…</div><div>सत्यापन सेवा अभी उपलब्ध नहीं है'+
+        '<small>'+(id ? 'संख्या: '+esc(id) : '')+'</small></div></div>'+
+      '<div class="rows">'+
+        '<div class="row" style="border-bottom:0"><div class="k">इसका मतलब</div><div class="v" style="font-weight:600;text-align:left">'+
+        'सर्वर से संपर्क नहीं हो पाया, इसलिए यह <b>नहीं</b> कहा जा सकता कि प्रमाण पत्र नकली है। '+
+        'कुछ देर बाद फिर जाँचें।</div></div>'+
+      '</div>'+
+      '<div class="actions"><button class="btn" id="retryBtn">फिर जाँचें</button></div>'+
+    '</div>';
+  const b = $('#retryBtn');
+  if (b) b.onclick = () => run(id);
+}
+
+function renderUnauthorized(id){
+  $('#out').innerHTML =
+    '<div class="card">'+
+      '<div class="banner no" style="background:#fff8e6;border-color:#f0dfae;color:#6d4f10">'+
+        '<div class="ico" style="background:#c79a2e">!</div><div>इस प्रमाण पत्र की जानकारी नहीं दिख सकती'+
+        '<small>'+(id ? 'संख्या: '+esc(id) : '')+'</small></div></div>'+
+      '<div class="rows">'+
+        '<div class="row" style="border-bottom:0"><div class="k">क्या करें</div><div class="v" style="font-weight:600;text-align:left">'+
+        'सत्यापन के लिए दुकान पर संपर्क करें — प्रयागी स्टोर एंड सर्विसेज (CSC), नैनी, प्रयागराज।</div></div>'+
+      '</div>'+
+    '</div>';
+}
+
 function renderFound(c){
   const grade = c.grade || '';
   $('#out').innerHTML =
@@ -165,8 +214,7 @@ function renderFound(c){
       '<div class="scorebig"><b>'+esc(c.score)+'</b><span>/ '+esc(c.total)+'</span></div>'+
       (grade ? '<span class="grade">'+esc(grade)+' · '+esc(c.percent)+'%</span>' : '')+
       '<div class="rows">'+
-        '<div class="row"><div class="k">नाम</div><div class="v">'+esc(c.name)+'</div></div>'+
-        '<div class="row"><div class="k">पिता का नाम</div><div class="v">'+esc(c.fatherName)+'</div></div>'+
+        '<div class="row"><div class="k">नाम</div><div class="v">'+esc(maskName(c.name))+'</div></div>'+
         '<div class="row"><div class="k">प्रमाण पत्र संख्या</div><div class="v mono">'+esc(c.id)+'</div></div>'+
         '<div class="row"><div class="k">जारी दिनांक</div><div class="v">'+esc(c.issueDate)+'</div></div>'+
         '<div class="row"><div class="k">प्राप्तांक</div><div class="v">'+esc(c.score)+' / '+esc(c.total)+' ('+esc(c.percent)+'%)</div></div>'+
@@ -175,7 +223,7 @@ function renderFound(c){
       '<div class="actions">'+
         '<button class="btn" id="copyBtn">लिंक कॉपी करें</button>'+
       '</div>'+
-      '<p class="note" style="margin:12px 0 0;font-size:12.5px;color:#6b6a63">प्रमाण पत्र डाउनलोड करने के लिए वेबसाइट के परीक्षा पेज पर मोबाइल नंबर और प्रमाण पत्र संख्या दोनों डालें।</p>'+
+      '<p class="note" style="margin:12px 0 0;font-size:12.5px;color:#6b6a63">गोपनीयता के लिए नाम आंशिक दिखाया गया है। प्रमाण पत्र डाउनलोड करने के लिए परीक्षा पेज पर मोबाइल नंबर और लॉगिन ID डालें।</p>'+
     '</div>';
   $('#copyBtn').onclick = async () => {
     const link = VERIFY_PAGE + c.id;
@@ -185,8 +233,11 @@ function renderFound(c){
 }
 
 async function run(id){
-  const c = await lookup(id);
-  if (c) renderFound(c); else renderNotFound(normalise(id));
+  const r = await lookup(id);
+  if (r.state === ST.VERIFIED) return renderFound(r.cert);
+  if (r.state === ST.UNAVAILABLE) return renderUnavailable(r.id, r.reason);
+  if (r.state === ST.UNAUTHORIZED) return renderUnauthorized(r.id);
+  return renderNotFound(r.id);
 }
 
 $('#go').onclick = () => { const v = $('#q').value; history.replaceState(null,'', v ? '?id='+encodeURIComponent(normalise(v)) : location.pathname); run(v); };
