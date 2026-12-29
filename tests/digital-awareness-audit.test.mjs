@@ -88,6 +88,18 @@ test('backend: finishAttempt does not forget the attempt by itself', () => {
   assert.equal(fn.includes('forget()'), false, 'only the result page may clear the attempt id');
 });
 
+test('leaderboard: top 10 page + RPC, aur verify link prominent', () => {
+  const lb = fs.readFileSync(path.join(DA, 'leaderboard/index.html'), 'utf8');
+  assert.match(lb, /leaderboard\/index\.html|/); /* placeholder */
+  assert.match(lb, /Backend\.leaderboard\(\)/);
+  assert.match(lb, /slice\(0, 10\)/);
+  assert.match(backend, /async function leaderboard\(\)/);
+  assert.match(backend, /rpc\('leaderboard', \{ p_limit: 10 \}\)/);
+  assert.match(idx, /href="leaderboard\/"/);
+  assert.match(verify, /leaderboard\//);
+  assert.match(cert, /id="mVerify"/);
+});
+
 test('participation certificate: server kind ke hisaab se render hota hai', () => {
   assert.match(cert, /data\.kind === 'participation'/);
   assert.match(cert, /सहभागिता प्रमाण पत्र/);
