@@ -135,8 +135,12 @@ window.Backend = (function () {
     if (r && !r.error) setMe(r.mobile);
     return r;
   }
+  /* 29 Dec: record sirf tab milta hai jab mobile ke saath uska 6-ank login ID
+     bhi jaye. Server par bina login ID wala rasta band hai (get_registration
+     ka 1-argument version null lautata hai), isliye yahan p_login_id bhejna
+     zaroori hai. */
   async function getRegistration(mobile) {
-    return rpc('get_registration', { p_mobile: mobile || me() });
+    return rpc('get_registration', { p_mobile: mobile || me(), p_login_id: loginId() });
   }
   async function choosePath(mobile, path) {
     return rpc('choose_path', { p_mobile: mobile || me(), p_path: path });
