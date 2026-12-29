@@ -223,10 +223,14 @@ service cloud.firestore {
         && isValidDateKey(request.resource.data.date)
         && request.resource.data.status in ['waiting', 'called', 'completed', 'cancelled']
         && request.resource.data.paid is bool
+        // 3-token limit ka asli check (29 Dec 2026 security audit): pehle yahan
+        // getAfter(...).count <= 3 tha, jo hamesha sach hota tha (counter 3 se
+        // upar ja hi nahi sakta), isliye 4th token rules se kabhi nahi rukta tha.
+        // Ab counter ki MAUJOODA value dekhi jati hai.
         && (
           request.resource.data.mobile == ''
-          || !existsAfter(/databases/$(database)/documents/token_counts/$(request.resource.data.date + '_' + request.resource.data.mobile))
-          || getAfter(/databases/$(database)/documents/token_counts/$(request.resource.data.date + '_' + request.resource.data.mobile)).data.count <= 3
+          || !exists(/databases/$(database)/documents/token_counts/$(request.resource.data.date + '_' + request.resource.data.mobile))
+          || get(/databases/$(database)/documents/token_counts/$(request.resource.data.date + '_' + request.resource.data.mobile)).data.count < 3
         )
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time
@@ -311,15 +315,25 @@ service cloud.firestore {
       allow delete: if isOwner() && isValidId(tokenId);
     }
 
-    // Ek mobile se ek din me max 3 token (owner order 29 Dec 2026). Counter doc
-    // ko koi bhi padh sakta hai (sirf ginti), +1 se zyada koi nahi badha sakta,
-    // aur 3 se upar jaana yahin rok diya jata hai. Client counter token banne ke
-    // BAAD likhta hai (29 Dec ka sabak: rules deploy hone se pehle token rukna
-    // nahi chahiye), isliye tokens rule me counter na milne par bhi token banta hai.
+    // Ek mobile se ek din me max 3 token (owner order 29 Dec 2026).
+    //
+    // Security audit (29 Dec 2026, #242 ka follow-up): pehle yahan `allow get: if true`
+    // tha aur create/update par koi login shart nahi thi - anon public key se koi bhi
+    // kisi bhi mobile ka counter bana kar 3 kar sakta tha, aur wo grahak us din online
+    // token hi nahi le sakta tha (DoS). Ab:
+    //   - padhne ke liye login chahiye,
+    //   - likhne ke liye staff (email allowlist ya OTP staff) ya wahi grahak jiska
+    //     apna mobile OTP se verify hua ho (isOtpVerifiedFor) - doosre ke number ka
+    //     counter koi nahi chhed sakta,
+    //   - +1 se zyada koi nahi badha sakta aur 3 se upar jaana yahin rukta hai.
+    // Client counter token banne ke BAAD likhta hai (29 Dec ka sabak: rules deploy
+    // hone se pehle token rukna nahi chahiye), isliye tokens rule me counter na
+    // milne par bhi token banta hai.
     match /token_counts/{countId} {
-      allow get: if true;
+      allow get: if isSignedIn() && isValidId(countId);
       allow list: if isStaff();
       allow create: if isValidId(countId)
+        && (isOtpVerifiedFor(request.resource.data.mobile) || isStaffOtp() || isStaff())
         && request.resource.data.keys().hasAll(['date', 'mobile', 'count', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['date', 'mobile', 'count', 'updatedAt'])
         && isValidDateKey(request.resource.data.date)
@@ -330,6 +344,7 @@ service cloud.firestore {
         && request.resource.data.count <= 3
         && request.resource.data.updatedAt == request.time;
       allow update: if isValidId(countId)
+        && (isOtpVerifiedFor(request.resource.data.mobile) || isStaffOtp() || isStaff())
         && request.resource.data.keys().hasOnly(['date', 'mobile', 'count', 'updatedAt'])
         && request.resource.data.date == resource.data.date
         && request.resource.data.mobile == resource.data.mobile
