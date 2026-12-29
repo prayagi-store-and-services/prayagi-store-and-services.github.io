@@ -558,7 +558,12 @@ function renderCert(root, data) {
   /* सहभागिता प्रमाण पत्र (29 Dec, Deepak): pass ho ya na ho, jisne exam diya
      usko certificate. Marks/percentage/grade nahi dikhte — sirf ID, date aur
      "भाग लिया" wali baat. */
-  if (data.kind === 'participation') {
+  /* Defensive: agar record me kind na aaye aur score/percent khaali hon to
+     participation maano — kabhi bhi fail hone wale ke certificate par
+     "उत्तीर्ण" nahi chhapna chahiye. */
+  const isPart = data.kind === 'participation' ||
+    (!data.kind && data.cert && (data.cert.score == null || data.cert.percent == null));
+  if (isPart) {
     const t1 = document.querySelector('.txt .t1');
     const t2 = document.querySelector('.txt .t2');
     if (t1) t1.textContent = 'सहभागिता प्रमाण पत्र';
@@ -576,7 +581,8 @@ function renderCert(root, data) {
 
   const qr = document.getElementById("qr");
   if (qr && data.verify && data.verify.url) qr.alt = data.verify.url;
-  document.title = ((data.kind === 'participation') ? "डिजिटल जागरूकता सहभागिता प्रमाण पत्र — " : "डिजिटल जागरूकता प्रमाण पत्र — ") + (data.candidate ? data.candidate.name : "");
+  document.title = ((data.kind === 'participation' || (!data.kind && data.cert && (data.cert.score == null || data.cert.percent == null)))
+    ? "डिजिटल जागरूकता सहभागिता प्रमाण पत्र — " : "डिजिटल जागरूकता प्रमाण पत्र — ") + (data.candidate ? data.candidate.name : "");
 }
 
 function merge(base, over) {
@@ -691,7 +697,7 @@ function showCertError(kind, onRetry){
 function recToCertData(rec){
   return {
     candidate: { name: rec.name, fatherName: rec.fatherName, mobileMasked: rec.mobileMasked },
-    kind: rec.kind || 'pass',
+    kind: rec.kind || null,   /* kind na ho to renderCert score dekhkar decide karta hai */
     cert: { id: rec.id, issueDate: rec.issueDate, score: rec.score, total: rec.total,
             percent: rec.percent, remark: rec.remark || ((rec.grade || '') + ' — उत्तीर्ण') }
   };
