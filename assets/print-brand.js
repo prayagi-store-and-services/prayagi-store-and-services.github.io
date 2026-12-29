@@ -17,6 +17,7 @@
      Naya legal form jodein to uski key yahan ek line me daal dein. */
   var FOOTER_OFF = [
     'custom-form',              /* apne banaye custom forms */
+    'affidavit',                /* shapath patra / kanooni dastavez */
     'legal-form:hazir-mafi',    /* हाजिर माफी */
     'legal-form:jamanat',       /* जमानत आवेदन */
     'legal-form:agrim-jamanat', /* अग्रिम जमानत */
