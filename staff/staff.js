@@ -79,6 +79,9 @@ const COPY = {
     signInBtn: 'Google से साइन इन करें',
     deniedTitle: 'एक्सेस प्रतिबंधित है',
     deniedDesc: 'यह ईमेल अभी स्टाफ allowlist में सक्रिय नहीं है। कृपया मालिक से अपना Google ईमेल जुड़वाएँ।',
+    deniedRules: 'अनुमति नहीं मिली — Firestore rules publish करना बाकी है। मालिक के publish करने के बाद दोबारा कोशिश करें।',
+    deniedTimeout: 'अनुमति की जाँच समय पर पूरी नहीं हो पाई। नेटवर्क जाँचें और दोबारा कोशिश करें।',
+    tokensDenied: 'टोकन सूची नहीं खुल पाई — Firestore rules publish होना बाकी है।',
     goCustomer: 'ग्राहक खाता खोलें',
     logout: 'लॉग आउट',
     openAnnounce: 'आवाज़ स्क्रीन',
@@ -173,6 +176,9 @@ const COPY = {
     signInBtn: 'Sign in with Google',
     deniedTitle: 'Access Restricted',
     deniedDesc: 'This email is not active in the staff allowlist yet. Ask the owner to add your Google email.',
+    deniedRules: 'Permission denied — Firestore rules are not published yet. Retry after the owner publishes them.',
+    deniedTimeout: 'The permission check did not finish in time. Check the network and retry.',
+    tokensDenied: 'Token list could not load — Firestore rules are not published yet.',
     goCustomer: 'Open Customer Account',
     logout: 'Sign out',
     openAnnounce: 'Announcement Screen',
@@ -261,6 +267,11 @@ let tokenUnsub = null;
 let allTokens = [];
 let serverNowMs = 0;
 let appFolderId = null;
+/* queue_status/{date} ka live doc: "आज बंद" button ka label aur token counter
+   isi se sach leta hai. Pehle yeh variable kabhi declare hi nahi hua tha, isliye
+   todayQueueClosed() page init par ReferenceError deta tha aur spinner atak jata tha. */
+let selectedDayQueue = null;
+let queueUnsub = null;
 
 function tr(k) {
   return COPY[getLang()][k] || COPY.hi[k] || k;
@@ -602,6 +613,7 @@ async function subscribeTokensForDate(dateKey) {
     tokenUnsub();
     tokenUnsub = null;
   }
+  subscribeQueueStatus(dateKey);
   const { db } = await getFirebase();
   const q = query(collection(db, 'tokens'), where('date', '==', dateKey), limit(150));
   tokenUnsub = onSnapshot(
@@ -613,8 +625,44 @@ async function subscribeTokensForDate(dateKey) {
       }
       paintTokens();
     },
-    (err) => handleFirestoreError(err, OperationType.LIST, 'tokens')
+    (err) => {
+      /* Rules publish hone tak permission-denied aata hai: page zinda rahe, saaf
+         message dikhe, aur console me structured detail bhi rahe. */
+      const box = $('tok-list');
+      if (box) box.replaceChildren(el('div', tr('tokensDenied'), 'p-empty'));
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'tokens');
+      } catch (e) {
+        /* handleFirestoreError sirf console detail ke liye - message upar dikh chuka */
+      }
+    }
   );
+}
+
+/* "आज बंद" button ke liye queue_status/{date} ka live snapshot. Read fail ho
+   (rules publish pending) to button apne default label par rehta hai - page kabhi
+   nahi rukta. */
+async function subscribeQueueStatus(dateKey) {
+  if (queueUnsub) {
+    queueUnsub();
+    queueUnsub = null;
+  }
+  selectedDayQueue = null;
+  try {
+    const { db } = await getFirebase();
+    queueUnsub = onSnapshot(
+      doc(db, 'queue_status', dateKey),
+      (snap) => {
+        selectedDayQueue = snap.exists() ? { date: dateKey, ...snap.data() } : null;
+        paintDayOpenButton();
+      },
+      (err) => {
+        console.info('queue_status read skipped:', (err && err.code) || err);
+      }
+    );
+  } catch (err) {
+    console.info('queue_status read skipped:', (err && err.message) || err);
+  }
 }
 
 function istTimeNow() {
@@ -1339,7 +1387,9 @@ async function init() {
 
   applyCopy();
 
-  await watchAuthState(({ user, role }) => {
+  await watchAuthState(({ user, role, roleError }) => {
+    /* Boot guard ko signal: permission check settle ho gaya, spinner band karo. */
+    if (window.staffBootGuard) window.staffBootGuard.ready();
     $('loading-line').hidden = true;
     currentUser = user;
     currentRole = role;
@@ -1353,7 +1403,21 @@ async function init() {
       $('auth-gate').hidden = true;
       $('denied-gate').hidden = false;
       $('staff-app').hidden = true;
-      $('denied-email').textContent = user.email || '';
+      $('denied-email').textContent = user.email || user.phoneNumber || '';
+      /* Role check fail hua (rules/timeout) ya user sach me allowlist me nahi -
+         dono me se sach wala message dikhao, chup-chaap spinner nahi. */
+      let why = $('denied-why');
+      if (!why) {
+        why = document.createElement('p');
+        why.id = 'denied-why';
+        why.className = 'p-msg is-bad';
+        $('denied-email')?.insertAdjacentElement('afterend', why);
+      }
+      if (why) {
+        const rulesProblem = roleError === 'permission-denied' || roleError === 'read-failed';
+        why.hidden = !roleError;
+        why.textContent = roleError ? tr(rulesProblem ? 'deniedRules' : 'deniedTimeout') : '';
+      }
       return;
     }
     $('auth-gate').hidden = true;
@@ -1367,4 +1431,14 @@ async function init() {
   });
 }
 
-init();
+/* init kabhi chup-chaap fail na ho: spinner hamesha ke liye na ghoome, error
+   screen par dikhe (console me detail). */
+init().catch((err) => {
+  console.error('Staff dashboard init failed:', err);
+  if (window.staffBootGuard) {
+    window.staffBootGuard.fail((err && err.message) || 'JS error');
+  } else {
+    const line = $('loading-line');
+    if (line) line.hidden = true;
+  }
+});
