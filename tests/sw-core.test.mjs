@@ -103,7 +103,8 @@ test('chaaron service worker shared helper use karte hain aur hardcoded version 
     const src = readFileSync(new URL(f, root), 'utf8');
     assert.match(src, /importScripts\('\.\.\/assets\/sw-core\.js'\)/, `${f}: sw-core import chahiye`);
     assert.match(src, /SWCore\.cacheVersion\(/, `${f}: cache naam auto hona chahiye`);
-    assert.match(src, /SWCore\.shouldReload\(/, `${f}: reload guard chahiye`);
+    assert.match(src, /SWCore\.reloadAllowed\(/, `${f}: reload guard chahiye`);
+    assert.match(src, /serveFallback\(req, clientId\)/, `${f}: file na mile par fallback chahiye`);
     assert.match(src, /askClientsToReload/, `${f}: reload wiring chahiye`);
     assert.doesNotMatch(src, /var (CACHE|VERSION) = ['"][a-z0-9-]+-v\d+['"]/i, `${f}: hardcoded -vN version nahi hona chahiye`);
   }
@@ -111,4 +112,68 @@ test('chaaron service worker shared helper use karte hain aur hardcoded version 
 
 test('sw-core me guard ka gap 10 second hai', () => {
   assert.equal(SWCore.RELOAD_GAP_MS, 10000);
+});
+
+/* --- 29 Dec 2026 (reviewer ka pakda hua): gayab file par reload loop --- */
+
+test('reload quota: ek din me kul 2 reload, teesra nahi', () => {
+  const t = Date.parse('2026-12-29T20:00:00+05:30');
+  let state = SWCore.readReloadState('', '2026-12-29');
+  assert.equal(state.count, 0);
+
+  assert.equal(SWCore.reloadAllowed(t, state, 10000, 2), true);
+  state = SWCore.nextReloadState(t, state);
+  assert.equal(state.count, 1);
+
+  assert.equal(SWCore.reloadAllowed(t + 11000, state, 10000, 2), true);
+  state = SWCore.nextReloadState(t + 11000, state);
+  assert.equal(state.count, 2);
+
+  /* quota khatam: ab 10 second bhi beet jayein to reload nahi */
+  assert.equal(SWCore.reloadAllowed(t + 60000, state, 10000, 2), false);
+  assert.equal(SWCore.reloadAllowed(t + 3600000, state, 10000, 2), false);
+});
+
+test('reload quota: 10 second ke andar doosra reload nahi (loop proof)', () => {
+  const t = Date.parse('2026-12-29T20:00:00+05:30');
+  let state = SWCore.readReloadState('', '2026-12-29');
+  state = SWCore.nextReloadState(t, state);
+  /* 245 fail 4 second me: sirf pehla reload chalta hai, baaki nahi */
+  let reloads = 0;
+  for (let i = 0; i < 245; i++) {
+    if (SWCore.reloadAllowed(t + i * 16, state, 10000, 2)) { reloads++; state = SWCore.nextReloadState(t + i * 16, state); }
+  }
+  assert.equal(reloads, 0);
+});
+
+test('state din badalne par count reset hota hai', () => {
+  const raw = JSON.stringify({ day: '2026-12-28', count: 2, last: 1 });
+  const state = SWCore.readReloadState(raw, '2026-12-29');
+  assert.equal(state.count, 0);
+  assert.equal(state.day, '2026-12-29');
+  assert.equal(SWCore.reloadAllowed(Date.now(), state, 10000, 2), true);
+});
+
+test('kharab state JSON par bhi safe (crash nahi, quota poora)', () => {
+  const state = SWCore.readReloadState('{{not json', '2026-12-29');
+  assert.equal(state.count, 0);
+  assert.equal(state.last, 0);
+});
+
+test('quota khatam hone par safed screen nahi — fallback milta hai', () => {
+  assert.equal(SWCore.fallbackKind('/app/app.js'), 'js');
+  assert.equal(SWCore.fallbackKind('/assets/site-2026.css?v=3'), 'css');
+  assert.equal(SWCore.fallbackKind('/app/'), 'html');
+  const html = SWCore.fallbackBody('html');
+  assert.equal(html.status, 200);
+  assert.match(html.contentType, /text\/html/);
+  assert.match(html.body, /फिर से लोड करें/);
+  const js = SWCore.fallbackBody('js');
+  assert.equal(js.status, 200);
+  assert.match(js.contentType, /javascript/);
+  assert.equal(js.body, '');
+});
+
+test('sw-core me reload quota 2 per din hai', () => {
+  assert.equal(SWCore.RELOAD_MAX_PER_DAY, 2);
 });
