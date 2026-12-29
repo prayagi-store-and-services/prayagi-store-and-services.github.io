@@ -134,6 +134,15 @@
   .af-step .af-n { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex: none; }
   .af-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; }
   .af-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 0 16px; }
+  .af-stamp { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 9px; margin: 4px 0 2px; }
+  .af-stamp-opt { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--hairline); background: #fff; border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+  .af-stamp-opt:hover { border-color: #a9c1d8; background: #f8fbfe; }
+  .af-stamp-opt input { margin: 3px 0 0; flex: none; width: 16px; height: 16px; accent-color: var(--blue); }
+  .af-stamp-opt strong { display: block; font-size: 13.5px; color: var(--navy); line-height: 1.3; }
+  .af-stamp-opt .af-sub { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .af-stamp-opt:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(25, 118, 210, .12); }
+  .af-note { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
+  .af-note.is-warn { color: #7a4b06; background: #fff7e6; border: 1px solid #ffd699; border-radius: 9px; padding: 8px 11px; }
   .af-type { display: flex; gap: 9px; align-items: flex-start; text-align: left; font: inherit; cursor: pointer; width: 100%;
     border: 1.5px solid var(--hairline); background: #fff; border-radius: 12px; padding: 11px 12px; color: var(--ink); }
   .af-type:hover { border-color: #a9c1d8; background: #f8fbfe; }
@@ -811,10 +820,23 @@
     <div class="tool-box">
       <div class="af-preview-note">
         <span>👀</span>
-        <span><b>यह अभी सिर्फ़ डिज़ाइन का प्रीव्यू है।</b> सेक्शन कैसा दिखेगा और प्रारूप किस तरह छपेगा, वह दिखाया गया है। अपनी जानकारी भरकर प्रारूप अपने-आप बनना और प्रिंट/PDF अगले चरण में जुड़ेगा — तब तक नीचे के बटन बंद हैं।</span>
+        <span><b>यह अभी सिर्फ़ डिज़ाइन का प्रीव्यू है।</b> सेक्शन कैसा दिखेगा और प्रारूप किस तरह छपेगा, वह दिखाया गया है। राज्य के हिसाब से नियम (कहाँ सिर्फ़ e-stamp, कहाँ दोनों) और अपनी जानकारी से प्रारूप बनना — यह अगले चरण में जुड़ेगा। तब तक "प्रारूप बनाएँ" बंद है; "नमूना प्रिंट करें" से A4 लेआउट देख सकते हैं।</span>
       </div>
 
-      <div class="af-step"><span class="af-n">1</span><span>किस काम के लिए है?</span></div>
+      <div class="af-step"><span class="af-n">1</span><span>राज्य और स्टाम्प</span></div>
+      <div class="af-fields">
+        <div class="field">
+          <label for="af-state">आप किस राज्य से हैं?</label>
+          <select id="af-state"><option selected>उत्तर प्रदेश</option><option>अन्य राज्य</option></select>
+        </div>
+      </div>
+      <div class="af-stamp">
+        <label class="af-stamp-opt"><input type="radio" name="af-stamp" value="e" checked><span><strong>e-stamp (ई-स्टाम्प)</strong><span class="af-sub">ऑनलाइन लेकर खुद प्रिंट — डिफ़ॉल्ट</span></span></label>
+        <label class="af-stamp-opt"><input type="radio" name="af-stamp" value="p"><span><strong>फ़िज़िकल स्टाम्प पेपर</strong><span class="af-sub">ग्राहक खुद लाए, उसी लेआउट पर प्रिंट</span></span></label>
+      </div>
+      <p class="af-note" id="af-state-note">उत्तर प्रदेश: e-stamp और फ़िज़िकल स्टाम्प पेपर — दोनों चलते हैं, e-stamp डिफ़ॉल्ट।</p>
+
+      <div class="af-step"><span class="af-n">2</span><span>किस काम के लिए है?</span></div>
       <div class="af-types" id="af-types">
         <button class="af-type" type="button" data-af-type="name" aria-pressed="true"><span class="af-ic">🔤</span><span><strong>नाम सुधार</strong><span class="af-sub">नाम की वर्तनी / अक्षर ठीक कराने के लिए</span></span></button>
         <button class="af-type" type="button" data-af-type="same" aria-pressed="false"><span class="af-ic">👤</span><span><strong>एक ही व्यक्ति</strong><span class="af-sub">दो दस्तावेज़ों में नाम अलग, व्यक्ति एक</span></span></button>
@@ -823,7 +845,7 @@
         <button class="af-type" type="button" data-af-type="lost" aria-pressed="false"><span class="af-ic">🔎</span><span><strong>खोया दस्तावेज़</strong><span class="af-sub">खोए दस्तावेज़ / प्रमाण पत्र की सूचना</span></span></button>
       </div>
 
-      <div class="af-step"><span class="af-n">2</span><span>अपनी जानकारी भरें</span></div>
+      <div class="af-step"><span class="af-n">3</span><span>अपनी जानकारी भरें</span></div>
       <div class="af-fields">
         <div class="field"><label for="af-name">आपका नाम</label><input type="text" id="af-name" placeholder="राम कुमार शर्मा" disabled></div>
         <div class="field"><label for="af-father">पिता / पति का नाम</label><input type="text" id="af-father" placeholder="श्री मोहन लाल शर्मा" disabled></div>
@@ -838,11 +860,11 @@
         <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date" disabled></div>
       </div>
 
-      <div class="af-step"><span class="af-n">3</span><span>प्रारूप देखें और प्रिंट करें</span></div>
+      <div class="af-step"><span class="af-n">4</span><span>प्रारूप देखें और प्रिंट करें</span></div>
       <div class="row-actions">
         <button class="btn btn-primary" type="button" disabled>प्रारूप बनाएँ</button>
-        <button class="btn btn-ghost" type="button" disabled>प्रिंट / PDF सेव करें</button>
-        <span class="status">अगले चरण में चालू होगा</span>
+        <button class="btn btn-ghost" type="button" id="af-print">नमूना प्रिंट करें (A4)</button>
+        <span class="status" id="af-print-status">अभी नीचे का नमूना प्रारूप छपेगा — अपनी जानकारी से बनने वाला प्रारूप Phase 2 में।</span>
       </div>
       <div class="doc-preview">
         <span class="af-sample-tag">नमूना प्रारूप — उदाहरण: नाम सुधार</span>
@@ -875,7 +897,7 @@
       <div class="af-checklist">
         <h3>📋 साथ में क्या चाहिए</h3>
         <ul>
-          <li><strong>₹10 का e-stamp (ई-स्टाम्प)</strong> — <span lang="en">shcilestamp.com</span> (StockHolding) से ऑनलाइन लेकर खुद प्रिंट करें। उत्तर प्रदेश में ई-स्टाम्प ₹10 से ₹500 तक के बनते हैं। पेज 1 पर ऊपर 194 mm की जगह इसी के लिए खाली रहती है।</li>
+          <li><strong>₹10 का e-stamp (ई-स्टाम्प)</strong> — <span lang="en">shcilestamp.com</span> (StockHolding) से ऑनलाइन लेकर खुद प्रिंट करें। पेज 1 पर ऊपर 194 mm की जगह इसी के लिए खाली रहती है।</li>
           <li><strong>या फ़िज़िकल ₹10 स्टाम्प पेपर</strong> — ग्राहक खुद लाए तो उसी 194 mm लेआउट पर प्रिंट हो जाता है। (₹10,000–₹25,000 के पुराने स्टाम्प पेपर 31 मार्च 2025 से बंद हो चुके हैं; ₹10 का स्टाम्प पेपर अभी मिलता है, पर ई-स्टाम्प ही आम तरीका है।)</li>
           <li>शपथकर्ता की <strong>फोटो और पहचान पत्र</strong> (आधार / वोटर कार्ड)।</li>
           <li>हस्ताक्षर <strong>नोटरी के सामने</strong> करें — पहले से साइन करके न लाएँ।</li>
