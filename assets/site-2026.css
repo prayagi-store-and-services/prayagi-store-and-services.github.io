@@ -689,3 +689,9 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   vertical-align: middle;
 }
 
+
+/* booking: UPI QR with the amount already filled in */
+.pay-box { grid-column: 1 / -1; border: 1px solid var(--hairline); background: #fff; border-radius: 10px; padding: 14px; }
+.pay-box .pay-line { font-weight: 700; margin: 0 0 10px; }
+.pay-qr { display: block; width: 220px; height: 220px; max-width: 100%; border-radius: 9px; border: 1px solid var(--hairline); background: #fff; }
+.pay-box .pay-btn { display: inline-block; margin: 10px 0 6px; }
