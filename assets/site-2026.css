@@ -512,7 +512,8 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
   .brand-sub { font-size: 11px; }
 }
 @media (max-width: 560px) {
-  .brand-name { display: none; }
+  /* QA 29 Dec: 390 par dukaan ka naam hi nahi dikhta tha — ab naam dikhta hai, sirf sub line chhupti hai */
+  .brand-name { display: block; font-size: 14px; line-height: 1.1; max-width: 42vw; }
   .brand-sub { display: none; }
   .site-head .wrap { gap: 8px; }
   .booking-card *, .avail-card * { min-width: 0; }
