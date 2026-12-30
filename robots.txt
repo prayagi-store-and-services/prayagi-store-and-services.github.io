@@ -32,3 +32,4 @@ Sitemap: https://prayagi-store-and-services.github.io/-Battery-Sentinel-Pro-Netr
 Sitemap: https://prayagi-store-and-services.github.io/prayagi-Privacy-/sitemap.xml
 Sitemap: https://prayagi-store-and-services.github.io/meet-the-team/sitemap.xml
 Sitemap: https://prayagi-store-and-services.github.io/netra-tracking/sitemap.xml
+Sitemap: https://prayagi-store-and-services.github.io/pocketfm/sitemap.xml
