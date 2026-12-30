@@ -1,7 +1,7 @@
 {
-  "note": "Staff allowlist — ek hi jagah. Worker (OTP) aur site dono yahi file padhte hain. Naya staff = yahan entry. role: admin | staff",
+  "note": "Staff allowlist ka public fallback — sirf phone aur role. NAAM aur email yahan nahi rakhte (PII); wo sirf Firestore `staff_allowlist` me hain, jise worker service-account se padhta hai. Number/role isliye yahan hain ki Firestore na mile to staff login aur /staff/check ka role na toote; dono numbers site par pehle se public business numbers hain.",
   "staff": [
-    { "phone": "9235939809", "name": "Prayag Jan Seva Kendra", "role": "admin" },
-    { "phone": "9336557781", "name": "Prayagi Deepak", "role": "admin" }
+    { "phone": "9235939809", "role": "admin" },
+    { "phone": "9336557781", "role": "admin" }
   ]
 }
