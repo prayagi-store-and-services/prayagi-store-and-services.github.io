@@ -56,14 +56,17 @@ function stubProvider(t) {
   return () => calls;
 }
 
-test('staff allowlist file se aati hai aur dono numbers admin hain', () => {
+/* Q204 (30 Dec 2026): naam public file se hata diya — naam sirf Firestore
+   `staff_allowlist` me hai. Fallback (Firestore na mile) me phone + role chalta hai. */
+test('staff allowlist file se aati hai, dono numbers admin, par naam public me nahi', () => {
   assert.ok(allowlist.staff.length >= 2);
   assert.equal(allowlist.staff[0].phone, '9235939809');
   assert.equal(allowlist.staff[1].phone, '9336557781');
   for (const s of allowlist.staff) {
     assert.match(s.phone, /^[6-9][0-9]{9}$/);
-    assert.ok(s.name && s.name.length > 2);
     assert.ok(['admin', 'staff'].includes(s.role));
+    assert.ok(!('name' in s), 'naam public allowlist me nahi hona chahiye');
+    assert.ok(!('email' in s), 'email public allowlist me nahi hona chahiye');
   }
 });
 
@@ -73,7 +76,10 @@ test('/staff/check allowlisted number par naam + role + masked number deta hai',
   const body = await res.json();
   assert.equal(body.status, 'ok');
   assert.equal(body.role, 'admin');
-  assert.ok(body.name.length > 2);
+  /* Test env me Firestore nahi hota, isliye naam khaali aata hai; naam Firestore
+     se aata hai. Yahan sirf itna pin karte hain ki naam public file se leak na ho. */
+  assert.equal(typeof body.name, 'string');
+  assert.equal(body.name, '');
   assert.equal(body.phone, `${STAFF_PHONE.slice(0, 2)}XXXXXX${STAFF_PHONE.slice(-2)}`);
 });
 
