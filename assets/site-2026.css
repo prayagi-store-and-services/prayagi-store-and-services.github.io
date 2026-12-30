@@ -64,7 +64,7 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .section-head p { color: var(--ink-2); margin: 0; }
 .eyebrow {
   display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .12em;
-  text-transform: uppercase; color: var(--blue); margin-bottom: 6px;
+  text-transform: uppercase; color: #12558f; margin-bottom: 6px; /* WCAG 2.2 AA 1.4.3: #1976d2 measured 4.39:1 on the section tint */
 }
 .file-caption { font-size: 13px; color: var(--ink-2); line-height: 1.6; }
 .file-p { color: var(--ink); }
