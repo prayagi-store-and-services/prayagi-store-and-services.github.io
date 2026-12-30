@@ -62,7 +62,7 @@
   },
   "override": {
     "state": "closed",
-    "date": "2026-12-28",
+    "date": "2026-12-30",
     "note": "आज दुकान बंद है · कल सामान्य समय (9:30–2:00, 4:30–8:00)"
   },
   "_override_help": "state: auto | open | closed. date (YYYY-MM-DD, optional): override applies only that day. note: short message shown in banner.",
