@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-31T16:27:29+05:30",
+  "generated_at": "2027-01-01T01:22:04+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2026-12-31T16:27:29+05:30",
+      "checked_at": "2027-01-01T01:22:04+05:30",
       "items": 44,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2026-12-31T16:27:29+05:30",
-      "items": 14,
+      "checked_at": "2027-01-01T01:22:04+05:30",
+      "items": 12,
       "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2026-12-31T16:27:29+05:30",
+      "checked_at": "2027-01-01T01:22:04+05:30",
       "items": 24,
       "ok": true
     }
@@ -29,13 +29,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27589/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27589/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 2
@@ -47,7 +47,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -67,13 +67,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27587/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27587/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -85,7 +85,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -105,13 +105,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27585/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27585/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 6
@@ -123,7 +123,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -143,13 +143,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27582/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27582/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 3
@@ -161,7 +161,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -181,13 +181,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6233/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/6233/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 3
@@ -199,7 +199,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -219,13 +219,13 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6244/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/6244/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 3
@@ -237,7 +237,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -257,12 +257,12 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/rcflocedec26/",
           "requested": "https://ibpsreg.ibps.in/rcflocedec26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 3
@@ -294,9 +294,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -316,12 +316,12 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/nabrdamdec26/",
           "requested": "https://ibpsreg.ibps.in/nabrdamdec26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 2
@@ -353,9 +353,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -375,12 +375,12 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/ippblmay26/",
           "requested": "https://ibpsreg.ibps.in/ippblmay26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 6
@@ -412,9 +412,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -434,12 +434,12 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/rcflvapdec26/",
           "requested": "https://ibpsreg.ibps.in/rcflvapdec26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "portal",
           "hits": 0
@@ -450,9 +450,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -472,12 +472,12 @@
       "first_seen": "2026-12-28T10:30:01+05:30",
       "updated_at": "2026-12-28T10:30:01+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/bomgeooct26/",
           "requested": "https://ibpsreg.ibps.in/bomgeooct26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 3
@@ -509,9 +509,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -531,12 +531,12 @@
       "first_seen": "2026-12-28T10:29:07+05:30",
       "updated_at": "2026-12-28T10:29:07+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/cabocdonov26/",
           "requested": "https://ibpsreg.ibps.in/cabocdonov26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 8
@@ -568,9 +568,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -590,13 +590,13 @@
       "first_seen": "2026-12-28T10:03:20+05:30",
       "updated_at": "2026-12-28T10:03:20+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/exam-documents/28637/",
           "requested": "https://www.upsc.gov.in/latest-updates/exam-documents/28637/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 6
@@ -608,7 +608,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -629,13 +629,13 @@
       "first_seen": "2026-12-28T10:03:20+05:30",
       "updated_at": "2026-12-28T10:03:20+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
-          "url": "https://upsconline.nic.in/candidate/realms/candidate-portal/protocol/openid-connect/auth?client_id=account&redirect_uri=https%3A%2F%2Fupsconline.nic.in%2Fcandidate%2Frealms%2Fcandidate-portal%2Faccount%2Flogin-redirect&state=0%2F504147bf-9a04-18b3-7da5-a5aa11e3ef6e&response_type=code&scope=openid",
+          "url": "https://upsconline.nic.in/candidate/realms/candidate-portal/protocol/openid-connect/auth?client_id=account&redirect_uri=https%3A%2F%2Fupsconline.nic.in%2Fcandidate%2Frealms%2Fcandidate-portal%2Faccount%2Flogin-redirect&state=0%2Fb0f4cd11-6061-94ae-1d7d-a237a1ac964b&response_type=code&scope=openid",
           "requested": "https://upsconline.nic.in/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page",
           "hits": 0
@@ -647,7 +647,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -667,25 +667,25 @@
       "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:01:49+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/vig_17122026468041f3-100b-42af-b723-4af0beba2241.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/vig_17122026468041f3-100b-42af-b723-4af0beba2241.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
         "dates": [],
         "facts": {},
         "facts_source": null,
-        "facts_at": "2026-12-31",
+        "facts_at": "2027-01-01",
         "website": {
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -712,13 +712,13 @@
       "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:01:49+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/vig2_171220262857336c-c622-4933-a83f-b61bc0e73dec.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/vig2_171220262857336c-c622-4933-a83f-b61bc0e73dec.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -729,7 +729,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -757,13 +757,13 @@
       "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:01:49+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/C25f58a38de-4eb0-4670-84a7-ac983ef21001.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/C25f58a38de-4eb0-4670-84a7-ac983ef21001.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -774,7 +774,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -799,13 +799,13 @@
       "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:01:49+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/Notice_Constable_2026eb1b9005-fc79-4111-bc25-4b935dc60727.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/Notice_Constable_2026eb1b9005-fc79-4111-bc25-4b935dc60727.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -816,7 +816,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -840,13 +840,13 @@
       "first_seen": "2026-12-28T10:01:49+05:30",
       "updated_at": "2026-12-28T10:01:49+05:30",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/1-%20Application%20Form%20Vigyapti%20Dated-04.12.20261e36f29e-6d40-44e1-afef-f0d3ddc6d69f.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/1-%20Application%20Form%20Vigyapti%20Dated-04.12.20261e36f29e-6d40-44e1-afef-f0d3ddc6d69f.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -857,7 +857,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       },
@@ -886,13 +886,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27578/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27578/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -904,7 +904,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -924,13 +924,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27576/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27576/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -942,7 +942,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -962,13 +962,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27574/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27574/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -980,7 +980,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1000,13 +1000,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27572/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27572/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1018,7 +1018,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1038,13 +1038,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27570/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27570/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 5
@@ -1056,7 +1056,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1076,13 +1076,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27568/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27568/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 5
@@ -1094,7 +1094,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1114,13 +1114,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6198/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/6198/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 3
@@ -1132,7 +1132,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1152,13 +1152,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/23467/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/23467/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1170,7 +1170,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1190,13 +1190,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/6242/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/6242/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1208,7 +1208,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1228,13 +1228,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27094/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27094/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1246,7 +1246,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1266,13 +1266,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/27090/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/27090/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1284,7 +1284,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1304,13 +1304,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/recruitment-test/22415/",
           "requested": "https://www.upsc.gov.in/latest-updates/recruitment-test/22415/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 4
@@ -1322,7 +1322,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1342,13 +1342,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/examinations/28234/",
           "requested": "https://www.upsc.gov.in/latest-updates/examinations/28234/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 1
@@ -1360,7 +1360,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1382,13 +1382,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.upsc.gov.in/latest-updates/exam-documents/28797/",
           "requested": "https://www.upsc.gov.in/latest-updates/exam-documents/28797/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "page",
           "hits": 9
@@ -1400,7 +1400,7 @@
           "url": "https://www.upsc.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1420,12 +1420,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/rcffodec26/",
           "requested": "https://ibpsreg.ibps.in/rcffodec26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 3
@@ -1457,9 +1457,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1476,8 +1476,8 @@
       "updated_at": "2026-12-28T10:31:20+05:30",
       "expires_on": "2026-12-31",
       "updates": [],
-      "status": "active",
-      "status_reason": "",
+      "status": "hidden",
+      "status_reason": "आवेदन की अंतिम तिथि निकल गई",
       "verify": {
         "checked_at": "2026-12-31T01:03:41+05:30",
         "apply": {
@@ -1538,12 +1538,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/nseclnove26/",
           "requested": "https://ibpsreg.ibps.in/nseclnove26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 1
@@ -1575,9 +1575,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1597,12 +1597,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/dpaaaesep26/",
           "requested": "https://ibpsreg.ibps.in/dpaaaesep26/",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "portal",
           "hits": 0
@@ -1613,9 +1613,9 @@
         "facts_source": null,
         "website": {
           "url": "https://www.ibps.in/",
-          "ok": false,
-          "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1699,13 +1699,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/MT_notice_website600048d1-6b7c-4f10-9fe5-d9c0f2dd0169.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/MT_notice_website600048d1-6b7c-4f10-9fe5-d9c0f2dd0169.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -1716,7 +1716,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1743,13 +1743,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/CONST%2025%20VIGGYAPTI%2016-11-2026e9f869c6-bb93-4210-acb5-e17dabd0d0c4.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/CONST%2025%20VIGGYAPTI%2016-11-2026e9f869c6-bb93-4210-acb5-e17dabd0d0c4.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -1760,7 +1760,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1787,13 +1787,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://upcons2025.com/conmailrequest/loginpage.aspx",
           "requested": "https://upcons2025.com/conmailrequest/loginpage.aspx",
           "status": 403,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -1804,7 +1804,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1825,13 +1825,13 @@
       "status": "active",
       "status_reason": "official लिंक अभी खुल रहा है",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/Final_with_Notice_List_1_2_SI_2020_213d48b1b7-79ed-4c56-ac69-f1072e647331.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/Final_with_Notice_List_1_2_SI_2020_213d48b1b7-79ed-4c56-ac69-f1072e647331.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -1842,7 +1842,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1863,13 +1863,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://admitcards.iroams.com/AdmitCards/upprpbpeteventadmitcardsiapsimp/index.php",
           "requested": "https://admitcards.iroams.com/AdmitCards/upprpbpeteventadmitcardsiapsimp/index.php",
           "status": 0,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -1880,7 +1880,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1905,13 +1905,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/Vigyapti%20SICP_2020_21_DT_27_10_2026ca44a77c-4c05-4483-9ca3-8f42a16394b1.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/Vigyapti%20SICP_2020_21_DT_27_10_2026ca44a77c-4c05-4483-9ca3-8f42a16394b1.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -1922,7 +1922,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1949,13 +1949,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/HG2025_Marks_Notice602be8cf-8ca2-47a1-9c85-b03cb41d37e0.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/HG2025_Marks_Notice602be8cf-8ca2-47a1-9c85-b03cb41d37e0.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -1966,7 +1966,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -1992,13 +1992,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.hgupexam2025.com/hgrequestmail/loginpage.aspx",
           "requested": "https://www.hgupexam2025.com/hgrequestmail/loginpage.aspx",
           "status": 403,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -2009,7 +2009,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2030,13 +2030,13 @@
       "status": "active",
       "status_reason": "official लिंक अभी खुल रहा है",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/const%2014%20Oct%202026c0201978-124f-4557-9c66-e162a881cb82.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/const%2014%20Oct%202026c0201978-124f-4557-9c66-e162a881cb82.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2047,7 +2047,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2068,13 +2068,13 @@
       "status": "active",
       "status_reason": "15 कार्यदिवस पूरे, लिंक की जाँच नहीं हो पाई",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://upcons2025.com/finalResultsupConstable/homepage_new.aspx",
           "requested": "https://upcons2025.com/finalResultsupConstable/homepage_new.aspx",
           "status": 403,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -2085,7 +2085,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2108,13 +2108,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/VIG_12102026_25bce34a6-59a5-44b8-b223-c8d25bad41d1.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/VIG_12102026_25bce34a6-59a5-44b8-b223-c8d25bad41d1.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2125,7 +2125,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2153,13 +2153,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/VIG1_08102026627d3fc1-7aee-449e-a951-e41323c0dcf3.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/VIG1_08102026627d3fc1-7aee-449e-a951-e41323c0dcf3.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2170,7 +2170,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2198,13 +2198,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(3)dc09cc72-1391-4963-93bd-036d13389461.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(3)dc09cc72-1391-4963-93bd-036d13389461.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2215,7 +2215,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2243,13 +2243,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/CONST%2025%20PET%20DATE%20CHANGE%2005-10-20268ce76324-7901-4b25-bfc4-4ba081a9c7fc.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/CONST%2025%20PET%20DATE%20CHANGE%2005-10-20268ce76324-7901-4b25-bfc4-4ba081a9c7fc.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2260,7 +2260,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2281,13 +2281,13 @@
       "status": "active",
       "status_reason": "official लिंक अभी खुल रहा है",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/HG_03-10-2026d59cc153-9562-47ee-a56a-a1eede0e6ef0.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/HG_03-10-2026d59cc153-9562-47ee-a56a-a1eede0e6ef0.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2298,7 +2298,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2319,13 +2319,13 @@
       "status": "active",
       "status_reason": "15 कार्यदिवस पूरे, लिंक की जाँच नहीं हो पाई",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.hgupexam2025.com/hg25finalresults/loginpage.aspx",
           "requested": "https://www.hgupexam2025.com/hg25finalresults/loginpage.aspx",
           "status": 403,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -2336,7 +2336,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2357,13 +2357,13 @@
       "status": "active",
       "status_reason": "15 कार्यदिवस पूरे, लिंक की जाँच नहीं हो पाई",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://www.hgupexam2025.com/hg25finalresults/displayalldistricts.aspx",
           "requested": "https://www.hgupexam2025.com/hg25finalresults/displayalldistricts.aspx",
           "status": 403,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "page"
         },
@@ -2374,7 +2374,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2402,13 +2402,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_000230026fef-8a62-4883-93b2-a06f847d065c.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_000230026fef-8a62-4883-93b2-a06f847d065c.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2419,7 +2419,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2447,13 +2447,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(2)9fee29e8-3f95-4e0f-b3d9-361939b7f366.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(2)9fee29e8-3f95-4e0f-b3d9-361939b7f366.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2464,7 +2464,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2489,13 +2489,13 @@
       "status": "active",
       "status_reason": "नया अपडेट आया",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(1)302f9caa-6591-4f12-ba17-4a9f3509d97d.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/IMG_0001%20(1)302f9caa-6591-4f12-ba17-4a9f3509d97d.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2506,7 +2506,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2531,13 +2531,13 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T01:03:41+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
         "notice": {
           "url": "https://uppbpb.gov.in/FilesUploaded/Notice/20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2.pdf",
           "requested": "https://uppbpb.gov.in/FilesUploaded/Notice/20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2.pdf",
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "pdf"
         },
@@ -2548,7 +2548,7 @@
           "url": "https://uppbpb.gov.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T01:03:41+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2568,12 +2568,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T16:27:35+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/nabsagnov26/",
           "requested": "https://ibpsreg.ibps.in/nabsagnov26/",
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 7
@@ -2607,7 +2607,7 @@
           "url": "https://www.ibps.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2627,12 +2627,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T16:27:35+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/naboftnov26/",
           "requested": "https://ibpsreg.ibps.in/naboftnov26/",
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 8
@@ -2666,7 +2666,7 @@
           "url": "https://www.ibps.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2686,12 +2686,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T16:27:35+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/oiclaoapr26/",
           "requested": "https://ibpsreg.ibps.in/oiclaoapr26/",
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": true,
           "kind": "portal",
           "hits": 3
@@ -2725,7 +2725,7 @@
           "url": "https://www.ibps.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
@@ -2745,12 +2745,12 @@
       "status": "active",
       "status_reason": "",
       "verify": {
-        "checked_at": "2026-12-31T16:27:35+05:30",
+        "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": {
           "url": "https://ibpsreg.ibps.in/uiiclajul26/",
           "requested": "https://ibpsreg.ibps.in/uiiclajul26/",
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "ok": false,
           "kind": "portal",
           "hits": 1
@@ -2763,7 +2763,7 @@
           "url": "https://www.ibps.in/",
           "ok": true,
           "status": 200,
-          "checked_at": "2026-12-31T16:27:35+05:30",
+          "checked_at": "2027-01-01T01:22:10+05:30",
           "kind": "page"
         }
       }
