@@ -64,7 +64,13 @@ for (const it of items) {
   const iShort = page.indexOf(': Short Details');
   const iLinks = page.indexOf('Important Links');
   assert(iShort > 0, 'Short Details table present: ' + it.id);
-  assert(iLinks > iShort, 'Important Links comes after Short Details: ' + it.id);
+  if (iLinks === -1) {
+    // Koi official link jaanch me nahi khula: page link nahi dikhata, par wajah likhta hai.
+    assert(text.includes('कोई official लिंक जाँच में नहीं खुला'),
+      'page without Important Links must say why: ' + it.id);
+  } else {
+    assert(iLinks > iShort, 'Important Links comes after Short Details: ' + it.id);
+  }
   for (const sec of ['Application Fee / आवेदन शुल्क', 'Age Limit / आयु सीमा', 'Eligibility / योग्यता']) {
     const has = page.includes(sec);
     const key = { 'Application Fee / आवेदन शुल्क': 'fee', 'Age Limit / आयु सीमा': 'age', 'Eligibility / योग्यता': 'eligibility' }[sec];
