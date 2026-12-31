@@ -1,5 +1,7 @@
 /* निजी नौकरी — नौकरी देने वाले (employer) का फ़ॉर्म.
  *
+ * Employer का मोबाइल नंबर कार्ड पर "फोन करें" बटन के रूप में दिखता है (Deepak, Q228 = 2).
+ *
  * क्यों सीधे Firestore नहीं: employer logged-in नहीं होता, और rules में public write
  * खोलना खतरनाक है (कोई भी कुछ भी भेज सकता है). इसलिए फ़ॉर्म OTP के बाद एक trusted
  * endpoint (Apps Script / Cloudflare worker) को data भेजता है; वह service-account से
