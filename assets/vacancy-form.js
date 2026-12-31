@@ -14,6 +14,7 @@ import {
   addDoc,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDocs,
   limit,
@@ -25,6 +26,8 @@ import {
 import {
   EDUCATION_LABEL,
   LINK_KINDS,
+  TRUST_NOTE,
+  domainTrust,
   dmyToIso,
   isoToDmy,
   VAC_TYPE_LABEL,
@@ -140,6 +143,19 @@ const FORM_HTML = `
     <p class="vac-msg" id="vac-msg" role="status"></p>
   </div>
 `;
+
+const LEGACY_CLEAR = {
+  ageGroup: deleteField(),
+  qualification: deleteField(),
+  ageLimit: deleteField(),
+  noticeUrl: deleteField(),
+  applyUrl: deleteField(),
+  feeLastDate: deleteField(),
+  createdByEmail: deleteField(),
+  createdByName: deleteField(),
+  updatedByEmail: deleteField(),
+  verifiedByEmail: deleteField(),
+};
 
 const TEXT_FIELDS = {
   title: 'vac-title', description: 'vac-desc', fees: 'vac-fees', posts: 'vac-posts',
@@ -359,6 +375,13 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       const link = document.createElement('a');
       link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer';
       link.textContent = url.length > 52 ? `${url.slice(0, 52)}…` : url;
+      const trust = domainTrust(url);
+      if (trust !== 'official') {
+        const warn = document.createElement('span');
+        warn.className = trust === 'risky' ? 'vac-warn is-risky is-inline' : 'vac-warn is-inline';
+        warn.textContent = trust === 'risky' ? '⚠ official साइट नहीं (क्लोन हो सकती है)' : '⚠ official साइट नहीं लगती';
+        row.append(warn);
+      }
       const edit = document.createElement('button');
       edit.type = 'button'; edit.className = 'vac-mini'; edit.textContent = 'बदलें';
       edit.addEventListener('click', () => {
@@ -522,7 +545,9 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       const { db } = await getFirebase();
       const data = payload(v, publishing);
       if (state.editingId) {
-        await updateDoc(doc(db, COLLECTION, state.editingId), data);
+        /* पुराने docs में ये fields पड़े रह गए थे (ageGroup वगैरह). rules नए shape के हैं,
+         * इसलिए save से पहले इन्हें मिटा देते हैं — वरना edit/withdraw हमेशा permission-denied. */
+        await updateDoc(doc(db, COLLECTION, state.editingId), { ...data, ...LEGACY_CLEAR });
         await writeAudit(db, publishing ? 'update-publish' : 'update-draft', state.editingId, v.title);
         doneMsg = publishing ? 'बदलाव सेव हो गया — साइट पर लाइव है.' : 'ड्राफ्ट सेव हो गया.';
       } else {
