@@ -12,8 +12,7 @@
  *   POST {endpoint}/otp/send   { phone, purpose }        → { status:'allowed', waitSeconds }
  *   POST {endpoint}/otp/verify { phone, purpose, otp }   → { status:'verified', customToken? }
  * Worker: https://prayagi-otp.deepak-kushwaha5276.workers.dev (Fast2SMS key worker ke secret me).
- * purpose 'private-job' worker की allowedPurposes सूची में होना चाहिए — न हो तो worker में एक
- * पंक्ति जोड़नी है, वरना worker 'invalid_input' लौटाएगा.
+ * purpose नीचे PJ_PURPOSE me एक ही जगह है — worker में 'private-job' जुड़ते ही वहीं बदलना है.
  */
 
 import { getFirebase } from '../firebase/core.js';
@@ -22,7 +21,10 @@ import { OTP_CONFIG } from '../firebase/otp-config.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 
 const COLLECTION = 'private_jobs';
-const PJ_PURPOSE = 'private-job';
+/* OTP purpose — worker ki allowedPurposes me abhi sirf 'login', 'token', 'appointment' hain.
+ * Isliye filhaal 'appointment' bheja ja raha hai (worker ko chhede bina kaam chale).
+ * TODO: worker me 'private-job' jodne par bas yahi ek line badalni hai — 'private-job'. */
+const PJ_PURPOSE = 'appointment';
 /* साइट का ही OTP config, बस अपना purpose जोड़कर. */
 const PJ_OTP = Object.freeze({ ...OTP_CONFIG, allowedPurposes: [PJ_PURPOSE] });
 
