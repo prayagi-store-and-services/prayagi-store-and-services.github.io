@@ -1,19 +1,19 @@
 /* Band din (holiday) front-end gate.
- * Owner ke band din link/link-config.json ke dayOverrides me `slots: []` se aate hain.
- * Yahan do kaam hote hain:
+ * Owner ke band din link/link-config.json ke dayOverrides me `slots: []` se aate hain,
+ * aur der se khulne wala din `slots` ke pehle waqt se (jaise 11:00).
+ * Do kaam:
  *   1) booking form: us din ki request submit hone se pehle ruk jati hai.
- *   2) availability card: us din "बंद" likha dikhta hai.
+ *   2) availability card: band din par "बंद", der se khulne wale din par "11:00 से खुला".
  * Date ke saath hi lagu hota hai, isliye agle din kuch karna nahi padta.
+ *
+ * Dhyan: yahan koi MutationObserver nahi hai. Availability card apne script se banta hai,
+ * isliye hum sirf kuch fixed waqt par dobara paint karte hain aur text badalne se pehle
+ * compare karte hain — warna observer apne hi likhe text par loop me phans jata hai.
  */
 (function () {
   'use strict';
 
   var TZ_OFFSET_MIN = 330;
-
-  function istToday() {
-    var d = new Date(Date.now() + TZ_OFFSET_MIN * 60000);
-    return d.toISOString().slice(0, 10);
-  }
 
   function load() {
     return fetch('/link/link-config.json', { cache: 'no-store' })
@@ -21,15 +21,27 @@
       .catch(function () { return null; });
   }
 
-  function closedSet(cfg) {
-    var out = {};
+  function readOverrides(cfg) {
     var ov = (cfg && cfg.dayOverrides) || {};
+    var closed = {}, delayed = {}, notes = {};
     Object.keys(ov).forEach(function (date) {
       var day = ov[date];
-      if (day && Array.isArray(day.slots) && day.slots.length === 0) out[date] = true;
+      if (!day || !Array.isArray(day.slots)) return;
+      if (day.slots.length === 0) {
+        closed[date] = true;
+        if (day.note) notes[date] = day.note;
+        return;
+      }
+      var first = day.slots[0] && day.slots[0][0];
+      if (first && first > '09:30') {
+        delayed[date] = first;
+        if (day.note) notes[date] = day.note;
+      }
     });
-    return out;
+    return { closed: closed, delayed: delayed, notes: notes };
   }
+
+  function ddmm(date) { return date.slice(8, 10) + '/' + date.slice(5, 7); }
 
   function say(text) {
     var el = document.getElementById('book-status');
@@ -53,56 +65,42 @@
     }, true);
   }
 
-  function ddmm(date) { return date.slice(8, 10) + '/' + date.slice(5, 7); }
-
-  function paintCalendar(closed, delayed, notes) {
+  /* Ek paint: sirf tab likhta hai jab text sach me badalna ho. */
+  function paintOnce(state) {
     var box = document.getElementById('availability-days');
     if (!box) return;
     var cards = box.querySelectorAll('.avail-day');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
       var head = card.querySelector('strong');
-      var status = card.querySelector('span:not(.closed-day-tag)');
-      if (!head) continue;
-      var label = (head.textContent || '').trim().slice(0, 5); /* DD/MM */
+      var status = card.querySelector('span');
+      if (!head || !status) continue;
+      var label = (head.textContent || '').trim().slice(0, 5);
       var iso = null;
-      Object.keys(closed).concat(Object.keys(delayed)).forEach(function (d) {
-        if (ddmm(d) === label) iso = iso || d;
-      });
+      Object.keys(state.closed).forEach(function (d) { if (!iso && ddmm(d) === label) iso = d; });
+      Object.keys(state.delayed).forEach(function (d) { if (!iso && ddmm(d) === label) iso = d; });
       if (!iso) continue;
-      if (closed[iso]) {
-        card.classList.add('is-closed');
-        if (status) status.textContent = notes[iso] || 'बंद / Closed';
-      } else if (delayed[iso] && status) {
-        status.textContent = delayed[iso] + ' से खुला / Opens ' + delayed[iso];
+      var want;
+      if (state.closed[iso]) {
+        want = state.notes[iso] || 'बंद / Closed';
+        if (!card.classList.contains('is-closed')) card.classList.add('is-closed');
+      } else {
+        want = state.delayed[iso] + ' से खुला / Opens ' + state.delayed[iso];
       }
+      if (status.textContent !== want) status.textContent = want;
     }
-  }
-
-  function markCalendar(cfg) {
-    var ov = (cfg && cfg.dayOverrides) || {};
-    var closed = {}, delayed = {}, notes = {};
-    Object.keys(ov).forEach(function (date) {
-      var day = ov[date];
-      if (!day || !Array.isArray(day.slots)) return;
-      if (day.slots.length === 0) { closed[date] = true; if (day.note) notes[date] = day.note; return; }
-      var first = day.slots[0] && day.slots[0][0];
-      if (first && first > '09:30') { delayed[date] = first; if (day.note) notes[date] = day.note; }
-    });
-    if (!Object.keys(closed).length && !Object.keys(delayed).length) return;
-    var box = document.getElementById('availability-days');
-    if (!box) return;
-    var run = function () { paintCalendar(closed, delayed, notes); };
-    run();
-    new MutationObserver(run).observe(box, { childList: true, subtree: true });
   }
 
   function init() {
     load().then(function (cfg) {
-      var closed = closedSet(cfg);
-      if (!Object.keys(closed).length) return;
-      hookForm(closed);
-      markCalendar(cfg);
+      var state = readOverrides(cfg);
+      var any = Object.keys(state.closed).length + Object.keys(state.delayed).length;
+      if (!any) return;
+      hookForm(state.closed);
+      /* Availability card baad me render hota hai — kuch fixed waqt par ek-ek paint. */
+      [0, 800, 2000, 4000, 8000].forEach(function (ms) {
+        setTimeout(function () { paintOnce(state); }, ms);
+      });
     });
   }
 
