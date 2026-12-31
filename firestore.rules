@@ -539,7 +539,8 @@ service cloud.firestore {
     }
 
     // भर्ती / vacancies (31 Dec 2026): स्टाफ अपनी सूचना बना, बदल और हटा सकता है;
-    // मालिक सब कुछ. साइट का नियम — बिना official लिंक की सूचना पोस्ट नहीं होती.
+    // मालिक सब कुछ. साइट का नियम अब यह है — official लिंक देना ज़रूरी नहीं, पर पब्लिश करने
+    // से पहले "मैंने official साइट पर देख लिया" की पुष्टि (verifiedAtMs) ज़रूरी है.
     // कार्ड पर किसी का नाम नहीं जाता, इसलिए नाम सिर्फ़ vacancy_audit (owner-only) में.
     function vacancyUrlOk(u) {
       return u is string && u.size() >= 12 && u.size() <= 400 && u.matches('^https://[^ ]+$');
@@ -555,6 +556,11 @@ service cloud.firestore {
 
     function vacancyOptDateOk(d, f) {
       return !(f in d) || d[f] == '' || vacancyDateOk(d[f]);
+    }
+
+    // पब्लिश के लिए "जाँच लिया" की पुष्टि ज़रूरी — browser का checkbox ही नहीं, rules भी मानें.
+    function vacancyPublishedNeedsCheck(d) {
+      return d.status != 'published' || (d.verifiedAtMs is number && d.verifiedAtMs > 0);
     }
 
     function vacancyShapeOk(d) {
@@ -598,11 +604,13 @@ service cloud.firestore {
         && vacancyShapeOk(request.resource.data)
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.status in ['draft', 'published']
+        && vacancyPublishedNeedsCheck(request.resource.data)
         && request.resource.data.createdAtMs is number
         && request.resource.data.createdAt == request.time;
       allow update: if vacancyShapeOk(request.resource.data)
         && request.resource.data.createdByUid == resource.data.createdByUid
         && request.resource.data.status in ['draft', 'published', 'withdrawn']
+        && vacancyPublishedNeedsCheck(request.resource.data)
         && request.resource.data.updatedAt == request.time
         && (
           isOwner()
