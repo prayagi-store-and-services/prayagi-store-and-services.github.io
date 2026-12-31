@@ -182,35 +182,58 @@
   }
 
   /* ---- abhi ka status ---------------------------------------------- */
+  /* Aaj ke asli slots (dayOverrides pehle). Isi se "kab khulegi" ka text banta hai,
+     taaki der se khulne wale din par bhi waqt sahi dikhe. */
+  function todaySlotTimes() {
+    var key = todayKey();
+    var ist = new Date(Date.now() + 330 * 60000);
+    var slots = todaySlots(ist.getUTCDay(), key);
+    var out = [];
+    for (var i = 0; i < slots.length; i++) {
+      var s = slots[i];
+      out.push({ open: toMin(s[0]), close: toMin(s[1]) });
+    }
+    return out;
+  }
+
   function fixedState() {
     var now = istNow();
     var day = now.day;
     var m = now.minutes;
+    var today = todaySlotTimes();
+    var normalFirstOpen = toMin((schedule.slots[0] || ['09:30', '14:00'])[0]);
 
-    if (day === 0) {
+    if (day === 0 || !today.length) {
       return {
         mode: 'closed',
         label: 'अभी बंद है',
-        next: 'सोमवार 9:30 बजे खुलेगी',
+        next: (day === 0 ? 'सोमवार' : 'कल') + ' ' + hm(normalFirstOpen) + ' बजे खुलेगी',
         clock: now.clock
       };
     }
 
-    if (m < SLOTS[0].open) {
-      return { mode: 'closed', label: 'अभी बंद है', next: 'आज 9:30 बजे खुलेगी', clock: now.clock };
+    var first = today[0];
+    var last = today[today.length - 1];
+    if (m < first.open) {
+      var late = first.open > normalFirstOpen;
+      return {
+        mode: 'closed',
+        label: 'अभी बंद है',
+        next: (late ? 'मेंटेनेंस के कारण ' : 'आज ') + hm(first.open) + ' बजे खुलेगी',
+        clock: now.clock
+      };
     }
-    if (m < SLOTS[0].close) {
-      return { mode: 'open', label: 'अभी खुली है', next: hm(SLOTS[0].close) + ' बजे तक', clock: now.clock };
+    if (m < first.close) {
+      return { mode: 'open', label: 'अभी खुली है', next: hm(first.close) + ' बजे तक', clock: now.clock };
     }
-    if (m < SLOTS[1].open) {
-      return { mode: 'break', label: 'लंच ब्रेक', next: hm(SLOTS[1].open) + ' बजे खुलेगी', clock: now.clock };
+    if (today[1] && m < today[1].open) {
+      return { mode: 'break', label: 'लंच ब्रेक', next: hm(today[1].open) + ' बजे खुलेगी', clock: now.clock };
     }
-    if (m < SLOTS[1].close) {
-      return { mode: 'open', label: 'अभी खुली है', next: hm(SLOTS[1].close) + ' बजे तक', clock: now.clock };
+    if (m < last.close) {
+      return { mode: 'open', label: 'अभी खुली है', next: hm(last.close) + ' बजे तक', clock: now.clock };
     }
-    /* Saturday raat ke baad seedha Somwar */
     var tomorrow = day === 6 ? 'सोमवार' : 'कल';
-    return { mode: 'closed', label: 'अभी बंद है', next: tomorrow + ' 9:30 बजे खुलेगी', clock: now.clock };
+    return { mode: 'closed', label: 'अभी बंद है', next: tomorrow + ' ' + hm(normalFirstOpen) + ' बजे खुलेगी', clock: now.clock };
   }
 
   function todayKey() {
