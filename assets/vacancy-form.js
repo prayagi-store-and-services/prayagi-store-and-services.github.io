@@ -200,6 +200,19 @@ function attachCalendar(id) {
     return b;
   }
 
+  function placePopup() {
+    if (!pop) return;
+    pop.classList.remove('is-up', 'is-right');
+    const anchor = input.getBoundingClientRect();
+    const box = pop.getBoundingClientRect();
+    const margin = 12;
+    if (window.innerHeight - anchor.bottom < box.height + margin && anchor.top > box.height + margin) {
+      pop.classList.add('is-up');
+    }
+    const wrap = input.parentElement.getBoundingClientRect();
+    if (wrap.left + box.width > window.innerWidth - 8) pop.classList.add('is-right');
+  }
+
   function open() {
     if (pop) { close(); return; }
     const seed = dmyToIso(input.value) || istTodayKey();
@@ -213,6 +226,9 @@ function attachCalendar(id) {
     input.parentElement.appendChild(pop);
     document.addEventListener('mousedown', onDoc, true);
     document.addEventListener('keydown', onKey, true);
+
+    /* जगह देखकर popup की दिशा: नीचे जगह न हो तो ऊपर, दाईं तरफ़ कटे तो बाएँ. */
+    placePopup();
 
     function render() {
       pop.replaceChildren();
