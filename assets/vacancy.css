@@ -1,0 +1,138 @@
+/* भर्ती / vacancy cards + form. Used by /jobs/, the homepage #jobs block,
+ * /staff/ (tab "भर्ती पोस्ट करें") and /admin/ (tab "भर्ती / नौकरी").
+ * Cards carry no personal data: the poster is always shown as "दुकान की टीम". */
+
+.vac-live { display: grid; gap: 14px; }
+
+.vac-card {
+  border: 1px solid #dbe6f0;
+  border-radius: 16px;
+  background: #fff;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.vac-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; flex-wrap: wrap; }
+.vac-title { font-size: 19px; font-weight: 800; color: #0f2b45; line-height: 1.35; margin: 0; }
+.vac-org { font-size: 13px; color: #5b6b7c; font-weight: 700; margin: 2px 0 0; }
+.vac-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.vac-chip {
+  font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  background: #e9f2fb; color: #12365c; border: 1px solid #cfe0f2; white-space: nowrap;
+}
+.vac-chip.is-live { background: #e9f6ee; color: #14532d; border-color: #cfe6d6; }
+.vac-chip.is-soon { background: #fff4e5; color: #8a4b06; border-color: #f4dcb8; }
+.vac-chip.is-type { background: #f2f0fb; color: #3f2d80; border-color: #ddd6f5; }
+
+.vac-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 9px 16px; margin: 2px 0 0; }
+.vac-fact { font-size: 14px; color: #20354a; line-height: 1.45; }
+.vac-fact b { display: block; font-size: 11.5px; color: #6b7c8d; font-weight: 700; margin-bottom: 1px; }
+.vac-fact.is-hot { color: #7a3b00; font-weight: 700; }
+.vac-fact.is-hot b { color: #b45309; }
+
+.vac-desc { font-size: 14px; color: #33475b; line-height: 1.6; margin: 0; white-space: pre-line; }
+
+.vac-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.vac-btn {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800;
+  padding: 9px 15px; border-radius: 999px; text-decoration: none; border: 1px solid transparent;
+}
+.vac-btn.is-primary { background: #12365c; color: #fff; }
+.vac-btn.is-soft { background: #fff; color: #12365c; border-color: #c6d5e3; }
+.vac-btn:hover { filter: brightness(0.97); }
+
+.vac-src {
+  font-size: 12px; color: #5b6b7c; border-top: 1px dashed #dbe6f0; padding-top: 8px; margin-top: 2px;
+  display: flex; gap: 6px 14px; flex-wrap: wrap;
+}
+.vac-src a { color: #0b5fa5; }
+.vac-src .vac-ok { color: #14532d; font-weight: 800; }
+.vac-empty { font-size: 13.5px; color: #5b6b7c; margin: 0; }
+
+/* ---- jobs page wrapper ---- */
+.vac-live-wrap { margin: 4px 0 26px; }
+.vac-head { font-size: 21px; color: #12365c; margin: 0 0 4px; }
+.vac-sub { font-size: 13px; color: #5b6b7c; margin: 0 0 12px; }
+
+/* ---- form (staff + admin) ---- */
+.vac-form { display: grid; gap: 10px; margin-top: 10px; }
+.vac-form h3 { font-size: 15px; margin: 12px 0 0; color: #12365c; }
+.vac-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.vac-note { font-size: 13px; color: #5b6b7c; margin: 4px 0 0; }
+.vac-req { color: #b42318; font-weight: 800; }
+.vac-check {
+  display: flex; gap: 9px; align-items: flex-start; font-size: 13.5px; color: #20354a;
+  background: #f3fbf5; border: 1px solid #cfe6d6; border-radius: 12px; padding: 11px 13px;
+}
+.vac-check input { margin-top: 3px; }
+.vac-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.vac-msg { font-size: 13.5px; margin: 6px 0 0; min-height: 18px; }
+.vac-msg.is-ok { color: #14532d; font-weight: 700; }
+.vac-msg.is-bad { color: #b42318; font-weight: 700; }
+
+.vac-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.vac-table th { text-align: left; font-size: 11.5px; color: #6b7c8d; padding: 8px; border-bottom: 1px solid #e6edf4; }
+.vac-table td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.vac-table tr:last-child td { border-bottom: 0; }
+.vac-who { font-size: 12px; color: #5b6b7c; }
+.vac-act { display: flex; gap: 6px; flex-wrap: wrap; }
+.vac-act button {
+  font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 8px;
+  border: 1px solid #dbe6f0; background: #fff; color: #12365c; cursor: pointer;
+}
+.vac-act button.is-danger { color: #b42318; border-color: #f6cfcf; background: #fff7f7; }
+
+@media (max-width: 560px) {
+  .vac-two { grid-template-columns: 1fr; }
+  .vac-table thead { display: none; }
+  .vac-table, .vac-table tbody, .vac-table tr, .vac-table td { display: block; width: 100%; }
+  .vac-table tr { border: 1px solid #e6edf4; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .vac-table td { border: 0; padding: 4px 0; }
+  .vac-table td:empty { display: none; }
+}
+
+@media print {
+  .vac-actions, .vac-form, .vac-act { display: none !important; }
+}
+
+/* ---- link tabs (Registration / Admit Card / Result) ---- */
+.vac-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+.vac-tab {
+  font: inherit; font-size: 13px; font-weight: 800; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid #c6d5e3; background: #fff; color: #12365c; cursor: pointer;
+}
+.vac-tab.is-on { background: #12365c; border-color: #12365c; color: #fff; }
+.vac-tab.is-done { background: #e9f6ee; border-color: #cfe6d6; color: #14532d; opacity: .75; cursor: default; }
+.vac-tab:disabled { pointer-events: none; }
+.vac-link-entry { display: flex; gap: 8px; align-items: flex-end; }
+.vac-link-entry .p-field { flex: 1; }
+.vac-links { display: grid; gap: 6px; margin-top: 8px; }
+.vac-link-row {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px;
+  border: 1px solid #e6edf4; border-radius: 10px; padding: 7px 10px; background: #fbfdff;
+}
+.vac-link-row b { min-width: 92px; color: #12365c; }
+.vac-link-row a { color: #0b5fa5; word-break: break-all; }
+.vac-mini {
+  font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid #dbe6f0; background: #fff; color: #12365c; cursor: pointer;
+}
+.vac-mini.is-danger { color: #b42318; border-color: #f6cfcf; background: #fff7f7; }
+
+/* form fields — portal.css ke p-field rules sirf .p-form ke andar lagte hain,
+   isliye yahan apne rules (staff + admin dono). */
+.vac-form .p-field { display: block; font-size: 12.5px; font-weight: 700; color: #12365c; margin: 0; }
+.vac-form .p-field > input,
+.vac-form .p-field > select,
+.vac-form .p-field > textarea {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
+  font: inherit; font-size: 15px; font-weight: 500; color: #20354a;
+  padding: 10px 12px; border: 1px solid #c6d5e3; border-radius: 10px; background: #fff;
+}
+.vac-form .p-field > textarea { min-height: 84px; resize: vertical; }
+.vac-form .p-field > input:focus,
+.vac-form .p-field > select:focus,
+.vac-form .p-field > textarea:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: #12365c; }
+.vac-link-entry { align-items: flex-end; }
+.vac-link-entry .p-field { flex: 1; }
+.vac-link-entry .p-btn { margin-bottom: 2px; }

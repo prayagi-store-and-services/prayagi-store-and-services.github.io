@@ -10,6 +10,7 @@
 <title>CMS एडमिन / Admin — Prayagi Store &amp; Services</title>
 <link rel="icon" href="../assets/favicon.png">
 <link rel="stylesheet" href="../firebase/portal.css">
+<link rel="stylesheet" href="../assets/vacancy.css">
 </head>
 <body class="p-body">
 <header class="p-topbar">
@@ -65,6 +66,7 @@
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="hours" data-i18n="tabHours">समय</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="news" data-i18n="tabNews">सूचनाएँ</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="contact" data-i18n="tabContact">संपर्क और SEO</button>
+      <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="vacancy">भर्ती / नौकरी</button>
       <button type="button" class="p-tab" role="tab" aria-selected="false" data-tab="audit" data-i18n="tabAudit">इतिहास</button>
     </nav>
 
@@ -125,6 +127,10 @@
       <h2 style="margin-top:18px">लॉगिन इतिहास <span class="p-hint" style="font-weight:400">(किसने कब लॉगिन किया — बदला या मिटाया नहीं जा सकता)</span></h2>
       <div id="login-log-list" class="p-list"></div>
     </section>
+
+    <section class="p-card" data-panel="vacancy" hidden>
+      <div id="vacancy-root"></div>
+    </section>
   </div>
 </main>
 
@@ -134,5 +140,6 @@
 
 <script src="../assets/live-clock.js" defer></script>
 <script type="module" src="admin.js"></script>
+<script type="module" src="vacancy.js"></script>
 </body>
 </html>
