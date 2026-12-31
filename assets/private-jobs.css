@@ -1,0 +1,50 @@
+/* निजी नौकरी — केसरिया रंग, ताकि सरकारी (नीले) से अलग दिखे. */
+.pj-head{border-left:5px solid #b45309;padding-left:12px;margin:0 0 6px}
+.pj-head h2{margin:0;font-size:23px}
+.pj-kicker{color:#b45309;font-weight:800;font-size:13px;letter-spacing:.03em}
+.pj-safety{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:10px;
+  padding:10px 13px;font-size:14px;font-weight:600;margin:12px 0 18px}
+.pj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.pj-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 18px;
+  box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.pj-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.pj-title{font-size:18px;font-weight:800;margin:0}
+.pj-emp{color:#5b6472;font-size:13.5px;margin:3px 0 10px}
+.pj-chip{background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:12px;font-weight:800;
+  padding:3px 9px;border-radius:999px;white-space:nowrap}
+.pj-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0 0 12px}
+.pj-fact span{display:block;color:#5b6472;font-size:12px;font-weight:700}
+.pj-fact b{font-size:14.5px}
+.pj-desc{color:#374151;font-size:14px;margin:0 0 12px}
+.pj-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pj-btn{display:inline-block;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:10px 16px;
+  font-weight:800;font-size:14.5px;cursor:pointer;text-decoration:none}
+.pj-btn.is-off{background:#e5e7eb;color:#6b7280;cursor:not-allowed}
+.pj-src{color:#5b6472;font-size:12.5px;border-top:1px dashed #e5e7eb;margin-top:12px;padding-top:9px}
+
+/* employer form */
+.pj-form{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:20px 22px}
+.pj-form h3{margin:0 0 4px;font-size:19px}
+.pj-form .hint{color:#5b6472;font-size:13.5px;margin:0 0 18px}
+.pj-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pj-field{margin:0 0 14px}
+.pj-field label{display:block;font-weight:800;font-size:13.5px;margin-bottom:5px}
+.pj-field label i{color:#b91c1c;font-style:normal}
+.pj-field input,.pj-field select,.pj-field textarea{width:100%;border:1px solid #d1d5db;border-radius:9px;
+  padding:10px 12px;font-size:14.5px;font-family:inherit;background:#fff}
+.pj-field textarea{min-height:78px;resize:vertical}
+.pj-field small{display:block;color:#5b6472;font-size:12px;margin-top:4px}
+.pj-otp{display:flex;gap:8px}
+.pj-otp input{max-width:190px;letter-spacing:.24em;text-align:center;font-weight:800}
+.pj-otp button{white-space:nowrap;border:1px solid #0f172a;background:#fff;color:#0f172a;border-radius:9px;
+  padding:0 14px;font-weight:800;font-size:13.5px;cursor:pointer}
+.pj-check{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:#374151;margin:6px 0 16px}
+.pj-check input{margin-top:3px;width:17px;height:17px}
+.pj-submit{background:#b45309;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:800;
+  font-size:15px;cursor:pointer}
+.pj-msg{font-size:14px;font-weight:700;margin:12px 0 0}
+.pj-msg.is-bad{color:#b91c1c}
+.pj-msg.is-ok{color:#14532d}
+.pj-state{border-radius:12px;padding:14px 16px;font-size:14px;margin-top:16px;
+  background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12}
+@media(max-width:720px){.pj-row{grid-template-columns:1fr}}
