@@ -38,12 +38,31 @@ export function isoDay(value) {
   return (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) ? value : '';
 }
 
+/* साइट पर तारीख हमेशा dd/mm/yyyy (Deepak, 31 Dec 13:21 — भारत का format). */
 export function formatDay(iso) {
   const d = isoDay(iso);
   if (!d) return '';
   const [y, m, day] = d.split('-').map(Number);
-  if (!y || !m || !day || m < 1 || m > 12) return '';
-  return `${day} ${MONTHS[m - 1]} ${y}`;
+  if (!y || !m || !day || m < 1 || m > 12 || day < 1 || day > 31) return '';
+  return `${String(day).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+}
+
+/* dd/mm/yyyy → yyyy-mm-dd (गलत तारीख पर खाली). */
+export function dmyToIso(value) {
+  const m = String(value || '').trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  if (!m) return '';
+  const day = Number(m[1]); const mon = Number(m[2]); const year = Number(m[3]);
+  if (mon < 1 || mon > 12 || day < 1 || day > 31 || year < 1900 || year > 2100) return '';
+  const d = new Date(Date.UTC(year, mon - 1, day));
+  if (d.getUTCFullYear() !== year || d.getUTCMonth() !== mon - 1 || d.getUTCDate() !== day) return '';
+  return `${year}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function isoToDmy(iso) {
+  const d = isoDay(iso);
+  if (!d) return '';
+  const [y, m, day] = d.split('-');
+  return `${day}/${m}/${y}`;
 }
 
 export function safeUrl(value) {
