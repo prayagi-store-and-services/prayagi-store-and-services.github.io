@@ -51,4 +51,16 @@ async function main() {
   }
 }
 
+/* मालिक को मंज़ूरी पैनल भी दिखे — अलग पेज नहीं, इसी पेज पर (नीचे फ़ॉर्म से ऊपर). */
+async function maybeAdmin() {
+  if (!document.getElementById('main')) return;
+  try {
+    const mod = await import('./private-jobs-admin.js');
+    await mod.mountAdmin();
+  } catch (err) {
+    console.warn('private jobs admin: load failed', err);
+  }
+}
+
 main();
+maybeAdmin();
