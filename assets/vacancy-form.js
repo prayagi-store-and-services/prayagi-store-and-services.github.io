@@ -456,7 +456,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
     const ageMax = Number(v.ageMax) || 0;
     if (ageMin && ageMax && ageMin > ageMax) return 'Minimum age, maximum age से बड़ी नहीं हो सकती.';
     if ((ageMin && (ageMin < 14 || ageMin > 70)) || (ageMax && (ageMax < 14 || ageMax > 70))) return 'आयु 14 से 70 के बीच लिखें.';
-    if (!Object.values(v.links).some(Boolean)) return 'कम से कम एक official लिंक जोड़ें (Registration / Admit Card / Result).';
+
     if (v.description.length > 600) return 'Description 600 अक्षर से ज़्यादा नहीं हो सकती.';
     if (publishing && !$('vac-verified').checked) return 'पब्लिश करने से पहले "मैंने official साइट पर जाँच लिया" टिक करें.';
     return '';
