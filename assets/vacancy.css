@@ -167,3 +167,6 @@
 .vac-link-entry { align-items: flex-end; }
 .vac-link-entry .p-field { flex: 1; }
 .vac-link-entry .p-btn { margin-bottom: 2px; }
+
+/* link na ho to card par chhoti line (Deepak, 31 Dec 14:21) */
+.vac-hint { font-size: 13px; font-weight: 700; color: #5b6b7c; margin: 0; }
