@@ -558,19 +558,20 @@ service cloud.firestore {
     }
 
     function vacancyShapeOk(d) {
+      // Public doc me kisi staff ka naam/email nahi — wo sirf vacancy_audit (owner-only) me.
       return d.keys().hasOnly([
           'title', 'org', 'description', 'applyStart', 'lastDate', 'fees', 'posts',
           'education', 'ageGroup', 'eligibilityExtra',
           'admitCardDate', 'resultDate', 'examDate',
           'registrationUrl', 'admitCardUrl', 'resultUrl',
-          'type', 'status', 'createdByUid', 'createdByEmail', 'createdByName',
-          'createdAt', 'createdAtMs', 'updatedAt', 'updatedAtMs', 'updatedByEmail',
-          'verifiedByEmail', 'verifiedAtMs'
+          'type', 'status', 'createdByUid',
+          'createdAt', 'createdAtMs', 'updatedAt', 'updatedAtMs', 'verifiedAtMs'
         ])
         && d.title is string && d.title.size() >= 3 && d.title.size() <= 140
         && d.lastDate is string && vacancyDateOk(d.lastDate)
         && d.type in ['job', 'admit', 'result']
-        && d.status in ['draft', 'published']
+        // withdrawn bhi shape me — warna "लाइव रोकें" (status update) kabhi pass nahi hota.
+        && d.status in ['draft', 'published', 'withdrawn']
         && vacancyOptUrlOk(d, 'registrationUrl')
         && vacancyOptUrlOk(d, 'admitCardUrl')
         && vacancyOptUrlOk(d, 'resultUrl')
@@ -598,12 +599,11 @@ service cloud.firestore {
       allow create: if isStaff()
         && vacancyShapeOk(request.resource.data)
         && request.resource.data.createdByUid == request.auth.uid
-        && request.resource.data.createdByEmail == request.auth.token.email.lower()
+        && request.resource.data.status in ['draft', 'published']
         && request.resource.data.createdAtMs is number
         && request.resource.data.createdAt == request.time;
       allow update: if vacancyShapeOk(request.resource.data)
         && request.resource.data.createdByUid == resource.data.createdByUid
-        && request.resource.data.createdByEmail == resource.data.createdByEmail
         && request.resource.data.status in ['draft', 'published', 'withdrawn']
         && request.resource.data.updatedAt == request.time
         && (
