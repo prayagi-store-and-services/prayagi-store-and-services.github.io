@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-31T07:13:52+05:30",
+  "generated_at": "2026-12-31T16:27:29+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2026-12-31T07:13:52+05:30",
+      "checked_at": "2026-12-31T16:27:29+05:30",
       "items": 44,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2026-12-31T07:13:52+05:30",
-      "items": 10,
+      "checked_at": "2026-12-31T16:27:29+05:30",
+      "items": 14,
       "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2026-12-31T07:13:52+05:30",
+      "checked_at": "2026-12-31T16:27:29+05:30",
       "items": 24,
       "ok": true
     }
@@ -2549,6 +2549,221 @@
           "ok": true,
           "status": 200,
           "checked_at": "2026-12-31T01:03:41+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "NABFID Recruitment of Officers (Senior Analyst Grade) On Full Term (Regular Basis)",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/nabsagnov26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-nabsagnov26",
+      "first_seen": "2026-12-31T16:27:29+05:30",
+      "updated_at": "2026-12-31T16:27:29+05:30",
+      "expires_on": "2027-01-21",
+      "updates": [],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2026-12-31T16:27:35+05:30",
+        "apply": {
+          "url": "https://ibpsreg.ibps.in/nabsagnov26/",
+          "requested": "https://ibpsreg.ibps.in/nabsagnov26/",
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "ok": true,
+          "kind": "portal",
+          "hits": 7
+        },
+        "notice": null,
+        "dates": [
+          {
+            "label": "Commencement of online registration of application",
+            "value": "31/12/2026"
+          },
+          {
+            "label": "Closure of registration of application",
+            "value": "21/01/2027"
+          },
+          {
+            "label": "Closure for editing application details",
+            "value": "21/01/2027"
+          },
+          {
+            "label": "Last date for printing your application",
+            "value": "05/02/2027"
+          },
+          {
+            "label": "Online Fee Payment",
+            "value": "31/12/2026 to 21/01/2027"
+          }
+        ],
+        "facts": {},
+        "facts_source": null,
+        "website": {
+          "url": "https://www.ibps.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "NABFID Recruitment of Officers (Senior Analyst Grade) on Fixed Term Basis (On Contract)",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/naboftnov26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-naboftnov26",
+      "first_seen": "2026-12-31T16:27:29+05:30",
+      "updated_at": "2026-12-31T16:27:29+05:30",
+      "expires_on": "2027-01-21",
+      "updates": [],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2026-12-31T16:27:35+05:30",
+        "apply": {
+          "url": "https://ibpsreg.ibps.in/naboftnov26/",
+          "requested": "https://ibpsreg.ibps.in/naboftnov26/",
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "ok": true,
+          "kind": "portal",
+          "hits": 8
+        },
+        "notice": null,
+        "dates": [
+          {
+            "label": "Commencement of online registration of application",
+            "value": "31/12/2026"
+          },
+          {
+            "label": "Closure of registration of application",
+            "value": "21/01/2027"
+          },
+          {
+            "label": "Closure for editing application details",
+            "value": "21/01/2027"
+          },
+          {
+            "label": "Last date for printing your application",
+            "value": "05/02/2027"
+          },
+          {
+            "label": "Online Fee Payment",
+            "value": "31/12/2026 to 21/01/2027"
+          }
+        ],
+        "facts": {},
+        "facts_source": null,
+        "website": {
+          "url": "https://www.ibps.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "OICL Recruitment of 596 Administrative Officers (Scale-I)",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/oiclaoapr26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-oiclaoapr26",
+      "first_seen": "2026-12-31T16:27:29+05:30",
+      "updated_at": "2026-12-31T16:27:29+05:30",
+      "expires_on": "2027-01-12",
+      "updates": [],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2026-12-31T16:27:35+05:30",
+        "apply": {
+          "url": "https://ibpsreg.ibps.in/oiclaoapr26/",
+          "requested": "https://ibpsreg.ibps.in/oiclaoapr26/",
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "ok": true,
+          "kind": "portal",
+          "hits": 3
+        },
+        "notice": null,
+        "dates": [
+          {
+            "label": "Commencement of online registration of application",
+            "value": "29/12/2026"
+          },
+          {
+            "label": "Closure of registration of application",
+            "value": "12/01/2027"
+          },
+          {
+            "label": "Closure for editing application details",
+            "value": "12/01/2027"
+          },
+          {
+            "label": "Last date for printing your application",
+            "value": "27/01/2027"
+          },
+          {
+            "label": "Online Fee Payment",
+            "value": "29/12/2026 to 12/01/2027"
+          }
+        ],
+        "facts": {},
+        "facts_source": null,
+        "website": {
+          "url": "https://www.ibps.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "UIICL Recruitment of Assistant",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/uiiclajul26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-uiiclajul26",
+      "first_seen": "2026-12-31T16:27:29+05:30",
+      "updated_at": "2026-12-31T16:27:29+05:30",
+      "expires_on": null,
+      "updates": [],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2026-12-31T16:27:35+05:30",
+        "apply": {
+          "url": "https://ibpsreg.ibps.in/uiiclajul26/",
+          "requested": "https://ibpsreg.ibps.in/uiiclajul26/",
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
+          "ok": false,
+          "kind": "portal",
+          "hits": 1
+        },
+        "notice": null,
+        "dates": [],
+        "facts": {},
+        "facts_source": null,
+        "website": {
+          "url": "https://www.ibps.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2026-12-31T16:27:35+05:30",
           "kind": "page"
         }
       }
