@@ -160,6 +160,11 @@ export function dayOverrideState(override, todayKey = formatIstDate()) {
   return state;
 }
 
+/* Owner ke saare din-wise overrides (link/link-config.json ka dayOverrides).
+   Ye static file se aata hai, Firestore se nahi — isliye closures ki read fail
+   ho jaye to bhi band din ka pata yahin se chalta hai. */
+let dayOverridesMap = {};
+
 /* Override config ko padho. Fail ho to null — page purane schedule par chalta hai. */
 export async function fetchDayOverride() {
   try {
@@ -167,6 +172,7 @@ export async function fetchDayOverride() {
     if (!res.ok) return null;
     const cfg = await res.json();
     if (!cfg || typeof cfg !== 'object') return null;
+    dayOverridesMap = cfg.dayOverrides && typeof cfg.dayOverrides === 'object' ? cfg.dayOverrides : {};
     const override = cfg.override && typeof cfg.override === 'object' ? { ...cfg.override } : null;
     /* Us din ke apne slots (holiday / der se khulne wala din) override ke saath hi bhejo. */
     const today = formatIstDate();
@@ -178,6 +184,22 @@ export async function fetchDayOverride() {
   } catch (err) {
     return null;
   }
+}
+
+/* Us din ke liye owner ne slots khaali rakhe hain (holiday) — us din token band.
+   map na do to link-config.json se aaya hua map use hota hai. */
+export function isDayClosedByOverride(dateKey, map = dayOverridesMap) {
+  if (!dateKey || !map || typeof map !== 'object') return false;
+  const day = map[dateKey];
+  return Boolean(day && Array.isArray(day.slots) && day.slots.length === 0);
+}
+
+/* Token page ke day-dropdown ke liye: Firestore closures aur static dayOverrides
+   dono hata kar khule din do. */
+export function pickerDays(closures = [], count = 5, fromDate = new Date(), lang = 'hi', map = dayOverridesMap) {
+  return nextOpenDays(closures, count + 2, fromDate, lang)
+    .filter((d) => !isDayClosedByOverride(d.ds, map))
+    .slice(0, count);
 }
 
 export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date(), override = null) {
