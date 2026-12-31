@@ -2,20 +2,20 @@
  *
  * Employer का मोबाइल नंबर कार्ड पर "फोन करें" बटन के रूप में दिखता है (Deepak, Q228 = 2).
  *
- * क्यों सीधे Firestore नहीं: employer logged-in नहीं होता, और rules में public write
- * खोलना खतरनाक है (कोई भी कुछ भी भेज सकता है). इसलिए फ़ॉर्म OTP के बाद एक trusted
- * endpoint (Apps Script / Cloudflare worker) को data भेजता है; वह service-account से
- * `private_jobs` में status:'pending' के साथ लिखता है. Admin approve करते ही लाइव.
- *
- * TODO (Deepak se confirm karna hai):
- *   1. intake endpoint ka URL + response shape (PJ_INTAKE_URL नीचे)
- *   2. OTP worker ke exact paths — site ka maujooda worker:
- *      https://prayagi-otp.deepak-kushwaha5276.workers.dev
- *   3. kya OTP ke baad token milega (replay rokne ke liye)
+ * कैसे जमा होता है (Deepak का फ़ैसला, 31 Dec 16:05): कोई नया endpoint नहीं, कोई deploy नहीं —
+ * फ़ॉर्म सीधे Firestore में `private_jobs` doc बनाता है, **हमेशा status:'pending'**.
+ * सुरक्षा rules में है (firestore.private-jobs.rules.txt):
+ *   - create सिर्फ़ pending + तय shape/लंबाई + हाल का createdAtMs
+ *   - approved/rejected सिर्फ़ मालिक बदल सकता है
+ *   - साइट पर सिर्फ़ approved पढ़ी जाती है
+ * OTP पहले worker से जाँचा जाता है; उसके बाद ही फ़ॉर्म खुलता है.
  */
 
-const PJ_INTAKE_URL = ''; // TODO: endpoint milne par bharna
+import { getFirebase } from '../firebase/core.js';
+import { addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
 const PJ_OTP_BASE = 'https://prayagi-otp.deepak-kushwaha5276.workers.dev';
+const COLLECTION = 'private_jobs';
 
 const $ = (id) => document.getElementById(id);
 const state = { otpSent: false, otpOk: false };
@@ -105,9 +105,32 @@ async function submit() {
   if (!data.firm || !data.contactName || !data.post || !data.city) { msg('तारे (*) वाले खाने भरें.', 'bad'); return; }
   if (!data.lastDate) { msg('अंतिम तिथि dd/mm/yyyy में डालें.', 'bad'); return; }
   if (!data.checked) { msg('नीचे "मैंने जानकारी जाँच ली है" पर टिक करें.', 'bad'); return; }
-  if (!PJ_INTAKE_URL) { msg('भेजने की सुविधा अभी जुड़ी नहीं है (endpoint बाकी है).', 'bad'); return; }
+  if (data.applyUrl && !/^https:\/\/[^ ]+$/.test(data.applyUrl)) {
+    msg('लिंक https:// से शुरू होना चाहिए.', 'bad'); return;
+  }
   try {
-    await postJson(PJ_INTAKE_URL, data);
+    const { db } = await getFirebase();
+    await addDoc(collection(db, COLLECTION), {
+      firm: data.firm,
+      contactName: data.contactName,
+      mobile: data.mobile,
+      email: data.email,
+      post: data.post,
+      posts: data.posts,
+      city: data.city,
+      salary: data.salary,
+      qualification: data.qualification,
+      experience: data.experience,
+      applyStart: data.applyStart,
+      lastDate: data.lastDate,
+      description: data.description,
+      applyUrl: data.applyUrl,
+      phone: data.phone,
+      status: 'pending',
+      otpVerified: true,
+      createdAt: serverTimestamp(),
+      createdAtMs: Date.now(),
+    });
     msg('पोस्ट एडमिन के पास पहुँच गई — जाँच में है. मंज़ूरी मिलते ही साइट पर दिखेगी.', 'ok');
     $('pj-form').reset();
     state.otpSent = false; state.otpOk = false;
