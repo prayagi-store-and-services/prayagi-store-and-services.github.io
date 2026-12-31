@@ -65,6 +65,7 @@ import {
   updateTaskStatus,
   uploadDriveFile,
 } from '../firebase/workspace.js';
+import { createTokenTask, makeTokenTaskStore } from '../firebase/token-task.js';
 
 const COPY = {
   hi: {
@@ -122,6 +123,12 @@ const COPY = {
     calNeedAccess: 'Calendar के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
     driveNeedAccess: 'Drive दस्तावेज़ों के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
     tasksNeedAccess: 'Google Tasks के लिए Google की अनुमति चाहिए — नीचे बटन दबाएँ।',
+    taskBadge: 'Task ✓',
+    taskSkipPerm: 'task नहीं बना — Google Tasks की अनुमति नहीं है (टोकन बन गया है)।',
+    taskSkipErr: 'task नहीं बना (टोकन बन गया है)।',
+    taskRetry: 'Task बनाएँ',
+    taskMade: 'Google Tasks में कार्य बन गया।',
+    taskExists: 'इस टोकन का कार्य Google Tasks में पहले से बना है।',
     driveTitle: 'ग्राहक दस्तावेज़ (Google Drive)',
     driveDesc: '“Prayagi Customer Docs” फ़ोल्डर से दस्तावेज़ ब्राउज़, अपलोड या Pick करें।',
     btnPicker: 'Google Picker',
@@ -246,6 +253,12 @@ const COPY = {
     calNeedAccess: 'Calendar needs Google permission — tap the button below.',
     driveNeedAccess: 'Drive documents need Google permission — tap the button below.',
     tasksNeedAccess: 'Google Tasks need Google permission — tap the button below.',
+    taskBadge: 'Task ✓',
+    taskSkipPerm: 'task not created — no Google Tasks permission (token is saved).',
+    taskSkipErr: 'task not created (token is saved).',
+    taskRetry: 'Make task',
+    taskMade: 'Task created in Google Tasks.',
+    taskExists: 'A task for this token already exists in Google Tasks.',
     driveTitle: 'Customer Documents (Google Drive)',
     driveDesc: 'Browse, upload, or pick files in “Prayagi Customer Docs”.',
     btnPicker: 'Google Picker',
@@ -731,6 +744,11 @@ function paintPending() {
     head.appendChild(badges);
     item.appendChild(head);
     item.appendChild(el('div', `${t.serviceName || ''}${t.amount ? ' · ' + t.amount : ''}`, 'p-item-meta'));
+    if (taskState && taskState.status === 'skipped') {
+      const tl = el('div', taskState.reason === 'permission' ? tr('taskSkipPerm') : tr('taskSkipErr'), 'p-msg is-warn');
+      tl.style.marginTop = '8px';
+      card.appendChild(tl);
+    }
     if (t.remark) {
       const rl = el('div', `${tr('remarkLine')}: ${t.remark}`, 'p-msg is-info');
       rl.style.marginTop = '8px';
@@ -832,6 +850,62 @@ async function paintQuotaHint() {
   }
 }
 
+/* Auto task ka state isi browser me token ke saath - Firestore rules me naya
+   field jodne ki zaroorat nahi. */
+const tokenTaskStore = makeTokenTaskStore(() => window.localStorage);
+
+function tokenTaskApi() {
+  return { listTasks, createTask };
+}
+
+function tokenTaskListId() {
+  return $('task-list-sel')?.value || '@default';
+}
+
+/* Owner order 31 Dec 2026 (Q220 = AUTO): token book hote hi task bane.
+   Kabhi throw nahi karta, awaited bhi nahi hota - booking isse rukti nahi. */
+async function autoTokenTask(token) {
+  try {
+    await createTokenTask({
+      token,
+      accessToken: getWorkspaceToken(),
+      listId: tokenTaskListId(),
+      api: tokenTaskApi(),
+      store: tokenTaskStore,
+    });
+  } catch (err) {
+    console.info('token task skipped:', (err && err.message) || err);
+  }
+  try {
+    paintTokens();
+  } catch (err) {
+    /* panel abhi render nahi hua ho to koi baat nahi */
+  }
+}
+
+/* Auto task fail hua ho to staff yahan se dobara koshish kar sakta hai. */
+async function makeTokenTask(t, btn) {
+  const oldLabel = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '…';
+  const state = await createTokenTask({
+    token: t,
+    accessToken: getWorkspaceToken(),
+    listId: tokenTaskListId(),
+    api: tokenTaskApi(),
+    store: tokenTaskStore,
+  });
+  if (state.status === 'created') {
+    setMsg('tok-msg', state.existing ? tr('taskExists') : tr('taskMade'), 'ok');
+    paintTokens();
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = oldLabel;
+  setMsg('tok-msg', state.reason === 'permission' ? tr('taskSkipPerm') : tr('taskSkipErr'), 'bad');
+  paintTokens();
+}
+
 function paintTokens() {
   const qStr = ($('tok-search')?.value || '').trim().toLowerCase();
   const box = $('tok-list');
@@ -871,6 +945,12 @@ function paintTokens() {
     badges.appendChild(el('span', tokenStatusLabel(t.status), `p-badge ${t.status === 'completed' ? 'is-ok' : (t.status === 'cancelled' || t.status === 'no_show') ? 'is-bad' : (t.status === 'called' || t.status === 'pending') ? 'is-warn' : ''}`));
     if (t.carriedFrom) badges.appendChild(el('span', tr('carryBadge')(carriedFromNumber(t)), 'p-badge is-warn'));
     badges.appendChild(el('span', t.paid ? 'Paid' : 'Unpaid', `p-badge ${t.paid ? 'is-ok' : 'is-warn'}`));
+    const taskState = tokenTaskStore.get(t.id);
+    if (taskState && taskState.status === 'created') {
+      const tb = el('span', tr('taskBadge'), 'p-badge is-ok');
+      if (taskState.title) tb.title = String(taskState.title);
+      badges.appendChild(tb);
+    }
     if (t.whatsappStatus) {
       const waMap = getLang() === 'en'
         ? { sent: ['WA: Sent', 'is-ok'], queued: ['WA: Queued', 'is-warn'], failed: ['WA: Failed', 'is-bad'], not_configured: ['WA: Not sent', ''] }
@@ -951,6 +1031,12 @@ function paintTokens() {
         if (ok) update({ status: 'cancelled' });
       };
       actions.appendChild(bCancel);
+    }
+    if (taskState && taskState.status === 'skipped') {
+      const bTask = el('button', tr('taskRetry'), 'p-btn p-btn-ghost p-btn-sm');
+      bTask.type = 'button';
+      bTask.onclick = () => makeTokenTask(t, bTask);
+      actions.appendChild(bTask);
     }
     card.appendChild(actions);
     if (canAnnounce) card.appendChild(el('div', '', 'p-msg p-announce-note'));
@@ -1190,6 +1276,8 @@ async function handleIssueWalkIn(e) {
     if (d.mobile && consentGiven && !hold) {
       notifyTokenOnWhatsapp({ db, tokenId, token: res.token, mobile: d.mobile, consent: consentGiven });
     }
+    /* AUTO task: token ban chuka hai, ab task. Fail ho to bhi token par koi asar nahi. */
+    autoTokenTask(res.token);
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, 'tokens');
   } finally {
