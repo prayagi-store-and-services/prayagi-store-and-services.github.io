@@ -97,10 +97,15 @@
       var any = Object.keys(state.closed).length + Object.keys(state.delayed).length;
       if (!any) return;
       hookForm(state.closed);
-      /* Availability card baad me render hota hai — kuch fixed waqt par ek-ek paint. */
-      [0, 800, 2000, 4000, 8000].forEach(function (ms) {
-        setTimeout(function () { paintOnce(state); }, ms);
-      });
+      /* Availability card Firestore se baad me aata hai (kabhi 8s se bhi late).
+         Isliye pehle ek minute tak har second ek halka paint — koi observer nahi.
+         paintOnce sirf tab likhta hai jab text sach me badalna ho, isliye ye sasta hai. */
+      paintOnce(state);
+      var tries = 0;
+      var timer = setInterval(function () {
+        paintOnce(state);
+        if (++tries >= 60) clearInterval(timer);
+      }, 1000);
     });
   }
 
