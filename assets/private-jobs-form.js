@@ -8,14 +8,23 @@
  *   - create सिर्फ़ pending + तय shape/लंबाई + हाल का createdAtMs
  *   - approved/rejected सिर्फ़ मालिक बदल सकता है
  *   - साइट पर सिर्फ़ approved पढ़ी जाती है
- * OTP पहले worker से जाँचा जाता है; उसके बाद ही फ़ॉर्म खुलता है.
+ * OTP: साइट का ही worker और guard इस्तेमाल होता है (firebase/otp-config.js + otp-guard.js):
+ *   POST {endpoint}/otp/send   { phone, purpose }        → { status:'allowed', waitSeconds }
+ *   POST {endpoint}/otp/verify { phone, purpose, otp }   → { status:'verified', customToken? }
+ * Worker: https://prayagi-otp.deepak-kushwaha5276.workers.dev (Fast2SMS key worker ke secret me).
+ * purpose 'private-job' worker की allowedPurposes सूची में होना चाहिए — न हो तो worker में एक
+ * पंक्ति जोड़नी है, वरना worker 'invalid_input' लौटाएगा.
  */
 
 import { getFirebase } from '../firebase/core.js';
 import { addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+import { OTP_CONFIG } from '../firebase/otp-config.js';
+import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 
-const PJ_OTP_BASE = 'https://prayagi-otp.deepak-kushwaha5276.workers.dev';
 const COLLECTION = 'private_jobs';
+const PJ_PURPOSE = 'private-job';
+/* साइट का ही OTP config, बस अपना purpose जोड़कर. */
+const PJ_OTP = Object.freeze({ ...OTP_CONFIG, allowedPurposes: [PJ_PURPOSE] });
 
 const $ = (id) => document.getElementById(id);
 const state = { otpSent: false, otpOk: false };
@@ -31,26 +40,15 @@ function mobileDigits() {
   return ($('pj-mobile').value || '').replace(/[^0-9]/g, '').slice(-10);
 }
 
-async function postJson(url, body) {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json().catch(() => ({}));
-}
-
 async function sendOtp() {
   const mobile = mobileDigits();
   if (mobile.length !== 10) { msg('मोबाइल नंबर 10 अंकों का डालें.', 'bad'); return; }
-  try {
-    await postJson(`${PJ_OTP_BASE}/send`, { mobile, purpose: 'private-job' });
+  const res = await requestOtpGuarded({ phone: mobile, purpose: PJ_PURPOSE, config: PJ_OTP });
+  if (res.status === 'allowed') {
     state.otpSent = true;
-    msg('OTP भेज दिया — WhatsApp पर देखें.', 'ok');
-  } catch (err) {
-    console.warn('pj otp send failed', err);
-    msg('OTP नहीं भेजा जा सका. थोड़ी देर बाद कोशिश करें.', 'bad');
+    msg(res.message || 'OTP भेज दिया — WhatsApp पर देखें.', 'ok');
+  } else {
+    msg(res.message || 'OTP नहीं भेजा जा सका.', 'bad');
   }
 }
 
@@ -58,15 +56,13 @@ async function verifyOtp() {
   const mobile = mobileDigits();
   const code = ($('pj-otp').value || '').trim();
   if (!state.otpSent) { msg('पहले OTP भेजें.', 'bad'); return; }
-  if (code.length < 4) { msg('OTP पूरा डालें.', 'bad'); return; }
-  try {
-    await postJson(`${PJ_OTP_BASE}/verify`, { mobile, code, purpose: 'private-job' });
+  const res = await verifyOtpGuarded({ phone: mobile, purpose: PJ_PURPOSE, otp: code, config: PJ_OTP });
+  if (res.status === 'verified') {
     state.otpOk = true;
     msg('OTP सही है — अब फ़ॉर्म भरकर भेजें.', 'ok');
-  } catch (err) {
-    console.warn('pj otp verify failed', err);
+  } else {
     state.otpOk = false;
-    msg('OTP गलत है या समय बीत गया.', 'bad');
+    msg(res.message || 'OTP गलत है या समय बीत गया.', 'bad');
   }
 }
 
