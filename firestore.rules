@@ -575,11 +575,7 @@ service cloud.firestore {
         && vacancyOptUrlOk(d, 'registrationUrl')
         && vacancyOptUrlOk(d, 'admitCardUrl')
         && vacancyOptUrlOk(d, 'resultUrl')
-        && (
-          (('registrationUrl' in d) && vacancyUrlOk(d.registrationUrl))
-          || (('admitCardUrl' in d) && vacancyUrlOk(d.admitCardUrl))
-          || (('resultUrl' in d) && vacancyUrlOk(d.resultUrl))
-        )
+        // लिंक अब ज़रूरी नहीं (Deepak, 31 Dec 14:21) — "जाँच लिया" tick ही असली check है.
         && (!('description' in d) || (d.description is string && d.description.size() <= 600))
         && (!('org' in d) || (d.org is string && d.org.size() <= 120))
         && (!('fees' in d) || (d.fees is string && d.fees.size() <= 160))
