@@ -22,7 +22,9 @@ import {
   formatIstDate,
   dayOverrideState,
   fetchDayOverride,
+  isDayClosedByOverride,
   isShopOpenNow,
+  pickerDays,
   makeGuestTokenDocId,
   nextOpenDays,
   validateTokenInput,
@@ -160,6 +162,17 @@ const COPY = {
 
 const $ = (id) => document.getElementById(id);
 let closures = [];
+
+/* Band din ke teen source: owner ka aaj-ka manual override, link-config.json ke
+   dayOverrides (slots khaali = holiday), aur Firestore closures list. Koi ek bhi
+   mile to us din token band. Static map par guard isliye hai ki closures ki
+   Firestore read fail hone par bhi band din khula na dikhe. */
+function dayIsClosed(dateKey) {
+  if (!dateKey) return false;
+  if (dayOverrideState(dayOverride, dateKey) === 'closed') return true;
+  if (isDayClosedByOverride(dateKey)) return true;
+  return closures.some((c) => (typeof c === 'string' ? c : c?.date) === dateKey);
+}
 let siteContent = DEFAULT_SITE_CONTENT;
 let dayOverride = null;
 let queueSnapUnsub = null;
@@ -232,7 +245,7 @@ function renderDays() {
   const sel = $('day');
   if (!sel) return;
   const prev = sel.value;
-  const days = nextOpenDays(closures, 5, new Date(), getLang());
+  const days = pickerDays(closures, 5, new Date(), getLang());
   sel.replaceChildren();
   for (const d of days) {
     const o = document.createElement('option');
@@ -254,7 +267,7 @@ function paintDayClosure() {
   const btn = $('go');
   const daySel = $('day');
   if (!btn || !daySel) return;
-  const closed = dayOverrideState(dayOverride, daySel.value) === 'closed';
+  const closed = dayIsClosed(daySel.value);
   if (closed) {
     btn.disabled = true;
     setMsg('msg', tr('errQueueClosed'), 'bad');
@@ -274,8 +287,7 @@ function paintStats() {
   $('stat-waiting').textContent = String(waiting);
 
   const openState = isShopOpenNow(siteContent, new Date(), dayOverride);
-  const closedToday = closures.some((c) => c.date === formatIstDate())
-    || dayOverrideState(dayOverride, formatIstDate()) === 'closed';
+  const closedToday = dayIsClosed(formatIstDate());
   const shopEl = $('stat-shop');
   if (closedToday || !openState.open) {
     shopEl.textContent = closedToday ? tr('closedToday') : tr('closedNow');
@@ -453,8 +465,8 @@ async function handleIssue(e) {
   }
 
   const data = check.value;
-  /* Owner ka manual band (link-config override) — us din online token band. */
-  if (dayOverrideState(dayOverride, data.date) === 'closed') {
+  /* Owner ka manual band / holiday / closure — us din online token band. */
+  if (dayIsClosed(data.date)) {
     setMsg('msg', tr('errQueueClosed'), 'bad');
     btn.disabled = false;
     return;
@@ -520,7 +532,7 @@ async function handleIssue(e) {
           throw new Error('QUEUE_CLOSED');
         }
         /* Owner ka aaj ka band (link-config override) — transaction ke andar bhi. */
-        if (dayOverrideState(dayOverride, data.date) === 'closed') {
+        if (dayIsClosed(data.date)) {
           throw new Error('QUEUE_CLOSED');
         }
         const curNext = qSnap.exists() ? qSnap.data().nextNumber : 1;
