@@ -53,36 +53,48 @@
     }, true);
   }
 
-  var MONTHS_HI = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+  function ddmm(date) { return date.slice(8, 10) + '/' + date.slice(5, 7); }
 
-  function labelsFor(closed) {
-    return Object.keys(closed).map(function (date) {
-      var d = new Date(date + 'T00:00:00Z');
-      return Number(date.slice(8)) + ' ' + MONTHS_HI[d.getUTCMonth()];
-    });
-  }
-
-  function markCalendar(closed) {
+  function paintCalendar(closed, delayed, notes) {
     var box = document.getElementById('availability-days');
     if (!box) return;
-    var labels = labelsFor(closed);
-    var paint = function () {
-      var cells = box.querySelectorAll('.avail-day');
-      for (var i = 0; i < cells.length; i++) {
-        var c = cells[i];
-        var text = c.textContent || '';
-        var hit = labels.some(function (l) { return text.indexOf(l) !== -1; });
-        if (!hit || c.querySelector('.closed-day-tag')) continue;
-        c.classList.add('is-closed');
-        var tag = document.createElement('span');
-        tag.className = 'closed-day-tag';
-        tag.textContent = 'बंद';
-        tag.style.cssText = 'display:block;font-size:11px;font-weight:800;color:#b3261e';
-        c.appendChild(tag);
+    var cards = box.querySelectorAll('.avail-day');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var head = card.querySelector('strong');
+      var status = card.querySelector('span:not(.closed-day-tag)');
+      if (!head) continue;
+      var label = (head.textContent || '').trim().slice(0, 5); /* DD/MM */
+      var iso = null;
+      Object.keys(closed).concat(Object.keys(delayed)).forEach(function (d) {
+        if (ddmm(d) === label) iso = iso || d;
+      });
+      if (!iso) continue;
+      if (closed[iso]) {
+        card.classList.add('is-closed');
+        if (status) status.textContent = notes[iso] || 'बंद / Closed';
+      } else if (delayed[iso] && status) {
+        status.textContent = delayed[iso] + ' से खुला / Opens ' + delayed[iso];
       }
-    };
-    paint();
-    new MutationObserver(paint).observe(box, { childList: true, subtree: true });
+    }
+  }
+
+  function markCalendar(cfg) {
+    var ov = (cfg && cfg.dayOverrides) || {};
+    var closed = {}, delayed = {}, notes = {};
+    Object.keys(ov).forEach(function (date) {
+      var day = ov[date];
+      if (!day || !Array.isArray(day.slots)) return;
+      if (day.slots.length === 0) { closed[date] = true; if (day.note) notes[date] = day.note; return; }
+      var first = day.slots[0] && day.slots[0][0];
+      if (first && first > '09:30') { delayed[date] = first; if (day.note) notes[date] = day.note; }
+    });
+    if (!Object.keys(closed).length && !Object.keys(delayed).length) return;
+    var box = document.getElementById('availability-days');
+    if (!box) return;
+    var run = function () { paintCalendar(closed, delayed, notes); };
+    run();
+    new MutationObserver(run).observe(box, { childList: true, subtree: true });
   }
 
   function init() {
@@ -90,7 +102,7 @@
       var closed = closedSet(cfg);
       if (!Object.keys(closed).length) return;
       hookForm(closed);
-      markCalendar(closed);
+      markCalendar(cfg);
     });
   }
 

@@ -76,7 +76,10 @@ function applySeasonHours(content) {
   const openInfo = isShopOpenNow(content, new Date(), dayOverride);
   const openPill = document.getElementById('open-now');
   const openText = document.getElementById('open-now-text');
-  if (openPill && openText) {
+  /* Island (live-status-pill.js) pehle se status dikha raha ho to use overwrite mat karo:
+     wahi dayOverrides (holiday / der se khulna) samajhta hai. */
+  const islandOwnsStatus = Boolean(document.querySelector('.ps-island'));
+  if (openPill && openText && !islandOwnsStatus) {
     if (openInfo.open) {
       openPill.classList.add('is-open');
       openPill.classList.remove('is-closed');

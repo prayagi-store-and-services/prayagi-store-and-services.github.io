@@ -166,7 +166,15 @@ export async function fetchDayOverride() {
     const res = await fetch('/link/link-config.json', { cache: 'no-store' });
     if (!res.ok) return null;
     const cfg = await res.json();
-    return cfg && typeof cfg === 'object' && cfg.override ? cfg.override : null;
+    if (!cfg || typeof cfg !== 'object') return null;
+    const override = cfg.override && typeof cfg.override === 'object' ? { ...cfg.override } : null;
+    /* Us din ke apne slots (holiday / der se khulne wala din) override ke saath hi bhejo. */
+    const today = formatIstDate();
+    const day = cfg.dayOverrides && cfg.dayOverrides[today];
+    if (day && Array.isArray(day.slots)) {
+      return { ...(override || {}), daySlots: day.slots, dayNote: day.note || '' };
+    }
+    return override;
   } catch (err) {
     return null;
   }
@@ -180,7 +188,10 @@ export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date(), 
   const day = ist.getUTCDay();
   const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
   const seasonKey = content?.season === 'summer' ? 'summer' : 'winter';
-  const slots = content?.hours?.[seasonKey]?.slots || DEFAULT_SITE_CONTENT.hours.winter.slots;
+  /* Aaj ke apne slots (dayOverrides) pehle — holiday ya der se khulne wala din. */
+  const daySlots = Array.isArray(override?.daySlots) ? override.daySlots : null;
+  const slots = daySlots || content?.hours?.[seasonKey]?.slots || DEFAULT_SITE_CONTENT.hours.winter.slots;
+  if (daySlots && daySlots.length === 0) return { open: false, reason: 'holiday', note: override.dayNote || '' };
   if (day === 0 && (content?.hours?.sunday_closed !== false)) {
     return { open: false, reason: 'sunday' };
   }
@@ -191,7 +202,8 @@ export function isShopOpenNow(content = DEFAULT_SITE_CONTENT, now = new Date(), 
       return { open: true, closesAt: pair[1] };
     }
   }
-  return { open: false, reason: 'hours' };
+  const first = slots[0] ? String(slots[0][0] || '') : '';
+  return { open: false, reason: 'hours', opensAt: first, note: override?.dayNote || '' };
 }
 
 export function nextOpenDays(closures = [], count = 4, fromDate = new Date(), lang = 'hi') {
