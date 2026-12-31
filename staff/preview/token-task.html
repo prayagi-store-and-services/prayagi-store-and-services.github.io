@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>प्रीव्यू — टोकन से Google Task (live नहीं)</title>
+<link rel="icon" href="../../assets/favicon.png">
+<link rel="stylesheet" href="../../firebase/portal.css">
+<style>
+  .pv-banner{position:sticky;top:0;z-index:50;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 14px;margin:0 0 14px;background:#fff3cd;color:#7a4b00;border-bottom:2px solid #e0a800;font:700 .92rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;text-align:center}
+  .pv-banner strong{text-transform:uppercase;letter-spacing:.04em}
+  .pv-wrap{max-width:430px;margin:0 auto;padding:0 12px 28px}
+  .pv-note{font:400 .78rem/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:#5c5880;margin:12px 2px 0}
+  .pv-h{font:700 .95rem/1.3 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;color:#1b3a5c;margin:18px 2px 4px}
+</style>
+</head>
+<body class="p-body">
+<div class="pv-banner" role="status"><strong>PREVIEW</strong> — नकली डेटा, live नहीं। असली स्टाफ पैनल Google लॉगिन के पीछे है।</div>
+<main class="pv-wrap">
+  <div class="pv-h">1. नया टोकन — task अपने आप बन गया</div>
+  <div class="p-item" data-token-id="tok-1">
+    <div class="p-item-head">
+      <span class="p-item-title">#3 · Ramesh Kumar (9235939809)</span>
+      <div class="p-row">
+        <span class="p-badge is-warn">इंतज़ार में</span>
+        <span class="p-badge is-warn">Unpaid</span>
+        <span class="p-badge is-ok">Task ✓</span>
+      </div>
+    </div>
+    <div class="p-item-meta">PAN कार्ड · ₹150</div>
+    <div class="p-row">
+      <button type="button" class="p-btn p-btn-primary p-btn-sm">कॉल करें</button>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm">आवाज़</button>
+      <button type="button" class="p-btn p-btn-teal p-btn-sm">पूर्ण</button>
+    </div>
+  </div>
+
+  <div class="pv-h">2. Task नहीं बना (Google Tasks की अनुमति नहीं) — टोकन फिर भी बना</div>
+  <div class="p-item" data-token-id="tok-2">
+    <div class="p-item-head">
+      <span class="p-item-title">#4 · Sunita Devi (9123456780)</span>
+      <div class="p-row">
+        <span class="p-badge is-warn">इंतज़ार में</span>
+        <span class="p-badge is-warn">Unpaid</span>
+      </div>
+    </div>
+    <div class="p-item-meta">आय प्रमाण पत्र · ₹100</div>
+    <div class="p-msg is-warn" style="margin-top:8px">task नहीं बना — Google Tasks की अनुमति नहीं है (टोकन बन गया है)।</div>
+    <div class="p-row">
+      <button type="button" class="p-btn p-btn-primary p-btn-sm">कॉल करें</button>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm">आवाज़</button>
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm">Task बनाएँ</button>
+      <button type="button" class="p-btn p-btn-teal p-btn-sm">पूर्ण</button>
+    </div>
+  </div>
+
+  <div class="pv-h">3. इस बदलाव से पहले का टोकन — कुछ नहीं बदला</div>
+  <div class="p-item" data-token-id="tok-3">
+    <div class="p-item-head">
+      <span class="p-item-title">#2 · Mohan Lal (9000000000)</span>
+      <div class="p-row">
+        <span class="p-badge is-ok">पूर्ण</span>
+        <span class="p-badge is-ok">Paid</span>
+      </div>
+    </div>
+    <div class="p-item-meta">फोटो कॉपी · ₹20</div>
+    <div class="p-row">
+      <button type="button" class="p-btn p-btn-ghost p-btn-sm">अदा नहीं</button>
+    </div>
+  </div>
+
+  <p class="pv-note">Task का title: “PAN कार्ड — Ramesh Kumar #3”, notes में मोबाइल, सेवा, टोकन नंबर और तारीख जाती है।</p>
+</main>
+</body>
+</html>

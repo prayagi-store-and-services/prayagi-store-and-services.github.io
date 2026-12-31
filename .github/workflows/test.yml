@@ -27,6 +27,7 @@ jobs:
       - run: node --test tests/token-announce.test.mjs
       - run: node --test tests/token-quota.test.mjs
       - run: node --test tests/day-override.test.mjs
+      - run: node --test tests/token-task.test.mjs
       - run: node --test tests/digital-awareness-audit.test.mjs
 
       - run: node --test tests/sw-core.test.mjs
