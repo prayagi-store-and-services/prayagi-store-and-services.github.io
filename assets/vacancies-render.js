@@ -125,6 +125,38 @@ export function firstLink(item) {
   return '';
 }
 
+/* ---------- लिंक भरोसा (domain guard) ----------
+ * Deepak का नियम: लिंक देना ज़रूरी नहीं, पर जो लिंक है वह official होना चाहिए.
+ * official: सरकारी TLD. risky: free/look-alike TLD (जैसे .com.cm) — ऐसे लिंक पर
+ * card पर साफ चेतावनी दिखती है. बाकी सब 'unknown' — चेतावनी, पर रोक नहीं.
+ */
+const OFFICIAL_SUFFIXES = [
+  '.gov.in', '.nic.in', '.ac.in', '.edu.in', '.res.in', '.gov', '.mil',
+  '.nic', '.gob.in', '.up.in', '.rajasthan.in', '.mp.gov.in',
+];
+const OFFICIAL_DOMAINS = [
+  'ibps.in', 'sbi.co.in', 'iob.in', 'bankofbaroda.in', 'canarabank.com', 'unionbankofindia.co.in',
+  'indianrailways.gov.in', 'rrbapply.gov.in', 'joinindianarmy.nic.in', 'joinindiannavy.gov.in',
+  'indianairforce.nic.in', 'upsc.gov.in', 'ssc.gov.in', 'upsrtc.up.in', 'sugamyatra.up.in',
+];
+const RISKY_SUFFIXES = ['.tk', '.ml', '.ga', '.cf', '.gq', '.com.cm', '.gov.in.com', '.nic.in.com', '.com.co', '.cm'];
+
+export function domainTrust(url) {
+  const host = domainOf(url).toLowerCase();
+  if (!host) return 'none';
+  if (RISKY_SUFFIXES.some((s) => host.endsWith(s))) return 'risky';
+  if (OFFICIAL_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) return 'official';
+  if (OFFICIAL_SUFFIXES.some((s) => host.endsWith(s))) return 'official';
+  return 'unknown';
+}
+
+export const TRUST_NOTE = {
+  official: '',
+  unknown: 'यह official साइट नहीं लगती — आवेदन से पहले जाँच लें.',
+  risky: 'चेतावनी: यह official साइट नहीं है (नकली/क्लोन हो सकती है) — यहाँ पैसा न भेजें.',
+  none: '',
+};
+
 /* आयु: min/max dono bhare hon to "18–30 वर्ष", ek ho to "18 वर्ष से" / "30 वर्ष तक". */
 export function ageText(item) {
   const a = Number(item && item.ageMin) || 0;
@@ -212,6 +244,16 @@ export function buildVacancyCard(item, today = istTodayKey()) {
   } else if (!LINK_KINDS.some((l) => safeUrl(item[l.key]))) {
     /* कोई लिंक ही नहीं — तभी यह लाइन. (लिंक है पर तारीख आने तक छिपा है तो नहीं.) */
     card.append(el('p', 'vac-hint', 'आवेदन की जानकारी दुकान पर'));
+  }
+
+  /* जो लिंक card पर दिख रहे हैं, उनमें से कोई official न हो तो चेतावनी. */
+  const shownTrust = LINK_KINDS
+    .filter((l) => safeUrl(item[l.key]) && linkIsOpen(item, l, today))
+    .map((l) => domainTrust(item[l.key]));
+  if (shownTrust.includes('risky') || shownTrust.includes('unknown')) {
+    const worst = shownTrust.includes('risky') ? 'risky' : 'unknown';
+    const warn = el('p', worst === 'risky' ? 'vac-warn is-risky' : 'vac-warn', TRUST_NOTE[worst]);
+    card.append(warn);
   }
 
   const src = el('div', 'vac-src');
