@@ -66,11 +66,14 @@ export function buildPrivateCard(item, today = istTodayKey()) {
     if (open) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     else { a.setAttribute('aria-disabled', 'true'); }
     actions.append(a);
-  } else if (item.phone) {
-    const a = el('a', 'pj-btn', `फोन करें: ${item.phone}`);
-    a.href = `tel:${String(item.phone).replace(/[^0-9+]/g, '')}`;
-    actions.append(a);
-  } else {
+  }
+  /* फर्म का फोन नंबर कार्ड पर दिखता है (Deepak, Q228 = 2) — लिंक हो या न हो. */
+  if (item.phone) {
+    const tel = el('a', 'pj-btn is-phone', `फोन करें: ${item.phone}`);
+    tel.href = `tel:${String(item.phone).replace(/[^0-9+]/g, '')}`;
+    actions.append(tel);
+  }
+  if (!url && !item.phone) {
     actions.append(el('span', 'pj-hint', 'आवेदन की जानकारी फर्म से लें'));
   }
   card.append(actions);
