@@ -17,13 +17,19 @@ export const EDUCATION_LABEL = {
   iti: 'ITI / डिप्लोमा',
   any: 'कोई शर्त नहीं',
 };
-export const AGE_GROUPS = ['18–27 वर्ष', '18–30 वर्ष', '18–33 वर्ष', '18–40 वर्ष', '21–30 वर्ष', '21–32 वर्ष', 'कोई सीमा नहीं'];
 
 export const LINK_KINDS = [
-  { key: 'registrationUrl', kind: 'job', tab: 'Registration', button: 'ऑनलाइन आवेदन करें →' },
-  { key: 'admitCardUrl', kind: 'admit', tab: 'Admit Card', button: 'एडमिट कार्ड डाउनलोड करें →' },
-  { key: 'resultUrl', kind: 'result', tab: 'Result', button: 'रिजल्ट देखें →' },
+  { key: 'registrationUrl', kind: 'job', tab: 'Registration', button: 'ऑनलाइन आवेदन करें →', dateKey: 'applyStart' },
+  { key: 'admitCardUrl', kind: 'admit', tab: 'Admit Card', button: 'एडमिट कार्ड डाउनलोड करें →', dateKey: 'admitCardDate' },
+  { key: 'resultUrl', kind: 'result', tab: 'Result', button: 'रिजल्ट देखें →', dateKey: 'resultDate' },
 ];
+
+/* लिंक तभी दिखता है जब उसकी तारीख आ जाए (Deepak, 31 Dec 14:18).
+ * तारीख नहीं दी गई हो तो लिंक दिखता है; तारीख future हो तो सिर्फ़ तारीख दिखती है. */
+export function linkIsOpen(item, link, today = istTodayKey()) {
+  const d = isoDay(item[link.dateKey]);
+  return !d || d <= today;
+}
 
 const MONTHS = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई',
   'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
@@ -119,6 +125,16 @@ export function firstLink(item) {
   return '';
 }
 
+/* आयु: min/max dono bhare hon to "18–30 वर्ष", ek ho to "18 वर्ष से" / "30 वर्ष तक". */
+export function ageText(item) {
+  const a = Number(item && item.ageMin) || 0;
+  const b = Number(item && item.ageMax) || 0;
+  if (a > 0 && b > 0) return `${a}–${b} वर्ष`;
+  if (a > 0) return `${a} वर्ष से`;
+  if (b > 0) return `${b} वर्ष तक`;
+  return '';
+}
+
 function el(tag, cls, text) {
   const node = document.createElement(tag);
   if (cls) node.className = cls;
@@ -138,7 +154,16 @@ function timeChip(item, today) {
   if (left === null || left < 0) return null;
   if (left === 0) return el('span', 'vac-chip is-soon', 'आज अंतिम दिन');
   if (left <= 7) return el('span', 'vac-chip is-soon', `${left} दिन बाकी`);
-  return el('span', 'vac-chip is-live', 'आवेदन खुला');
+  return null;
+}
+
+/* स्टेटस chip: आवेदन शुरू होने से पहले "Coming Soon", उसके बाद "आवेदन शुरू है". */
+function statusChip(item, today) {
+  const start = isoDay(item.applyStart);
+  const hasReg = Boolean(safeUrl(item.registrationUrl));
+  if (hasReg && start && start > today) return el('span', 'vac-chip is-soon', 'Coming Soon');
+  if (hasReg) return el('span', 'vac-chip is-live', 'आवेदन शुरू है');
+  return timeChip(item, today);
 }
 
 /* एक कार्ड. सारा टेक्स्ट textContent से जाता है, कहीं innerHTML नहीं. */
@@ -151,7 +176,7 @@ export function buildVacancyCard(item, today = istTodayKey()) {
   if (item.org) left.append(el('p', 'vac-org', item.org));
   const chips = el('div', 'vac-chips');
   for (const kind of kindsOf(item)) chips.append(el('span', 'vac-chip is-type', VAC_TYPE_LABEL[kind]));
-  const tc = timeChip(item, today);
+  const tc = statusChip(item, today);
   if (tc) chips.append(tc);
   top.append(left, chips);
   card.append(top);
@@ -165,7 +190,7 @@ export function buildVacancyCard(item, today = istTodayKey()) {
     fact('फीस', item.fees, false),
     fact('कुल पद', item.posts, false),
     fact('शिक्षा', EDUCATION_LABEL[item.education] || item.education, false),
-    fact('आयु', item.ageGroup, false),
+    fact('आयु', ageText(item), false),
     fact('अन्य पात्रता', item.eligibilityExtra, false),
     fact('एडमिट कार्ड', formatDay(item.admitCardDate), false),
     fact('रिजल्ट', formatDay(item.resultDate), false),
@@ -177,6 +202,7 @@ export function buildVacancyCard(item, today = istTodayKey()) {
   for (const link of LINK_KINDS) {
     const url = safeUrl(item[link.key]);
     if (!url) continue;
+    if (!linkIsOpen(item, link, today)) continue;  // तारीख आने तक लिंक छिपा
     const a = el('a', link.key === 'registrationUrl' ? 'vac-btn is-primary' : 'vac-btn is-soft', link.button);
     a.href = url; a.rel = 'noopener noreferrer'; a.target = '_blank';
     actions.append(a);
