@@ -561,7 +561,7 @@ service cloud.firestore {
       // Public doc me kisi staff ka naam/email nahi — wo sirf vacancy_audit (owner-only) me.
       return d.keys().hasOnly([
           'title', 'org', 'description', 'applyStart', 'lastDate', 'fees', 'posts',
-          'education', 'ageGroup', 'eligibilityExtra',
+          'education', 'ageMin', 'ageMax', 'eligibilityExtra',
           'admitCardDate', 'resultDate', 'examDate',
           'registrationUrl', 'admitCardUrl', 'resultUrl',
           'type', 'status', 'createdByUid',
@@ -585,7 +585,9 @@ service cloud.firestore {
         && (!('fees' in d) || (d.fees is string && d.fees.size() <= 160))
         && (!('posts' in d) || (d.posts is string && d.posts.size() <= 40))
         && (!('education' in d) || (d.education is string && d.education.size() <= 20))
-        && (!('ageGroup' in d) || (d.ageGroup is string && d.ageGroup.size() <= 30))
+        // आयु: min/max अलग-अलग number (0 = नहीं दिया). Dropdown हटा दिया (Deepak, 31 Dec 14:18).
+        && (!('ageMin' in d) || (d.ageMin is number && d.ageMin >= 0 && d.ageMin <= 100))
+        && (!('ageMax' in d) || (d.ageMax is number && d.ageMax >= 0 && d.ageMax <= 100))
         && (!('eligibilityExtra' in d) || (d.eligibilityExtra is string && d.eligibilityExtra.size() <= 300))
         && vacancyOptDateOk(d, 'applyStart')
         && vacancyOptDateOk(d, 'admitCardDate')
