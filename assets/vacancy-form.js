@@ -23,7 +23,6 @@ import {
   where,
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
-  AGE_GROUPS,
   EDUCATION_LABEL,
   LINK_KINDS,
   dmyToIso,
@@ -64,8 +63,12 @@ const FORM_HTML = `
     </label>
 
     <div class="vac-two">
-      <label class="p-field">आवेदन कब से शुरू <span class="vac-req">*</span><input id="vac-apply-start" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
-      <label class="p-field">अंतिम तिथि <span class="vac-req">*</span><input id="vac-last-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
+      <label class="p-field">आवेदन कब से शुरू <span class="vac-req">*</span>
+        <span class="vac-date"><input id="vac-apply-start" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><button type="button" class="vac-date-btn" data-date-for="vac-apply-start" aria-label="कैलेंडर से चुनें"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm12 8H5v9h14v-9zM5 8h14V6H5v2z"/></svg></button></span>
+      </label>
+      <label class="p-field">अंतिम तिथि <span class="vac-req">*</span>
+        <span class="vac-date"><input id="vac-last-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><button type="button" class="vac-date-btn" data-date-for="vac-last-date" aria-label="कैलेंडर से चुनें"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm12 8H5v9h14v-9zM5 8h14V6H5v2z"/></svg></button></span>
+      </label>
     </div>
 
     <label class="p-field">फीस (सरकारी शुल्क)
@@ -85,11 +88,11 @@ const FORM_HTML = `
           <option value="any">कोई शर्त नहीं</option>
         </select>
       </label>
-      <label class="p-field">Age group (आयु)
-        <select id="vac-age-group">
-          <option value="">चुनें</option>
-          ${AGE_GROUPS.map((a) => `<option value="${a}">${a}</option>`).join('')}
-        </select>
+      <label class="p-field">Minimum age (कम से कम उम्र)
+        <input id="vac-age-min" type="number" inputmode="numeric" min="14" max="70" placeholder="जैसे 18">
+      </label>
+      <label class="p-field">Maximum age (ज़्यादा से ज़्यादा उम्र)
+        <input id="vac-age-max" type="number" inputmode="numeric" min="14" max="70" placeholder="जैसे 30">
       </label>
     </div>
     <label class="p-field">बाकी शर्तें (जैसे टाइपिंग, अनुभव, दस्तावेज़)
@@ -98,9 +101,16 @@ const FORM_HTML = `
 
     <h3>वैकल्पिक — जो भरोगे वही साइट पर दिखेगा</h3>
     <div class="vac-two">
-      <label class="p-field">एडमिट कार्ड कब आएगा<input id="vac-admit-card-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
-      <label class="p-field">रिजल्ट कब आएगा<input id="vac-result-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
-      <label class="p-field">परीक्षा कब होगी<input id="vac-exam-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
+      <label class="p-field">एडमिट कार्ड कब आएगा
+        <span class="vac-date"><input id="vac-admit-card-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><button type="button" class="vac-date-btn" data-date-for="vac-admit-card-date" aria-label="कैलेंडर से चुनें"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm12 8H5v9h14v-9zM5 8h14V6H5v2z"/></svg></button></span>
+      </label>
+      <label class="p-field">रिजल्ट कब आएगा
+        <span class="vac-date"><input id="vac-result-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><button type="button" class="vac-date-btn" data-date-for="vac-result-date" aria-label="कैलेंडर से चुनें"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm12 8H5v9h14v-9zM5 8h14V6H5v2z"/></svg></button></span>
+      </label>
+      <label class="p-field">परीक्षा कब होगी
+        <span class="vac-date"><input id="vac-exam-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"><button type="button" class="vac-date-btn" data-date-for="vac-exam-date" aria-label="कैलेंडर से चुनें"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2V2zm12 8H5v9h14v-9zM5 8h14V6H5v2z"/></svg></button></span>
+      </label>
+
       <label class="p-field">कुल पद<input id="vac-posts" maxlength="40" placeholder="जैसे 1247"></label>
       <label class="p-field">विभाग / संस्था<input id="vac-org" maxlength="120" placeholder="जैसे UPSSSC"></label>
     </div>
@@ -133,7 +143,7 @@ const FORM_HTML = `
 
 const TEXT_FIELDS = {
   title: 'vac-title', description: 'vac-desc', fees: 'vac-fees', posts: 'vac-posts',
-  org: 'vac-org', education: 'vac-education', ageGroup: 'vac-age-group',
+  org: 'vac-org', education: 'vac-education', ageMin: 'vac-age-min', ageMax: 'vac-age-max',
   eligibilityExtra: 'vac-eligibility-extra',
 };
 const DATE_FIELDS = {
@@ -154,6 +164,110 @@ function wireDateInput(id) {
     if (digits.length > 4) out += `/${digits.slice(4, 8)}`;
     node.value = out;
   });
+}
+
+
+const CAL_MONTHS = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई',
+  'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+const CAL_DOW = ['र', 'सो', 'मं', 'बु', 'गु', 'शु', 'श'];
+
+/* छोटा कैलेंडर पिकर — dd/mm/yyyy ही भरता है (native date input mm/dd दिखाता है).
+ * टाइपिंग भी चलती रहती है; यह सिर्फ़ दूसरा रास्ता है. */
+function attachCalendar(id) {
+  const input = $(id);
+  const btn = document.querySelector(`[data-date-for="${id}"]`);
+  if (!input || !btn) return;
+  let pop = null;
+
+  function onDoc(e) {
+    if (!pop) return;
+    if (pop.contains(e.target) || btn.contains(e.target)) return;
+    close();
+  }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+  function close() {
+    if (!pop) return;
+    pop.remove(); pop = null;
+    document.removeEventListener('mousedown', onDoc, true);
+    document.removeEventListener('keydown', onKey, true);
+  }
+  function mkBtn(label, fn, cls) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    if (cls) b.className = cls;
+    b.addEventListener('click', (e) => { e.preventDefault(); fn(); });
+    return b;
+  }
+
+  function open() {
+    if (pop) { close(); return; }
+    const seed = dmyToIso(input.value) || istTodayKey();
+    let [year, month] = seed.split('-').map(Number);
+    month -= 1;
+
+    pop = document.createElement('div');
+    pop.className = 'vac-cal';
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', 'तारीख चुनें');
+    input.parentElement.appendChild(pop);
+    document.addEventListener('mousedown', onDoc, true);
+    document.addEventListener('keydown', onKey, true);
+
+    function render() {
+      pop.replaceChildren();
+      const head = document.createElement('div');
+      head.className = 'vac-cal-head';
+      const title = document.createElement('strong');
+      title.textContent = `${CAL_MONTHS[month]} ${year}`;
+      head.append(
+        mkBtn('‹', () => { month -= 1; if (month < 0) { month = 11; year -= 1; } render(); }, 'vac-cal-nav'),
+        title,
+        mkBtn('›', () => { month += 1; if (month > 11) { month = 0; year += 1; } render(); }, 'vac-cal-nav'),
+      );
+
+      const grid = document.createElement('div');
+      grid.className = 'vac-cal-grid';
+      for (const d of CAL_DOW) {
+        const c = document.createElement('span');
+        c.className = 'vac-cal-dow';
+        c.textContent = d;
+        grid.append(c);
+      }
+      const startDow = new Date(Date.UTC(year, month, 1)).getUTCDay();
+      const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+      for (let i = 0; i < startDow; i += 1) grid.append(document.createElement('span'));
+      const selected = dmyToIso(input.value);
+      const todayIso = istTodayKey();
+      for (let d = 1; d <= days; d += 1) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const day = mkBtn(String(d), () => {
+          input.value = isoToDmy(iso);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          close();
+          input.focus();
+        }, 'vac-cal-day');
+        if (iso === todayIso) day.classList.add('is-today');
+        if (iso === selected) day.classList.add('is-sel');
+        grid.append(day);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'vac-cal-foot';
+      foot.append(
+        mkBtn('आज', () => {
+          input.value = isoToDmy(istTodayKey());
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          close();
+        }, 'vac-mini'),
+        mkBtn('हटाएँ', () => { input.value = ''; close(); }, 'vac-mini is-danger'),
+      );
+      pop.append(head, grid, foot);
+    }
+    render();
+  }
+
+  btn.addEventListener('click', (e) => { e.preventDefault(); open(); });
 }
 
 function readDate(id) {
@@ -338,6 +452,10 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
     if (!v.title || v.title.length < 3) return 'Title लिखें (कम से कम 3 अक्षर).';
     if (!v.lastDate) return 'अंतिम तिथि डालें.';
     if (v.applyStart && v.lastDate && v.applyStart > v.lastDate) return 'आवेदन शुरू की तारीख अंतिम तिथि से बाद की नहीं हो सकती.';
+    const ageMin = Number(v.ageMin) || 0;
+    const ageMax = Number(v.ageMax) || 0;
+    if (ageMin && ageMax && ageMin > ageMax) return 'Minimum age, maximum age से बड़ी नहीं हो सकती.';
+    if ((ageMin && (ageMin < 14 || ageMin > 70)) || (ageMax && (ageMax < 14 || ageMax > 70))) return 'आयु 14 से 70 के बीच लिखें.';
     if (!Object.values(v.links).some(Boolean)) return 'कम से कम एक official लिंक जोड़ें (Registration / Admit Card / Result).';
     if (v.description.length > 600) return 'Description 600 अक्षर से ज़्यादा नहीं हो सकती.';
     if (publishing && !$('vac-verified').checked) return 'पब्लिश करने से पहले "मैंने official साइट पर जाँच लिया" टिक करें.';
@@ -356,7 +474,8 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       fees: v.fees,
       posts: v.posts,
       education: v.education,
-      ageGroup: v.ageGroup,
+      ageMin: Number(v.ageMin) || 0,
+      ageMax: Number(v.ageMax) || 0,
       eligibilityExtra: v.eligibilityExtra,
       admitCardDate: v.admitCardDate,
       resultDate: v.resultDate,
@@ -617,7 +736,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
   }
 
   function wireForm() {
-    Object.values(DATE_FIELDS).forEach(wireDateInput);
+    Object.values(DATE_FIELDS).forEach((id) => { wireDateInput(id); attachCalendar(id); });
     $('vac-save').addEventListener('click', () => save(true));
     $('vac-draft').addEventListener('click', () => save(false));
     $('vac-cancel').addEventListener('click', clearForm);
