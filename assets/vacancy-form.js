@@ -368,12 +368,10 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       status: publishing ? 'published' : 'draft',
       updatedAt: serverTimestamp(),
       updatedAtMs: now,
-      updatedByEmail: (user?.email || '').toLowerCase(),
     };
-    if ($('vac-verified').checked) {
-      data.verifiedByEmail = (user?.email || '').toLowerCase();
-      data.verifiedAtMs = now;
-    }
+    /* Published vacancy sabke padhne layak hai, isliye isme sirf tithi rakhte hain —
+     * kisne jaancha, uska naam/email sirf vacancy_audit (owner-only) me jata hai. */
+    if ($('vac-verified').checked) data.verifiedAtMs = now;
     return data;
   }
 
@@ -394,11 +392,10 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
         doneMsg = publishing ? 'बदलाव सेव हो गया — साइट पर लाइव है.' : 'ड्राफ्ट सेव हो गया.';
       } else {
         const user = state.user;
+        /* Sirf uid — email/naam public doc me nahi (Deepak ka rule). */
         const ref = await addDoc(collection(db, COLLECTION), {
           ...data,
           createdByUid: user.uid,
-          createdByEmail: (user.email || '').toLowerCase(),
-          createdByName: user.displayName || (user.email || '').split('@')[0],
           createdAt: serverTimestamp(),
           createdAtMs: Date.now(),
         });
@@ -548,7 +545,8 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       if (isOwner) {
         const who = document.createElement('td');
         who.className = 'vac-who';
-        who.textContent = `${p.createdByName || p.createdByEmail || '—'} · ${p.createdAtMs ? new Date(Number(p.createdAtMs)).toLocaleDateString('hi-IN', { timeZone: 'Asia/Kolkata' }) : ''}`;
+        /* doc me naam/email jaan-boojh kar nahi rakha — audit log me poora naam hai. */
+        who.textContent = `स्टाफ · ${p.createdAtMs ? new Date(Number(p.createdAtMs)).toLocaleDateString('hi-IN', { timeZone: 'Asia/Kolkata' }) : ''}`;
         tr.append(who);
         const linkCell = document.createElement('td');
         const ok = Number(p.verifiedAtMs || 0) > 0;
@@ -595,7 +593,6 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
         status,
         updatedAt: serverTimestamp(),
         updatedAtMs: Date.now(),
-        updatedByEmail: (state.user?.email || '').toLowerCase(),
       });
       await writeAudit(db, action, post.id, post.title);
       await refreshList();
