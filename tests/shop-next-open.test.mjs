@@ -85,3 +85,12 @@ test('pill aur link page dono shop-next-open.js load karte hain, pill/link se pe
   assert.ok(link.includes('lib.nextOpening'), 'link.js ShopNextOpen.nextOpening use nahi karta');
   assert.ok(link.includes('slotsForDate'), 'link.js aaj ke override slots nahi leta');
 });
+
+test('link.js dayOverrides ko sc me merge karta hai (config me top-level hai)', () => {
+  const link = readFileSync('link/link.js', 'utf8');
+  assert.ok(link.includes('dayOverrides:cfg.dayOverrides'), 'link.js dayOverrides merge nahi karta');
+  const cfg = JSON.parse(readFileSync('link/link-config.json', 'utf8'));
+  assert.ok(cfg.dayOverrides && cfg.dayOverrides['2027-01-01'], 'config me 1 Jan override');
+  assert.deepEqual(cfg.dayOverrides['2027-01-01'].slots, [], '1 Jan poora band');
+  assert.ok(!('dayOverrides' in (cfg.schedule || {})), 'dayOverrides schedule ke andar nahi hai - isliye merge zaroori');
+});
