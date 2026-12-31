@@ -41,7 +41,9 @@ function shopStatus(cfg,now,live){
   if((ov.state==='open'||ov.state==='closed')&&(!ov.date||ov.date===today)){
     return ov.state==='open'?{open:true,text:'Open now',sub:note||'Dukaan abhi khuli hai',manual:true}:{open:false,text:'Closed now',sub:note||'Dukaan abhi band hai',manual:true};
   }
-  var sc=cfg.schedule||{days:[1,2,3,4,5,6],slots:[['09:30','14:00'],['16:30','20:00']]};
+  /* dayOverrides config me top-level hai (schedule ke andar nahi) - isliye
+     usko sc me merge karte hain, warna band din ka override chhoot jata hai. */
+  var sc=Object.assign({}, cfg.schedule||{days:[1,2,3,4,5,6],slots:[['09:30','14:00'],['16:30','20:00']]},{dayOverrides:cfg.dayOverrides||{}});
   function m(t){var a=t.split(':');return parseInt(a[0],10)*60+parseInt(a[1],10)}
   function lbl(t){var h=parseInt(t.split(':')[0],10),mi=t.split(':')[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+mi+' '+ap}
   /* Aaj ke slots dayOverrides se (band din = koi slot nahi). Ye pehle chhoot
