@@ -207,7 +207,12 @@ export function buildVacancyCard(item, today = istTodayKey()) {
     a.href = url; a.rel = 'noopener noreferrer'; a.target = '_blank';
     actions.append(a);
   }
-  if (actions.children.length) card.append(actions);
+  if (actions.children.length) {
+    card.append(actions);
+  } else if (!LINK_KINDS.some((l) => safeUrl(item[l.key]))) {
+    /* कोई लिंक ही नहीं — तभी यह लाइन. (लिंक है पर तारीख आने तक छिपा है तो नहीं.) */
+    card.append(el('p', 'vac-hint', 'आवेदन की जानकारी दुकान पर'));
+  }
 
   const src = el('div', 'vac-src');
   const notice = firstLink(item);
