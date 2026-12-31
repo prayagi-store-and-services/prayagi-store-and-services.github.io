@@ -57,17 +57,17 @@
        ka asli source hai. Island maujood ho to usi ka status yahan mirror karo — apna alag
        hisaab mat lagao, warna do script ek doosre ko overwrite karte hain. */
     var island = document.querySelector('.ps-island');
-    if (island) {
-      var label = island.querySelector('.ps-island__label');
+    var islandLabel = island && island.querySelector('.ps-island__label');
+    if (islandLabel) {
       var closed = island.classList.contains('ps-island--closed');
       ['open-now', 'open-now-2'].forEach(function (id) {
         var pill = document.getElementById(id);
         if (pill) { pill.classList.toggle('is-closed', closed); pill.classList.toggle('is-open', !closed); }
       });
-      if (label) {
+      if (islandLabel) {
         ['open-now-text', 'open-now-text-2'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) el.textContent = label.textContent;
+          if (el && el.textContent !== islandLabel.textContent) el.textContent = islandLabel.textContent;
         });
       }
       return;
@@ -94,6 +94,13 @@
   paintHours();
   paintStatus();
   setInterval(paintStatus, 60000);
+  /* Island script baad me chalti hai: shuru ke ek minute tak jaldi-jaldi mirror karo,
+     taaki chhota pill ek minute purana na dikhe. */
+  var warm = 0;
+  var warmTimer = setInterval(function () {
+    paintStatus();
+    if (++warm >= 12) clearInterval(warmTimer);
+  }, 5000);
 
   /* ---------- announcements (date-gated, expire by themselves) ---------- */
   // Add an item here (or publish from /admin/) with from/to dates in IST: yyyy-mm-dd.
