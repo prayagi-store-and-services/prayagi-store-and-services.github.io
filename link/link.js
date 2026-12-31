@@ -44,18 +44,29 @@ function shopStatus(cfg,now,live){
   var sc=cfg.schedule||{days:[1,2,3,4,5,6],slots:[['09:30','14:00'],['16:30','20:00']]};
   function m(t){var a=t.split(':');return parseInt(a[0],10)*60+parseInt(a[1],10)}
   function lbl(t){var h=parseInt(t.split(':')[0],10),mi=t.split(':')[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+mi+' '+ap}
-  if(sc.days.indexOf(dn)>-1){
-    for(var i=0;i<sc.slots.length;i++){
-      if(mn>=m(sc.slots[i][0])&&mn<m(sc.slots[i][1]))return{open:true,text:'Open now',sub:'Aaj '+lbl(sc.slots[i][1])+' tak khula',manual:false};
-    }
+  /* Aaj ke slots dayOverrides se (band din = koi slot nahi). Ye pehle chhoot
+     raha tha, isliye 31 Dec 11:00 se pehle bhi "Open now" dikh sakta tha. */
+  var lib=typeof window!=='undefined'?window.ShopNextOpen:null;
+  function infoFor(off){var t=new Date(Date.now()+330*60000+off*86400000);return{day:t.getUTCDay(),dateKey:t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')}}
+  var todaySlots=lib&&lib.slotsForDate?lib.slotsForDate(sc,infoFor(0)):(sc.days.indexOf(dn)>-1?sc.slots:[]);
+  for(var i=0;i<todaySlots.length;i++){
+    if(mn>=m(todaySlots[i][0])&&mn<m(todaySlots[i][1]))return{open:true,text:'Open now',sub:'Aaj '+lbl(todaySlots[i][1])+' tak khula',manual:false};
   }
   var names=['Ravivar','Somvar','Mangalvar','Budhvar','Guruvar','Shukravar','Shanivar'];
+  if(lib&&lib.nextOpening){
+    var nx=lib.nextOpening(sc,mn,infoFor);
+    if(nx){
+      var when=nx.offset===0?'Aaj':nx.offset===1?'Kal':nx.offset===2?'Parson':names[infoFor(nx.offset).day];
+      return{open:false,text:'Closed now',sub:'Phir khulegi: '+when+' '+lbl(sc.slots.length?String(Math.floor(nx.open/60)).padStart(2,'0')+':'+String(nx.open%60).padStart(2,'0'):'09:30'),manual:false};
+    }
+    return{open:false,text:'Closed now',sub:'',manual:false};
+  }
   for(var d=0;d<8;d++){
     var day=(dn+d)%7;if(sc.days.indexOf(day)<0)continue;
     for(var j=0;j<sc.slots.length;j++){
       if(d>0||m(sc.slots[j][0])>mn){
-        var when=d===0?'Aaj':d===1?'Kal':names[day];
-        return{open:false,text:'Closed now',sub:'Phir khulegi: '+when+' '+lbl(sc.slots[j][0]),manual:false};
+        var when2=d===0?'Aaj':d===1?'Kal':names[day];
+        return{open:false,text:'Closed now',sub:'Phir khulegi: '+when2+' '+lbl(sc.slots[j][0]),manual:false};
       }
     }
   }

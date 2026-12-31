@@ -196,6 +196,38 @@
     return out;
   }
 
+  /* Aage ka pehla opening — dayOverrides (band din) ko maan kar.
+     shop-next-open.js load na ho to purana simple text hi rahega. */
+  function dateInfoFor(offset) {
+    var ist = new Date(Date.now() + 330 * 60000 + offset * 86400000);
+    return {
+      day: ist.getUTCDay(),
+      dateKey: ist.getUTCFullYear() + '-' +
+        String(ist.getUTCMonth() + 1).padStart(2, '0') + '-' +
+        String(ist.getUTCDate()).padStart(2, '0')
+    };
+  }
+
+  function dayWord(offset) {
+    if (offset <= 0) return 'आज';
+    if (offset === 1) return 'कल';
+    if (offset === 2) return 'परसों';
+    var names = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+    return names[dateInfoFor(offset).day] || 'कल';
+  }
+
+  function nextOpeningText(nowMinutes) {
+    var lib = typeof window !== 'undefined' ? window.ShopNextOpen : null;
+    if (!lib || typeof lib.nextOpening !== 'function') {
+      var fallbackDay = istNow().day;
+      var normalFirst = toMin((schedule.slots[0] || ['09:30', '14:00'])[0]);
+      return (fallbackDay === 0 || fallbackDay === 6 ? 'सोमवार' : 'कल') + ' ' + hm(normalFirst) + ' बजे खुलेगी';
+    }
+    var next = lib.nextOpening(schedule, nowMinutes, dateInfoFor);
+    if (!next) return '';
+    return dayWord(next.offset) + ' ' + hm(next.open) + ' बजे खुलेगी';
+  }
+
   function fixedState() {
     var now = istNow();
     var day = now.day;
@@ -207,7 +239,7 @@
       return {
         mode: 'closed',
         label: 'अभी बंद है',
-        next: (day === 0 ? 'सोमवार' : 'कल') + ' ' + hm(normalFirstOpen) + ' बजे खुलेगी',
+        next: nextOpeningText(m),
         clock: now.clock
       };
     }
@@ -232,8 +264,7 @@
     if (m < last.close) {
       return { mode: 'open', label: 'अभी खुली है', next: hm(last.close) + ' बजे तक', clock: now.clock };
     }
-    var tomorrow = day === 6 ? 'सोमवार' : 'कल';
-    return { mode: 'closed', label: 'अभी बंद है', next: tomorrow + ' ' + hm(normalFirstOpen) + ' बजे खुलेगी', clock: now.clock };
+    return { mode: 'closed', label: 'अभी बंद है', next: nextOpeningText(m), clock: now.clock };
   }
 
   function todayKey() {
