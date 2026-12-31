@@ -122,17 +122,48 @@
 /* form fields — portal.css ke p-field rules sirf .p-form ke andar lagte hain,
    isliye yahan apne rules (staff + admin dono). */
 .vac-form .p-field { display: block; font-size: 12.5px; font-weight: 700; color: #12365c; margin: 0; }
-.vac-form .p-field > input,
-.vac-form .p-field > select,
-.vac-form .p-field > textarea {
+.vac-form .p-field input,
+.vac-form .p-field select,
+.vac-form .p-field textarea {
   display: block; width: 100%; box-sizing: border-box; margin-top: 4px;
   font: inherit; font-size: 15px; font-weight: 500; color: #20354a;
   padding: 10px 12px; border: 1px solid #c6d5e3; border-radius: 10px; background: #fff;
 }
-.vac-form .p-field > textarea { min-height: 84px; resize: vertical; }
-.vac-form .p-field > input:focus,
-.vac-form .p-field > select:focus,
-.vac-form .p-field > textarea:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: #12365c; }
+.vac-form .p-field textarea { min-height: 84px; resize: vertical; }
+.vac-form .p-field input:focus,
+.vac-form .p-field select:focus,
+.vac-form .p-field textarea:focus { outline: 2px solid #a9cdf3; outline-offset: 1px; border-color: #12365c; }
+
+/* ---- date field + calendar picker ---- */
+.vac-date { position: relative; display: flex; gap: 6px; align-items: center; }
+.vac-date > input { flex: 1; min-width: 0; }
+.vac-date-btn {
+  flex: 0 0 auto; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #c6d5e3; border-radius: 10px; background: #fff; color: #12365c; cursor: pointer;
+}
+.vac-date-btn:hover { background: #f2f7fd; }
+.vac-cal {
+  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; width: 272px;
+  background: #fff; border: 1px solid #dbe6f0; border-radius: 14px; padding: 10px;
+  box-shadow: 0 10px 30px rgba(18, 54, 92, .16); color: #20354a;
+}
+.vac-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.vac-cal-head strong { font-size: 14px; color: #12365c; }
+.vac-cal-nav {
+  width: 30px; height: 30px; border-radius: 8px; border: 1px solid #dbe6f0; background: #fff;
+  color: #12365c; font-size: 17px; line-height: 1; cursor: pointer;
+}
+.vac-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+.vac-cal-dow { font-size: 11px; font-weight: 800; color: #6b7c8d; text-align: center; padding: 2px 0; }
+.vac-cal-day {
+  font: inherit; font-size: 13.5px; font-weight: 600; padding: 7px 0; border-radius: 8px;
+  border: 1px solid transparent; background: #fff; color: #20354a; cursor: pointer;
+}
+.vac-cal-day:hover { background: #eef4fa; }
+.vac-cal-day.is-today { border-color: #a9cdf3; }
+.vac-cal-day.is-sel { background: #12365c; color: #fff; border-color: #12365c; }
+.vac-cal-foot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+@media (max-width: 420px) { .vac-cal { width: min(272px, calc(100vw - 48px)); } }
 .vac-link-entry { align-items: flex-end; }
 .vac-link-entry .p-field { flex: 1; }
 .vac-link-entry .p-btn { margin-bottom: 2px; }
