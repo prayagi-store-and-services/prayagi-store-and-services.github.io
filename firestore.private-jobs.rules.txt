@@ -1,0 +1,11 @@
+    // निजी नौकरी / private_jobs (draft — PUBLISH NAHI karna jab tak Deepak na kahe).
+    //
+    // Employer site par logged-in nahi hota. Isliye browser se seedha write band hai:
+    // form OTP ke baad ek trusted endpoint (Apps Script / Cloudflare worker) ko data bhejta hai,
+    // wahi service-account se doc likhta hai (status: 'pending'). Ye rules sirf ye batate hain:
+    //   - दुनिया को सिर्फ़ approved पोस्ट दिखे (pending/rejected कभी नहीं)
+    //   - मालिक सब कुछ देख/बदल/हटा सके (approval panel के लिए)
+    match /private_jobs/{jobId} {
+      allow get, list: if resource.data.status == 'approved' || isOwner();
+      allow create, update, delete: if isOwner();
+    }
