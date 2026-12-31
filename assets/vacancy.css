@@ -163,6 +163,9 @@
 .vac-cal-day.is-today { border-color: #a9cdf3; }
 .vac-cal-day.is-sel { background: #12365c; color: #fff; border-color: #12365c; }
 .vac-cal-foot { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+/* नीचे जगह न हो तो popup ऊपर खुले; दाईं तरफ़ कटे तो बाएँ से खुले. */
+.vac-cal.is-up { top: auto; bottom: calc(100% + 6px); }
+.vac-cal.is-right { left: auto; right: 0; }
 @media (max-width: 420px) { .vac-cal { width: min(272px, calc(100vw - 48px)); } }
 .vac-link-entry { align-items: flex-end; }
 .vac-link-entry .p-field { flex: 1; }
