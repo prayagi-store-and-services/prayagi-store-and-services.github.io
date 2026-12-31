@@ -63,7 +63,8 @@ test('override na ho to sab pehle jaisa', () => {
 
 test('token page: override closed par online token band + wahi message', () => {
   const src = readFileSync(new URL('../token/token.js', import.meta.url), 'utf8');
-  assert.match(src, /dayOverrideState\(dayOverride, data\.date\) === 'closed'/, 'submit se pehle gate');
+  assert.match(src, /if \(dayIsClosed\(data\.date\)\)/, 'submit se pehle gate');
+  assert.match(src, /function dayIsClosed\(/, 'override + dayOverrides + closures, ek hi guard');
   assert.match(src, /function paintDayClosure/, 'button band karne wala paint');
   assert.match(src, /setMsg\('msg', tr\('errQueueClosed'\)/, 'band hone par saaf message');
 });
