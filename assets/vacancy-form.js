@@ -26,6 +26,8 @@ import {
   AGE_GROUPS,
   EDUCATION_LABEL,
   LINK_KINDS,
+  dmyToIso,
+  isoToDmy,
   VAC_TYPE_LABEL,
   firstLink,
   formatDay,
@@ -62,8 +64,8 @@ const FORM_HTML = `
     </label>
 
     <div class="vac-two">
-      <label class="p-field">आवेदन कब से शुरू <span class="vac-req">*</span><input id="vac-apply-start" type="date"></label>
-      <label class="p-field">अंतिम तिथि <span class="vac-req">*</span><input id="vac-last-date" type="date"></label>
+      <label class="p-field">आवेदन कब से शुरू <span class="vac-req">*</span><input id="vac-apply-start" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
+      <label class="p-field">अंतिम तिथि <span class="vac-req">*</span><input id="vac-last-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
     </div>
 
     <label class="p-field">फीस (सरकारी शुल्क)
@@ -96,9 +98,9 @@ const FORM_HTML = `
 
     <h3>वैकल्पिक — जो भरोगे वही साइट पर दिखेगा</h3>
     <div class="vac-two">
-      <label class="p-field">एडमिट कार्ड कब आएगा<input id="vac-admit-card-date" type="date"></label>
-      <label class="p-field">रिजल्ट कब आएगा<input id="vac-result-date" type="date"></label>
-      <label class="p-field">परीक्षा कब होगी<input id="vac-exam-date" type="date"></label>
+      <label class="p-field">एडमिट कार्ड कब आएगा<input id="vac-admit-card-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
+      <label class="p-field">रिजल्ट कब आएगा<input id="vac-result-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
+      <label class="p-field">परीक्षा कब होगी<input id="vac-exam-date" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></label>
       <label class="p-field">कुल पद<input id="vac-posts" maxlength="40" placeholder="जैसे 1247"></label>
       <label class="p-field">विभाग / संस्था<input id="vac-org" maxlength="120" placeholder="जैसे UPSSSC"></label>
     </div>
@@ -140,6 +142,26 @@ const DATE_FIELDS = {
 };
 
 function $(id) { return document.getElementById(id); }
+
+/* dd/mm/yyyy टाइप करते ही स्लैश अपने आप — भारत का format (Deepak, 13:21). */
+function wireDateInput(id) {
+  const node = $(id);
+  if (!node) return;
+  node.addEventListener('input', () => {
+    const digits = node.value.replace(/\D/g, '').slice(0, 8);
+    let out = digits.slice(0, 2);
+    if (digits.length > 2) out += `/${digits.slice(2, 4)}`;
+    if (digits.length > 4) out += `/${digits.slice(4, 8)}`;
+    node.value = out;
+  });
+}
+
+function readDate(id) {
+  const raw = ($(id)?.value || '').trim();
+  if (!raw) return { iso: '', raw, ok: true };
+  const iso = dmyToIso(raw);
+  return { iso, raw, ok: Boolean(iso) };
+}
 
 export async function initVacancyPanel({ root, mode = 'staff' }) {
   if (!root) return;
@@ -261,9 +283,13 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
   /* ---------- form ---------- */
 
   function values() {
-    const out = { links: {} };
+    const out = { links: {}, dateErrors: [] };
     for (const [key, id] of Object.entries(TEXT_FIELDS)) out[key] = ($(id)?.value || '').trim();
-    for (const [key, id] of Object.entries(DATE_FIELDS)) out[key] = ($(id)?.value || '').trim();
+    for (const [key, id] of Object.entries(DATE_FIELDS)) {
+      const d = readDate(id);
+      out[key] = d.iso;
+      if (!d.ok) out.dateErrors.push(d.raw);
+    }
     for (const l of LINK_KINDS) out.links[l.key] = linkFor(l.key);
     return out;
   }
@@ -273,7 +299,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       const node = $(id); if (node) node.value = item[key] || '';
     }
     for (const [key, id] of Object.entries(DATE_FIELDS)) {
-      const node = $(id); if (node) node.value = item[key] || '';
+      const node = $(id); if (node) node.value = isoToDmy(item[key] || '');
     }
     state.links = {};
     for (const l of LINK_KINDS) state.links[l.key] = safeUrl(item[l.key]) || '';
@@ -308,6 +334,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
   }
 
   function validate(v, publishing) {
+    if (v.dateErrors.length) return `तारीख dd/mm/yyyy में डालें (जैसे 27/01/2027) — यह ठीक नहीं: ${v.dateErrors[0]}`;
     if (!v.title || v.title.length < 3) return 'Title लिखें (कम से कम 3 अक्षर).';
     if (!v.lastDate) return 'अंतिम तिथि डालें.';
     if (v.applyStart && v.lastDate && v.applyStart > v.lastDate) return 'आवेदन शुरू की तारीख अंतिम तिथि से बाद की नहीं हो सकती.';
@@ -356,6 +383,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
     if (problem) { setMsg(problem, 'bad'); return; }
     const btn = $(publishing ? 'vac-save' : 'vac-draft');
     if (btn) btn.disabled = true;
+    let doneMsg = '';
     setMsg('सेव हो रहा है…');
     try {
       const { db } = await getFirebase();
@@ -363,7 +391,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
       if (state.editingId) {
         await updateDoc(doc(db, COLLECTION, state.editingId), data);
         await writeAudit(db, publishing ? 'update-publish' : 'update-draft', state.editingId, v.title);
-        setMsg(publishing ? 'बदलाव सेव हो गया — साइट पर लाइव है.' : 'ड्राफ्ट सेव हो गया.', 'ok');
+        doneMsg = publishing ? 'बदलाव सेव हो गया — साइट पर लाइव है.' : 'ड्राफ्ट सेव हो गया.';
       } else {
         const user = state.user;
         const ref = await addDoc(collection(db, COLLECTION), {
@@ -375,9 +403,10 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
           createdAtMs: Date.now(),
         });
         await writeAudit(db, publishing ? 'create-publish' : 'create-draft', ref.id, v.title);
-        setMsg(publishing ? 'पब्लिश हो गया — साइट पर अभी लाइव है.' : 'ड्राफ्ट सेव हो गया.', 'ok');
+        doneMsg = publishing ? 'पब्लिश हो गया — साइट पर अभी लाइव है.' : 'ड्राफ्ट सेव हो गया.';
       }
       clearForm();
+      if (doneMsg) setMsg(doneMsg, 'ok');
       await refreshList();
     } catch (err) {
       setMsg(`सेव नहीं हुआ: ${err && err.code ? err.code : 'गड़बड़'}. फिर कोशिश करें.`, 'bad');
@@ -591,6 +620,7 @@ export async function initVacancyPanel({ root, mode = 'staff' }) {
   }
 
   function wireForm() {
+    Object.values(DATE_FIELDS).forEach(wireDateInput);
     $('vac-save').addEventListener('click', () => save(true));
     $('vac-draft').addEventListener('click', () => save(false));
     $('vac-cancel').addEventListener('click', clearForm);
