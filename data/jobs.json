@@ -1,18 +1,18 @@
 {
-  "generated_at": "2027-01-01T01:22:04+05:30",
+  "generated_at": "2027-01-01T07:25:06+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2027-01-01T01:22:04+05:30",
+      "checked_at": "2027-01-01T07:25:06+05:30",
       "items": 44,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2027-01-01T01:22:04+05:30",
-      "items": 12,
+      "checked_at": "2027-01-01T07:25:06+05:30",
+      "items": 13,
       "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2027-01-01T01:22:04+05:30",
+      "checked_at": "2027-01-01T07:25:06+05:30",
       "items": 24,
       "ok": true
     }
@@ -2764,6 +2764,65 @@
           "ok": true,
           "status": 200,
           "checked_at": "2027-01-01T01:22:10+05:30",
+          "kind": "page"
+        }
+      }
+    },
+    {
+      "title": "Apply Online for Various Posts in IBPS",
+      "org": "IBPS",
+      "published": null,
+      "url": "https://ibpsreg.ibps.in/ibpsvapdec26/",
+      "source": "IBPS — ibps.in",
+      "category": "job",
+      "id": "https-ibpsreg-ibps-in-ibpsvapdec26",
+      "first_seen": "2027-01-01T07:25:06+05:30",
+      "updated_at": "2027-01-01T07:25:06+05:30",
+      "expires_on": "2027-01-14",
+      "updates": [],
+      "status": "active",
+      "status_reason": "",
+      "verify": {
+        "checked_at": "2027-01-01T07:25:12+05:30",
+        "apply": {
+          "url": "https://ibpsreg.ibps.in/ibpsvapdec26/",
+          "requested": "https://ibpsreg.ibps.in/ibpsvapdec26/",
+          "status": 200,
+          "checked_at": "2027-01-01T07:25:12+05:30",
+          "ok": true,
+          "kind": "portal",
+          "hits": 1
+        },
+        "notice": null,
+        "dates": [
+          {
+            "label": "Commencement of online registration of application",
+            "value": "01/01/2027"
+          },
+          {
+            "label": "Closure of registration of application",
+            "value": "14/01/2027"
+          },
+          {
+            "label": "Closure for editing application details",
+            "value": "14/01/2027"
+          },
+          {
+            "label": "Last date for printing your application",
+            "value": "29/01/2027"
+          },
+          {
+            "label": "Online Fee Payment",
+            "value": "01/01/2027 to 14/01/2027"
+          }
+        ],
+        "facts": {},
+        "facts_source": null,
+        "website": {
+          "url": "https://www.ibps.in/",
+          "ok": true,
+          "status": 200,
+          "checked_at": "2027-01-01T07:25:12+05:30",
           "kind": "page"
         }
       }
