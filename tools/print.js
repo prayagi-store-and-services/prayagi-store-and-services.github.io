@@ -360,6 +360,7 @@
       var paper = PAPER[$('#ph-paper').value] || PAPER.a4;
       var gap = Math.max(0, num('#ph-gap', 3));
       var line = $('#ph-line').value === '1';
+      var wantCopies = parseInt(($('#ph-copies') || {}).value, 10) || 0;
       setStatus(st, 'शीट बन रही है…');
       clear($('#ph-preview')); clear($('#ph-results'));
       $('#ph-print').disabled = true;
@@ -368,16 +369,17 @@
         var margin = 5;
         var cols = Math.max(0, Math.floor((paper.w - 2 * margin + gap) / (cw + gap)));
         var rows = Math.max(0, Math.floor((paper.h - 2 * margin + gap) / (ch + gap)));
-        var count = cols * rows;
-        if (!count) throw new Error('इस पेपर पर इतनी बड़ी फोटो नहीं आएगी');
+        var fits = cols * rows;
+        if (!fits) throw new Error('इस पेपर पर इतनी बड़ी फोटो नहीं आएगी');
+        var count = wantCopies ? Math.min(wantCopies, fits) : fits;
         var sheet = newSheet(paper);
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var x = margin + c * (cw + gap);
-            var y = margin + r * (ch + gap);
-            drawFit(sheet.ctx, img, x * PXMM, y * PXMM, cw * PXMM, ch * PXMM, 'cover');
-            if (line) cardBorder(sheet, x, y, cw, ch);
-          }
+        for (var i = 0; i < count; i++) {
+          var r = Math.floor(i / cols);
+          var c = i % cols;
+          var x = margin + c * (cw + gap);
+          var y = margin + r * (ch + gap);
+          drawFit(sheet.ctx, img, x * PXMM, y * PXMM, cw * PXMM, ch * PXMM, 'cover');
+          if (line) cardBorder(sheet, x, y, cw, ch);
         }
         var blob = await toJpegBlob(sheet.canvas, 0.95);
         addPreview($('#ph-preview'), sheet.canvas.toDataURL('image/jpeg', 0.85),
@@ -385,7 +387,9 @@
         addResult($('#ph-results'), blob, 'photo-sheet-' + cw + 'x' + ch + 'mm.jpg',
           count + ' फोटो · ' + paper.label);
         armPrint('#ph-print', sheet.canvas, paper, 'photo-sheet');
-        setStatus(st, 'तैयार — ' + count + ' फोटो (' + cols + ' × ' + rows + ')', 'ok');
+        var msg = 'तैयार — ' + count + ' फोटो';
+        if (count < fits) msg += ' (शीट पर ' + fits + ' बैठती हैं)';
+        setStatus(st, msg, 'ok');
       } catch (err) {
         setStatus(st, err.message || 'शीट नहीं बनी', 'err');
       }
