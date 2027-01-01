@@ -9,14 +9,16 @@ const assert = require('node:assert/strict');
 
 const store = JSON.parse(fs.readFileSync('data/jobs.json', 'utf8'));
 const list = fs.readFileSync('jobs/index.html', 'utf8');
-const items = store.items.filter((i) => (i.status || 'active') === 'active');
+// visible = active + unverified (a notice whose official link nobody could reach
+// still shows up, but with a "लिंक जाँच बाकी" tag and no invented link).
+const items = store.items.filter((i) => ['active', 'unverified'].includes(i.status || 'active'));
 const hidden = store.items.filter((i) => i.status === 'hidden');
 const strip = (h) => h.replace(/<[^>]+>/g, ' ')
   .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
   .replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ');
 
 assert(items.length > 0, 'feed has items');
-assert(store.items.every((i) => ['active', 'hidden'].includes(i.status)), 'every item carries a status');
+assert(store.items.every((i) => ['active', 'hidden', 'unverified'].includes(i.status)), 'every item carries a status');
 assert(hidden.length > 0 || true, 'hidden items are kept in data, not deleted');
 
 // --- one page per notice, and nothing else

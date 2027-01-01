@@ -1868,8 +1868,8 @@
       "expires_on": null,
       "updates": [],
       "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
-      "status": "active",
-      "status_reason": "",
+      "status": "unverified",
+      "status_reason": "official लिंक अभी नहीं खुल रहा — जाँच बाकी",
       "verify": {
         "checked_at": "2027-01-01T01:22:10+05:30",
         "apply": null,
@@ -2857,8 +2857,8 @@
       "expires_on": null,
       "updates": [],
       "parent": "20261229144451055ff155cc2-f390-4990-b4d8-2365cea39fc2-pdf",
-      "status": "active",
-      "status_reason": "",
+      "status": "unverified",
+      "status_reason": "official लिंक अभी नहीं खुल रहा — जाँच बाकी",
       "verify": {
         "checked_at": "2027-01-01T16:36:46+05:30",
         "apply": null,

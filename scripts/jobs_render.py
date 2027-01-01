@@ -192,6 +192,18 @@ def click(url, label='Click Here'):
             f'rel="noopener noreferrer">{label}</a>')
 
 
+def unverified_flag(it):
+    """Small tag on a notice whose official link nobody could reach.
+
+    The pages promise every link was checked; this tag is how a notice that
+    failed that check still shows up honestly instead of silently.
+    """
+    if it.get('status') != 'unverified':
+        return ''
+    return ('<span class="jobs-flag" title="official लिंक अभी नहीं खुला">'
+            'लिंक जाँच बाकी</span>')
+
+
 def reg_dates(it):
     """(start, last) exactly as the board printed them, or '' when it printed none."""
     v = it.get('verify') or {}
@@ -234,6 +246,7 @@ def list_row(it):
     line_two = f'अंतिम तिथि: {esc(short_dt(last)) if last else "—"}'
     return (f'<tr><td class="srk-date" style="min-width:78px">{date_cell}</td>'
             f'<td style="text-align:left"><a href="{esc(it["id"])}/">{esc(title_of(it))}</a>'
+            f'{unverified_flag(it)}'
             f'<div class="srk-small">{" · ".join(meta)}</div>'
             f'<div class="srk-dates">{line_one}</div>'
             f'<div class="srk-dates">{line_two}</div></td>'
@@ -250,6 +263,7 @@ def home_row(it):
         f'<use href="#{ICON[it["category"]]}"/></svg></span><span>'
         f'<span class="job-tag tag-{it["category"]}">{tag}</span>'
         f'<a href="/jobs/{esc(it["id"])}/"><strong>{esc(title_of(it))}</strong></a>'
+        f'{unverified_flag(it)}'
         f'<span class="jobs-meta">{esc(meta)}</span>'
         f'<span class="update-src">विवरण और महत्वपूर्ण लिंक देखें</span></span></li>'
     )
@@ -262,7 +276,7 @@ def updates_rows(store, it):
     rows = []
     for uid in it.get('updates', []):
         u = by_id.get(uid)
-        if not u or u.get('status') != 'active':
+        if not u or u.get('status') not in ('active', 'unverified'):
             continue
         v = u.get('verify') or {}
         direct = v.get('apply') or v.get('notice') or v.get('website') or {}
@@ -327,6 +341,12 @@ def detail_body(store, it):
             link_rows.append(f'<tr><td style="text-align:left">{esc(name)}</td>'
                              f'<td style="min-width:110px">{click(rec["url"])}</td></tr>')
     link_rows += updates_rows(store, it)
+    if it.get('status') == 'unverified':
+        unverified_note = ('<p class="srk-note"><strong>ध्यान दें:</strong> इस सूचना का official लिंक '
+                           'अभी नहीं खुल रहा, इसलिए इसे जाँचा हुआ नहीं माना गया है। '
+                           'जैसे ही बोर्ड की साइट खुलेगी, यही पेज अपने आप अपडेट हो जाएगा।</p>')
+    else:
+        unverified_note = ''
     links_tbl = (table('महत्वपूर्ण लिंक / Important Links', link_rows) if link_rows
                  else '<p class="srk-note">इस सूचना का कोई official लिंक जाँच में नहीं खुला, इसलिए यहाँ नहीं दिया गया।</p>')
 
@@ -356,7 +376,7 @@ def detail_body(store, it):
 {age_tbl}
 {qual_tbl}
 {parent}
-{links_tbl}
+{unverified_note}{links_tbl}
 {src}
 {tools_table()}
 <div class="srk-cta">फॉर्म भरने में मदद चाहिए? दुकान पर आइए या
