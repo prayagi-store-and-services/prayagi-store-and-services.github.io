@@ -50,6 +50,31 @@
       var el = document.getElementById(id);
       if (el) el.textContent = txt;
     });
+    // What this refresh actually changed, next to the date, so the date alone
+    // cannot read as "new records arrived". Anything missing or malformed and
+    // the line stays as it was: date only.
+    var note = diffNote();
+    if (!note) return;
+    var d = document.getElementById("syncDate");
+    if (!d || !d.parentNode) return;
+    var n = document.getElementById("syncNote");
+    if (!n) {
+      n = document.createElement("span");
+      n.id = "syncNote";
+      d.parentNode.insertBefore(n, d.nextSibling);
+    }
+    n.textContent = note;
+  }
+
+  function diffNote() {
+    var d = window.MUNSHI_DIFF;
+    if (!d || typeof d !== "object") return "";
+    var a = Number(d.added), g = Number(d.gone), c = Number(d.changed);
+    if (!isFinite(a) || !isFinite(g) || !isFinite(c)) return "";
+    if (a < 0 || g < 0 || c < 0) return "";
+    if (a === 0 && g === 0 && c === 0) return " · इस बार कोई नया या हटा हुआ रिकॉर्ड नहीं मिला";
+    if (a > 0 || g > 0) return " · इस बार " + num(a) + " नए और " + num(g) + " हटे रिकॉर्ड मिले";
+    return " · इस बार " + num(c) + " रिकॉर्ड की जानकारी बदली";
   }
   function alpha(s) { return (s || "").toUpperCase().replace(/[^A-Z]/g, ""); }
   function digits(s) { return (s || "").replace(/\D/g, ""); }
