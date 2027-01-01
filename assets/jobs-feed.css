@@ -7,6 +7,7 @@
 .jobs-tab.is-on { background: #12365c; color: #fff; border-color: #12365c; }
 .jobs-tab .n { opacity: .65; }
 .job-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; padding: 2px 7px; border-radius: 5px; margin-right: 6px; vertical-align: 1px; }
+.jobs-flag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: .3px; padding: 2px 7px; border-radius: 5px; margin: 0 0 0 6px; vertical-align: 1px; background: #fff4e5; color: #8a4b00; border: 1px solid #f0c48a; }
 .tag-job { background: #e1f5e6; color: #146c39; }
 .tag-admit { background: #ffe9cc; color: #8a4b00; }
 .tag-result { background: #e3ecfa; color: #1a4a86; }
