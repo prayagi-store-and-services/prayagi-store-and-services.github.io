@@ -259,8 +259,11 @@
     });
     if (opened) {
       var el = document.getElementById(id);
-      var top = el.getBoundingClientRect().top + window.pageYOffset - 84;
-      window.scrollTo({ top: top, behavior: 'smooth' });
+      /* sticky header ki asli height ke hisaab se offset, taaki heading header ke neeche na chhupe */
+      var head = document.querySelector('.site-head');
+      var off = (head ? Math.round(head.getBoundingClientRect().height) : 64) + 16;
+      var top = el.getBoundingClientRect().top + window.pageYOffset - off;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     }
   }
 

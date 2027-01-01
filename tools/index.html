@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="../assets/site-2026.css">
 <style>
   /* ---------- tools page ---------- */
+  /* hash se koi tool khule to sticky header heading ko na dhake (native jump ke liye) */
+  html { scroll-padding-top: 92px; }
   .tools-hero { margin-top: 20px; }
   .tools-hero .lead { max-width: 62ch; }
   .privacy-note {
@@ -124,6 +126,60 @@
     .nav-toggle { display: inline-flex; }
     .site-nav ul { flex-direction: column; align-items: stretch; }
   }
+  /* ---------- kanooni dastavez (affidavit) ---------- */
+  .af-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #7a4b06; background: #fff3dc; border: 1px solid #ffd699; border-radius: 999px; padding: 3px 10px; vertical-align: middle; }
+  .af-preview-note { display: flex; gap: 10px; align-items: flex-start; background: #fff7e6; border: 1px solid #ffd699; color: #7a4b06; border-radius: 12px; padding: 10px 13px; font-size: 13px; line-height: 1.55; margin: 0 0 4px; }
+  .af-preview-note b { color: #6d4204; }
+  .af-step { display: flex; align-items: center; gap: 9px; font-size: 15px; margin: 20px 0 10px; color: var(--navy); }
+  .af-step .af-n { width: 24px; height: 24px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex: none; }
+  .af-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 9px; }
+  .af-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 0 16px; }
+  .af-stamp { display: grid; grid-template-columns: repeat(auto-fit, minmax(228px, 1fr)); gap: 9px; margin: 4px 0 2px; }
+  .af-stamp-opt { display: flex; gap: 10px; align-items: flex-start; border: 1.5px solid var(--hairline); background: #fff; border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+  .af-stamp-opt:hover { border-color: #a9c1d8; background: #f8fbfe; }
+  .af-stamp-opt input { margin: 3px 0 0; flex: none; width: 16px; height: 16px; accent-color: var(--blue); }
+  .af-stamp-opt strong { display: block; font-size: 13.5px; color: var(--navy); line-height: 1.3; }
+  .af-stamp-opt .af-sub { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .af-stamp-opt:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(25, 118, 210, .12); }
+  .af-note { font-size: 12.5px; color: var(--ink-2); margin: 8px 0 0; }
+  .af-note.is-warn { color: #7a4b06; background: #fff7e6; border: 1px solid #ffd699; border-radius: 9px; padding: 8px 11px; }
+  .af-extra { display: none; }
+  .af-extra.is-on { display: block; }
+  .af-empty { background: #fff; border-radius: 8px; padding: 26px 18px; text-align: center; color: var(--ink-2); font-size: 13px; }
+  .af-type { display: flex; gap: 9px; align-items: flex-start; text-align: left; font: inherit; cursor: pointer; width: 100%;
+    border: 1.5px solid var(--hairline); background: #fff; border-radius: 12px; padding: 11px 12px; color: var(--ink); }
+  .af-type:hover { border-color: #a9c1d8; background: #f8fbfe; }
+  .af-type[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(25, 118, 210, .12); }
+  .af-type .af-ic { font-size: 19px; line-height: 1.1; flex: none; }
+  .af-type strong { display: block; font-size: 13.5px; color: var(--navy); line-height: 1.3; }
+  .af-type .af-sub { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .af-estamp { border: 1.5px dashed #c9a24a; background: repeating-linear-gradient(45deg, #fffdf6, #fffdf6 8px, #fdf7e8 8px, #fdf7e8 16px); border-radius: 8px; text-align: center; color: #8a6a1f; font-size: 11.5px; line-height: 1.5; padding: 13px 10px; margin-bottom: 14px; }
+  .af-estamp b { display: block; font-size: 12.5px; color: #7a5c15; margin-bottom: 2px; }
+  .af-doc { background: #fff; color: #111; border-radius: 6px; padding: 20px 22px; font-size: 13px; line-height: 1.7; }
+  .af-doc h1 { font-size: 19px; text-align: center; margin: 0 0 2px; color: #111; letter-spacing: 0; }
+  .af-doc .af-sub2 { text-align: center; font-size: 12.5px; color: #333; margin: 0 0 14px; }
+  .af-doc p { margin: 0 0 9px; }
+  .af-doc ol { margin: 0 0 10px 18px; padding: 0; }
+  .af-doc ol li { margin: 0 0 6px; }
+  .af-doc .af-verify { border-top: 1px solid #ccc; margin-top: 14px; padding-top: 10px; }
+  .af-doc .af-verify h2 { font-size: 13px; margin: 0 0 6px; color: #111; letter-spacing: .04em; }
+  .af-doc .af-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; font-size: 12px; }
+  .af-doc .af-sign .af-r { text-align: right; }
+  .af-doc .af-notary { margin-top: 16px; border: 1px solid #bbb; border-radius: 6px; padding: 9px 12px; font-size: 11.5px; color: #333; background: #fcfcfc; }
+  .af-doc .af-notary b { display: block; font-size: 12px; margin-bottom: 3px; color: #111; }
+  .af-doc .af-line { color: #9aa4ae; }
+  .af-sample-tag { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; background: #eef3f8; border-radius: 999px; padding: 2px 9px; margin-bottom: 10px; }
+  .af-checklist { background: #f4f8fd; border: 1px solid var(--hairline); border-radius: 12px; padding: 13px 16px; margin-top: 16px; }
+  .af-checklist h3 { font-size: 14.5px; margin: 0 0 7px; }
+  .af-checklist ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+  .af-checklist li { margin: 3px 0; }
+  .af-disclaimer { margin-top: 14px; border-left: 4px solid var(--orange); background: #fff8ec; border-radius: 0 10px 10px 0; padding: 11px 14px; font-size: 12.5px; line-height: 1.6; color: #7a4b06; }
+  @media (max-width: 520px) {
+    .af-doc { padding: 15px 14px; font-size: 12.5px; }
+    .af-doc .af-sign { grid-template-columns: 1fr; gap: 10px; }
+    .af-doc .af-sign .af-r { text-align: left; }
+  }
+
   /* kanooni form (legal forms) */
   .lf-cause { text-align: center; border-bottom: 1px solid #999; padding-bottom: 8px; margin-bottom: 12px; }
   .lf-cause .lf-court { font-weight: 800; font-size: 15px; margin: 0 0 4px; }
@@ -245,6 +301,7 @@
     <a class="tool-card" href="#job-app"><span class="tc-ic">✉️</span><span><strong>नौकरी का आवेदन</strong><span>हिंदी में प्रार्थना पत्र</span></span></a>
     <a class="tool-card" href="#custom-form"><span class="tc-ic">📝</span><span><strong>कस्टम फॉर्म (अपना मैटर)</strong><span>अपना टेक्स्ट e-stamp लेयर पर, प्रिंट-रेडी</span></span></a>
     <a class="tool-card" href="#krutidev"><span class="tc-ic">🔁</span><span><strong>यूनिकोड ⇄ कृतिदेव</strong><span>हिंदी टेक्स्ट कृतिदेव में और वापस</span></span></a>
+    <a class="tool-card" href="#affidavit"><span class="tc-ic">📜</span><span><strong>कानूनी दस्तावेज़ (Affidavit)</strong><span>शपथ पत्र का प्रारूप · 5 तरह · ई-स्टाम्प लेआउट पर प्रिंट</span></span></a>
     <a class="tool-card" href="#legal-hajirmafi"><span class="tc-ic">⚖️</span><span><strong>हाजिरमाफी (स्थगन)</strong><span>कानूनी फॉर्म · खाली या भरकर प्रिंट</span></span></a>
     <a class="tool-card" href="photo-name.html"><span class="tc-ic">🖼️</span><span><strong>फोटो + नाम + जन्म तिथि</strong><span>फोटो के नीचे नाम, जन्म तिथि और प्रिंट का समय — A4 शीट, PDF</span></span></a>
     <a class="tool-card" href="photo-name.html#simple"><span class="tc-ic">📷</span><span><strong>फोटो + नाम + तारीख़ (सादा)</strong><span>फोटो के नीचे नाम और आज की तारीख़ — बदलने का विकल्प नहीं</span></span></a>
@@ -760,6 +817,119 @@
     </div>
   </article>
 
+  <!-- 29. affidavit (kanooni dastavez) -->
+  <article class="tool" id="affidavit" data-tool>
+    <div class="tool-head"><h2>📜 कानूनी दस्तावेज़ (Affidavit)</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
+    <div class="tool-box">
+      <div class="af-preview-note">
+        <span>📜</span>
+        <span><b>यह प्रारूप सिर्फ़ आपकी दी हुई जानकारी से बनता है।</b> कानूनी सलाह नहीं है — दस्तावेज़ वकील/संबंधित कार्यालय से जाँच कराएँ।</span>
+      </div>
+
+      <div class="af-step"><span class="af-n">1</span><span>राज्य और स्टाम्प</span></div>
+      <div class="af-fields">
+        <div class="field">
+          <label for="af-state">आप किस राज्य से हैं?</label>
+          <select id="af-state"><option selected>उत्तर प्रदेश</option><option>अन्य राज्य</option></select>
+        </div>
+      </div>
+      <div class="af-stamp">
+        <label class="af-stamp-opt"><input type="radio" name="af-stamp" value="e" checked><span><strong>e-stamp (ई-स्टाम्प)</strong><span class="af-sub">ऑनलाइन लेकर खुद प्रिंट — डिफ़ॉल्ट</span></span></label>
+        <label class="af-stamp-opt"><input type="radio" name="af-stamp" value="p"><span><strong>फ़िज़िकल स्टाम्प पेपर</strong><span class="af-sub">ग्राहक खुद लाए, उसी लेआउट पर प्रिंट</span></span></label>
+      </div>
+      <p class="af-note" id="af-state-note">उत्तर प्रदेश: e-stamp और फ़िज़िकल स्टाम्प पेपर — दोनों चलते हैं, e-stamp डिफ़ॉल्ट।</p>
+
+      <div class="af-step"><span class="af-n">2</span><span>किस काम के लिए है?</span></div>
+      <div class="af-types" id="af-types">
+        <button class="af-type" type="button" data-af-type="name" aria-pressed="true"><span class="af-ic">🔤</span><span><strong>नाम सुधार</strong><span class="af-sub">नाम की वर्तनी / अक्षर ठीक कराने के लिए</span></span></button>
+        <button class="af-type" type="button" data-af-type="same" aria-pressed="false"><span class="af-ic">👤</span><span><strong>एक ही व्यक्ति</strong><span class="af-sub">दो दस्तावेज़ों में नाम अलग, व्यक्ति एक</span></span></button>
+        <button class="af-type" type="button" data-af-type="dob" aria-pressed="false"><span class="af-ic">🎂</span><span><strong>जन्मतिथि (DOB)</strong><span class="af-sub">जन्मतिथि सुधारने या एक जैसी करने के लिए</span></span></button>
+        <button class="af-type" type="button" data-af-type="addr" aria-pressed="false"><span class="af-ic">🏠</span><span><strong>पता</strong><span class="af-sub">पते में सुधार या पुष्टि के लिए</span></span></button>
+        <button class="af-type" type="button" data-af-type="lost" aria-pressed="false"><span class="af-ic">🔎</span><span><strong>खोया दस्तावेज़</strong><span class="af-sub">खोए दस्तावेज़ / प्रमाण पत्र की सूचना</span></span></button>
+      </div>
+
+      <div class="af-step"><span class="af-n">3</span><span>अपनी जानकारी भरें</span></div>
+      <div class="af-fields">
+        <div class="field"><label for="af-name">आपका नाम</label><input type="text" id="af-name" placeholder="राम कुमार शर्मा"></div>
+        <div class="field"><label for="af-gender">लिंग</label><select id="af-gender"><option value="m" selected>पुरुष</option><option value="f">महिला</option></select></div>
+        <div class="field"><label for="af-rel">संबंध</label><select id="af-rel"><option value="पुत्र" selected>पुत्र</option><option value="पुत्री">पुत्री</option><option value="पत्नी">पत्नी</option><option value="पति">पति</option></select></div>
+        <div class="field"><label for="af-father">पिता / पति का नाम</label><input type="text" id="af-father" placeholder="मोहन लाल शर्मा"></div>
+        <div class="field"><label for="af-age">उम्र (वर्ष)</label><input type="number" id="af-age" min="1" max="120" placeholder="42"></div>
+        <div class="field"><label for="af-dob">जन्मतिथि <span class="hint">(वैकल्पिक)</span></label><input type="date" id="af-dob"></div>
+        <div class="field"><label for="af-idno">पहचान / ID नंबर <span class="hint">(वैकल्पिक)</span></label><input type="text" id="af-idno" placeholder="आधार के आख़िरी 4 अंक"></div>
+        <div class="field"><label for="af-purpose">उद्देश्य <span class="hint">(किस काम के लिए)</span></label><input type="text" id="af-purpose" placeholder="बैंक में KYC"></div>
+      </div>
+      <div class="field"><label for="af-addr">पूरा पता</label><textarea id="af-addr" placeholder="मकान नं. 12, गली नं. 4, नैनी, प्रयागराज, उत्तर प्रदेश — 211008"></textarea></div>
+
+      <div class="af-extra" data-af-for="name">
+        <div class="af-fields">
+          <div class="field"><label for="af-wrong-name">दस्तावेज़ में लिखा नाम <span class="hint">(जो गलत है)</span></label><input type="text" id="af-wrong-name" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-name-doc">किस दस्तावेज़ में</label><input type="text" id="af-name-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="same">
+        <div class="af-fields">
+          <div class="field"><label for="af-same-name1">पहले दस्तावेज़ में नाम</label><input type="text" id="af-same-name1" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-same-doc1">पहला दस्तावेज़</label><input type="text" id="af-same-doc1" placeholder="आधार कार्ड"></div>
+          <div class="field"><label for="af-same-name2">दूसरे दस्तावेज़ में नाम</label><input type="text" id="af-same-name2" placeholder="राम कुमार शर्मा"></div>
+          <div class="field"><label for="af-same-doc2">दूसरा दस्तावेज़</label><input type="text" id="af-same-doc2" placeholder="हाई स्कूल का प्रमाण पत्र"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="dob">
+        <div class="af-fields">
+          <div class="field"><label for="af-correct-dob">सही जन्मतिथि</label><input type="date" id="af-correct-dob"></div>
+          <div class="field"><label for="af-wrong-dob">दस्तावेज़ में दर्ज जन्मतिथि</label><input type="date" id="af-wrong-dob"></div>
+          <div class="field"><label for="af-dob-doc">किस दस्तावेज़ में</label><input type="text" id="af-dob-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="addr">
+        <div class="af-fields">
+          <div class="field"><label for="af-old-addr">दस्तावेज़ में दर्ज पुराना पता</label><input type="text" id="af-old-addr" placeholder="पुराना मकान नं. 8, झूंसी, प्रयागराज"></div>
+          <div class="field"><label for="af-addr-doc">किस दस्तावेज़ में</label><input type="text" id="af-addr-doc" placeholder="आधार कार्ड"></div>
+        </div>
+      </div>
+
+      <div class="af-extra" data-af-for="lost">
+        <div class="af-fields">
+          <div class="field"><label for="af-lost-doc">कौन सा दस्तावेज़ खोया</label><input type="text" id="af-lost-doc" placeholder="हाई स्कूल की मार्कशीट"></div>
+          <div class="field"><label for="af-lost-when">कब / कहाँ खोया <span class="hint">(वैकल्पिक)</span></label><input type="text" id="af-lost-when" placeholder="जून 2026, प्रयागराज"></div>
+        </div>
+      </div>
+
+      <div class="af-fields" style="margin-top:12px">
+        <div class="field"><label for="af-place">स्थान</label><input type="text" id="af-place" placeholder="प्रयागराज"></div>
+        <div class="field"><label for="af-date">दिनांक</label><input type="date" id="af-date"></div>
+      </div>
+
+      <div class="af-step"><span class="af-n">4</span><span>प्रारूप देखें और प्रिंट करें</span></div>
+      <div class="row-actions">
+        <button class="btn btn-primary" type="button" id="af-go">प्रारूप बनाएँ</button>
+        <button class="btn btn-ghost" type="button" id="af-print" disabled>प्रिंट / PDF सेव करें</button>
+        <span class="status" id="af-print-status">जानकारी भरकर पहले प्रारूप बनाएँ।</span>
+      </div>
+      <div class="doc-preview" id="af-preview">
+        <div class="af-empty" id="af-empty">ऊपर जानकारी भरकर <strong>“प्रारूप बनाएँ”</strong> दबाएँ — शपथ पत्र यहाँ बनेगा, फिर प्रिंट/PDF निकालें।</div>
+      </div>
+
+      <div class="af-checklist">
+        <h3>📋 साथ में क्या चाहिए</h3>
+        <ul>
+          <li><strong>₹10 का e-stamp (ई-स्टाम्प)</strong> — <span lang="en">shcilestamp.com</span> (StockHolding) से ऑनलाइन लेकर खुद प्रिंट करें। पेज 1 पर ऊपर 194 mm की जगह इसी के लिए खाली रहती है।</li>
+          <li><strong>या फ़िज़िकल ₹10 स्टाम्प पेपर</strong> — ग्राहक खुद लाए तो उसी 194 mm लेआउट पर प्रिंट हो जाता है। (₹10,000–₹25,000 के पुराने स्टाम्प पेपर 31 मार्च 2025 से बंद हो चुके हैं; ₹10 का स्टाम्प पेपर अभी मिलता है, पर ई-स्टाम्प ही आम तरीका है।)</li>
+          <li>शपथकर्ता की <strong>फोटो और पहचान पत्र</strong> (आधार / वोटर कार्ड)।</li>
+          <li>हस्ताक्षर <strong>नोटरी के सामने</strong> करें — पहले से साइन करके न लाएँ।</li>
+          <li><strong>नोटरी का शुल्क अलग</strong> लगेगा (ई-स्टाम्प / स्टाम्प पेपर के अलावा)। नोटराइज़ सिर्फ़ नोटरी करेगा।</li>
+          <li>हम सिर्फ़ <strong>प्रारूप और प्रिंट</strong> करते हैं — नोटराइज़ नहीं करते।</li>
+        </ul>
+      </div>
+
+      <p class="af-disclaimer">हम कानूनी सलाह नहीं देते, यह प्रारूप है; दस्तावेज़ वकील/संबंधित कार्यालय से जाँच कराएँ; हम सरकारी विभाग/न्यायालय से जुड़े नहीं हैं; notarisation हम नहीं करते।</p>
+    </div>
+  </article>
+
   <!-- 26. legal: hajirmafi -->
   <article class="tool" id="legal-hajirmafi" data-tool>
     <div class="tool-head"><h2>⚖️ कानूनी फॉर्म — हाजिरमाफी (स्थगन) प्रार्थना पत्र</h2><a class="back" href="#tool-grid">सारे टूल्स ↑</a></div>
@@ -894,6 +1064,7 @@
 <script src="doc-tools.js" defer></script>
 <script src="custom-form.js" defer></script>
 <script src="legal-forms.js" defer></script>
+<script src="affidavit.js" defer></script>
 <script type="module" src="krutidev-tool.js"></script>
 <script type="module" src="drive-bridge.js"></script>
 <div id="print-area" aria-hidden="true"></div>
