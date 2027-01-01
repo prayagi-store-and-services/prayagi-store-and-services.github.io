@@ -151,7 +151,8 @@ def mob4(m):
     return m[-4:] if re.fullmatch(r"\*{6}\d{4}", m) else ""
 
 
-def build(rows, sync, mask=False):
+def shape(rows, mask=False):
+    """Turn the register rows into the two lists the page reads."""
     mohallas, named, agyat = [], [], []
 
     def midx(name):
@@ -171,7 +172,11 @@ def build(rows, sync, mask=False):
                 father = ""
             owner = mask_name(r.get("ownerName")) if mask else n(r.get("ownerName"))
             named.append([mi, house, owner, father, pn, m4])
+    return mohallas, named, agyat
 
+
+def render(mohallas, named, agyat, sync, diff=None):
+    """Write the data file. diff, when given, tells the page what this run changed."""
     head = [
         "/* वार्ड 47 अरैल (ज़ोन 5 नैनी) — प्रयागराज नगर निगम गृहकर रिकॉर्ड",
         "   स्रोत: %s" % PAGE,
@@ -179,11 +184,22 @@ def build(rows, sync, mask=False):
         (sync, len(named) + len(agyat), len(named), len(agyat), len(mohallas)),
         "   नाम और पिता का नाम नगर निगम के रिकॉर्ड जैसे पूरे रखे गए हैं; मोबाइल के सिर्फ़ आख़िरी 4 अंक खोज के लिए रखे गए हैं, दिखाए नहीं जाते। */",
         'window.MUNSHI_SYNC="%s";' % sync,
+    ]
+    if diff:
+        head.append("window.MUNSHI_DIFF=%s;" % json.dumps(
+            {"added": int(diff["added"]), "gone": int(diff["gone"]), "changed": int(diff["changed"])},
+            separators=(",", ":")))
+    head += [
         "window.MUNSHI_MOHALLAS=%s;" % json.dumps(mohallas, ensure_ascii=False),
         "window.MUNSHI_NAMED=%s;" % json.dumps(named, ensure_ascii=False, separators=(",", ":")),
         "window.MUNSHI_AGYAT=%s;" % json.dumps(agyat, ensure_ascii=False, separators=(",", ":")),
     ]
-    return "\n".join(head) + "\n", mohallas, named, agyat
+    return "\n".join(head) + "\n"
+
+
+def build(rows, sync, mask=False, diff=None):
+    mohallas, named, agyat = shape(rows, mask)
+    return render(mohallas, named, agyat, sync, diff), mohallas, named, agyat
 
 
 def parse_data_file(text):
@@ -260,7 +276,7 @@ def main():
         print("\n".join(msg))
         sys.exit(2)
 
-    text, mohallas, named, agyat = build(rows, today, mask=mask)
+    mohallas, named, agyat = shape(rows, mask)
     after = index_rows(mohallas, named, agyat)
     after_total = len(named) + len(agyat)
 
@@ -269,6 +285,9 @@ def main():
     changed = sorted(pn for pn in set(before) & set(after) if before[pn] != after[pn])
     moh_added = [m for m in mohallas if m not in b_moh]
     moh_gone = [m for m in b_moh if m not in mohallas]
+
+    text = render(mohallas, named, agyat, today,
+                  {"added": len(added), "gone": len(gone), "changed": len(changed)})
 
     drift = abs(after_total - NORMAL_TOTAL) / float(NORMAL_TOTAL)
     problems = []
