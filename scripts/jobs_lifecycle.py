@@ -92,6 +92,23 @@ def link_state(item):
     return 'unknown'           # 200 but not the notice, or the fetch never finished
 
 
+UNVERIFIED = 'unverified'
+
+
+def unreachable(item):
+    """The board never answered at all (status 0: DNS/TLS/connection failed).
+
+    Deliberately narrow. 401/403/429 means the page exists but refuses our bot,
+    and a 200 that is not the notice means we fetched something else; neither is
+    this. Only a link nobody could reach makes a notice "unverified".
+    """
+    v = item.get('verify') or {}
+    recs = [v.get(k) for k in ('notice', 'apply') if v.get(k)]
+    if not recs or any(r.get('ok') for r in recs):
+        return False
+    return all(r.get('status') == 0 for r in recs)
+
+
 def link_alive(item):
     return link_state(item) == 'alive'
 
@@ -162,6 +179,13 @@ def stamp(store, now):
         else:
             it['status'] = 'active'
             it['status_reason'] = 'नया अपडेट आया' if (stale and fresh_update) else ''
+
+    # The list page promises "हर लिंक जाँचा गया". A link the board never answered
+    # for must not sit there looking checked: keep it visible, but marked.
+    for it in items:
+        if it['status'] == 'active' and unreachable(it):
+            it['status'] = UNVERIFIED
+            it['status_reason'] = 'official लिंक अभी नहीं खुल रहा — जाँच बाकी'
     return items
 
 
@@ -178,4 +202,5 @@ def trim(store, now):
 
 
 def visible(store):
-    return [i for i in store['items'] if i.get('status', 'active') == 'active']
+    return [i for i in store['items']
+            if i.get('status', 'active') in ('active', UNVERIFIED)]
