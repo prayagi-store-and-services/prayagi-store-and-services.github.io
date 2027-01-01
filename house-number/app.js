@@ -30,6 +30,27 @@
     });
   }
   function num(n) { return Number(n).toLocaleString("en-IN"); }
+
+  // The sync date sits in index.html as static text in #syncDate and #syncDate2.
+  // Fill both from the data file's own MUNSHI_SYNC, so a data-only refresh also
+  // moves the date a visitor sees.
+  var HI_MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून",
+                   "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+  function hiDate(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    if (!m) return "";
+    var mi = parseInt(m[2], 10) - 1;
+    if (mi < 0 || mi > 11) return "";
+    return parseInt(m[3], 10) + " " + HI_MONTHS[mi] + " " + m[1];
+  }
+  function showSyncDate() {
+    var txt = hiDate(window.MUNSHI_SYNC);
+    if (!txt) return;
+    ["syncDate", "syncDate2"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    });
+  }
   function alpha(s) { return (s || "").toUpperCase().replace(/[^A-Z]/g, ""); }
   function digits(s) { return (s || "").replace(/\D/g, ""); }
   function houseKey(s) { return (s || "").toUpperCase().replace(/\s+/g, ""); }
@@ -197,6 +218,8 @@
     var resEl = document.getElementById("results");
     var clearEl = document.getElementById("clear");
     var HINT = resEl.innerHTML;
+
+    showSyncDate();
 
     var LABEL = {
       name:     { ph: "नाम लिखें…",                 aria: "नाम से खोजें",              im: "search",  max: "" },
