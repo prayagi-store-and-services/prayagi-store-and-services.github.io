@@ -215,19 +215,21 @@
     (isEpic ? f.epic : f.name).focus();
   }
 
-  function applyAgeMode() {
+  function applyAgeMode(shouldFocus) {
     ageMode = ageModeSel && ageModeSel.value === 'dob' ? 'dob' : 'age';
     if (ageBox) ageBox.hidden = ageMode !== 'age';
     if (dobBox) dobBox.hidden = ageMode !== 'dob';
     // only one of the two is ever filled
-    if (ageMode === 'dob') { if (f.age) f.age.value = ''; if (f.dob) f.dob.focus(); }
-    else { if (f.dob) f.dob.value = ''; if (f.age) f.age.focus(); }
+    // focus sirf user ke change par — init par focus karne se page apne aap
+    // is form tak scroll ho jata tha (QA 29 Dec, HIGH #1)
+    if (ageMode === 'dob') { if (f.age) f.age.value = ''; if (shouldFocus && f.dob) f.dob.focus(); }
+    else { if (f.dob) f.dob.value = ''; if (shouldFocus && f.age) f.age.focus(); }
     if (filled()) run(); else { results.innerHTML = ''; }
   }
 
   if (modeSel) modeSel.addEventListener('change', applyMode);
-  if (ageModeSel) ageModeSel.addEventListener('change', applyAgeMode);
-  applyAgeMode();
+  if (ageModeSel) ageModeSel.addEventListener('change', function () { applyAgeMode(true); });
+  applyAgeMode(false);
 
   fetch(DATA + 'index.json').then(function (r) { return r.json(); }).then(function (ix) {
     index = ix;
