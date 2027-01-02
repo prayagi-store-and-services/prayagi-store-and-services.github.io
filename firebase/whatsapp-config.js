@@ -17,7 +17,7 @@ export const WHATSAPP_CONFIG = Object.freeze({
   // Public HTTPS endpoint URL of the deployed Cloudflare Worker (empty until live).
   // Example: 'https://prayagi-whatsapp-notify.<your-subdomain>.workers.dev'
   // When setting this value, also add ONLY that exact origin to connect-src in /token/index.html.
-  endpointUrl: 'https://prayagi-otp.deepak-kushwaha5276.workers.dev',
+  endpointUrl: '',
 
   // Verified Fast2SMS WhatsApp Business sender shown to customers.
   senderName: 'Prayagi Store And Services',

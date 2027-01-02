@@ -233,10 +233,14 @@ code { background: #eef3f8; border-radius: 6px; padding: 1px 6px; font-size: .92
 .svc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .svc-card {
   border: 1px solid var(--hairline); border-radius: 12px; background: #fff; padding: 14px 10px 12px;
-  text-align: center; transition: box-shadow .15s ease, border-color .15s ease, transform .15s ease;
+  text-align: center; transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex; flex-direction: column; align-items: center;
 }
-.svc-card:hover { border-color: #b9cde0; box-shadow: var(--shadow-s); transform: translateY(-1px); }
+.svc-card:hover {
+  border-color: #a3c2df;
+  box-shadow: 0 10px 30px rgba(18, 54, 92, 0.12);
+  transform: translateY(-3px) scale(1.02);
+}
 .svc-card .svc-ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; margin-bottom: 8px; background: #eaf3fd; color: var(--navy); }
 .svc-card .svc-ic svg { width: 21px; height: 21px; }
 .svc-title { font-size: 13.5px; font-weight: 700; color: var(--navy); line-height: 1.35; }

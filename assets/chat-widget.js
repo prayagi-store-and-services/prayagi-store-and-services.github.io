@@ -221,6 +221,17 @@ function initNetraWidget() {
       chip.addEventListener('click', () => {
         input.value = q;
         submitMessage(q);
+        if (q.includes('टोकन') || q.toLowerCase().includes('token')) {
+          renderTokenFlowCard();
+        } else if (q.includes('मकान') || q.toLowerCase().includes('house')) {
+          const card = makeEl('div', undefined, 'pc-token-card');
+          card.appendChild(makeEl('h4', netraLang === 'en' ? 'House Number Finder' : 'मकान नंबर फाइंडर'));
+          const link = makeEl('a', netraLang === 'en' ? 'Open House Number Finder (/house-number/) →' : 'मकान नंबर खोजें खोलें (/house-number/) →', 'pc-btn pc-btn-teal');
+          link.href = '/house-number/';
+          card.appendChild(link);
+          body.appendChild(card);
+          scrollBottom();
+        }
       });
       chipsWrap.appendChild(chip);
     }

@@ -258,10 +258,14 @@ a { color: #0f5c92; }
   border-radius: 999px;
   background: var(--p-blue-soft);
   color: var(--p-navy);
+  transition: background-color 0.35s ease, color 0.35s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
 }
 .p-badge.is-ok { background: var(--p-teal-soft); color: var(--p-teal); }
 .p-badge.is-warn { background: var(--p-amber-bg); color: #8a5200; }
 .p-badge.is-bad { background: var(--p-red-bg); color: var(--p-red); }
+.p-badge.state-updated {
+  animation: pBadgeStatePop 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
 
 .p-hint { font-size: 0.84rem; color: var(--p-ink2); margin: 4px 0 0; }
 .p-msg {
@@ -455,4 +459,11 @@ a { color: #0f5c92; }
   margin-right: 6px;
   vertical-align: middle;
 }
+
+@keyframes pBadgeStatePop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
 
