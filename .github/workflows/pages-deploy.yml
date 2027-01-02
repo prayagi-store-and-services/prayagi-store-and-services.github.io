@@ -1,0 +1,32 @@
+# Pages deploy — CI green hone par hi publish.
+# NOTE: isse pehle repo setting me Pages ka Source = "GitHub Actions" karna zaroori hai.
+# Tests test.yml se hi aate hain (reusable workflow) - do jagah list nahi.
+name: Deploy Pages (CI-gated)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
