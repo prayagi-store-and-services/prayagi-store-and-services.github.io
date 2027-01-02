@@ -1,18 +1,18 @@
 {
-  "generated_at": "2027-01-02T01:23:16+05:30",
+  "generated_at": "2027-01-02T07:29:17+05:30",
   "sources": {
     "UPSC — upsc.gov.in": {
-      "checked_at": "2027-01-02T01:23:16+05:30",
+      "checked_at": "2027-01-02T07:29:17+05:30",
       "items": 46,
       "ok": true
     },
     "IBPS — ibps.in": {
-      "checked_at": "2027-01-02T01:23:16+05:30",
+      "checked_at": "2027-01-02T07:29:17+05:30",
       "items": 13,
       "ok": true
     },
     "UPPRPB — uppbpb.gov.in": {
-      "checked_at": "2027-01-02T01:23:16+05:30",
+      "checked_at": "2027-01-02T07:29:17+05:30",
       "items": 24,
       "ok": true
     }
@@ -627,7 +627,7 @@
       "category": "admit",
       "id": "https-upsconline-nic-in",
       "first_seen": "2026-12-28T10:03:20+05:30",
-      "updated_at": "2027-01-02T01:23:16+05:30",
+      "updated_at": "2027-01-02T07:29:17+05:30",
       "verify": {
         "checked_at": "2027-01-02T01:23:22+05:30",
         "apply": null,
