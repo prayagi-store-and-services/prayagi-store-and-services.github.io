@@ -6,6 +6,7 @@
    website aur live-status pill usi ko padhte hain.
    ========================================================================== */
 import { signInWithOtpToken, getFirebase } from '../firebase/core.js';
+import { statusErrorText } from '../firebase/shop-status-errors.js';
 import { requestOtpGuarded, verifyOtpGuarded } from '../firebase/otp-guard.js';
 import { OTP_CONFIG } from '../firebase/otp-config.js';
 import {
@@ -254,9 +255,11 @@ function renderPanel(body) {
       paint(saved);
       feedback.textContent = `${T.saved} — ${next ? T.isOpen : T.isClosed}`;
       feedback.hidden = false;
-    } catch {
-      feedback.textContent = 'स्टेटस सेव नहीं हुआ, दोबारा कोशिश करें।';
+    } catch (err) {
+      feedback.textContent = statusErrorText(err);
       feedback.hidden = false;
+      /* Debug ke liye console me asli error — UI par sirf saaf line. */
+      console.info('shop status save failed:', (err && err.code) || '', (err && err.message) || '');
     } finally {
       busy = false;
       action.disabled = false;

@@ -30,6 +30,7 @@ jobs:
       - run: node --test tests/closed-day-guard.test.mjs
       - run: node --test tests/shop-next-open.test.mjs
       - run: node --test tests/seo-psas.test.mjs
+      - run: node --test tests/shop-status-error.test.mjs
       - run: node --test tests/digital-awareness-audit.test.mjs
 
       - run: node --test tests/sw-core.test.mjs
